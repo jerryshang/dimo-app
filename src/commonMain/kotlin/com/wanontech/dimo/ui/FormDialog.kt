@@ -85,7 +85,7 @@ fun <T> FormDialog(
           Row(
             modifier =
               Modifier.fillMaxWidth()
-                .requiredHeight(48.dp)
+                .requiredHeight(60.dp)
                 .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,

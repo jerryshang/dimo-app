@@ -1,0 +1,40 @@
+package com.wanontech.dimo.ui
+
+import DevicePanel
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
+import kotlinx.coroutines.flow.StateFlow
+
+@Composable
+fun TopBar(
+  deviceStream: StateFlow<Device>,
+  moduleStream: StateFlow<Module>,
+  updateModule: (Module) -> Unit,
+  enqueue: (MessageContent) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val device by deviceStream.collectAsState()
+  val module by moduleStream.collectAsState()
+  Row(
+    modifier = modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    DevicePanel(device, modifier = Modifier.weight(1.0f))
+    ModulePanel(
+      module = module,
+      updateModule = updateModule,
+      enqueue = enqueue,
+      modifier = Modifier.weight(1.0f),
+    )
+  }
+}

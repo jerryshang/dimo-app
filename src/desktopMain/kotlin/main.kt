@@ -26,7 +26,6 @@ fun main() =
     val database = createDatabase(DriverFactory())
     val eventManager = EventManager(Localizer())
 
-//    val inStream = MutableSharedFlow<MessageEnb>()
     val inStream = MutableSharedFlow<MessageContent>()
     val outStream = MutableSharedFlow<MessageContent>()
     val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.Dummy)
@@ -51,6 +50,7 @@ fun main() =
           inStream = inStream,
           outStream = outStream,
           deviceStream = deviceStream,
+          moduleStream = moduleStream,
         )
       } else {
         BetaConnector(

@@ -25,14 +25,14 @@ class MessageProcessor(
 
   suspend fun start(): Nothing =
     coroutineScope {
-      log("init message processor")
+      log("MessageProcess.start", "Initializing message processor")
       inStream.collect {
-        if (it is MessageEnb) {
-          betaProcessor.processBetaMessage(it)
-        } else if (it is MessageAlpha) {
-          alphaProcessor.processMessage(it)
-        } else {
-          log("i don't know what it is!!! $it")
+        when (it) {
+          is MessageEnb -> betaProcessor.processBetaMessage(it)
+
+          is MessageAlpha -> alphaProcessor.processMessage(it)
+
+          else -> log("i don't know what it is!!! $it")
         }
       }
     }

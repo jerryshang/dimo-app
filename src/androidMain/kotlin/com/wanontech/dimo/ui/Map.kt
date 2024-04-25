@@ -50,12 +50,14 @@ val colorIntersection = Color(0xddff0000)
 val colorRanging = Color(0x33ffffff)
 val colorTransparent = Color(0x00000000)
 
+@Suppress("RememberReturnType")
 @Composable
 fun Map(
   metrics: List<Metric>,
   modifier: Modifier = Modifier,
   savedState: Bundle?,
 ) {
+  // TODO Error: remember calls must not return Unit [RememberReturnType from androidx.compose.runtime]
   var previousValue by remember { mutableStateOf(metrics) }
   val currentValue by rememberUpdatedState(metrics)
 

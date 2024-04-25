@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -26,6 +26,7 @@ fun App(
       TopBar(
         vm.deviceStream,
         vm.moduleStream,
+        vm::updateModule,
         vm::enqueueOutStream,
         modifier = Modifier.requiredHeight(48.dp).padding(horizontal = 8.dp),
       )
