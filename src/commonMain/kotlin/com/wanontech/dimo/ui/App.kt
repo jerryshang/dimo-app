@@ -1,0 +1,51 @@
+package com.wanontech.dimo.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.material.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.AppViewModel
+
+@Composable
+fun App(
+  vm: AppViewModel,
+  savedState: Any? = null,
+) {
+  MaterialTheme {
+    val modal = vm.modalStateStream.collectAsState()
+    val metrics = vm.metricsStream.collectAsState(listOf())
+    Column(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+      TopBar(
+        vm.deviceStream,
+        vm.moduleStream,
+        vm::enqueueOutStream,
+        modifier = Modifier.requiredHeight(48.dp).padding(horizontal = 8.dp),
+      )
+
+      MainArea(metrics.value, modifier = Modifier.weight(1f).fillMaxWidth(), savedState)
+
+      BottomBar(
+        moduleStream = vm.moduleStream,
+        einStream = vm.einStream,
+        eventsStream = vm.eventsStream,
+        toggleModal = vm::updateModalState,
+        modifier = Modifier.requiredHeight(40.dp).padding(horizontal = 4.dp),
+        updateEin = vm::updateEin,
+        enqueue = vm::enqueueOutStream,
+      )
+    }
+    AnimatedVisibility(modal.value != ModalState.None) {
+      SettingsDialog(
+        hideDialog = { vm.updateModalState(ModalState.None) },
+      )
+    }
+  }
+}

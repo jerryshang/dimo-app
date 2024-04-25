@@ -1,0 +1,77 @@
+@file:Suppress("ktlint:standard:filename")
+
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.EIN_EMPTY
+import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.Localizer
+import com.wanontech.dimo.data.DriverFactory
+import com.wanontech.dimo.data.createDatabase
+import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.module.alpha.AlphaConnector
+import com.wanontech.dimo.module.beta.BetaConnector
+import com.wanontech.dimo.module.beta.MessageProcessor
+import com.wanontech.dimo.ui.App
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+
+fun main() =
+  application {
+    val database = createDatabase(DriverFactory())
+    val eventManager = EventManager(Localizer())
+
+//    val inStream = MutableSharedFlow<MessageEnb>()
+    val inStream = MutableSharedFlow<MessageContent>()
+    val outStream = MutableSharedFlow<MessageContent>()
+    val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.Dummy)
+    val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
+    val einStream: MutableStateFlow<String> = MutableStateFlow(EIN_EMPTY)
+
+    val messageProcessor =
+      MessageProcessor(
+        db = database,
+        em = eventManager,
+        inStream = inStream,
+        outStream = outStream,
+        moduleStream = moduleStream,
+      )
+    CoroutineScope(Dispatchers.IO).launch {
+      messageProcessor.start()
+    }
+
+    val connector =
+      if (true) {
+        AlphaConnector(
+          inStream = inStream,
+          outStream = outStream,
+          deviceStream = deviceStream,
+        )
+      } else {
+        BetaConnector(
+          inStream = inStream,
+          outStream = outStream,
+          deviceStream = deviceStream,
+        )
+      }
+    CoroutineScope(Dispatchers.IO).launch {
+      connector.start()
+    }
+
+    val viewModel =
+      AppViewModel(
+        db = database,
+        em = eventManager,
+        _outStream = outStream,
+        _deviceStream = deviceStream,
+        _moduleStream = moduleStream,
+        _einStream = einStream,
+      )
+
+    Window(onCloseRequest = ::exitApplication, title = "dimo") { App(viewModel) }
+  }

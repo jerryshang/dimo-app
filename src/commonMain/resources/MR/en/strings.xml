@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+  <string name="enum_license_state_valid">VALID</string>
+  <string name="enum_license_state_expired">EXPIRED</string>
+  <string name="enum_license_state_invalid">INVALID</string>
+  <string name="enum_license_state_unknown">UNKNOWN</string>
+
+  <string name="enum_mountable_type_device">Device</string>
+  <string name="enum_mountable_type_tdd">TDD</string>
+  <string name="enum_mountable_type_fdd">FDD</string>
+  <string name="enum_mountable_type_remote">Remote</string>
+  <string name="enum_mountable_type_dummy">Dummy</string>
+  <string name="enum_mountable_type_unknown">Unknown</string>
+
+  <string name="event_device_connected">Device [%s] connected.</string>
+  <string name="event_device_lic_requested">Checking device license…</string>
+  <string name="event_device_lic_unknown">Unknown device license state, please check gps clock of
+    the drone.
+  </string>
+  <string name="event_device_lic_invalid">Device license invalid.</string>
+  <string name="event_device_lic_valid">Device license valid.</string>
+  <string name="event_device_disconnected">Device offline.</string>
+  <string name="event_message_received">Message received：%s</string>
+
+</resources>

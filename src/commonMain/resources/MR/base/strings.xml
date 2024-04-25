@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+  <string name="enum_license_state_valid">有效</string>
+  <string name="enum_license_state_expired">过期</string>
+  <string name="enum_license_state_invalid">无效</string>
+  <string name="enum_license_state_unknown">未知</string>
+
+  <string name="enum_mountable_type_device">设备</string>
+  <string name="enum_mountable_type_tdd">TDD</string>
+  <string name="enum_mountable_type_fdd">FDD</string>
+  <string name="enum_mountable_type_remote">遥控器</string>
+  <string name="enum_mountable_type_dummy">示例</string>
+  <string name="enum_mountable_type_unknown">未知</string>
+
+  <string name="event_device_connected">设备已连接。</string>
+  <string name="event_device_lic_requested">获取设备授权…</string>
+  <string name="event_device_lic_unknown">设备授权状态未知，请确认无人机GPS授时正常</string>
+  <string name="event_device_lic_invalid">设备授权已过期</string>
+  <string name="event_device_lic_valid">设备授权正常</string>
+  <string name="event_device_disconnected">设备已离线</string>
+  <string name="event_message_received">收到消息：%s</string>
+</resources>
