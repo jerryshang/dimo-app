@@ -28,8 +28,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.EIN_EMPTY
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.module.FunctionMode
+import com.wanontech.dimo.module.alpha.MessageAlpha
+import com.wanontech.dimo.module.alpha.RecvPktType
+import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiList
 import com.wanontech.dimo.module.beta.MeasUeCfg
-import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.WorkMode
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
 import com.wanontech.dimo.ui.FormDialog
@@ -38,22 +44,54 @@ import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Bullseye
 
 @Composable
-fun WorkModePanel(
-  workMode: WorkMode,
+fun FunctionModePanel(
+  module: Module,
   ein: String,
   updateEin: (String) -> Unit,
-  enqueue: (MessageBeta) -> Unit,
+  enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val functionMode =
+    remember {
+      when (module) {
+        is Module.ModuleBeta ->
+          if (module.workMode == WorkMode.Tracking) {
+            FunctionMode.Tracking
+          } else {
+            FunctionMode.Capturing
+          }
+
+        is Module.ModuleAlpha ->
+          if (module.funcPara?.inOutType == MessageRecvFunctionPara.InOutType.Positioning) {
+            FunctionMode.Tracking
+          } else {
+            FunctionMode.Capturing
+          }
+
+        else -> FunctionMode.Unknown
+      }
+    }
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-    var checked by remember { mutableStateOf(workMode == WorkMode.Tracking) }
+    var checked by remember { mutableStateOf(functionMode == FunctionMode.Tracking) }
     val showDialog = remember { MutableTransitionState(false) }
     AnimatedVisibility(showDialog) {
       TrackingTargetDialog(
         targetEin = ein,
         updateTrackingTarget = {
           updateEin(it)
-          enqueue(MessageMeasUeCfg(MeasUeCfg(it)))
+          if (module is Module.ModuleBeta) {
+            enqueue(MessageMeasUeCfg(MeasUeCfg(it)))
+          } else if (module is Module.ModuleAlpha) {
+            module.funcPara?.let {
+              enqueue(
+                MessageAlpha(
+                  RecvPktType.RecvFunctionPara,
+                  it.copy(inOutType = MessageRecvFunctionPara.InOutType.Positioning),
+                ),
+              )
+            }
+            enqueue(MessageAlpha(RecvPktType.RecvUpdateImsiList, MessageRecvUpdateImsiList(listOf(it))))
+          }
         },
         cancel = { checked = false },
         toggleDialog = {
@@ -68,7 +106,18 @@ fun WorkModePanel(
         if (it) {
           showDialog.targetState = true
         } else {
-          enqueue(MessageMeasUeCfg(MeasUeCfg.Repeatedly))
+          if (module is Module.ModuleBeta) {
+            enqueue(MessageMeasUeCfg(MeasUeCfg.Repeatedly))
+          } else if (module is Module.ModuleAlpha) {
+            module.funcPara?.let { para ->
+              enqueue(
+                MessageAlpha(
+                  RecvPktType.RecvFunctionPara,
+                  para.copy(inOutType = MessageRecvFunctionPara.InOutType.Positioning),
+                ),
+              )
+            }
+          }
         }
         checked = it
       },

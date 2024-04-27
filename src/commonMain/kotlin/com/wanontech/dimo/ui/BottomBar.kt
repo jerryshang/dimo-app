@@ -12,15 +12,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.module.beta.MessageBeta
-import com.wanontech.dimo.module.beta.WorkMode
-import com.wanontech.dimo.ui.beta.WorkModePanel
+import com.wanontech.dimo.ui.beta.FunctionModePanel
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.SlidersH
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 
 @Composable
 fun BottomBar(
@@ -28,13 +26,11 @@ fun BottomBar(
   einStream: StateFlow<String>,
   eventsStream: StateFlow<List<Event>>,
   toggleModal: (ModalState) -> Unit,
-  modifier: Modifier = Modifier,
   updateEin: (String) -> Unit,
-  enqueue: (MessageBeta) -> Unit,
+  enqueue: (MessageContent) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
-  val workMode by moduleStream.map {
-    if (it is Module.ModuleBeta) it.workMode else WorkMode.Unknown
-  }.collectAsState(WorkMode.Unknown)
+  val module by moduleStream.collectAsState()
   val ein by einStream.collectAsState()
   val events by eventsStream.collectAsState()
 
@@ -43,8 +39,9 @@ fun BottomBar(
     horizontalArrangement = Arrangement.SpaceAround,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    WorkModePanel(
-      workMode = workMode,
+    FunctionModePanel(
+      module = module,
+//      functionMode = functionMode,
       ein = ein,
       updateEin = updateEin,
       enqueue = enqueue,
