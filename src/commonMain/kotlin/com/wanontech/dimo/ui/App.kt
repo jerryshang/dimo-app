@@ -40,7 +40,7 @@ fun App(
         toggleModal = vm::updateModalState,
         updateEin = vm::updateEin,
         enqueue = vm::enqueueOutStream,
-        modifier = Modifier.requiredHeight(40.dp).padding(horizontal = 4.dp),
+        modifier = Modifier.requiredHeight(240.dp).padding(horizontal = 4.dp),
       )
     }
     AnimatedVisibility(modal.value != ModalState.None) {

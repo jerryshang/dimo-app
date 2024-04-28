@@ -41,7 +41,6 @@ fun BottomBar(
   ) {
     FunctionModePanel(
       module = module,
-//      functionMode = functionMode,
       ein = ein,
       updateEin = updateEin,
       enqueue = enqueue,

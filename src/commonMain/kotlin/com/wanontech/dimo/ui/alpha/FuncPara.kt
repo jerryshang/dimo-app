@@ -157,7 +157,7 @@ fun FuncPara(
           TextField(
             modifier = Modifier.menuAnchor(),
             readOnly = true,
-            value = dirty.inOutType.note,
+            value = dirty.controlMode.note,
             onValueChange = {},
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = MaterialTheme.shapes.extraSmall,
@@ -166,12 +166,12 @@ fun FuncPara(
             expanded = expanded,
             onDismissRequest = { expanded = false },
           ) {
-            MessageRecvFunctionPara.InOutType.entries.forEach { selectionOption ->
+            MessageRecvFunctionPara.ControlMode.entries.forEach { selectionOption ->
               DropdownMenuItem(
                 text = { Text(text = selectionOption.note) },
                 onClick = {
                   expanded = false
-                  dirty = dirty.copy(inOutType = selectionOption)
+                  dirty = dirty.copy(controlMode = selectionOption)
                 },
                 contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
               )
@@ -189,7 +189,7 @@ fun FuncPara(
           style = MaterialTheme.typography.titleMedium,
         )
         TextField(
-          enabled = dirty.inOutType == MessageRecvFunctionPara.InOutType.Periodic,
+          enabled = dirty.controlMode == MessageRecvFunctionPara.ControlMode.Periodic,
           value = dirty.peri.toString(),
           onValueChange = {
             dirty =

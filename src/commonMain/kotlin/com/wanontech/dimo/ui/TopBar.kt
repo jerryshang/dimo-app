@@ -29,7 +29,7 @@ fun TopBar(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    DevicePanel(device, modifier = Modifier.weight(1.0f))
+    DevicePanel(device)
     ModulePanel(
       module = module,
       updateModule = updateModule,

@@ -34,11 +34,12 @@ import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
-import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiList
+import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
 import com.wanontech.dimo.module.beta.MeasUeCfg
 import com.wanontech.dimo.module.beta.WorkMode
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
 import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.helper.log
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Bullseye
@@ -62,7 +63,7 @@ fun FunctionModePanel(
           }
 
         is Module.ModuleAlpha ->
-          if (module.funcPara?.inOutType == MessageRecvFunctionPara.InOutType.Positioning) {
+          if (module.funcPara?.controlMode == MessageRecvFunctionPara.ControlMode.Positioning) {
             FunctionMode.Tracking
           } else {
             FunctionMode.Capturing
@@ -77,20 +78,29 @@ fun FunctionModePanel(
     AnimatedVisibility(showDialog) {
       TrackingTargetDialog(
         targetEin = ein,
-        updateTrackingTarget = {
-          updateEin(it)
+        updateTrackingTarget = updateEin,
+        action = {
+          log("AppViewModel.updateEin", "ein: $ein")
           if (module is Module.ModuleBeta) {
-            enqueue(MessageMeasUeCfg(MeasUeCfg(it)))
+            enqueue(MessageMeasUeCfg(MeasUeCfg(ein)))
           } else if (module is Module.ModuleAlpha) {
-            module.funcPara?.let {
+            module.funcPara?.let { para ->
               enqueue(
                 MessageAlpha(
                   RecvPktType.RecvFunctionPara,
-                  it.copy(inOutType = MessageRecvFunctionPara.InOutType.Positioning),
+                  para.copy(controlMode = MessageRecvFunctionPara.ControlMode.Positioning),
                 ),
               )
             }
-            enqueue(MessageAlpha(RecvPktType.RecvUpdateImsiList, MessageRecvUpdateImsiList(listOf(it))))
+//            enqueue(
+//              MessageAlpha(
+//                RecvPktType.RecvUpdateImsiList,
+//                MessageRecvUpdateImsiList(listOf(ein)),
+//              ),
+//            )
+            enqueue(
+              MessageAlpha(RecvPktType.RecvUpdateImsiLib, MessageRecvUpdateImsiLib(listOf(ein))),
+            )
           }
         },
         cancel = { checked = false },
@@ -106,6 +116,7 @@ fun FunctionModePanel(
         if (it) {
           showDialog.targetState = true
         } else {
+          // change the mode back
           if (module is Module.ModuleBeta) {
             enqueue(MessageMeasUeCfg(MeasUeCfg.Repeatedly))
           } else if (module is Module.ModuleAlpha) {
@@ -113,7 +124,7 @@ fun FunctionModePanel(
               enqueue(
                 MessageAlpha(
                   RecvPktType.RecvFunctionPara,
-                  para.copy(inOutType = MessageRecvFunctionPara.InOutType.Positioning),
+                  para.copy(controlMode = MessageRecvFunctionPara.ControlMode.Repeatedly),
                 ),
               )
             }
@@ -147,6 +158,7 @@ fun FunctionModePanel(
 fun TrackingTargetDialog(
   targetEin: String,
   updateTrackingTarget: (String) -> Unit,
+  action: (String) -> Unit,
   cancel: () -> Unit,
   modifier: Modifier = Modifier,
   toggleDialog: (Boolean) -> Unit = {},
@@ -155,10 +167,10 @@ fun TrackingTargetDialog(
     "Tracking",
     targetEin,
     toggle = toggleDialog,
-    action = updateTrackingTarget,
+    action = action,
     cancel = cancel,
     modifier = modifier,
-  ) { oldValue, updateValue ->
+  ) { _, _ ->
     Row(
       modifier =
         Modifier.fillMaxWidth()
@@ -176,9 +188,9 @@ fun TrackingTargetDialog(
         modifier = Modifier.weight(1.0f),
         placeholder = {
         },
-        value = oldValue,
+        value = targetEin,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        onValueChange = updateValue,
+        onValueChange = updateTrackingTarget,
         singleLine = true,
       )
     }

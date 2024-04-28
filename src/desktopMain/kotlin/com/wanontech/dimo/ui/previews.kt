@@ -26,7 +26,7 @@ fun PreviewServingCellCfgInfoDialog() {
 @Composable
 @Preview
 fun PreviewTrackingTargetDialog() {
-  TrackingTargetDialog("460000060783501", {}, {})
+  TrackingTargetDialog("460000060783501", {}, {}, {})
 }
 
 @Composable
