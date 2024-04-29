@@ -19,10 +19,10 @@ import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.SyncMode
-import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.module.alpha.duplexMode
+import com.wanontech.dimo.module.alpha.initMessages
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Circle
@@ -32,9 +32,9 @@ fun ModuleAlpha(
   module: Module.ModuleAlpha,
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
+  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-//  log("ModuleAlpha@Composable", "module: $module")
   Row(
     horizontalArrangement = Arrangement.End,
     verticalAlignment = Alignment.CenterVertically,
@@ -43,41 +43,8 @@ fun ModuleAlpha(
     listOf(ModuleType.TDD, ModuleType.FDD).forEach {
       RadioButton(selected = module.type == it, onClick = {
         updateModule(module.copy(type = it))
-
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvNowPara,
-            MessageRecvNowPara(nowType = RecvPktType.RecvRfPara),
-          ),
-        )
-
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvNowPara,
-            MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
-          ),
-        )
-
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvNowPara,
-            MessageRecvNowPara(nowType = RecvPktType.RecvPollBand),
-          ),
-        )
-
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvNowPara,
-            MessageRecvNowPara(nowType = RecvPktType.RecvPollEarfcn),
-          ),
-        )
-
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvNowPara,
-            MessageRecvNowPara(nowType = RecvPktType.RecvUpdateImsiLib),
-          ),
-        )
+        postEvent("Requesting module settings...")
+        initMessages.forEach(enqueue)
       })
       Text(text = it.name)
     }

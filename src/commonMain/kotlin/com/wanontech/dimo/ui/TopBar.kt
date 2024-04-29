@@ -20,6 +20,7 @@ fun TopBar(
   moduleStream: StateFlow<Module>,
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
+  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val device by deviceStream.collectAsState()
@@ -34,6 +35,7 @@ fun TopBar(
       module = module,
       updateModule = updateModule,
       enqueue = enqueue,
+      postEvent = postEvent,
       modifier = Modifier.weight(1.0f),
     )
   }

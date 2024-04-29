@@ -18,11 +18,11 @@ import com.wanontech.dimo.module.alpha.enb.MessageSendDevState
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevVersion
 import com.wanontech.dimo.module.alpha.enb.MessageSendDeviceType
 import com.wanontech.dimo.module.alpha.enb.MessageSendDlSniffer
+import com.wanontech.dimo.module.alpha.enb.MessageSendGetPaLnaInfo
 import com.wanontech.dimo.module.alpha.enb.MessageSendGetPaLnaStatus
 import com.wanontech.dimo.module.alpha.enb.MessageSendHeartBeat
 import com.wanontech.dimo.module.alpha.enb.MessageSendMatchMasterSlave
 import com.wanontech.dimo.module.alpha.enb.MessageSendNowPara
-import com.wanontech.dimo.module.alpha.enb.MessageSendPaLnaInfo
 import com.wanontech.dimo.module.alpha.enb.MessageSendPollStatusReport
 import com.wanontech.dimo.module.alpha.enb.MessageSendReqCnf
 import com.wanontech.dimo.module.alpha.enb.MessageSendSyncResult
@@ -135,7 +135,7 @@ class AlphaMessageProcessor(
       }
 
       SendPktType.SendGetPaLnaInfo -> {
-        val msgBody = msg.body as MessageSendPaLnaInfo
+        val msgBody = msg.body as MessageSendGetPaLnaInfo
         em.post("PA/LNA:: total: ${msgBody.paCount}, current: ${msgBody.paInfoElments[msgBody.currentPa].provider}")
       }
 
@@ -180,6 +180,12 @@ class AlphaMessageProcessor(
             )
           }
 
+          RecvPktType.RecvAuthStatus,
+          RecvPktType.RecvAutoConfig,
+          RecvPktType.RecvAlignGps,
+          -> {
+          }
+
           else -> TODO()
         }
       }
@@ -194,7 +200,7 @@ class AlphaMessageProcessor(
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
-            signalLevel = msgBody.ueDlPwr.slice(0 until msgBody.ueDlPwrNo).average().toInt(),
+            signalLevel = msgBody.signalLevel(),
           ).saveable(),
         )
       }

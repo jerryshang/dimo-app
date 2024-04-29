@@ -37,6 +37,7 @@ import com.wanontech.dimo.module.alpha.ALPHA_BANDS
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
 import com.wanontech.dimo.ui.FormDialog
 import compose.icons.FontAwesomeIcons
@@ -60,6 +61,12 @@ fun RfPara(
         MessageRecvNowPara(nowType = RecvPktType.RecvRfPara),
       ),
     )
+    enqueue(
+      MessageAlpha(
+        RecvPktType.RecvNowPara,
+        MessageRecvNowPara(nowType = RecvPktType.RecvPollBand),
+      ),
+    )
   }) {
     Icon(
       imageVector = FontAwesomeIcons.Solid.AngleDoubleDown,
@@ -76,6 +83,20 @@ fun RfPara(
       toggle = { showDialog.targetState = it },
       action = {
         enqueue(MessageAlpha(RecvPktType.RecvRfPara, dirty))
+        enqueue(
+          MessageAlpha(
+            RecvPktType.RecvPollBand,
+            MessageRecvPollBand(
+              interBandPollCfgs =
+                listOf(
+                  MessageRecvPollBand.InterBandPollCfg(
+                    dirty.eutraBand,
+                    listOf(dirty.dlEarfcn),
+                  ),
+                ),
+            ),
+          ),
+        )
         showDialog.targetState = false
       },
       cancel = {

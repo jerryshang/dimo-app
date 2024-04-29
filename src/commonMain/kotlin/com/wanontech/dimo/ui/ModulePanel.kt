@@ -16,6 +16,7 @@ fun ModulePanel(
   module: Module,
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
+  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
 //  log("ModulePanel", "current module: $module")
@@ -30,7 +31,7 @@ fun ModulePanel(
       }
 
       is Module.ModuleBeta -> ModuleBeta(module, enqueue)
-      is Module.ModuleAlpha -> ModuleAlpha(module, updateModule, enqueue)
+      is Module.ModuleAlpha -> ModuleAlpha(module, updateModule, enqueue, postEvent)
       is Module.ModuleUnknown -> TODO()
     }
   }

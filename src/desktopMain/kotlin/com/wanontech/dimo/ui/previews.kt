@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.TrackingTargetDialog
 import com.wanontech.dimo.ui.beta.DuplexModeDialog
-import com.wanontech.dimo.ui.beta.TrackingTargetDialog
 
 @Composable
 @Preview

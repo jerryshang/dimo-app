@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui.beta
+package com.wanontech.dimo.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -38,7 +38,6 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
 import com.wanontech.dimo.module.beta.MeasUeCfg
 import com.wanontech.dimo.module.beta.WorkMode
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
-import com.wanontech.dimo.ui.FormDialog
 import com.wanontech.helper.log
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
@@ -63,7 +62,7 @@ fun FunctionModePanel(
           }
 
         is Module.ModuleAlpha ->
-          if (module.funcPara?.controlMode == MessageRecvFunctionPara.ControlMode.Positioning) {
+          if (module.funcPara?.controlMode == MessageRecvFunctionPara.ControlMode.Default) {
             FunctionMode.Tracking
           } else {
             FunctionMode.Capturing
@@ -88,7 +87,7 @@ fun FunctionModePanel(
               enqueue(
                 MessageAlpha(
                   RecvPktType.RecvFunctionPara,
-                  para.copy(controlMode = MessageRecvFunctionPara.ControlMode.Positioning),
+                  para.copy(controlMode = MessageRecvFunctionPara.ControlMode.Default),
                 ),
               )
             }

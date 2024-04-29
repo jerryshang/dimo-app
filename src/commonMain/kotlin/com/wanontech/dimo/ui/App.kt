@@ -28,6 +28,7 @@ fun App(
         vm.moduleStream,
         vm::updateModule,
         vm::enqueueOutStream,
+        vm::postString,
         modifier = Modifier.requiredHeight(48.dp).padding(horizontal = 8.dp),
       )
 

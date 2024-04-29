@@ -56,6 +56,10 @@ class AppViewModel(
     em.post(res)
   }
 
+  fun postString(msg: String) {
+    em.post(msg)
+  }
+
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 
   fun updateModalState(state: ModalState) =

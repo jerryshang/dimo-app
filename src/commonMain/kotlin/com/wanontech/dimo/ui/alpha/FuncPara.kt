@@ -119,7 +119,7 @@ fun FuncPara(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = "Rf Enabled",
+          text = "Control Range",
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -144,7 +144,7 @@ fun FuncPara(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = "In/Out Type",
+          text = "Control Mode",
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
