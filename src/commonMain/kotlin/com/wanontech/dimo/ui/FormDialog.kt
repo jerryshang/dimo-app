@@ -53,12 +53,12 @@ fun <T> FormDialog(
   ) {
     Surface(
       shape = MaterialTheme.shapes.small,
-      modifier = modifier.width(640.dp).requiredHeightIn(min = 240.dp, max = 480.dp),
+      modifier = modifier.width(640.dp).requiredHeightIn(min = 240.dp, max = 400.dp),
     ) {
       Box(
         contentAlignment = Alignment.Center,
       ) {
-        Column(modifier = Modifier.padding(horizontal = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
           // dialog title
           Row(
             modifier =

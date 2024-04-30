@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,7 +22,7 @@ fun App(
 ) {
   MaterialTheme {
     val modal = vm.modalStateStream.collectAsState()
-    val metrics = vm.metricsStream.collectAsState(listOf())
+    val metrics by vm.metricsStream.collectAsState(listOf())
     Column(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
       TopBar(
         vm.deviceStream,
@@ -32,7 +33,7 @@ fun App(
         modifier = Modifier.requiredHeight(48.dp).padding(horizontal = 8.dp),
       )
 
-      MainArea(metrics.value, modifier = Modifier.weight(1f).fillMaxWidth(), savedState)
+      MainArea(metrics, vm::clearMetric, modifier = Modifier.weight(1f).fillMaxWidth(), savedState)
 
       BottomBar(
         moduleStream = vm.moduleStream,
@@ -41,7 +42,7 @@ fun App(
         toggleModal = vm::updateModalState,
         updateEin = vm::updateEin,
         enqueue = vm::enqueueOutStream,
-        modifier = Modifier.requiredHeight(240.dp).padding(horizontal = 4.dp),
+        modifier = Modifier.requiredHeight(80.dp).padding(horizontal = 4.dp),
       )
     }
     AnimatedVisibility(modal.value != ModalState.None) {

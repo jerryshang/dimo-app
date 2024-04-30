@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class AppViewModel(
-  db: Database,
+  private val db: Database,
   private val em: EventManager,
   private val _outStream: MutableSharedFlow<MessageContent>,
   private val _deviceStream: MutableStateFlow<Device>,
@@ -70,6 +70,8 @@ class AppViewModel(
   val metricsStream: Flow<List<Metric>> =
     db.metricQueries.selectAll().asFlow().mapToList(Dispatchers.IO)
       .map { it.map { r -> Metric.from(r) } }
+
+  fun clearMetric(): Unit = db.metricQueries.deleteAll()
 
   fun enqueueOutStream(msg: MessageContent) =
     viewModelScope.launch {

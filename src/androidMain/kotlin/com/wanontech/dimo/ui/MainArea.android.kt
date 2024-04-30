@@ -18,6 +18,7 @@ import com.wanontech.dimo.domain.Metric
 @Composable
 actual fun MainArea(
   metrics: List<Metric>,
+  clear: () -> Unit,
   modifier: Modifier,
   savedState: Any?,
 ) {
@@ -30,6 +31,7 @@ actual fun MainArea(
     val width = 280
     MetricsPanel(
       metrics,
+      clear = clear,
       compact = true,
       modifier =
         Modifier
@@ -44,5 +46,5 @@ actual fun MainArea(
 @Preview
 @Composable
 fun PreviewMainArea() {
-  MainArea(listOf())
+  MainArea(listOf(), {})
 }

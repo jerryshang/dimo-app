@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
@@ -22,7 +20,6 @@ import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.module.alpha.duplexMode
-import com.wanontech.dimo.module.alpha.initMessages
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Circle
@@ -40,14 +37,8 @@ fun ModuleAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    listOf(ModuleType.TDD, ModuleType.FDD).forEach {
-      RadioButton(selected = module.type == it, onClick = {
-        updateModule(module.copy(type = it))
-        postEvent("Requesting module settings...")
-        initMessages.forEach(enqueue)
-      })
-      Text(text = it.name)
-    }
+    ModuleName(module, updateModule)
+
     Icon(
       imageVector = FontAwesomeIcons.Solid.Circle,
       "running state",

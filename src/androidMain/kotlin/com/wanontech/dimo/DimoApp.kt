@@ -11,7 +11,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.dimo.module.beta.PackedMessageProcessor
+import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.DjiHandler
 import com.wanontech.helper.Location
@@ -80,7 +80,7 @@ class DimoApp : Application() {
     // Initialize MSDK
     SDKManager.getInstance().init(this, DjiCallback(eventManager))
 
-    val djiHandler = DjiHandler(inStream, outStream, deviceStream, applicationScope)
+    val djiHandler = DjiHandler(inStream, outStream, deviceStream, moduleStream, applicationScope)
     applicationScope.launch {
       djiHandler.send()
     }
@@ -100,7 +100,7 @@ class DimoApp : Application() {
         _einStream = einStream,
       )
 
-    if (true) {
+    if (false) {
       // only for test propose
       database.metricQueries.deleteAll()
       var vehicleState =

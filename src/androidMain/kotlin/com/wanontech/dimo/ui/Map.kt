@@ -1,12 +1,12 @@
 package com.wanontech.dimo.ui
 
 import android.os.Bundle
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -43,7 +43,7 @@ import com.wanontech.helper.log
 import com.wanontech.helper.validateGps
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.Expand
+import compose.icons.fontawesomeicons.solid.VectorSquare
 
 val colorTrace = Color(0x99FFEB3B)
 val colorIntersection = Color(0xddff0000)
@@ -99,6 +99,7 @@ fun Map(
     )
 
     IconToggleButton(
+      enabled = metrics.any { validateGps(it.latitude, it.longitude) },
       checked = estimate,
       onCheckedChange = { checked ->
         estimate = checked
@@ -122,12 +123,18 @@ fun Map(
             listOf()
           }
       },
-      modifier = Modifier.offset(700.dp, 40.dp).background(Color.LightGray),
+      modifier = Modifier.offset(706.dp, 40.dp).size(60.dp),
+      colors =
+        IconButtonDefaults.iconToggleButtonColors(
+          contentColor = Color.LightGray,
+          checkedContentColor = Color.White,
+          checkedContainerColor = Color.LightGray,
+        ),
     ) {
       Icon(
-        imageVector = FontAwesomeIcons.Solid.Expand,
+        imageVector = FontAwesomeIcons.Solid.VectorSquare,
         "estimate",
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(32.dp),
       )
     }
 
@@ -191,7 +198,9 @@ fun Map(
         }
         intersection?.also {
           intersectionPolygon =
-            addPolygon(PolygonOptions().fillColor(colorIntersection.toArgb()).strokeWidth(0.0f).addAll(it))
+            addPolygon(
+              PolygonOptions().fillColor(colorIntersection.toArgb()).strokeWidth(0.0f).addAll(it),
+            )
           log("added intersection polygon: $it")
         }
       }

@@ -7,6 +7,7 @@ import com.wanontech.dimo.domain.Metric
 @Composable
 expect fun MainArea(
   metrics: List<Metric>,
+  clear: () -> Unit,
   modifier: Modifier = Modifier,
   savedState: Any? = null,
 )

@@ -1,10 +1,14 @@
 package com.wanontech.dimo.vehicle
 
+import com.wanontech.dimo.MAX_LEN__MSG_CONTENT
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PackedMessage
+import com.wanontech.dimo.module.alpha.MessageAlpha
+import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.beta.enb.MessageSysInitSuccInd
 import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
 import com.wanontech.helper.log
@@ -15,9 +19,13 @@ import dji.v5.manager.aircraft.payload.PayloadIndexType
 import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
 import fmtHex
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 val djiDataCallback =
@@ -36,24 +44,32 @@ class DjiHandler(
   private val inStream: MutableSharedFlow<PackedMessage>,
   private val outStream: SharedFlow<MessageContent>,
   private val deviceStream: StateFlow<Device>,
+  private val moduleStream: StateFlow<Module>,
   private val scope: CoroutineScope,
 ) : PayloadDataListener {
-  suspend fun send(): Nothing {
-    outStream.collect { content ->
+  @OptIn(ExperimentalCoroutinesApi::class)
+  suspend fun send(): Unit =
+    outStream.map {
       PackedMessage.pack(
-        content,
+        it,
         device = deviceStream.value,
         srcModuleType = ModuleType.TERMINAL,
-        dstModuleType = ModuleType.BETA,
-      ).let { pm ->
-        if (pm.content !is MessageDevice.MessageDeviceOut && pm.content !is MessageSysInitSuccRsp) {
+        dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else moduleStream.value.type,
+      )
+    }.map { it.slice(MAX_LEN__MSG_CONTENT) }.flatMapConcat { it.asFlow() }
+      .collect { pm ->
+        log("DjiHandler.send: pm ::", pm.toString())
+        log("DjiHandler.send: hex::", pm.encode().fmtHex())
+
+        if (pm.content !is MessageDevice.MessageDeviceOut && pm.content !is MessageSysInitSuccRsp &&
+          (pm.content is MessageAlpha && (pm.content as MessageAlpha).header.type != RecvPktType.RecvHeartBeatCnf)
+        ) {
           log("DjiHandler.send", pm.toString())
         }
+
         payload?.sendDataToPayload(pm.encode(), djiDataCallback)
           ?: log("payload error: " + "payload not online")
       }
-    }
-  }
 
   override fun onDataFromPayloadUpdate(bytes: ByteArray) {
     scope.launch {

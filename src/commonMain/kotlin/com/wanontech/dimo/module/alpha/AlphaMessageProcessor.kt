@@ -49,7 +49,12 @@ class AlphaMessageProcessor(
     msg: MessageAlpha,
     pack: MessagePack = MessagePack.Dummy,
   ) {
-    val currentModule = moduleStream.value as Module.ModuleAlpha
+    val currentModule =
+      if (moduleStream.value is Module.ModuleDummy) {
+        Module.ModuleAlpha.None
+      } else {
+        (moduleStream.value as Module.ModuleAlpha).copy(type = pack.srcModuleType)
+      }
 
     when (msg.header.type as SendPktType) {
       // periodic heatbeat
