@@ -1,12 +1,12 @@
 package com.wanontech.dimo.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,9 +21,7 @@ fun EventsPanel(
   events: List<Event>,
   modifier: Modifier = Modifier,
 ) {
-  val scrollState = rememberScrollState()
-  // .verticalScroll(scrollState)
-  LazyColumn(modifier = modifier) {
+  LazyColumn(modifier = modifier, verticalArrangement = Arrangement.Center) {
     items(events) { event ->
       Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(text = event.t.toLocalDateTime(TimeZone.currentSystemDefault()).time.toString())
@@ -32,8 +30,4 @@ fun EventsPanel(
       }
     }
   }
-//  VerticalScrollbar(
-//    modifier = Modifier.fillMaxSize(),
-//    adapter = rememberScrollbarAdapter(scrollState),
-//  )
 }

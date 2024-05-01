@@ -3,17 +3,13 @@ package com.wanontech.dimo.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -30,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.EIN_EMPTY
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
@@ -39,9 +36,9 @@ import com.wanontech.dimo.module.beta.MeasUeCfg
 import com.wanontech.dimo.module.beta.WorkMode
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
 import com.wanontech.helper.log
-import compose.icons.FontAwesomeIcons
-import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.Bullseye
+import compose.icons.TablerIcons
+import compose.icons.tablericons.ChartArcs3
+import compose.icons.tablericons.DeviceMobileVibration
 
 @Composable
 fun FunctionModePanel(
@@ -91,12 +88,6 @@ fun FunctionModePanel(
                 ),
               )
             }
-//            enqueue(
-//              MessageAlpha(
-//                RecvPktType.RecvUpdateImsiList,
-//                MessageRecvUpdateImsiList(listOf(ein)),
-//              ),
-//            )
             enqueue(
               MessageAlpha(RecvPktType.RecvUpdateImsiLib, MessageRecvUpdateImsiLib(listOf(ein))),
             )
@@ -110,6 +101,7 @@ fun FunctionModePanel(
     }
 
     Switch(
+      enabled = module.type != ModuleType.DUMMY,
       checked = checked,
       onCheckedChange = {
         if (it) {
@@ -131,22 +123,17 @@ fun FunctionModePanel(
         }
         checked = it
       },
-      thumbContent =
-        if (checked) {
-          {
-            Icon(
-              imageVector = FontAwesomeIcons.Solid.Bullseye,
-              contentDescription = null,
-              modifier = Modifier.size(SwitchDefaults.IconSize),
-            )
-          }
-        } else {
-          null
-        },
+      thumbContent = {
+        Icon(
+          imageVector = if (checked) TablerIcons.DeviceMobileVibration else TablerIcons.ChartArcs3,
+          contentDescription = null,
+//              modifier = Modifier.size(SwitchDefaults.IconSize),
+        )
+      },
+      modifier = Modifier.padding(horizontal = 4.dp),
     )
-    Spacer(Modifier.width(6.dp))
     if (ein == EIN_EMPTY || !checked) {
-      Text(text = "no target", Modifier.requiredWidth(160.dp))
+//      Text(text = "Identifying mode", Modifier.requiredWidth(160.dp))
     } else {
       Text(text = ein, Modifier.requiredWidth(160.dp))
     }

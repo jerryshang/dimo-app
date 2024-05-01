@@ -8,12 +8,10 @@ import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.join
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
-import com.wanontech.dimo.module.alpha.initMessages
 import com.wanontech.dimo.module.beta.BetaMessageProcessor
 import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.helper.log
@@ -23,8 +21,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.scan
-import kotlinx.coroutines.launch
 
 /**
  * after received in dji callback, messages all processed here.
@@ -45,17 +41,6 @@ class PackedMessageProcessor(
   suspend fun start(): Unit =
     coroutineScope {
       log("PackedMessageProcessor.start", "Initializing packed message processor")
-      launch {
-        log("PackedMessageProcessor.start", "Handling module changing")
-        moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-          log("moduleStream", "$previous, $current")
-          if (previous == Module.ModuleDummy && current.type == ModuleType.Alpha) {
-            log("PackedMessageProcessor.start", "Send init messages when module changed to alpha")
-            initMessages.forEach { outStream.emit(it) }
-          }
-          current
-        }.collect {}
-      }
       inStream.collect { pm ->
         when (pm.content) {
           is MessageDevice.MessageDeviceIn -> processDeviceMessage(pm)

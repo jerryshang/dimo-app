@@ -1,6 +1,7 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 
@@ -20,17 +23,24 @@ fun App(
   vm: AppViewModel,
   savedState: Any? = null,
 ) {
+  val barBackgroundColor = Color(0xEEFFFFFF)
   MaterialTheme {
     val modal = vm.modalStateStream.collectAsState()
     val metrics by vm.metricsStream.collectAsState(listOf())
-    Column(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+      Modifier.fillMaxSize(),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
       TopBar(
         vm.deviceStream,
         vm.moduleStream,
         vm::updateModule,
         vm::enqueueOutStream,
         vm::postString,
-        modifier = Modifier.requiredHeight(48.dp).padding(horizontal = 8.dp),
+        modifier =
+          Modifier.requiredHeight(48.dp)
+            .background(barBackgroundColor, shape = RectangleShape)
+            .padding(horizontal = 8.dp),
       )
 
       MainArea(metrics, vm::clearMetric, modifier = Modifier.weight(1f).fillMaxWidth(), savedState)
@@ -42,7 +52,10 @@ fun App(
         toggleModal = vm::updateModalState,
         updateEin = vm::updateEin,
         enqueue = vm::enqueueOutStream,
-        modifier = Modifier.requiredHeight(80.dp).padding(horizontal = 4.dp),
+        modifier =
+          Modifier.requiredHeight(48.dp)
+            .background(barBackgroundColor, shape = RectangleShape)
+            .padding(horizontal = 8.dp),
       )
     }
     AnimatedVisibility(modal.value != ModalState.None) {

@@ -42,7 +42,7 @@ class BetaMessageProcessor(
 ) {
   suspend fun processBetaMessage(
     msg: MessageEnb,
-    pack: MessagePack = MessagePack.Dummy,
+    pack: MessagePack = MessagePack.BetaToTerminal,
   ) {
     when (msg) {
       // periodic heatbeat

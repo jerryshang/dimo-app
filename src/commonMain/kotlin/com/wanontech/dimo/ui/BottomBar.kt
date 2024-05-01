@@ -2,6 +2,7 @@ package com.wanontech.dimo.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -14,9 +15,8 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import compose.icons.FontAwesomeIcons
-import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.SlidersH
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Settings
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
@@ -36,21 +36,23 @@ fun BottomBar(
   Row(
     modifier = modifier,
     horizontalArrangement = Arrangement.SpaceAround,
-    verticalAlignment = Alignment.CenterVertically,
+    verticalAlignment = Alignment.Bottom,
   ) {
     FunctionModePanel(
       module = module,
       ein = ein,
       updateEin = updateEin,
       enqueue = enqueue,
-      modifier = Modifier,
+      modifier = Modifier.weight(0.2f),
     )
 
-    EventsPanel(events, modifier = Modifier.weight(1.0f))
+    EventsPanel(events, modifier = Modifier.weight(0.6f).padding(4.dp))
 
-    IconButton({ toggleModal(ModalState.Settings) }) {
+    IconButton({
+//      toggleModal(ModalState.Settings)
+    }, modifier = Modifier) {
       Icon(
-        imageVector = FontAwesomeIcons.Solid.SlidersH,
+        imageVector = TablerIcons.Settings,
         "settings",
         modifier = Modifier.size(24.dp),
       )

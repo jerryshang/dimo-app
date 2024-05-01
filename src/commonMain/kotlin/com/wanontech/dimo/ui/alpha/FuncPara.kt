@@ -33,9 +33,8 @@ import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.ui.FormDialog
-import compose.icons.FontAwesomeIcons
-import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.Microchip
+import compose.icons.TablerIcons
+import compose.icons.tablericons.DeviceMobile
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,7 +54,7 @@ fun FuncPara(
     )
   }) {
     Icon(
-      imageVector = FontAwesomeIcons.Solid.Microchip,
+      imageVector = TablerIcons.DeviceMobile,
       "fetch settings",
       modifier = Modifier.size(24.dp),
     )

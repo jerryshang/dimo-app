@@ -15,7 +15,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -40,15 +39,14 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
 import com.wanontech.dimo.ui.FormDialog
-import compose.icons.FontAwesomeIcons
-import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.AngleDoubleDown
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Settings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RfPara(
   duplexMode: DuplexMode,
-  para: MessageRecvRfPara,
+  rfPara: MessageRecvRfPara,
   enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -69,20 +67,20 @@ fun RfPara(
     )
   }) {
     Icon(
-      imageVector = FontAwesomeIcons.Solid.AngleDoubleDown,
-      "fetch settings",
+      imageVector = TablerIcons.Settings,
+      "rf settings",
       modifier = Modifier.size(24.dp),
     )
   }
 
   AnimatedVisibility(showDialog) {
-    var dirty by remember { mutableStateOf(para) }
+    var para by remember { mutableStateOf(rfPara) }
     FormDialog(
       "Cell Config",
-      para,
+      rfPara,
       toggle = { showDialog.targetState = it },
       action = {
-        enqueue(MessageAlpha(RecvPktType.RecvRfPara, dirty))
+        enqueue(MessageAlpha(RecvPktType.RecvRfPara, para))
         enqueue(
           MessageAlpha(
             RecvPktType.RecvPollBand,
@@ -90,8 +88,8 @@ fun RfPara(
               interBandPollCfgs =
                 listOf(
                   MessageRecvPollBand.InterBandPollCfg(
-                    dirty.eutraBand,
-                    listOf(dirty.dlEarfcn),
+                    para.eutraBand,
+                    listOf(para.dlEarfcn),
                   ),
                 ),
             ),
@@ -104,24 +102,25 @@ fun RfPara(
       },
       modifier = modifier,
     ) { oldValue, updateValue ->
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = "Rf Enabled",
-          modifier = Modifier.requiredWidth(120.dp),
-          style = MaterialTheme.typography.titleMedium,
-        )
-        RadioButton(selected = dirty.rfEnable, onClick = {
-          dirty = dirty.copy(rfEnable = true)
-        })
-        Text(text = "On")
-        RadioButton(selected = !dirty.rfEnable, onClick = {
-          dirty = dirty.copy(rfEnable = false)
-        })
-        Text(text = "Off")
-      }
+//      Row(
+//        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+//        verticalAlignment = Alignment.CenterVertically,
+//      ) {
+//        Text(
+//          text = "Rf Enabled",
+//          modifier = Modifier.requiredWidth(120.dp),
+//          style = MaterialTheme.typography.titleMedium,
+//        )
+//        RadioButton(selected = para.rfEnable, onClick = {
+//          para = para.copy(rfEnable = true)
+//        })
+//        Text(text = "On")
+//        RadioButton(selected = !para.rfEnable, onClick = {
+//          para = para.copy(rfEnable = false)
+//        })
+//        Text(text = "Off")
+//      }
+      // band
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -140,7 +139,7 @@ fun RfPara(
           TextField(
             modifier = Modifier.menuAnchor(),
             readOnly = true,
-            value = dirty.eutraBand.note,
+            value = para.eutraBand.note,
             onValueChange = {},
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = MaterialTheme.shapes.extraSmall,
@@ -154,7 +153,7 @@ fun RfPara(
                 text = { Text(text = selectionOption.note) },
                 onClick = {
                   expanded = false
-                  dirty = dirty.copy(eutraBand = selectionOption)
+                  para = para.copy(eutraBand = selectionOption)
                 },
                 contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
               )
@@ -172,16 +171,16 @@ fun RfPara(
           style = MaterialTheme.typography.titleMedium,
         )
         TextField(
-          value = dirty.dlEarfcn.toString(),
+          value = para.dlEarfcn.toString(),
           onValueChange = {
-            dirty =
+            para =
               if (it.isNotBlank()) {
-                dirty.copy(
+                para.copy(
                   dlEarfcn = it.toInt(),
                   ulEarfcn = it.toInt() + (if (duplexMode == DuplexMode.FDD) 18_000 else 0),
                 )
               } else {
-                dirty.copy(
+                para.copy(
                   dlEarfcn = 0,
                   ulEarfcn = if (duplexMode == DuplexMode.FDD) 18_000 else 0,
                 )
@@ -192,11 +191,12 @@ fun RfPara(
         )
         Text(
           text =
-            (DOWNLINK_EARFCN[dirty.eutraBand]?.let { "${it.first}~${it.last}" } ?: "") +
+            (DOWNLINK_EARFCN[para.eutraBand]?.let { "${it.first}~${it.last}" } ?: "") +
               ": " +
-              (DOWNLINK_EARFCN_COMMON[dirty.eutraBand]?.joinToString() ?: ""),
+              (DOWNLINK_EARFCN_COMMON[para.eutraBand]?.joinToString() ?: ""),
         )
       }
+      // uplink earfcn, calculated by the downlink one
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -208,14 +208,12 @@ fun RfPara(
         )
         TextField(
           readOnly = true,
-          value = dirty.ulEarfcn.toString(),
-          onValueChange = {
-//            dirty = dirty.copy(ulEarfcn = it.toInt())
-          },
+          value = para.ulEarfcn.toString(),
+          onValueChange = {},
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
         )
-        Text(text = UPLINK_EARFCN[dirty.eutraBand]?.let { "${it.first} ~ ${it.last}" } ?: "")
+        Text(text = UPLINK_EARFCN[para.eutraBand]?.let { "${it.first} ~ ${it.last}" } ?: "")
       }
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -227,9 +225,9 @@ fun RfPara(
           style = MaterialTheme.typography.titleMedium,
         )
         TextField(
-          value = dirty.tx1PowerAttenuation.toString(),
+          value = para.tx1PowerAttenuation.toString(),
           onValueChange = {
-            dirty = dirty.copy(tx1PowerAttenuation = it.toInt())
+            para = para.copy(tx1PowerAttenuation = it.toInt())
           },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
@@ -246,10 +244,10 @@ fun RfPara(
           style = MaterialTheme.typography.titleMedium,
         )
         TextField(
-          value = dirty.tx2PowerAttenuation.toString(),
+          value = para.tx2PowerAttenuation.toString(),
           onValueChange = {
             if (it.isNotBlank()) {
-              dirty = dirty.copy(tx2PowerAttenuation = it.toInt())
+              para = para.copy(tx2PowerAttenuation = it.toInt())
             }
           },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

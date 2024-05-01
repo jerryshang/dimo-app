@@ -1,14 +1,13 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -53,74 +52,82 @@ fun <T> FormDialog(
   ) {
     Surface(
       shape = MaterialTheme.shapes.small,
-      modifier = modifier.width(640.dp).requiredHeightIn(min = 240.dp, max = 400.dp),
+      modifier = modifier.width(640.dp).heightIn(min = 240.dp, max = 400.dp),
     ) {
-      Box(
-        contentAlignment = Alignment.Center,
+//      Box(
+//        contentAlignment = Alignment.Center,
+//      ) {
+      Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-          // dialog title
-          Row(
-            modifier =
-              Modifier.fillMaxWidth()
-                .requiredHeight(48.dp)
-                .padding(vertical = 8.dp)
-                .semantics {
+        // dialog title
+        Row(
+          modifier =
+            Modifier.fillMaxWidth()
+              .requiredHeight(48.dp)
+              .padding(vertical = 8.dp)
+              .semantics {
 //                  contentDescription = ctx.getString("")
-                },
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
+              },
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
 //              text = stringResource(R.string.title_records_criteria),
-              text = title,
-              style = MaterialTheme.typography.titleLarge,
-            )
-          }
-          // form
-          Column(modifier = Modifier.verticalScroll(rememberScrollState()).weight(1.0f)) {
-            content(value) { v -> value = v }
-          }
-          // action buttons
-          Row(
-            modifier =
-              Modifier.fillMaxWidth()
-                .requiredHeight(60.dp)
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+          )
+        }
+        // form
+        Column(
+          modifier =
+            Modifier.verticalScroll(rememberScrollState())
+              .weight(1.0f),
+        ) {
+          content(value) { v -> value = v }
+        }
+        // action buttons
+        Row(
+          modifier =
+            Modifier.fillMaxWidth()
+              .requiredHeight(60.dp)
+              .padding(vertical = 8.dp),
+          horizontalArrangement = Arrangement.End,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          TextButton(
+            onClick = {
+              cancel()
+              toggle(false)
+            },
+            shape = MaterialTheme.shapes.extraSmall,
           ) {
-            TextButton(
-              onClick = {
-                cancel()
-                toggle(false)
-              },
-              shape = MaterialTheme.shapes.extraSmall,
-            ) {
 //              Text(stringResource(R.string.action_reset))
-              Text("Cancel")
-            }
-            Spacer(modifier = Modifier.weight(1.0f))
-            TextButton(
-              onClick = { value = oldValue },
-              shape = MaterialTheme.shapes.extraSmall,
-            ) {
+            Text("Cancel")
+          }
+          Spacer(modifier = Modifier.weight(1.0f))
+          TextButton(
+            onClick = { value = oldValue },
+            shape = MaterialTheme.shapes.extraSmall,
+          ) {
 //              Text(stringResource(R.string.action_reset))
-              Text("Reset")
-            }
-            TextButton(
-              onClick = {
-                action(value)
-                toggle(false)
-              },
-              shape = MaterialTheme.shapes.extraSmall,
-            ) {
+            Text("Reset")
+          }
+          TextButton(
+            onClick = {
+              action(value)
+              toggle(false)
+            },
+            shape = MaterialTheme.shapes.extraSmall,
+          ) {
 //              Text(text = stringResource(R.string.action_apply))
-              Text("Apply")
-            }
+            Text("Apply")
           }
         }
       }
+//      }
     }
   }
 }

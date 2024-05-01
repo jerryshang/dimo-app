@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import bottomSeparator
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.helper.position
+import com.wanontech.helper.validateGps
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -32,8 +33,10 @@ fun MetricItem(
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Text(text = metric.t.toLocalDateTime(TimeZone.currentSystemDefault()).time.toString())
       }
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-        Text(text = position(metric.latitude, metric.longitude, metric.altitude))
+      if (validateGps(metric.latitude, metric.longitude)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+          Text(text = position(metric.latitude, metric.longitude, metric.altitude))
+        }
       }
     } else {
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
@@ -46,9 +49,9 @@ fun MetricItem(
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Text(text = metric.ein)
       }
-      metric.signalLevel?.let {
+      if (metric.signalLevel != null && metric.signalLevel > 0) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-          Text(text = it.toString())
+          Text(text = metric.signalLevel.toString())
         }
       }
     } else {

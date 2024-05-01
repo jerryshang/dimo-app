@@ -7,12 +7,16 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAdjustTime
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvHeartBeatCnf
+import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollEarfcn
+import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.module.alpha.enb.MessageSendAdjustTime
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevState
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevVersion
@@ -32,8 +36,12 @@ import com.wanontech.dimo.module.alpha.enb.MessageSendWorkModeConfig
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -45,9 +53,22 @@ class AlphaMessageProcessor(
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
 ) {
+  init {
+    CoroutineScope(Dispatchers.Default).launch {
+      log("AlphaMessageProcessor.init", "Handling module changing")
+      moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
+        if (previous == Module.ModuleDummy && current.type == ModuleType.Alpha) {
+          log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
+          initMessages.forEach { outStream.emit(it) }
+        }
+        current
+      }.collect {}
+    }
+  }
+
   suspend fun processMessage(
     msg: MessageAlpha,
-    pack: MessagePack = MessagePack.Dummy,
+    pack: MessagePack = MessagePack.AlphaToTerminal,
   ) {
     val currentModule =
       if (moduleStream.value is Module.ModuleDummy) {
@@ -234,5 +255,42 @@ class AlphaMessageProcessor(
             "with ${if (pack != MessagePack.Dummy) pack.encode().fmtHex() else "no pack"}",
         )
     }
+  }
+
+  companion object {
+    val initMessages =
+      listOf(
+        MessageAlpha(
+          RecvPktType.RecvNowPara,
+          MessageRecvNowPara(nowType = RecvPktType.RecvAuthStatus),
+        ),
+        MessageAlpha(RecvPktType.RecvNowPara, MessageRecvNowPara(nowType = RecvPktType.RecvRfPara)),
+        MessageAlpha(
+          RecvPktType.RecvNowPara,
+          MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
+        ),
+        MessageAlpha(
+          RecvPktType.RecvNowPara,
+          MessageRecvNowPara(nowType = RecvPktType.RecvAlignGps),
+        ),
+        MessageAlpha(
+          RecvPktType.RecvNowPara,
+          MessageRecvNowPara(nowType = RecvPktType.RecvGetPaLnaInfo),
+        ),
+        MessageAlpha(
+          RecvPktType.RecvNowPara,
+          MessageRecvNowPara(nowType = RecvPktType.RecvPollBand),
+        ),
+        MessageAlpha(RecvPktType.RecvQueryVer, MessageRecvQueryVer()),
+        MessageAlpha(
+          RecvPktType.RecvNowPara,
+          MessageRecvNowPara(nowType = RecvPktType.RecvAutoConfig),
+        ),
+        // FIXME: set sync mode should be user controlled
+        MessageAlpha(
+          RecvPktType.RecvWorkModeConfig,
+          MessageRecvWorkModeConfig(syncMode = SyncMode.Free),
+        ),
+      )
   }
 }

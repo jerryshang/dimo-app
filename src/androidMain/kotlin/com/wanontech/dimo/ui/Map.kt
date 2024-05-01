@@ -41,9 +41,8 @@ import com.wanontech.dimo.helper.polygon
 import com.wanontech.dimo.module.SignalHelper.normalizeBeta
 import com.wanontech.helper.log
 import com.wanontech.helper.validateGps
-import compose.icons.FontAwesomeIcons
-import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.VectorSquare
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Hexagon
 
 val colorTrace = Color(0x99FFEB3B)
 val colorIntersection = Color(0xddff0000)
@@ -132,7 +131,7 @@ fun Map(
         ),
     ) {
       Icon(
-        imageVector = FontAwesomeIcons.Solid.VectorSquare,
+        imageVector = TablerIcons.Hexagon,
         "estimate",
         modifier = Modifier.size(32.dp),
       )

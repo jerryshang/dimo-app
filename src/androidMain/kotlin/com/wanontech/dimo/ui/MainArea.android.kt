@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Metric
@@ -37,7 +37,7 @@ actual fun MainArea(
         Modifier
           .requiredSize(width = width.dp, height = (240 + 10).dp)
           .offset(x = 20.dp, y = 40.dp)
-          .background(Color.LightGray, RectangleShape)
+          .background(Color(0x66FFFFFF), RoundedCornerShape(4.dp))
           .padding(horizontal = 8.dp),
     )
   }
