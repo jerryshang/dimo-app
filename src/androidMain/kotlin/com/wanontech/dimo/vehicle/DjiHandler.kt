@@ -38,7 +38,11 @@ val djiDataCallback =
     }
   }
 
-val payload = PayloadCenter.getInstance().payloadManager[PayloadIndexType.LEFT_OR_MAIN]
+val payloads =
+  listOf(
+    PayloadCenter.getInstance().payloadManager[PayloadIndexType.LEFT_OR_MAIN],
+    PayloadCenter.getInstance().payloadManager[PayloadIndexType.UP],
+  )
 
 class DjiHandler(
   private val inStream: MutableSharedFlow<PackedMessage>,
@@ -67,8 +71,10 @@ class DjiHandler(
           log("DjiHandler.send", pm.toString())
         }
 
-        payload?.sendDataToPayload(pm.encode(), djiDataCallback)
-          ?: log("payload error: " + "payload not online")
+        payloads.forEach {
+          it?.sendDataToPayload(pm.encode(), djiDataCallback)
+            ?: log("payload error: " + "payload not online")
+        }
       }
 
   override fun onDataFromPayloadUpdate(bytes: ByteArray) {

@@ -50,6 +50,9 @@ fun ModulePanel(
       is Module.ModuleAlpha -> ModuleAlpha(module, updateModule, enqueue, postEvent)
       is Module.ModuleUnknown -> TODO()
     }
+
+//    ModuleAlpha(Module.ModuleAlpha(ModuleType.TDD, ""), updateModule, enqueue, postEvent)
+
     IconToggleButton(
       enabled = module != Module.ModuleDummy,
       checked = rf,
@@ -60,6 +63,7 @@ fun ModulePanel(
     ) {
       Icon(
         imageVector = if (rf) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
+        tint = if (rf) Color.Green else Color.DarkGray,
         contentDescription = null,
       )
     }

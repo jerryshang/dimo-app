@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.duplexMode
 
 @Composable
@@ -25,8 +26,25 @@ fun ModuleAlpha(
     ModuleName(module, updateModule)
 
     module.rfPara?.let {
-      RfPara(duplexMode = module.duplexMode(), rfPara = it, enqueue = enqueue)
+      RfPara(
+        duplexMode = module.duplexMode(),
+        rfPara = it,
+        module.bandsPara ?: MessageRecvPollBand(boolPoll = false, interBandPollCfgs = listOf()),
+        enqueue = enqueue,
+      )
     }
+//    RfPara(
+//      DuplexMode.Unknown,
+//      rfPara =
+//        MessageRecvRfPara(
+//          eutraBand = Band.B1,
+//          frameStructureType = MessageRecvRfPara.FrameStructureType.TDD,
+//          dlEarfcn = 100,
+//          ulEarfcn = 18100,
+//        ),
+//      bandsPara = MessageRecvPollBand(interBandPollCfgs = listOf()),
+//      enqueue = enqueue,
+//    )
     module.funcPara?.let {
       FuncPara(para = it, enqueue = enqueue)
     }

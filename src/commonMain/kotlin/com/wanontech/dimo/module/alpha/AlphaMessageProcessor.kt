@@ -16,7 +16,6 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollEarfcn
 import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
-import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.module.alpha.enb.MessageSendAdjustTime
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevState
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevVersion
@@ -59,6 +58,7 @@ class AlphaMessageProcessor(
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
         if (previous == Module.ModuleDummy && current.type == ModuleType.Alpha) {
           log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
+          em.post("Query module paras")
           initMessages.forEach { outStream.emit(it) }
         }
         current
@@ -130,10 +130,10 @@ class AlphaMessageProcessor(
 
       SendPktType.SendDlSniffer -> {
         val msgBody = msg.body as MessageSendDlSniffer
-//        em.post(
-//          "Sniffer:: enabled: ${msgBody.valid}" +
-//            if (msgBody.valid) ", status: ${msgBody.syncStatus.note}" else "",
-//        )
+        em.post(
+          "Sniffer:: enabled: ${msgBody.valid}" +
+            if (msgBody.valid) ", status: ${msgBody.syncStatus.note}" else "",
+        )
       }
 
       SendPktType.SendSyncResult -> {
@@ -145,7 +145,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post("Warning: $it")
+            em.post("Warning:: $it")
           }
         }
       }
@@ -183,6 +183,7 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvPollBand -> {
             val actualBody = msgBody.para as MessageRecvPollBand
+            moduleStream.emit(currentModule.copy(bandsPara = msgBody.para as MessageRecvPollBand))
             em.post(
               "Queried Poll Band:: enabled: ${actualBody.boolPoll}, " +
                 "bands: ${
@@ -247,7 +248,6 @@ class AlphaMessageProcessor(
       SendPktType.SendBlackBoxCheckResultWa,
       -> {
       }
-
       else ->
         log(
           "ignore message: ${msg.header.type}, bytes: ${msg.encode().fmtHex()}, \n" +
@@ -287,10 +287,10 @@ class AlphaMessageProcessor(
           MessageRecvNowPara(nowType = RecvPktType.RecvAutoConfig),
         ),
         // FIXME: set sync mode should be user controlled
-        MessageAlpha(
-          RecvPktType.RecvWorkModeConfig,
-          MessageRecvWorkModeConfig(syncMode = SyncMode.Free),
-        ),
+//        MessageAlpha(
+//          RecvPktType.RecvWorkModeConfig,
+//          MessageRecvWorkModeConfig(syncMode = SyncMode.Free),
+//        ),
       )
   }
 }

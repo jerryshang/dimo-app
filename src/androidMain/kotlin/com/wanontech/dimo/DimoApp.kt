@@ -85,7 +85,7 @@ class DimoApp : Application() {
       djiHandler.send()
     }
 
-    setOf(PayloadIndexType.LEFT_OR_MAIN, PayloadIndexType.UP).forEach {
+    PayloadIndexType.entries.forEach {
       PayloadCenter.getInstance().payloadManager[it]?.addPayloadDataListener(djiHandler)
       log("callback registered on ${it.name}")
     }

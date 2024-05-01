@@ -15,8 +15,13 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.module.alpha.MessageAlpha
+import com.wanontech.dimo.module.alpha.RecvPktType
+import com.wanontech.dimo.module.alpha.ap.MessageRecvFactoryConfig
+import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Settings
+import compose.icons.tablericons.CircleHalf
+import compose.icons.tablericons.CircleX
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
@@ -49,10 +54,19 @@ fun BottomBar(
     EventsPanel(events, modifier = Modifier.weight(0.6f).padding(4.dp))
 
     IconButton({
-//      toggleModal(ModalState.Settings)
+      enqueue(MessageAlpha(RecvPktType.RecvFactoryConfig, MessageRecvFactoryConfig()))
     }, modifier = Modifier) {
       Icon(
-        imageVector = TablerIcons.Settings,
+        imageVector = TablerIcons.CircleX,
+        "reset to factory",
+        modifier = Modifier.size(24.dp),
+      )
+    }
+    IconButton({
+      enqueue(MessageAlpha(RecvPktType.RecvRebootEnb, MessageRecvRebootEnb()))
+    }, modifier = Modifier) {
+      Icon(
+        imageVector = TablerIcons.CircleHalf,
         "settings",
         modifier = Modifier.size(24.dp),
       )

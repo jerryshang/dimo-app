@@ -47,7 +47,7 @@ fun MetricsPanel(
         }
       }
     } else {
-      Text(text = "No data", color = Color.DarkGray)
+//      Text(text = "No data", color = Color.DarkGray)
     }
   }
 }
