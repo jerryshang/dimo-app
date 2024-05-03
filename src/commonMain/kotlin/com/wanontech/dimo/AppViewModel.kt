@@ -5,6 +5,7 @@ import app.cash.sqldelight.coroutines.mapToList
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
@@ -24,7 +25,7 @@ class AppViewModel(
   private val _outStream: MutableSharedFlow<MessageContent>,
   private val _deviceStream: MutableStateFlow<Device>,
   private val _moduleStream: MutableStateFlow<Module>,
-  private val _einStream: MutableStateFlow<String>,
+  private val _einStream: MutableStateFlow<Ein>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
 ) : ViewModel() {
   val deviceStream: StateFlow<Device> get() = _deviceStream
@@ -41,12 +42,14 @@ class AppViewModel(
       _moduleStream.emit(module)
     }
 
-  val einStream: StateFlow<String> get() = _einStream
+  val einStream: StateFlow<Ein> get() = _einStream
 
-  fun updateEin(ein: String) =
-    viewModelScope.launch {
-      _einStream.emit(ein)
-    }
+  fun updateEin(
+    ein: String,
+    measure: Int = -1,
+  ) = viewModelScope.launch {
+    _einStream.emit(Ein(ein, measure))
+  }
 
   private val _eventsStream: MutableStateFlow<List<Event>> = em.eventsStream
 

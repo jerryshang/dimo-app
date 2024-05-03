@@ -6,6 +6,7 @@ import com.wanontech.dimo.device.DeviceHeartBeat
 import com.wanontech.dimo.device.DeviceInMessageType
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
@@ -32,11 +33,12 @@ class PackedMessageProcessor(
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
   private val deviceStream: MutableStateFlow<Device>,
+  private val einStream: MutableStateFlow<Ein>,
 ) {
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
   private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
-  private val alphaProcessor = AlphaMessageProcessor(db, em, outStream, moduleStream)
+  private val alphaProcessor = AlphaMessageProcessor(db, em, outStream, moduleStream, einStream)
 
   suspend fun start(): Unit =
     coroutineScope {

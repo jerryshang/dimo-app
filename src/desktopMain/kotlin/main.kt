@@ -3,12 +3,12 @@
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.EIN_EMPTY
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.Localizer
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.MessageProcessor
@@ -30,7 +30,7 @@ fun main() =
     val outStream = MutableSharedFlow<MessageContent>()
     val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.Dummy)
     val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
-    val einStream: MutableStateFlow<String> = MutableStateFlow(EIN_EMPTY)
+    val einStream: MutableStateFlow<Ein> = MutableStateFlow(Ein.Nil)
 
     val messageProcessor =
       MessageProcessor(
@@ -39,6 +39,7 @@ fun main() =
         inStream = inStream,
         outStream = outStream,
         moduleStream = moduleStream,
+        einStream = einStream,
       )
     CoroutineScope(Dispatchers.IO).launch {
       messageProcessor.start()

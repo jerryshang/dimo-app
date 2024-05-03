@@ -2,10 +2,12 @@ package com.wanontech.dimo.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,11 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.EIN_EMPTY
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
@@ -43,7 +45,7 @@ import compose.icons.tablericons.DeviceMobileVibration
 @Composable
 fun FunctionModePanel(
   module: Module,
-  ein: String,
+  ein: Ein,
   updateEin: (String) -> Unit,
   enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
@@ -68,28 +70,33 @@ fun FunctionModePanel(
         else -> FunctionMode.Unknown
       }
     }
+  var checked by remember {
+    mutableStateOf(ein.measure > 0 || functionMode == FunctionMode.Tracking)
+  }
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-    var checked by remember { mutableStateOf(functionMode == FunctionMode.Tracking) }
     val showDialog = remember { MutableTransitionState(false) }
     AnimatedVisibility(showDialog) {
       TrackingTargetDialog(
-        targetEin = ein,
+        targetEin = ein.ein,
         updateTrackingTarget = updateEin,
         action = {
           log("AppViewModel.updateEin", "ein: $ein")
           if (module is Module.ModuleBeta) {
-            enqueue(MessageMeasUeCfg(MeasUeCfg(ein)))
+            enqueue(MessageMeasUeCfg(MeasUeCfg(ein.ein)))
           } else if (module is Module.ModuleAlpha) {
             module.funcPara?.let { para ->
               enqueue(
                 MessageAlpha(
                   RecvPktType.RecvFunctionPara,
-                  para.copy(controlMode = MessageRecvFunctionPara.ControlMode.Default),
+                  para.copy(
+                    controlRange = MessageRecvFunctionPara.ControlRange.Blacklist,
+                    controlMode = MessageRecvFunctionPara.ControlMode.Default,
+                  ),
                 ),
               )
             }
             enqueue(
-              MessageAlpha(RecvPktType.RecvUpdateImsiLib, MessageRecvUpdateImsiLib(listOf(ein))),
+              MessageAlpha(RecvPktType.RecvUpdateImsiLib, MessageRecvUpdateImsiLib(listOf(ein.ein))),
             )
           }
         },
@@ -115,7 +122,10 @@ fun FunctionModePanel(
               enqueue(
                 MessageAlpha(
                   RecvPktType.RecvFunctionPara,
-                  para.copy(controlMode = MessageRecvFunctionPara.ControlMode.Repeatedly),
+                  para.copy(
+                    controlRange = MessageRecvFunctionPara.ControlRange.Blacklist,
+                    controlMode = MessageRecvFunctionPara.ControlMode.Repeatedly,
+                  ),
                 ),
               )
             }
@@ -124,18 +134,38 @@ fun FunctionModePanel(
         checked = it
       },
       thumbContent = {
-        Icon(
-          imageVector = if (checked) TablerIcons.DeviceMobileVibration else TablerIcons.ChartArcs3,
-          contentDescription = null,
+        if (checked) {
+          if (ein.measure < 0) {
+            Icon(
+              imageVector = TablerIcons.DeviceMobileVibration,
+              contentDescription = null,
+            )
+          } else {
+            Text(
+              text = ein.measure.toString(),
+              modifier = Modifier.background(color = Color.Unspecified, shape = CircleShape),
+              style = MaterialTheme.typography.bodySmall,
+            )
+          }
+        } else {
+          Icon(
+            imageVector = TablerIcons.ChartArcs3,
+            contentDescription = null,
 //              modifier = Modifier.size(SwitchDefaults.IconSize),
-        )
+          )
+        }
       },
       modifier = Modifier.padding(horizontal = 4.dp),
     )
-    if (ein == EIN_EMPTY || !checked) {
-//      Text(text = "Identifying mode", Modifier.requiredWidth(160.dp))
+    if (ein == Ein.Nil || !checked) {
+      Text(text = "", Modifier.requiredWidth(160.dp))
     } else {
-      Text(text = ein, Modifier.requiredWidth(160.dp))
+      Text(
+        text = ein.ein,
+        modifier = Modifier.requiredWidth(160.dp).padding(4.dp),
+        style = MaterialTheme.typography.titleMedium,
+        fontFamily = FontFamily.Monospace,
+      )
     }
   }
 }
@@ -160,8 +190,7 @@ fun TrackingTargetDialog(
     Row(
       modifier =
         Modifier.fillMaxWidth()
-          .padding(vertical = 8.dp)
-          .semantics { contentDescription = "imsi" },
+          .padding(vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(

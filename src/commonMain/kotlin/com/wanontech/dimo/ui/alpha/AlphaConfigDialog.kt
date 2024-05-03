@@ -1,0 +1,232 @@
+package com.wanontech.dimo.ui.alpha
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.alpha.AlphaMessageProcessor.Companion.initMessages
+import com.wanontech.dimo.module.alpha.BandConfig
+import com.wanontech.dimo.module.alpha.ChinaOperator
+import com.wanontech.dimo.module.alpha.MessageAlpha
+import com.wanontech.dimo.module.alpha.RecvPktType
+import com.wanontech.dimo.module.alpha.SyncMode
+import com.wanontech.dimo.module.alpha.ap.MessageRecvAlignGps
+import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvPlmnPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
+import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.module.alpha.powerLevels
+import com.wanontech.dimo.module.alpha.toFrameStructureType
+import com.wanontech.dimo.module.alpha.toPowerLevel
+import com.wanontech.dimo.ui.FormDialog
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Settings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AlphaConfigDialog(
+  module: Module.ModuleAlpha,
+  enqueue: (MessageContent) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val showDialog = remember { MutableTransitionState(false) }
+  IconButton({
+    showDialog.targetState = true
+  }) {
+    Icon(
+      imageVector = TablerIcons.Settings,
+      contentDescription = null,
+    )
+  }
+
+  var operator by remember(module.funcPara) { mutableStateOf(ChinaOperator.ofMnc(module.funcPara?.mnc)) }
+
+  val bands =
+    remember(module.rfPara, module.bandsPara) {
+      mutableStateListOf<BandConfig>().apply {
+        if (module.bandsPara?.boolPoll == true) {
+          module.bandsPara!!.interBandPollCfgs.filter { it.dlEarfcns.isNotEmpty() }
+            .map { BandConfig(it.band, it.dlEarfcns[0], it.gpsOffset) }
+            .forEach { add(it) }
+        } else {
+          // FIXME: gps offset should be from else where
+          module.rfPara?.let {
+            add(BandConfig(it.eutraBand, it.dlEarfcn, 0))
+          }
+        }
+        (0 until (5 - size)).forEach { _ ->
+          add(BandConfig(Band.Unspecified, 0, 0))
+        }
+      }
+    }
+  var powerLevel by remember(module) {
+    mutableStateOf(
+      module.rfPara?.tx1PowerAttenuation?.toPowerLevel() ?: 10,
+    )
+  }
+
+  AnimatedVisibility(showDialog) {
+    val para by remember { mutableStateOf(module.rfPara!!) }
+    FormDialog(
+      "Config",
+      module.rfPara!!,
+      toggle = { showDialog.targetState = it },
+      action = {
+        val main = bands[0]
+
+        // 0xb2 poll band
+        enqueue(
+          MessageAlpha(
+            RecvPktType.RecvPollBand,
+            MessageRecvPollBand(
+              boolPoll = bands.count { it.band != Band.Unknown && it.band != Band.Unspecified } > 1,
+              interBandPollCfgs =
+                bands.filter { it.band != Band.Unknown && it.band != Band.Unspecified }.map {
+                  MessageRecvPollBand.InterBandPollCfg(
+                    band = it.band,
+                    dlEarfcns = listOf(it.earfcn),
+                    gpsOffset = operator.gpsOffset,
+                  )
+                },
+            ),
+          ),
+        )
+        // 0x15 plmn
+        enqueue(
+          MessageAlpha(
+            RecvPktType.RecvPlmnPara,
+            MessageRecvPlmnPara(
+              plmns = operator.mncs.map { MessageRecvPlmnPara.Plmn(operator.mcc, it) },
+            ),
+          ),
+        )
+
+        // 0x11 func
+        enqueue(
+          MessageAlpha(
+            RecvPktType.RecvFunctionPara,
+            MessageRecvFunctionPara(
+              mnc = operator.mnc,
+              controlMode = MessageRecvFunctionPara.ControlMode.Repeatedly,
+            ),
+          ),
+        )
+
+        // 0xe0 gps
+        enqueue(
+          MessageAlpha(
+            RecvPktType.RecvAlignGps,
+            MessageRecvAlignGps(offset = operator.gpsOffset),
+          ),
+        )
+
+        // 0x07 rf
+        enqueue(
+          MessageAlpha(
+            RecvPktType.RecvRfPara,
+            para.copy(
+              eutraBand = main.band,
+              dlEarfcn = main.earfcn,
+              ulEarfcn = main.ulEarfcn,
+              frameStructureType = operator.duplexMode.toFrameStructureType(),
+              tx1PowerAttenuation = powerLevels[powerLevel] ?: 0,
+              tx2PowerAttenuation = powerLevels[powerLevel] ?: 0,
+            ),
+          ),
+        )
+        // 0xd4
+        enqueue(
+          MessageAlpha(
+            RecvPktType.RecvWorkModeConfig,
+            MessageRecvWorkModeConfig(syncMode = SyncMode.Free),
+          ),
+        )
+
+        // FIXME remove to the proper place
+        CoroutineScope(Dispatchers.IO).launch {
+          delay(100)
+          initMessages.forEach { enqueue(it) }
+        }
+
+        showDialog.targetState = false
+      },
+      cancel = {
+        showDialog.targetState = false
+      },
+      modifier = modifier.padding(horizontal = 12.dp),
+    ) { _, _ ->
+
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = "Operator",
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        val options = ChinaOperator.entries.filterNot { it == ChinaOperator.Unknown }
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+          options.forEachIndexed { index, selected ->
+            SegmentedButton(
+              shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+              onClick = { operator = selected },
+              selected = operator == selected,
+            ) {
+              Text(text = selected.note)
+            }
+          }
+        }
+      }
+
+      // bands
+      Column(modifier = Modifier.fillMaxWidth()) {
+        bands.forEachIndexed { index, bandConfig ->
+          BandConfigInput(bandConfig, { bands[index] = it }, main = index == 0, operator = operator)
+        }
+      }
+
+      // power level
+      Row {
+        Text(
+          text = "Power",
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        Slider(
+          value = powerLevel.toFloat(),
+          onValueChange = { powerLevel = it.toInt() },
+          valueRange = 0f..10f,
+          onValueChangeFinished = {},
+          steps = 9,
+        )
+      }
+    }
+  }
+}

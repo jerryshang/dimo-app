@@ -49,7 +49,6 @@ fun App(
         moduleStream = vm.moduleStream,
         einStream = vm.einStream,
         eventsStream = vm.eventsStream,
-        toggleModal = vm::updateModalState,
         updateEin = vm::updateEin,
         enqueue = vm::enqueueOutStream,
         modifier =

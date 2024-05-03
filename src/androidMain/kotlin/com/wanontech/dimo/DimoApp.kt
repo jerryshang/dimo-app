@@ -7,6 +7,7 @@ import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
@@ -45,7 +46,7 @@ class DimoApp : Application() {
   private val outStream = MutableSharedFlow<MessageContent>()
   private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.Dummy)
   private val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
-  private val einStream: MutableStateFlow<String> = MutableStateFlow(EIN_EMPTY)
+  private val einStream: MutableStateFlow<Ein> = MutableStateFlow(Ein.Nil)
 
   private lateinit var messageProcessor: PackedMessageProcessor
   lateinit var viewModel: AppViewModel
@@ -72,6 +73,7 @@ class DimoApp : Application() {
         outStream = outStream,
         deviceStream = deviceStream,
         moduleStream = moduleStream,
+        einStream = einStream,
       )
     applicationScope.launch {
       messageProcessor.start()

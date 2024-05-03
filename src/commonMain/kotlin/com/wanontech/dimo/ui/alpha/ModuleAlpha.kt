@@ -2,13 +2,24 @@ package com.wanontech.dimo.ui.alpha
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
-import com.wanontech.dimo.module.alpha.duplexMode
+import com.wanontech.dimo.module.RfStatus
+import com.wanontech.dimo.module.alpha.MessageAlpha
+import com.wanontech.dimo.module.alpha.RecvPktType
+import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
+import compose.icons.TablerIcons
+import compose.icons.tablericons.AccessPoint
+import compose.icons.tablericons.AccessPointOff
 
 @Composable
 fun ModuleAlpha(
@@ -25,28 +36,28 @@ fun ModuleAlpha(
   ) {
     ModuleName(module, updateModule)
 
-    module.rfPara?.let {
-      RfPara(
-        duplexMode = module.duplexMode(),
-        rfPara = it,
-        module.bandsPara ?: MessageRecvPollBand(boolPoll = false, interBandPollCfgs = listOf()),
+    if (module.active) {
+      AlphaConfigDialog(
+        module = module,
         enqueue = enqueue,
       )
     }
-//    RfPara(
-//      DuplexMode.Unknown,
-//      rfPara =
-//        MessageRecvRfPara(
-//          eutraBand = Band.B1,
-//          frameStructureType = MessageRecvRfPara.FrameStructureType.TDD,
-//          dlEarfcn = 100,
-//          ulEarfcn = 18100,
-//        ),
-//      bandsPara = MessageRecvPollBand(interBandPollCfgs = listOf()),
-//      enqueue = enqueue,
-//    )
-    module.funcPara?.let {
-      FuncPara(para = it, enqueue = enqueue)
+    val rf by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
+
+    IconToggleButton(
+      enabled = module.active,
+      checked = rf,
+      onCheckedChange = {
+        enqueue(MessageAlpha(RecvPktType.RecvStartRf, MessageRecvStartRf(rfEnable = it)))
+      },
+    ) {
+      Icon(
+        imageVector = if (rf) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
+        tint = if (rf) Color.Green else Color.DarkGray,
+        contentDescription = null,
+      )
     }
+
+    AlphaMessages(enqueue)
   }
 }

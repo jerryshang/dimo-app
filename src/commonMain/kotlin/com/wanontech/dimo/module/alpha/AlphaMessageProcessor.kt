@@ -3,11 +3,13 @@ package com.wanontech.dimo.module.alpha
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAdjustTime
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvHeartBeatCnf
@@ -51,6 +53,7 @@ class AlphaMessageProcessor(
   private val em: EventManager,
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
+  private val einStream: MutableStateFlow<Ein>,
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -83,7 +86,12 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendHeartBeat
 
         // update module's rf status
-        moduleStream.emit(currentModule.copy(enabled = msgBody.rfEnable))
+        moduleStream.emit(
+          currentModule.copy(
+            active = true,
+            rfStatus = if (msgBody.rfEnable) RfStatus.On else RfStatus.Off,
+          ),
+        )
 
         // ack the heartbeat
         outStream.emit(MessageAlpha(RecvPktType.RecvHeartBeatCnf, MessageRecvHeartBeatCnf()))
@@ -92,7 +100,6 @@ class AlphaMessageProcessor(
       SendPktType.SendReqCnf -> {
         val msgBody = msg.body as MessageSendReqCnf
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
-          log("AlphaMessageProcessor.process", msg.toString())
           em.post("Confirmed:: type: ${msgBody.cnfType}, result: ${msgBody.cnfInd}")
         }
       }
@@ -152,7 +159,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendPollStatusReport -> {
         val msgBody = msg.body as MessageSendPollStatusReport
-//        em.post("Band poll:: band: ${msgBody.band.note}, earfcn: ${msgBody.dlEarfcn}")
+        em.post("Band poll:: band: ${msgBody.band.note}, earfcn: ${msgBody.dlEarfcn}")
       }
 
       SendPktType.SendGetPaLnaStatus -> {
@@ -174,6 +181,7 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvFunctionPara -> {
             moduleStream.emit(currentModule.copy(funcPara = msgBody.para as MessageRecvFunctionPara))
+            log("now para", "${msgBody.para}")
           }
 
           RecvPktType.RecvWorkModeConfig -> {
@@ -230,6 +238,9 @@ class AlphaMessageProcessor(
             signalLevel = msgBody.signalLevel(),
           ).saveable(),
         )
+        if (msgBody.signalLevel() > 0) {
+          einStream.emit(Ein(msgBody.ueImsi, msgBody.signalLevel()))
+        }
       }
 
       SendPktType.SendAdjustTime -> {
@@ -248,6 +259,7 @@ class AlphaMessageProcessor(
       SendPktType.SendBlackBoxCheckResultWa,
       -> {
       }
+
       else ->
         log(
           "ignore message: ${msg.header.type}, bytes: ${msg.encode().fmtHex()}, \n" +
@@ -264,7 +276,10 @@ class AlphaMessageProcessor(
           RecvPktType.RecvNowPara,
           MessageRecvNowPara(nowType = RecvPktType.RecvAuthStatus),
         ),
-        MessageAlpha(RecvPktType.RecvNowPara, MessageRecvNowPara(nowType = RecvPktType.RecvRfPara)),
+        MessageAlpha(
+          RecvPktType.RecvNowPara,
+          MessageRecvNowPara(nowType = RecvPktType.RecvRfPara),
+        ),
         MessageAlpha(
           RecvPktType.RecvNowPara,
           MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
@@ -281,7 +296,10 @@ class AlphaMessageProcessor(
           RecvPktType.RecvNowPara,
           MessageRecvNowPara(nowType = RecvPktType.RecvPollBand),
         ),
-        MessageAlpha(RecvPktType.RecvQueryVer, MessageRecvQueryVer()),
+        MessageAlpha(
+          RecvPktType.RecvQueryVer,
+          MessageRecvQueryVer(),
+        ),
         MessageAlpha(
           RecvPktType.RecvNowPara,
           MessageRecvNowPara(nowType = RecvPktType.RecvAutoConfig),

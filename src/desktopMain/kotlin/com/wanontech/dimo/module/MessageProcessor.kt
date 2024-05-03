@@ -2,6 +2,7 @@ package com.wanontech.dimo.module
 
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
@@ -20,9 +21,10 @@ class MessageProcessor(
   private val inStream: SharedFlow<MessageContent>,
   val outStream: MutableSharedFlow<MessageContent>,
   val moduleStream: MutableStateFlow<Module>,
+  val einStream: MutableStateFlow<Ein>,
 ) {
   private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
-  private val alphaProcessor = AlphaMessageProcessor(db, em, outStream, moduleStream)
+  private val alphaProcessor = AlphaMessageProcessor(db, em, outStream, moduleStream, einStream)
 
   suspend fun start(): Nothing =
     coroutineScope {
