@@ -1,6 +1,9 @@
 package com.wanontech.dimo.ui.alpha
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -22,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.module.Band
@@ -50,81 +54,115 @@ fun BandConfigInput(
       style = MaterialTheme.typography.titleMedium,
     )
 
-    var expanded by remember { mutableStateOf(false) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+      var expanded by remember { mutableStateOf(false) }
 
-    ExposedDropdownMenuBox(
-      expanded = expanded,
-      onExpandedChange = { expanded = !expanded },
-    ) {
-      OutlinedTextField(
-        modifier = Modifier.menuAnchor().width(120.dp),
-        readOnly = true,
-        value = if (cfg.band == Band.Unspecified || cfg.band == Band.Unknown) "" else cfg.band.note,
-        onValueChange = { },
-        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-        shape = MaterialTheme.shapes.extraSmall,
+      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        ExposedDropdownMenuBox(
+          expanded = expanded,
+          onExpandedChange = { expanded = !expanded },
+        ) {
+          OutlinedTextField(
+            modifier = Modifier.menuAnchor().width(80.dp),
+            readOnly = true,
+            value = if (cfg.band == Band.Unspecified || cfg.band == Band.Unknown) "" else cfg.band.note,
+            onValueChange = { },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = MaterialTheme.shapes.extraSmall,
 //        supportingText = { Text(text = "") },
-      )
-      ExposedDropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false },
-      ) {
-        ALPHA_BANDS.forEach { option ->
-          DropdownMenuItem(
-            text = {
-              Text(text = if (option == Band.Unspecified || option == Band.Unknown) "" else option.note)
+          )
+          ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+          ) {
+            ALPHA_BANDS.forEach { option ->
+              DropdownMenuItem(
+                text = {
+                  Text(text = if (option == Band.Unspecified || option == Band.Unknown) "" else option.note)
+                },
+                onClick = {
+                  expanded = false
+                  updateBandCfg(cfg.copy(band = option))
+                },
+                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+              )
+            }
+          }
+        }
+
+        Text(
+          text = "Earfcn",
+          modifier = Modifier.padding(horizontal = 8.dp),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+
+        OutlinedTextField(
+          value = cfg.earfcn.toString(),
+          onValueChange = {
+            if (it.isNotBlank()) {
+              updateBandCfg(cfg.copy(earfcn = it.toInt()))
+            }
+          },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          singleLine = true,
+          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+        )
+
+        OutlinedTextField(
+          readOnly = true,
+          value = cfg.ulEarfcn.toString(),
+          onValueChange = {},
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          singleLine = true,
+          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+        )
+
+        if (cfg.gpsOffset != null) {
+          OutlinedTextField(
+            value = cfg.gpsOffset.toString(),
+            onValueChange = {
+              if (it.isNotBlank()) {
+                updateBandCfg(cfg.copy(gpsOffset = it.toInt()))
+              }
             },
-            onClick = {
-              expanded = false
-              updateBandCfg(cfg.copy(band = option))
-            },
-            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          )
+        } else {
+          Spacer(modifier = Modifier.requiredWidth(100.dp))
+        }
+
+        IconButton({
+          updateBandCfg(
+            BandConfig(
+              if (main) operator.band else Band.Unspecified,
+              0,
+              operator.gpsOffset,
+            ),
+          )
+        }, modifier = Modifier) {
+          Icon(
+            imageVector = TablerIcons.Refresh,
+            "reset",
+            modifier = Modifier.size(24.dp),
           )
         }
       }
-    }
-
-    Text(
-      text = "Earfcn",
-      modifier = Modifier.padding(horizontal = 4.dp),
-      style = MaterialTheme.typography.titleSmall,
-    )
-
-    OutlinedTextField(
-      value = cfg.earfcn.toString(),
-      onValueChange = {
-        updateBandCfg(cfg.copy(earfcn = if (it.isNotBlank()) it.toInt() else 0))
-      },
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      singleLine = true,
-//      supportingText = {
-//        Text(
-//          text =
-//            (DOWNLINK_EARFCN[cfg.band]?.let { "${it.first}~${it.last}" } ?: "") +
-//              ": " +
-//              (DOWNLINK_EARFCN_COMMON[cfg.band]?.joinToString() ?: ""),
-//        )
-//      },
-      modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
-    )
-
-    OutlinedTextField(
-      readOnly = true,
-      value = cfg.ulEarfcn.toString(),
-      onValueChange = {},
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      singleLine = true,
-//      supportingText = { Text(text = "") },
-      modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
-    )
-
-    IconButton({
-      updateBandCfg(BandConfig(if (main) operator.band else Band.Unspecified, 0, null))
-    }, modifier = Modifier) {
-      Icon(
-        imageVector = TablerIcons.Refresh,
-        "reset",
-        modifier = Modifier.size(24.dp),
+      Text(
+        text =
+          if (cfg.band == Band.Unknown || cfg.band == Band.Unspecified) {
+            ""
+          } else {
+            "Earfcns range:  " +
+              cfg.band.dlEarfcn.let { "${it.first}~${it.last}" } +
+              ", common: " +
+              cfg.band.commonDownlinkEarfcns.joinToString() +
+              (cfg.band.commonGpsOffsets?.joinToString(prefix = ", Offsets: ") ?: "")
+          },
+        style = MaterialTheme.typography.bodySmall,
+        color = Color.Gray,
+        modifier = Modifier.fillMaxWidth(),
       )
     }
   }

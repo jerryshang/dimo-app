@@ -70,7 +70,7 @@ fun FunctionModePanel(
         else -> FunctionMode.Unknown
       }
     }
-  var checked by remember {
+  var checked by remember(ein) {
     mutableStateOf(ein.measure > 0 || functionMode == FunctionMode.Tracking)
   }
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {

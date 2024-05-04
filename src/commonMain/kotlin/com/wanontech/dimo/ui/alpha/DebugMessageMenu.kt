@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFactoryConfig
@@ -33,8 +34,9 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
 
 @Composable
-fun AlphaMessages(
+fun DebugMessagesMenu(
   enqueue: (MessageContent) -> Unit,
+  updateModule: (Module) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var expanded by remember { mutableStateOf(false) }
@@ -65,6 +67,7 @@ fun AlphaMessages(
         ).forEach {
           MessageNowParaMenuItem(it) { mc ->
             enqueue(mc)
+            updateModule(Module.ModuleDummy)
             expanded = false
           }
         }

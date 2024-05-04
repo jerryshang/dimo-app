@@ -19,6 +19,7 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
+import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import compose.icons.TablerIcons
@@ -38,7 +39,7 @@ fun ModuleAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    AlphaConfigDialog(
+    ConfigDialog(
       module = module,
       enqueue = enqueue,
       modifier = Modifier.padding(horizontal = 8.dp),
@@ -46,7 +47,7 @@ fun ModuleAlpha(
 
     if (module.active) {
       SyncModeSwitcher(
-        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(),
+        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
         enqueue = enqueue,
       )
     }
@@ -67,6 +68,6 @@ fun ModuleAlpha(
       )
     }
 
-    AlphaMessages(enqueue)
+    DebugMessagesMenu(enqueue, updateModule)
   }
 }

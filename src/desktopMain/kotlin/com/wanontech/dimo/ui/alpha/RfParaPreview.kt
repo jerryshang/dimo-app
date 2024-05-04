@@ -5,13 +5,13 @@ import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
-import com.wanontech.dimo.ui.alpha.AlphaConfigDialog
+import com.wanontech.dimo.ui.alpha.ConfigDialog
 import com.wanontech.dimo.ui.alpha.FuncPara
 
 @Composable
 @Preview
 fun PreviewRfPara() {
-  AlphaConfigDialog(
+  ConfigDialog(
 //    duplexMode = DuplexMode.TDD,
     module =
       Module.ModuleAlpha.None.apply {

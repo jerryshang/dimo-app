@@ -9,5 +9,11 @@ import com.wanontech.dimo.module.alpha.ChinaOperator
 @Composable
 @Preview
 fun BandConfigInputPreview() {
-  BandConfigInput(BandConfig(Band.B1, 100, null), {}, operator = ChinaOperator.Unknown)
+  BandConfigInput(BandConfig(Band.B1, 100, null), {}, operator = ChinaOperator.ChinaTelecom)
+}
+
+@Composable
+@Preview
+fun BandConfigInputWithOffsetPreview() {
+  BandConfigInput(BandConfig(Band.B1, 100, 70_000), {}, operator = ChinaOperator.ChinaMobileAndBroadnet)
 }

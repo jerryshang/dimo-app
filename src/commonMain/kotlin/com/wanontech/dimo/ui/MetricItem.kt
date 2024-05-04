@@ -26,7 +26,10 @@ fun MetricItem(
 ) {
   Column(
     modifier =
-      modifier.fillMaxWidth().requiredHeight(if (compact) 120.dp else 60.dp).bottomSeparator().padding(6.dp),
+      modifier.fillMaxWidth()
+        .requiredHeight(if (compact) 120.dp else 60.dp)
+        .bottomSeparator()
+        .padding(6.dp),
     verticalArrangement = Arrangement.Center,
   ) {
     if (compact) {
@@ -42,7 +45,9 @@ fun MetricItem(
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Text(text = metric.t.toLocalDateTime(TimeZone.currentSystemDefault()).time.toString())
         Spacer(Modifier.weight(1.0f))
-        Text(text = position(metric.latitude, metric.longitude, metric.altitude))
+        if (validateGps(metric.latitude, metric.longitude)) {
+          Text(text = position(metric.latitude, metric.longitude, metric.altitude))
+        }
       }
     }
     if (compact) {
@@ -58,7 +63,9 @@ fun MetricItem(
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Text(text = metric.ein)
         Spacer(Modifier.weight(1.0f))
-        Text(text = metric.signalLevel?.toString() ?: "")
+        if (metric.signalLevel != null && metric.signalLevel > 0) {
+          Text(text = metric.signalLevel.toString())
+        }
       }
     }
   }

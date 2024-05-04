@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -40,6 +39,7 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvAlignGps
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPlmnPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
+import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand.Companion.TOTAL_INTER_BANDS
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.toFrameStructureType
@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AlphaConfigDialog(
+fun ConfigDialog(
   module: Module.ModuleAlpha,
   enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
@@ -73,20 +73,25 @@ fun AlphaConfigDialog(
   var operator by remember(module.funcPara) { mutableStateOf(ChinaOperator.ofMnc(module.funcPara?.mnc)) }
 
   val bands =
-    remember(module.rfPara, module.bandsPara) {
+    remember(module.rfPara, module.bandsPara, operator) {
       mutableStateListOf<BandConfig>().apply {
         if (module.bandsPara?.boolPoll == true) {
           module.bandsPara!!.interBandPollCfgs.filter { it.dlEarfcns.isNotEmpty() }
-            .map { BandConfig(it.band, it.dlEarfcns[0], it.gpsOffset) }
+            .map { cfg ->
+              BandConfig(
+                cfg.band,
+                cfg.dlEarfcns[0],
+                operator.gpsOffset?.let { cfg.gpsOffset },
+              )
+            }
             .forEach { add(it) }
         } else {
-          // FIXME: gps offset should be from else where
           module.rfPara?.let {
-            add(BandConfig(it.eutraBand, it.dlEarfcn, 0))
+            add(BandConfig(it.eutraBand, it.dlEarfcn, operator.gpsOffset))
           }
         }
-        (0 until (5 - size)).forEach { _ ->
-          add(BandConfig(Band.Unspecified, 0, 0))
+        (0 until (TOTAL_INTER_BANDS - size)).forEach { _ ->
+          add(BandConfig(Band.Unspecified, 0, operator.gpsOffset))
         }
       }
     }
@@ -116,7 +121,7 @@ fun AlphaConfigDialog(
                   MessageRecvPollBand.InterBandPollCfg(
                     band = it.band,
                     dlEarfcns = listOf(it.earfcn),
-                    gpsOffset = operator.gpsOffset,
+                    gpsOffset = it.gpsOffset ?: operator.gpsOffset ?: 0,
                   )
                 },
             ),
@@ -148,7 +153,7 @@ fun AlphaConfigDialog(
         enqueue(
           MessageAlpha(
             RecvPktType.RecvAlignGps,
-            MessageRecvAlignGps(offset = operator.gpsOffset),
+            MessageRecvAlignGps(offset = operator.gpsOffset ?: 0),
           ),
         )
 

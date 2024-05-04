@@ -11,6 +11,7 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAdjustTime
+import com.wanontech.dimo.module.alpha.ap.MessageRecvAlignGps
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvHeartBeatCnf
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
@@ -134,7 +135,7 @@ class AlphaMessageProcessor(
       SendPktType.SendWorkModeConfig -> {
         val msgBody = msg.body as MessageSendWorkModeConfig
         moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
-        em.post("Work Config:: sync mode: ${msgBody.syncMode.note}")
+        em.post("Work Config:: $msgBody")
       }
 
       SendPktType.SendDlSniffer -> {
@@ -193,7 +194,7 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvPollBand -> {
             val actualBody = msgBody.para as MessageRecvPollBand
-            moduleStream.emit(currentModule.copy(bandsPara = msgBody.para as MessageRecvPollBand))
+            moduleStream.emit(currentModule.copy(bandsPara = actualBody))
             em.post(
               "Queried Poll Band:: enabled: ${actualBody.boolPoll}, " +
                 "bands: ${
@@ -217,9 +218,16 @@ class AlphaMessageProcessor(
             )
           }
 
+          RecvPktType.RecvAlignGps -> {
+            val actualBody = msgBody.para as MessageRecvAlignGps
+            moduleStream.emit(currentModule.copy(gpsOffset = actualBody.offset))
+            em.post(
+              "Queried Aligh Gps:: ${actualBody.offset}",
+            )
+          }
+
           RecvPktType.RecvAuthStatus,
           RecvPktType.RecvAutoConfig,
-          RecvPktType.RecvAlignGps,
           -> {
           }
 
