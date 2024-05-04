@@ -1,0 +1,78 @@
+package com.wanontech.dimo.ui.alpha
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.module.alpha.MessageAlpha
+import com.wanontech.dimo.module.alpha.RecvPktType
+import com.wanontech.dimo.module.alpha.SyncMode
+import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import compose.icons.TablerIcons
+import compose.icons.tablericons.ChevronDown
+import compose.icons.tablericons.ChevronRight
+
+@Composable
+fun SyncModeSwitcher(
+  workModeConfig: MessageRecvWorkModeConfig,
+  enqueue: (MessageContent) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var expanded by remember { mutableStateOf(false) }
+
+  var mode by remember(workModeConfig) { mutableStateOf(workModeConfig.syncMode) }
+
+  Box(
+    modifier = modifier.wrapContentSize(Alignment.TopStart),
+  ) {
+    AssistChip(
+      onClick = { expanded = true },
+      label = {
+        Text(
+          text = mode.note,
+        )
+      },
+      leadingIcon = {
+        if (expanded) {
+          Icon(imageVector = TablerIcons.ChevronDown, contentDescription = null)
+        } else {
+          Icon(imageVector = TablerIcons.ChevronRight, contentDescription = null)
+        }
+      },
+    )
+    AnimatedVisibility(expanded) {
+      DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = { expanded = false },
+      ) {
+        SyncMode.selectable.forEach {
+          DropdownMenuItem(
+            text = { Text(text = it.note) },
+            onClick = {
+              mode = it
+              enqueue(
+                MessageAlpha(
+                  RecvPktType.RecvWorkModeConfig,
+                  workModeConfig.copy(syncMode = it),
+                ),
+              )
+              expanded = false
+            },
+          )
+        }
+      }
+    }
+  }
+}

@@ -2,8 +2,10 @@ package com.wanontech.dimo.ui.alpha
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -11,12 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
+import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AccessPoint
 import compose.icons.tablericons.AccessPointOff
@@ -34,14 +38,19 @@ fun ModuleAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    ModuleName(module, updateModule)
+    AlphaConfigDialog(
+      module = module,
+      enqueue = enqueue,
+      modifier = Modifier.padding(horizontal = 8.dp),
+    )
 
     if (module.active) {
-      AlphaConfigDialog(
-        module = module,
+      SyncModeSwitcher(
+        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(),
         enqueue = enqueue,
       )
     }
+
     val rf by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
 
     IconToggleButton(
@@ -53,7 +62,7 @@ fun ModuleAlpha(
     ) {
       Icon(
         imageVector = if (rf) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (rf) Color.Green else Color.DarkGray,
+        tint = if (rf) MaterialTheme.colorScheme.secondary else Color.Gray,
         contentDescription = null,
       )
     }

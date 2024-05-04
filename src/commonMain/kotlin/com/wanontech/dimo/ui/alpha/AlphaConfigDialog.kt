@@ -9,14 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -25,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
@@ -44,8 +45,6 @@ import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.ui.FormDialog
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -59,12 +58,15 @@ fun AlphaConfigDialog(
   modifier: Modifier = Modifier,
 ) {
   val showDialog = remember { MutableTransitionState(false) }
-  IconButton({
-    showDialog.targetState = true
-  }) {
-    Icon(
-      imageVector = TablerIcons.Settings,
-      contentDescription = null,
+
+  TextButton({
+    if (module.active) showDialog.targetState = true
+  }, modifier = modifier) {
+    Text(
+      text = module.type.name,
+      color = if (module.active) MaterialTheme.colorScheme.primary else Color.LightGray,
+      style = MaterialTheme.typography.headlineSmall,
+      fontFamily = FontFamily.SansSerif,
     )
   }
 
@@ -120,6 +122,7 @@ fun AlphaConfigDialog(
             ),
           ),
         )
+
         // 0x15 plmn
         enqueue(
           MessageAlpha(
@@ -163,11 +166,12 @@ fun AlphaConfigDialog(
             ),
           ),
         )
+
         // 0xd4
         enqueue(
           MessageAlpha(
             RecvPktType.RecvWorkModeConfig,
-            MessageRecvWorkModeConfig(syncMode = SyncMode.Free),
+            module.workMode?.copy() ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Gps),
           ),
         )
 
@@ -185,7 +189,29 @@ fun AlphaConfigDialog(
       modifier = modifier.padding(horizontal = 12.dp),
     ) { _, _ ->
 
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      // power level
+      Row(
+        modifier = Modifier.padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = "Power",
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        Slider(
+          value = powerLevel.toFloat(),
+          onValueChange = { powerLevel = it.toInt() },
+          valueRange = 0f..10f,
+          onValueChangeFinished = {},
+          steps = 9,
+        )
+      }
+
+      Row(
+        modifier = Modifier.padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
         Text(
           text = "Operator",
           modifier = Modifier.requiredWidth(120.dp),
@@ -208,24 +234,14 @@ fun AlphaConfigDialog(
       // bands
       Column(modifier = Modifier.fillMaxWidth()) {
         bands.forEachIndexed { index, bandConfig ->
-          BandConfigInput(bandConfig, { bands[index] = it }, main = index == 0, operator = operator)
+          BandConfigInput(
+            bandConfig,
+            { bands[index] = it },
+            operator = operator,
+            modifier = Modifier.padding(4.dp),
+            main = index == 0,
+          )
         }
-      }
-
-      // power level
-      Row {
-        Text(
-          text = "Power",
-          modifier = Modifier.requiredWidth(120.dp),
-          style = MaterialTheme.typography.titleMedium,
-        )
-        Slider(
-          value = powerLevel.toFloat(),
-          onValueChange = { powerLevel = it.toInt() },
-          valueRange = 0f..10f,
-          onValueChangeFinished = {},
-          steps = 9,
-        )
       }
     }
   }

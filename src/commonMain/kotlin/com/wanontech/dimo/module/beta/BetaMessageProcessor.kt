@@ -53,6 +53,8 @@ class BetaMessageProcessor(
             lastModule.copy(
               sysMode = msg.header.mode,
               cellState = msg.cellState,
+              active = true,
+              lastSeen = Clock.System.now(),
             ),
           )
         } else {
@@ -60,6 +62,8 @@ class BetaMessageProcessor(
             Module.ModuleBeta(
               sysMode = msg.header.mode,
               cellState = msg.cellState,
+              active = true,
+              lastSeen = Clock.System.now(),
             ),
           )
         }
@@ -69,6 +73,7 @@ class BetaMessageProcessor(
       is MessageStateInd -> {
         em.post("enb state changed to: ${msg.enbState}")
       }
+
       is MessageRemInfoRpt -> {
         // TODO correct message
         em.post("tdd scan/syning: ${msg.collectionTypeFlag}")
@@ -87,6 +92,7 @@ class BetaMessageProcessor(
           ).saveable(),
         )
       }
+
       is MessageMeasInfoRpt -> {
         db.metricQueries.insert(
           Metric(
@@ -110,6 +116,7 @@ class BetaMessageProcessor(
           em.post("sysmode config failed.")
         }
       }
+
       is MessageSysArfcnAck -> {
         if (msg.result == 0) {
           em.post("sys arfcn config successful, reboot now.")
@@ -117,6 +124,7 @@ class BetaMessageProcessor(
           em.post("sys arfcn config failed.")
         }
       }
+
       is MessageMeasUeAck -> {
         if (msg.result == 0) {
           em.post("meas ue config successful.")
@@ -124,6 +132,7 @@ class BetaMessageProcessor(
           em.post("meas ue config failed.")
         }
       }
+
       is MessageSetAdminStateAck -> {
         if (msg.result == 0) {
           em.post("admin state config successful.")
@@ -131,6 +140,7 @@ class BetaMessageProcessor(
           em.post("admin state config failed.")
         }
       }
+
       is MessageRebootAck -> {
         if (msg.result == 0) {
           em.post("rebooting.")
@@ -147,6 +157,7 @@ class BetaMessageProcessor(
       -> {
         TODO()
       }
+
       is MessageCommonEnbAck -> TODO()
       is MessageUnknown ->
         log(

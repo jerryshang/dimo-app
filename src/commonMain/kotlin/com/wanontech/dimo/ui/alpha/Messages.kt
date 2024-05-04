@@ -46,7 +46,7 @@ fun AlphaMessages(
         .wrapContentSize(Alignment.TopStart),
   ) {
     IconButton(onClick = { expanded = true }) {
-      Icon(Icons.Default.MoreVert, contentDescription = "Localized description")
+      Icon(Icons.Default.MoreVert, contentDescription = null)
     }
     AnimatedVisibility(expanded) {
       DropdownMenu(

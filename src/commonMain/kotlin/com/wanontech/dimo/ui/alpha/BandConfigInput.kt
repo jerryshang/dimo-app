@@ -36,9 +36,9 @@ import compose.icons.tablericons.Refresh
 fun BandConfigInput(
   cfg: BandConfig,
   updateBandCfg: (BandConfig) -> Unit,
+  operator: ChinaOperator,
   modifier: Modifier = Modifier,
   main: Boolean = false,
-  operator: ChinaOperator,
 ) {
   Row(
     verticalAlignment = Alignment.CenterVertically,

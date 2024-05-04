@@ -1,5 +1,6 @@
 package com.wanontech.helper
 
+import kotlinx.datetime.LocalTime
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -57,3 +58,12 @@ enum class CoordinateFormat(val fmt: String) {
    */
   DMS("DD°MM'SS.SSS"),
 }
+
+fun LocalTime.fmt(): String =
+  hour.toString().padStart(2, '0') +
+    ":" +
+    minute.toString().padStart(2, '0') +
+    ":" +
+    second.toString().padStart(2, '0') +
+    "." +
+    (nanosecond / 1_000_000).toString().padEnd(3, '0')

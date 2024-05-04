@@ -10,6 +10,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.ui.ModalState
+import com.wanontech.helper.tickerFlow
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlin.time.Duration.Companion.seconds
 
 class AppViewModel(
   private val db: Database,
@@ -80,4 +83,14 @@ class AppViewModel(
     viewModelScope.launch {
       _outStream.emit(msg)
     }
+
+  init {
+    viewModelScope.launch(Dispatchers.Default) {
+      tickerFlow().collect {
+        if (Clock.System.now() - _moduleStream.value.lastSeen > 5.seconds) {
+          _moduleStream.emit(_moduleStream.value.deactive())
+        }
+      }
+    }
+  }
 }

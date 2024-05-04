@@ -59,7 +59,7 @@ class AlphaMessageProcessor(
     CoroutineScope(Dispatchers.Default).launch {
       log("AlphaMessageProcessor.init", "Handling module changing")
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-        if (previous == Module.ModuleDummy && current.type == ModuleType.Alpha) {
+        if (previous == Module.ModuleDummy && current.type == ModuleType.ALPHA) {
           log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
           em.post("Query module paras")
           initMessages.forEach { outStream.emit(it) }
@@ -89,6 +89,7 @@ class AlphaMessageProcessor(
         moduleStream.emit(
           currentModule.copy(
             active = true,
+            lastSeen = Clock.System.now(),
             rfStatus = if (msgBody.rfEnable) RfStatus.On else RfStatus.Off,
           ),
         )
@@ -107,7 +108,7 @@ class AlphaMessageProcessor(
       SendPktType.SendDevVersion -> {
         val msgBody = msg.body as MessageSendDevVersion
         em.post(
-          "Version:: license: ${msgBody.license}, fpga: ${msgBody.fpgaVersion}, bbu: ${msgBody.bbuVersion}, " +
+          "Version:: license overdue: ${msgBody.licenseOverdue}, fpga: ${msgBody.fpgaVersion}, bbu: ${msgBody.bbuVersion}, " +
             "software: ${msgBody.softwareVersion}, pa: ${msgBody.paVersion}",
         )
       }
@@ -119,7 +120,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendDevState -> {
         val msgBody = msg.body as MessageSendDevState
-//        em.post("State:: temperature: ${msgBody.temperature}, cpu: ${msgBody.cpuUtility}, expiration: ${msgBody.expirationTime}")
+        em.post("State:: temperature: ${msgBody.temperature}, cpu: ${msgBody.cpuUtility}, expiration: ${msgBody.expirationTime}")
       }
 
       SendPktType.SendMatchMasterSlave -> {
@@ -132,6 +133,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendWorkModeConfig -> {
         val msgBody = msg.body as MessageSendWorkModeConfig
+        moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
         em.post("Work Config:: sync mode: ${msgBody.syncMode.note}")
       }
 
