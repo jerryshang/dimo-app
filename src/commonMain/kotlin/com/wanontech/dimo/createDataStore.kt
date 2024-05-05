@@ -13,4 +13,4 @@ fun createDataStore(producePath: () -> String): DataStore<Preferences> =
   )
 
 @Suppress("ktlint:standard:property-naming")
-internal const val dataStoreFileName = "dimo.preferences_pb"
+internal const val dataStoreFileName = "$DB_FILE.preferences_pb"

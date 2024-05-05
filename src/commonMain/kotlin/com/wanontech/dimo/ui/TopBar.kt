@@ -21,6 +21,8 @@ fun TopBar(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
+  debug: Boolean,
+  toggleDebug: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val device by deviceStream.collectAsState()
@@ -30,12 +32,14 @@ fun TopBar(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    DevicePanel(device)
+    DevicePanel(device = device, debug = debug, enableDebug = { toggleDebug(true) })
     ModulePanel(
       module = module,
       updateModule = updateModule,
       enqueue = enqueue,
       postEvent = postEvent,
+      debug = debug,
+      disableDebug = { toggleDebug(false) },
       modifier = Modifier.weight(1.0f),
     )
   }

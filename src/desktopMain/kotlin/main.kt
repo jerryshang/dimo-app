@@ -2,6 +2,7 @@
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.wanontech.dimo.APP_TITLE
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.Localizer
@@ -78,5 +79,5 @@ fun main() =
         prefsRepo = prefsRepo,
       )
 
-    Window(onCloseRequest = ::exitApplication, title = "dimo") { App(viewModel) }
+    Window(onCloseRequest = ::exitApplication, title = APP_TITLE) { App(viewModel) }
   }

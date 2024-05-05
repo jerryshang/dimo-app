@@ -26,6 +26,8 @@ fun App(
   vm: AppViewModel,
   savedState: Any? = null,
 ) {
+  var debug by remember { mutableStateOf(false) }
+
   val barBackgroundColor = Color(0xEEFFFFFF)
   MaterialTheme {
     val modal = vm.modalStateStream.collectAsState()
@@ -35,11 +37,13 @@ fun App(
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       TopBar(
-        vm.deviceStream,
-        vm.moduleStream,
-        vm::updateModule,
-        vm::enqueueOutStream,
-        vm::postString,
+        deviceStream = vm.deviceStream,
+        moduleStream = vm.moduleStream,
+        updateModule = vm::updateModule,
+        enqueue = vm::enqueueOutStream,
+        postEvent = vm::postString,
+        debug = debug,
+        toggleDebug = { debug = it },
         modifier =
           Modifier.requiredHeight(48.dp)
             .background(barBackgroundColor, shape = RectangleShape)

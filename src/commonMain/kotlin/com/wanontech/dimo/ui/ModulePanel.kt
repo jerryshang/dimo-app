@@ -22,6 +22,8 @@ fun ModulePanel(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
+  debug: Boolean,
+  disableDebug: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(
@@ -35,7 +37,7 @@ fun ModulePanel(
       }
 
       is Module.ModuleBeta -> ModuleBeta(module, enqueue)
-      is Module.ModuleAlpha -> ModuleAlpha(module, updateModule, enqueue, postEvent)
+      is Module.ModuleAlpha -> ModuleAlpha(module, updateModule, enqueue, postEvent, debug, disableDebug)
       is Module.ModuleUnknown -> TODO()
     }
   }
