@@ -22,8 +22,7 @@ import bottomSeparator
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.Metric
-import dev.icerock.moko.resources.desc.Resource
-import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
 fun MetricsPanel(
@@ -48,7 +47,7 @@ fun MetricsPanel(
     if (metrics.isNotEmpty()) {
       TextButton(onClick = clear, modifier = Modifier.fillMaxWidth()) {
         Text(
-          text = StringDesc.Resource(MR.strings.action_clear).localized(),
+          text = stringResource(MR.strings.action_clear),
           color = Color.DarkGray,
         )
       }
@@ -68,7 +67,7 @@ fun MetricsPanel(
       }
     } else {
       Text(
-        text = StringDesc.Resource(MR.strings.prompt_no_data).localized(),
+        text = stringResource(MR.strings.prompt_no_data),
         color = Color.DarkGray,
       )
     }

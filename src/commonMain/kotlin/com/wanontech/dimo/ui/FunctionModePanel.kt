@@ -41,8 +41,7 @@ import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ChartArcs3
 import compose.icons.tablericons.DeviceMobileVibration
-import dev.icerock.moko.resources.desc.Resource
-import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
 fun FunctionModePanel(
@@ -128,7 +127,7 @@ fun FunctionModePanel(
   var showDialog by remember(modalState) { mutableStateOf(modalState is ModalState.Targets) }
   AnimatedVisibility(showDialog) {
     FormDialog(
-      title = StringDesc.Resource(MR.strings.title_dialog_targets).localized(),
+      title = stringResource(MR.strings.title_dialog_targets),
       initial = ein.ein,
       action = {
         showDialog = false
@@ -174,7 +173,7 @@ fun FunctionModePanel(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = StringDesc.Resource(MR.strings.label_imsi).localized(),
+          text = stringResource(MR.strings.label_imsi),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )

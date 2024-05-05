@@ -26,8 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.MR
-import dev.icerock.moko.resources.desc.Resource
-import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
 fun <T> FormDialog(
@@ -96,14 +95,14 @@ fun <T> FormDialog(
             },
             shape = MaterialTheme.shapes.extraSmall,
           ) {
-            Text(StringDesc.Resource(MR.strings.action_abort).localized())
+            Text(stringResource(MR.strings.action_abort))
           }
           Spacer(modifier = Modifier.weight(1.0f))
           TextButton(
             onClick = { current = initial },
             shape = MaterialTheme.shapes.extraSmall,
           ) {
-            Text(StringDesc.Resource(MR.strings.action_reset).localized())
+            Text(stringResource(MR.strings.action_reset))
           }
           TextButton(
             onClick = {
@@ -112,7 +111,7 @@ fun <T> FormDialog(
             },
             shape = MaterialTheme.shapes.extraSmall,
           ) {
-            Text(StringDesc.Resource(MR.strings.action_apply).localized())
+            Text(stringResource(MR.strings.action_apply))
           }
         }
       }

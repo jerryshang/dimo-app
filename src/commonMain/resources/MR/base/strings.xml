@@ -9,6 +9,7 @@
   <string name="action_apply">应用</string>
   <string name="action_save">保存</string>
 
+  <string name="prompt_no_module">等待模块</string>
   <string name="prompt_no_data">暂无数据</string>
 
   <string name="title_dialog_targets">更新黑名单</string>

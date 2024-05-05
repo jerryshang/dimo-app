@@ -9,6 +9,7 @@
   <string name="action_apply">Apply</string>
   <string name="action_save">Save</string>
 
+  <string name="prompt_no_module">Waiting for module</string>
   <string name="prompt_no_data">No data</string>
 
   <string name="title_dialog_targets">Set Blacklist</string>
@@ -35,5 +36,4 @@
   <string name="event_device_lic_valid">Device license valid.</string>
   <string name="event_device_disconnected">Device offline.</string>
   <string name="event_message_received">Message received：%s</string>
-
 </resources>
