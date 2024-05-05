@@ -34,6 +34,7 @@ import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
 import com.wanontech.dimo.module.beta.MeasUeCfg
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
@@ -54,8 +55,11 @@ fun FunctionModePanel(
   postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val checked by remember(ein, module) {
-    mutableStateOf(ein.measure > 0 || module.functionMode == FunctionMode.Tracking || ein.ein.isNotEmpty())
+  var enabled by remember(ein, module) {
+    mutableStateOf(
+      (ein.measure > 0 || ein.ein.isNotEmpty()) ||
+        module.functionMode == FunctionMode.Tracking,
+    )
   }
   var currentEin by remember(modalState, ein) {
     mutableStateOf(if (modalState is ModalState.Targets) modalState.ein else ein.ein)
@@ -64,16 +68,16 @@ fun FunctionModePanel(
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
     Switch(
       enabled = module.type != ModuleType.DUMMY,
-      checked = checked,
+      checked = enabled,
       onCheckedChange = {
         if (it) {
           updateModalState(ModalState.Targets(ein.ein))
         } else {
-          // change the mode back
           if (module is Module.ModuleBeta) {
             enqueue(MessageMeasUeCfg(MeasUeCfg.Repeatedly))
           } else if (module is Module.ModuleAlpha) {
             module.funcPara?.let { para ->
+              postEvent("Switch to capturing mode")
               enqueue(
                 MessageAlpha(
                   RecvPktType.RecvFunctionPara,
@@ -83,13 +87,20 @@ fun FunctionModePanel(
                   ),
                 ),
               )
+              enqueue(
+                MessageAlpha(
+                  RecvPktType.RecvNowPara,
+                  MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
+                ),
+              )
             }
           }
+          updateEin("")
+          enabled = false
         }
-        updateEin("")
       },
       thumbContent = {
-        if (checked) {
+        if (enabled) {
           if (ein.measure < 0) {
             Icon(imageVector = TablerIcons.DeviceMobileVibration, contentDescription = null)
           } else {
@@ -133,6 +144,12 @@ fun FunctionModePanel(
                   controlRange = MessageRecvFunctionPara.ControlRange.Blacklist,
                   controlMode = MessageRecvFunctionPara.ControlMode.Default,
                 ),
+              ),
+            )
+            enqueue(
+              MessageAlpha(
+                RecvPktType.RecvNowPara,
+                MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
               ),
             )
           }

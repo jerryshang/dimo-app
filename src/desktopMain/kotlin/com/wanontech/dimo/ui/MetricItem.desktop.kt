@@ -9,10 +9,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.alpha.ModuleExt
 import com.wanontech.helper.position
 import com.wanontech.helper.validateGps
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.Json
 
 @Composable
 actual fun MetricItemContent(
@@ -36,6 +39,12 @@ actual fun MetricItemContent(
       Spacer(Modifier.weight(1.0f))
       if (metric.signalLevel != null && metric.signalLevel > 0) {
         Text(text = metric.signalLevel.toString())
+        Text(
+          metric.moduleExt
+            ?.let { Json.decodeFromString<ModuleExt>(it) }
+            ?.let { "@${it.earfcn}/${Band.byEarfcn(it.earfcn).note}" }
+            ?: "",
+        )
       }
     }
   }

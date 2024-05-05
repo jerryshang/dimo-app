@@ -48,6 +48,8 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class AlphaMessageProcessor(
   private val db: Database,
@@ -180,11 +182,12 @@ class AlphaMessageProcessor(
         when (msgBody.nowType) {
           RecvPktType.RecvRfPara -> {
             moduleStream.emit(currentModule.copy(rfPara = msgBody.para as MessageRecvRfPara))
+            log("NowPara[rf]", "${msgBody.para}")
           }
 
           RecvPktType.RecvFunctionPara -> {
             moduleStream.emit(currentModule.copy(funcPara = msgBody.para as MessageRecvFunctionPara))
-            log("now para", "${msgBody.para}")
+            log("NowPara[function]", "${msgBody.para}")
           }
 
           RecvPktType.RecvWorkModeConfig -> {
@@ -246,6 +249,7 @@ class AlphaMessageProcessor(
             longitude = pack.longitude,
             altitude = pack.altitude,
             signalLevel = msgBody.signalLevel(),
+            moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),
           ).saveable(),
         )
         if (msgBody.signalLevel() > 0) {

@@ -7,6 +7,7 @@ plugins {
   alias(libs.plugins.androidApplication)
   alias(libs.plugins.jetbrainsCompose)
   alias(libs.plugins.moko.resources)
+  alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -55,6 +56,7 @@ kotlin {
       implementation(libs.moko.resources.compose)
       implementation(libs.androidx.datastore)
       implementation(libs.androidx.datastore.preferences)
+      implementation(libs.kotlinx.serialization.json)
     }
 
     commonTest.dependencies {
