@@ -16,8 +16,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -30,7 +32,17 @@ class AppViewModel(
   private val _moduleStream: MutableStateFlow<Module>,
   private val _einStream: MutableStateFlow<Ein>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
+  val prefsRepo: UserPreferencesRepository,
 ) : ViewModel() {
+  val prefsStream: StateFlow<UserPreferences> =
+    prefsRepo.prefsStream.stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.Eagerly,
+      initialValue = UserPreferences.NotReady,
+    )
+
+  fun updateMockPrefs(mock: UserPreferences.Mock) = prefsRepo.updateMockPrefs(mock)
+
   val deviceStream: StateFlow<Device> get() = _deviceStream
 
   fun updateDevice(state: Device) =

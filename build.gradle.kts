@@ -53,6 +53,8 @@ kotlin {
       implementation(libs.ulid)
       implementation(libs.moko.resources)
       implementation(libs.moko.resources.compose)
+      implementation(libs.androidx.datastore)
+      implementation(libs.androidx.datastore.preferences)
     }
 
     commonTest.dependencies {

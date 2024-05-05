@@ -40,6 +40,7 @@ class DimoApp : Application() {
   private val applicationScope = CoroutineScope(SupervisorJob())
 
   private lateinit var database: Database
+  private val userPrefsRepo by lazy { UserPreferencesRepository(createDataStore(this)) }
   private lateinit var eventManager: EventManager
 
   private val inStream = MutableSharedFlow<PackedMessage>()
@@ -100,6 +101,7 @@ class DimoApp : Application() {
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
         _einStream = einStream,
+        prefsRepo = userPrefsRepo,
       )
 
     if (false) {
@@ -111,7 +113,7 @@ class DimoApp : Application() {
             Location(
               latitude = HOME_LATITUDE,
               longitude = HOME_LONGITUDE,
-              altitude = 100.0,
+              altitude = 100.0f,
             ),
         )
       applicationScope.launch {

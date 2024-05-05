@@ -5,6 +5,8 @@ import androidx.compose.ui.window.application
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.Localizer
+import com.wanontech.dimo.UserPreferencesRepository
+import com.wanontech.dimo.createDataStore
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.domain.Device
@@ -24,6 +26,7 @@ import kotlinx.coroutines.launch
 fun main() =
   application {
     val database = createDatabase(DriverFactory())
+    val prefsRepo = UserPreferencesRepository(createDataStore())
     val eventManager = EventManager(Localizer())
 
     val inStream = MutableSharedFlow<MessageContent>()
@@ -72,6 +75,7 @@ fun main() =
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
         _einStream = einStream,
+        prefsRepo = prefsRepo,
       )
 
     Window(onCloseRequest = ::exitApplication, title = "dimo") { App(viewModel) }

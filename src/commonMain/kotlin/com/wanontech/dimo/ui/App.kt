@@ -11,6 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,9 +60,15 @@ fun App(
             .padding(horizontal = 8.dp),
       )
     }
-    AnimatedVisibility(modal.value != ModalState.None) {
+    val prefs by vm.prefsStream.collectAsState()
+    var shouldNotice by remember { mutableStateOf(prefs.ready() && prefs.mock.enabled) }
+
+    AnimatedVisibility(shouldNotice) {
       SettingsDialog(
-        hideDialog = { vm.updateModalState(ModalState.None) },
+        hideDialog = {
+          shouldNotice = false
+          vm.updateMockPrefs(prefs.mock.copy(enabled = false))
+        },
       )
     }
   }

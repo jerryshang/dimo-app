@@ -79,7 +79,7 @@ fun Map(
         MapView(
           context,
           AMapOptions().apply {
-            camera(CameraPosition(LatLng(HOME_LATITUDE, HOME_LONGITUDE), 17f, 0f, 0f))
+            camera(CameraPosition(LatLng(HOME_LATITUDE.toDouble(), HOME_LONGITUDE.toDouble()), 17f, 0f, 0f))
           },
         ).apply {
           onCreate(savedInstanceState)
