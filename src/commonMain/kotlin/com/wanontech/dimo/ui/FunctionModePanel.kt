@@ -186,7 +186,7 @@ fun TrackingTargetDialog(
     action = action,
     cancel = cancel,
     modifier = modifier,
-  ) { _, _ ->
+  ) {
     Row(
       modifier =
         Modifier.fillMaxWidth()

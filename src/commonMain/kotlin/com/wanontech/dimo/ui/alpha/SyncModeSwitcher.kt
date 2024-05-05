@@ -30,45 +30,41 @@ fun SyncModeSwitcher(
   enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var expanded by remember { mutableStateOf(false) }
+  var showDropdown by remember { mutableStateOf(false) }
 
-  var mode by remember(workModeConfig) { mutableStateOf(workModeConfig.syncMode) }
+  var current by remember(workModeConfig) { mutableStateOf(workModeConfig.syncMode) }
 
   Box(
     modifier = modifier.wrapContentSize(Alignment.TopStart),
   ) {
     AssistChip(
-      onClick = { expanded = true },
-      label = {
-        Text(
-          text = mode.note,
-        )
-      },
+      onClick = { showDropdown = true },
+      label = { Text(text = current.note) },
       leadingIcon = {
-        if (expanded) {
+        if (showDropdown) {
           Icon(imageVector = TablerIcons.ChevronDown, contentDescription = null)
         } else {
           Icon(imageVector = TablerIcons.ChevronRight, contentDescription = null)
         }
       },
     )
-    AnimatedVisibility(expanded) {
+    AnimatedVisibility(showDropdown) {
       DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false },
+        expanded = showDropdown,
+        onDismissRequest = { showDropdown = false },
       ) {
         SyncMode.selectable.forEach {
           DropdownMenuItem(
             text = { Text(text = it.note) },
             onClick = {
-              mode = it
+              current = it
               enqueue(
                 MessageAlpha(
                   RecvPktType.RecvWorkModeConfig,
                   workModeConfig.copy(syncMode = it),
                 ),
               )
-              expanded = false
+              showDropdown = false
             },
           )
         }

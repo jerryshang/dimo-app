@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 @Preview
 fun FormDialogPreview() {
   FormDialog("title", "old", {}, {}, {}) {
-      _, _ ->
     Text("text1")
     Text("text2")
     Text("text3")
