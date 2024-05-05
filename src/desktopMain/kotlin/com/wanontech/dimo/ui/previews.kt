@@ -5,13 +5,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.ui.FormDialog
-import com.wanontech.dimo.ui.TrackingTargetDialog
 import com.wanontech.dimo.ui.beta.DuplexModeDialog
 
 @Composable
 @Preview
 fun PreviewFormDialog() {
-  FormDialog("title", "old", {}, {}, { println(it) }) {
+  FormDialog("title", "old", {}, { }) {
     Text("row")
   }
 }
@@ -20,12 +19,6 @@ fun PreviewFormDialog() {
 @Preview
 fun PreviewServingCellCfgInfoDialog() {
   ServingCellCfgInfoDialog({})
-}
-
-@Composable
-@Preview
-fun PreviewTrackingTargetDialog() {
-  TrackingTargetDialog("460000060783501", {}, {}, {})
 }
 
 @Composable

@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,11 +26,12 @@ fun App(
   savedState: Any? = null,
 ) {
   var debug by remember { mutableStateOf(false) }
+  val prefs by vm.prefsStream.collectAsState()
+  val modalState by vm.modalStateStream.collectAsState()
+  val metrics by vm.metricsStream.collectAsState(listOf())
 
   val barBackgroundColor = Color(0xEEFFFFFF)
   MaterialTheme {
-    val modal = vm.modalStateStream.collectAsState()
-    val metrics by vm.metricsStream.collectAsState(listOf())
     Column(
       Modifier.fillMaxSize(),
       horizontalAlignment = Alignment.CenterHorizontally,
@@ -50,29 +50,27 @@ fun App(
             .padding(horizontal = 8.dp),
       )
 
-      MainArea(metrics, vm::clearMetric, modifier = Modifier.weight(1f).fillMaxWidth(), savedState)
+      MainArea(
+        metrics = metrics,
+        clear = vm::clearMetric,
+        updateModalState = vm::updateModalState,
+        modifier = Modifier.weight(1f).fillMaxWidth(),
+        savedState,
+      )
 
       BottomBar(
         moduleStream = vm.moduleStream,
         einStream = vm.einStream,
         eventsStream = vm.eventsStream,
         updateEin = vm::updateEin,
+        modalState = modalState,
+        updateModalState = vm::updateModalState,
         enqueue = vm::enqueueOutStream,
+        postEvent = vm::postString,
         modifier =
           Modifier.requiredHeight(48.dp)
             .background(barBackgroundColor, shape = RectangleShape)
             .padding(horizontal = 8.dp),
-      )
-    }
-    val prefs by vm.prefsStream.collectAsState()
-    var shouldNotice by remember { mutableStateOf(prefs.ready() && prefs.mock.enabled) }
-
-    AnimatedVisibility(shouldNotice) {
-      SettingsDialog(
-        hideDialog = {
-          shouldNotice = false
-          vm.updateMockPrefs(prefs.mock.copy(enabled = false))
-        },
       )
     }
   }

@@ -9,7 +9,6 @@ import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.ui.ModalState
 import com.wanontech.helper.tickerFlow
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers

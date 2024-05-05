@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.wanontech.dimo.MR
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.StringDesc
 
 @Composable
 fun <T> FormDialog(
@@ -32,7 +35,6 @@ fun <T> FormDialog(
   initial: T,
   action: (T) -> Unit,
   cancel: () -> Unit,
-  toggle: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
   content: @Composable (v: T) -> Unit,
 ) {
@@ -40,7 +42,6 @@ fun <T> FormDialog(
   Dialog(
     onDismissRequest = {
       cancel()
-      toggle(false)
     },
     properties =
       DialogProperties(
@@ -92,30 +93,26 @@ fun <T> FormDialog(
           TextButton(
             onClick = {
               cancel()
-              toggle(false)
             },
             shape = MaterialTheme.shapes.extraSmall,
           ) {
-//              Text(stringResource(R.string.action_reset))
-            Text("Cancel")
+            Text(StringDesc.Resource(MR.strings.action_abort).localized())
           }
           Spacer(modifier = Modifier.weight(1.0f))
           TextButton(
             onClick = { current = initial },
             shape = MaterialTheme.shapes.extraSmall,
           ) {
-//              Text(stringResource(R.string.action_reset))
-            Text("Reset")
+            Text(StringDesc.Resource(MR.strings.action_reset).localized())
           }
           TextButton(
             onClick = {
               action(current)
-              toggle(false)
+              cancel()
             },
             shape = MaterialTheme.shapes.extraSmall,
           ) {
-//              Text(text = stringResource(R.string.action_apply))
-            Text("Apply")
+            Text(StringDesc.Resource(MR.strings.action_apply).localized())
           }
         }
       }

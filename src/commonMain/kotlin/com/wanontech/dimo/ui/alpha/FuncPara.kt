@@ -65,7 +65,6 @@ fun FuncPara(
     FormDialog(
       "Work Config",
       para,
-      toggle = { showDialog.targetState = it },
       action = {
         enqueue(MessageAlpha(RecvPktType.RecvFunctionPara, current))
         showDialog.targetState = false

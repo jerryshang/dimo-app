@@ -56,7 +56,6 @@ fun ServingCellCfgInfoDialog(
     FormDialog(
       "Work Config",
       current,
-      toggle = { showDialog.targetState = it },
       action = {
         enqueue(MessageSysArfcnCfg(it))
         showDialog.targetState = false

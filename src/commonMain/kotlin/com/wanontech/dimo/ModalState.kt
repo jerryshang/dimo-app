@@ -1,9 +1,13 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo
 
-enum class ModalState {
-  None,
-  Device,
-  Module,
-  Targets,
-  Settings,
+sealed interface ModalState {
+  data object None : ModalState
+
+  data object Device : ModalState
+
+  data object Module : ModalState
+
+  data class Targets(val ein: String) : ModalState
+
+  data object Settings : ModalState
 }

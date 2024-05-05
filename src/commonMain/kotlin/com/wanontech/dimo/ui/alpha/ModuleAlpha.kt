@@ -71,7 +71,12 @@ fun ModuleAlpha(
     }
 
     if (debug) {
-      DebugMessagesMenu(enqueue, updateModule, disableDebug)
+      DebugMessagesMenu(
+        module = module,
+        enqueue = enqueue,
+        updateModule = updateModule,
+        disableDebug = disableDebug,
+      )
     }
   }
 }

@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
@@ -20,8 +21,11 @@ fun BottomBar(
   moduleStream: StateFlow<Module>,
   einStream: StateFlow<Ein>,
   eventsStream: StateFlow<List<Event>>,
+  postEvent: (String) -> Unit,
   updateEin: (String) -> Unit,
   enqueue: (MessageContent) -> Unit,
+  modalState: ModalState,
+  updateModalState: (ModalState) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val module by moduleStream.collectAsState()
@@ -38,11 +42,12 @@ fun BottomBar(
       ein = ein,
       updateEin = updateEin,
       enqueue = enqueue,
+      modalState = modalState,
+      updateModalState = updateModalState,
+      postEvent = postEvent,
       modifier = Modifier.weight(0.4f),
     )
 
     EventsPanel(events, modifier = Modifier.weight(0.6f).padding(4.dp))
-
-//    AlphaMessages(enqueue)
   }
 }

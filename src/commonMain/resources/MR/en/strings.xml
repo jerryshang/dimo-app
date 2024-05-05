@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
+  <!-- shared -->
+  <string name="action_confirm">Sure</string>
+  <string name="action_refresh">Refresh</string>
+  <string name="action_abort">Cancel</string>
+  <string name="action_reset">Reset</string>
+  <string name="action_clear">Clear</string>
+  <string name="action_apply">Apply</string>
+  <string name="action_save">Save</string>
+
+  <string name="prompt_no_data">No data</string>
+
+  <string name="title_dialog_targets">Set Blacklist</string>
+  <string name="label_imsi">IMSI</string>
+
   <string name="enum_license_state_valid">VALID</string>
   <string name="enum_license_state_expired">EXPIRED</string>
   <string name="enum_license_state_invalid">INVALID</string>

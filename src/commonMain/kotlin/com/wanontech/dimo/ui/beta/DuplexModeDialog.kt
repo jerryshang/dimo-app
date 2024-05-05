@@ -47,7 +47,6 @@ fun DuplexModeDialog(
     FormDialog(
       "Sys Mode",
       sysMode,
-      toggle = { showDialog.targetState = it },
       action = { enqueue(MessageSysModeCfg(it)) },
       cancel = {},
       modifier = modifier,

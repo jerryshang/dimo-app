@@ -100,13 +100,12 @@ fun ConfigDialog(
       module.rfPara?.tx1PowerAttenuation?.toPowerLevel() ?: 10,
     )
   }
-  val currentRfPara by remember { mutableStateOf(module.rfPara!!) }
+  val currentRfPara by remember { mutableStateOf(module.rfPara) }
 
   AnimatedVisibility(showDialog) {
     FormDialog(
       "Config",
       module.rfPara!!,
-      toggle = { showDialog.targetState = it },
       action = {
         val main = currentBands[0]
 
@@ -157,20 +156,22 @@ fun ConfigDialog(
           ),
         )
 
-        // 0x07 rf
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvRfPara,
-            currentRfPara.copy(
-              eutraBand = main.band,
-              dlEarfcn = main.earfcn,
-              ulEarfcn = main.ulEarfcn,
-              frameStructureType = currentOperator.duplexMode.toFrameStructureType(),
-              tx1PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
-              tx2PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+        currentRfPara?.let {
+          // 0x07 rf
+          enqueue(
+            MessageAlpha(
+              RecvPktType.RecvRfPara,
+              it.copy(
+                eutraBand = main.band,
+                dlEarfcn = main.earfcn,
+                ulEarfcn = main.ulEarfcn,
+                frameStructureType = currentOperator.duplexMode.toFrameStructureType(),
+                tx1PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+                tx2PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+              ),
             ),
-          ),
-        )
+          )
+        }
 
         // 0xd4
         enqueue(

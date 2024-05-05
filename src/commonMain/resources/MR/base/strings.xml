@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
+  <!-- shared -->
+  <string name="action_confirm">确认</string>
+  <string name="action_refresh">刷新</string>
+  <string name="action_abort">放弃</string>
+  <string name="action_reset">重置</string>
+  <string name="action_clear">清空</string>
+  <string name="action_apply">应用</string>
+  <string name="action_save">保存</string>
+
+  <string name="prompt_no_data">暂无数据</string>
+
+  <string name="title_dialog_targets">更新黑名单</string>
+  <string name="label_imsi">IMSI</string>
+
   <string name="enum_license_state_valid">有效</string>
   <string name="enum_license_state_expired">过期</string>
   <string name="enum_license_state_invalid">无效</string>

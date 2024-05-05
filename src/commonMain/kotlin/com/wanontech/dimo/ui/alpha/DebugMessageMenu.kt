@@ -37,6 +37,7 @@ import compose.icons.tablericons.ReceiptOff
 
 @Composable
 fun DebugMessagesMenu(
+  module: Module,
   enqueue: (MessageContent) -> Unit,
   updateModule: (Module) -> Unit,
   disableDebug: () -> Unit,
@@ -50,7 +51,10 @@ fun DebugMessagesMenu(
 //        .fillMaxSize()
         .wrapContentSize(Alignment.TopStart),
   ) {
-    IconButton(onClick = { expanded = true }) {
+    IconButton(
+      onClick = { expanded = true },
+      enabled = module.active,
+    ) {
       Icon(Icons.Default.MoreVert, contentDescription = null)
     }
     AnimatedVisibility(expanded) {

@@ -1,7 +1,6 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.MR
+import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
@@ -35,12 +36,12 @@ import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
 import com.wanontech.dimo.module.beta.MeasUeCfg
-import com.wanontech.dimo.module.beta.WorkMode
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
-import com.wanontech.helper.log
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ChartArcs3
 import compose.icons.tablericons.DeviceMobileVibration
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.StringDesc
 
 @Composable
 fun FunctionModePanel(
@@ -48,71 +49,25 @@ fun FunctionModePanel(
   ein: Ein,
   updateEin: (String) -> Unit,
   enqueue: (MessageContent) -> Unit,
+  modalState: ModalState,
+  updateModalState: (ModalState) -> Unit,
+  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val functionMode =
-    remember {
-      when (module) {
-        is Module.ModuleBeta ->
-          if (module.workMode == WorkMode.Tracking) {
-            FunctionMode.Tracking
-          } else {
-            FunctionMode.Capturing
-          }
-
-        is Module.ModuleAlpha ->
-          if (module.funcPara?.controlMode == MessageRecvFunctionPara.ControlMode.Default) {
-            FunctionMode.Tracking
-          } else {
-            FunctionMode.Capturing
-          }
-
-        else -> FunctionMode.Unknown
-      }
-    }
-  var checked by remember(ein) {
-    mutableStateOf(ein.measure > 0 || functionMode == FunctionMode.Tracking)
+  val checked by remember(ein, module) {
+    mutableStateOf(ein.measure > 0 || module.functionMode == FunctionMode.Tracking || ein.ein.isNotEmpty())
   }
-  Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-    val showDialog = remember { MutableTransitionState(false) }
-    AnimatedVisibility(showDialog) {
-      TrackingTargetDialog(
-        targetEin = ein.ein,
-        updateTrackingTarget = updateEin,
-        action = {
-          log("AppViewModel.updateEin", "ein: $ein")
-          if (module is Module.ModuleBeta) {
-            enqueue(MessageMeasUeCfg(MeasUeCfg(ein.ein)))
-          } else if (module is Module.ModuleAlpha) {
-            module.funcPara?.let { para ->
-              enqueue(
-                MessageAlpha(
-                  RecvPktType.RecvFunctionPara,
-                  para.copy(
-                    controlRange = MessageRecvFunctionPara.ControlRange.Blacklist,
-                    controlMode = MessageRecvFunctionPara.ControlMode.Default,
-                  ),
-                ),
-              )
-            }
-            enqueue(
-              MessageAlpha(RecvPktType.RecvUpdateImsiLib, MessageRecvUpdateImsiLib(listOf(ein.ein))),
-            )
-          }
-        },
-        cancel = { checked = false },
-        toggleDialog = {
-          showDialog.targetState = false
-        },
-      )
-    }
+  var currentEin by remember(modalState, ein) {
+    mutableStateOf(if (modalState is ModalState.Targets) modalState.ein else ein.ein)
+  }
 
+  Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
     Switch(
       enabled = module.type != ModuleType.DUMMY,
       checked = checked,
       onCheckedChange = {
         if (it) {
-          showDialog.targetState = true
+          updateModalState(ModalState.Targets(ein.ein))
         } else {
           // change the mode back
           if (module is Module.ModuleBeta) {
@@ -131,15 +86,12 @@ fun FunctionModePanel(
             }
           }
         }
-        checked = it
+        updateEin("")
       },
       thumbContent = {
         if (checked) {
           if (ein.measure < 0) {
-            Icon(
-              imageVector = TablerIcons.DeviceMobileVibration,
-              contentDescription = null,
-            )
+            Icon(imageVector = TablerIcons.DeviceMobileVibration, contentDescription = null)
           } else {
             Text(
               text = ein.measure.toString(),
@@ -148,66 +100,76 @@ fun FunctionModePanel(
             )
           }
         } else {
-          Icon(
-            imageVector = TablerIcons.ChartArcs3,
-            contentDescription = null,
-//              modifier = Modifier.size(SwitchDefaults.IconSize),
-          )
+          Icon(imageVector = TablerIcons.ChartArcs3, contentDescription = null)
         }
       },
       modifier = Modifier.padding(horizontal = 4.dp),
     )
-    if (ein == Ein.Nil || !checked) {
-      Text(text = "", Modifier.requiredWidth(160.dp))
-    } else {
-      Text(
-        text = ein.ein,
-        modifier = Modifier.requiredWidth(160.dp).padding(4.dp),
-        style = MaterialTheme.typography.titleMedium,
-        fontFamily = FontFamily.Monospace,
-      )
-    }
-  }
-}
 
-@Composable
-fun TrackingTargetDialog(
-  targetEin: String,
-  updateTrackingTarget: (String) -> Unit,
-  action: (String) -> Unit,
-  cancel: () -> Unit,
-  modifier: Modifier = Modifier,
-  toggleDialog: (Boolean) -> Unit = {},
-) {
-  FormDialog(
-    "Tracking",
-    targetEin,
-    toggle = toggleDialog,
-    action = action,
-    cancel = cancel,
-    modifier = modifier,
-  ) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .padding(vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
+    Text(
+      text = ein.ein,
+      modifier = Modifier.requiredWidth(160.dp).padding(4.dp),
+      style = MaterialTheme.typography.titleMedium,
+      fontFamily = FontFamily.Monospace,
+    )
+  }
+
+  var showDialog by remember(modalState) { mutableStateOf(modalState is ModalState.Targets) }
+  AnimatedVisibility(showDialog) {
+    FormDialog(
+      title = StringDesc.Resource(MR.strings.title_dialog_targets).localized(),
+      initial = ein.ein,
+      action = {
+        showDialog = false
+
+        if (module is Module.ModuleBeta) {
+          enqueue(MessageMeasUeCfg(MeasUeCfg(ein.ein)))
+        } else if (module is Module.ModuleAlpha) {
+          module.funcPara?.let { para ->
+            enqueue(
+              MessageAlpha(
+                RecvPktType.RecvFunctionPara,
+                para.copy(
+                  controlRange = MessageRecvFunctionPara.ControlRange.Blacklist,
+                  controlMode = MessageRecvFunctionPara.ControlMode.Default,
+                ),
+              ),
+            )
+          }
+          postEvent("Update imsi to: $currentEin")
+          enqueue(
+            MessageAlpha(
+              RecvPktType.RecvUpdateImsiLib,
+              MessageRecvUpdateImsiLib(listOf(currentEin)),
+            ),
+          )
+        }
+
+        updateEin(currentEin)
+      },
+      cancel = {
+        showDialog = false
+        updateModalState(ModalState.None)
+      },
     ) {
-      Text(
-//              text = stringResource(R.string.label_records_criteria_imsi),
-        text = "IMSI",
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      TextField(
-        modifier = Modifier.weight(1.0f),
-        placeholder = {
-        },
-        value = targetEin,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        onValueChange = updateTrackingTarget,
-        singleLine = true,
-      )
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = StringDesc.Resource(MR.strings.label_imsi).localized(),
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        TextField(
+          modifier = Modifier.weight(1.0f),
+          placeholder = {},
+          value = currentEin,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          onValueChange = { currentEin = it },
+          singleLine = true,
+        )
+      }
     }
   }
 }
