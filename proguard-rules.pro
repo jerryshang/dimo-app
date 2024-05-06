@@ -77,9 +77,7 @@
 -keep class com.autonavi.**{*;}
 -keep class com.amap.api.trace.**{*;}
 
-#-keep class dev.icerock.moko.resources.**{*;}
-
--keep class androidx.appcompat.widget.SearchView { *; }
+#-keep class androidx.appcompat.widget.SearchView { *; }
 
 -keepclassmembers class * extends android.app.Service
 -keepclassmembers public class * extends android.view.View {
