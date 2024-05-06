@@ -9,9 +9,20 @@
   <string name="action_apply">应用</string>
   <string name="action_save">保存</string>
 
+  <!-- home -->
   <string name="prompt_no_module">等待模块</string>
   <string name="prompt_no_data">暂无数据</string>
 
+  <!-- alpha -->
+  <string name="title_config">配置</string>
+  <string name="label_operator">运营商</string>
+  <string name="label_power">功率</string>
+  <string name="label_band">频段</string>
+  <string name="label_earfcn">频点</string>
+  <string name="text_earfcn">频点范围：%s，常用频点：%s</string>
+  <string name="text_offset">常用频偏：%s</string>
+
+  <!-- blacklist -->
   <string name="title_dialog_targets">更新黑名单</string>
   <string name="label_imsi">IMSI</string>
 

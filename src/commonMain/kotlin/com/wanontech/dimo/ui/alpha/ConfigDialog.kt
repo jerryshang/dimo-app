@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -45,6 +46,7 @@ import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.ui.FormDialog
+import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -104,7 +106,7 @@ fun ConfigDialog(
 
   AnimatedVisibility(showDialog) {
     FormDialog(
-      "Config",
+      stringResource(MR.strings.title_config),
       module.rfPara!!,
       action = {
         val main = currentBands[0]
@@ -132,7 +134,13 @@ fun ConfigDialog(
           MessageAlpha(
             RecvPktType.RecvPlmnPara,
             MessageRecvPlmnPara(
-              plmns = currentOperator.mncs.map { MessageRecvPlmnPara.Plmn(currentOperator.mcc, it) },
+              plmns =
+                currentOperator.mncs.map {
+                  MessageRecvPlmnPara.Plmn(
+                    currentOperator.mcc,
+                    it,
+                  )
+                },
             ),
           ),
         )
@@ -189,7 +197,9 @@ fun ConfigDialog(
 
         showDialog.targetState = false
       },
-      cancel = { showDialog.targetState = false },
+      cancel = {
+        showDialog.targetState = false
+      },
       modifier = modifier.padding(horizontal = 12.dp),
     ) {
       // power level
@@ -198,7 +208,7 @@ fun ConfigDialog(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = "Power",
+          stringResource(MR.strings.label_power),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -216,7 +226,7 @@ fun ConfigDialog(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = "Operator",
+          stringResource(MR.strings.label_operator),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
