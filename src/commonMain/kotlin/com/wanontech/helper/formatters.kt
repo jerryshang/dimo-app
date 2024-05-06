@@ -35,7 +35,7 @@ fun Float.fmtToDMS(): String {
 
 fun Float.fmtGps(fmt: CoordinateFormat = CoordinateFormat.DD): String {
   return when (fmt) {
-    CoordinateFormat.DD -> "%.8f".format(this)
+    CoordinateFormat.DD -> "%.6f".format(this)
     CoordinateFormat.DDM -> fmtToDDM()
     CoordinateFormat.DMS -> fmtToDMS()
   }
