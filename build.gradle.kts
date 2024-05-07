@@ -75,6 +75,8 @@ kotlin {
 }
 
 android {
+  val suffix: String by rootProject.extra
+
   namespace = "com.wanontech.dimo"
   compileSdk = libs.versions.android.compileSdk.get().toInt()
 
@@ -87,7 +89,7 @@ android {
     minSdk = libs.versions.android.minSdk.get().toInt()
     targetSdk = libs.versions.android.targetSdk.get().toInt()
     versionCode = 1
-    versionName = "1.0"
+    versionName = suffix
     ndk {
       abiFilters.retainAll(setOf("arm64-v8a"))
     }
@@ -149,6 +151,14 @@ android {
 
     isCoreLibraryDesugaringEnabled = true
   }
+  applicationVariants.all {
+    outputs.all {
+      val fileName = "${rootProject.name}-$versionName.${buildType.name}.apk"
+      (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+        fileName
+    }
+  }
+
   dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
@@ -172,6 +182,8 @@ android {
 }
 
 compose.desktop {
+  val verPackage: String by rootProject.extra
+
   application {
     mainClass = "MainKt"
 
@@ -182,7 +194,7 @@ compose.desktop {
         TargetFormat.Deb,
       )
       packageName = "com.wanontech.dimo"
-      packageVersion = "1.0.0"
+      packageVersion = verPackage
     }
   }
 }
