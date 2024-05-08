@@ -9,8 +9,8 @@ class CoordinatesTest {
   fun encodeToOpenLocationCode() {
     val code =
       OpenLocationCode.encode(
-        HOME_LATITUDE.toDouble(),
-        HOME_LONGITUDE.toDouble(),
+        DEFAULT_LATITUDE.toDouble(),
+        DEFAULT_LONGITUDE.toDouble(),
         11,
       )
     assertEquals("7PMM37P4+VR7", code, "home")

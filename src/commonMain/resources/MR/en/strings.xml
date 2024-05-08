@@ -26,6 +26,12 @@
   <string name="title_dialog_targets">Set Blacklist</string>
   <string name="label_imsi">IMSI</string>
 
+  <!-- prefs -->
+  <string name="desc_prefs">preferences</string>
+  <string name="title_dialog_prefs">Preferences</string>
+  <string name="label_prefs_mock">Mock data</string>
+  <string name="label_prefs_mock_enabled">Enable</string>
+
   <string name="enum_license_state_valid">VALID</string>
   <string name="enum_license_state_expired">EXPIRED</string>
   <string name="enum_license_state_invalid">INVALID</string>

@@ -10,8 +10,8 @@ data class UserPreferences(
 
   data class Mock(
     val enabled: Boolean = true,
-    val latitude: Float = HOME_LATITUDE,
-    val longitude: Float = HOME_LONGITUDE,
+    val latitude: Float = DEFAULT_LATITUDE,
+    val longitude: Float = DEFAULT_LONGITUDE,
   )
 
   companion object {

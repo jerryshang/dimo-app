@@ -35,6 +35,7 @@ fun <T> FormDialog(
   action: (T) -> Unit,
   cancel: () -> Unit,
   modifier: Modifier = Modifier,
+  instantly: Boolean = false,
   content: @Composable (v: T) -> Unit,
 ) {
   var current by remember { mutableStateOf(initial) }
@@ -44,8 +45,8 @@ fun <T> FormDialog(
     },
     properties =
       DialogProperties(
-        dismissOnBackPress = false,
-        dismissOnClickOutside = false,
+        dismissOnBackPress = instantly,
+        dismissOnClickOutside = instantly,
         usePlatformDefaultWidth = false,
       ),
   ) {
@@ -80,38 +81,40 @@ fun <T> FormDialog(
         ) {
           content(current)
         }
-        // action buttons
-        Row(
-          modifier =
-            Modifier.fillMaxWidth()
-              .requiredHeight(60.dp)
-              .padding(vertical = 8.dp),
-          horizontalArrangement = Arrangement.End,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          TextButton(
-            onClick = {
-              cancel()
-            },
-            shape = MaterialTheme.shapes.extraSmall,
+        if (!instantly) {
+          // action buttons
+          Row(
+            modifier =
+              Modifier.fillMaxWidth()
+                .requiredHeight(60.dp)
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
           ) {
-            Text(stringResource(MR.strings.action_abort))
-          }
-          Spacer(modifier = Modifier.weight(1.0f))
-          TextButton(
-            onClick = { current = initial },
-            shape = MaterialTheme.shapes.extraSmall,
-          ) {
-            Text(stringResource(MR.strings.action_reset))
-          }
-          TextButton(
-            onClick = {
-              action(current)
-              cancel()
-            },
-            shape = MaterialTheme.shapes.extraSmall,
-          ) {
-            Text(stringResource(MR.strings.action_apply))
+            TextButton(
+              onClick = {
+                cancel()
+              },
+              shape = MaterialTheme.shapes.extraSmall,
+            ) {
+              Text(stringResource(MR.strings.action_abort))
+            }
+            Spacer(modifier = Modifier.weight(1.0f))
+            TextButton(
+              onClick = { current = initial },
+              shape = MaterialTheme.shapes.extraSmall,
+            ) {
+              Text(stringResource(MR.strings.action_reset))
+            }
+            TextButton(
+              onClick = {
+                action(current)
+                cancel()
+              },
+              shape = MaterialTheme.shapes.extraSmall,
+            ) {
+              Text(stringResource(MR.strings.action_apply))
+            }
           }
         }
       }

@@ -11,6 +11,6 @@ data class Ein(
   val measure: Int = -1,
 ) {
   companion object {
-    val Nil = Ein("", -1)
+    val None = Ein("", -1)
   }
 }

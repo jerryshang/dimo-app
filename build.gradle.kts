@@ -1,4 +1,3 @@
-import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
@@ -30,17 +29,11 @@ kotlin {
     getByName("desktopMain").dependsOn(commonMain.get())
     getByName("androidMain").dependsOn(commonMain.get())
 
-    androidMain.dependencies {
-      implementation(libs.compose.ui.tooling.preview)
-      implementation(libs.androidx.activity.compose)
-    }
-
     commonMain.dependencies {
       implementation(compose.runtime)
       implementation(compose.foundation)
 //      implementation(compose.material)
       implementation(compose.ui)
-      @OptIn(ExperimentalComposeLibrary::class)
       implementation(compose.components.resources)
       implementation(compose.material3)
       implementation(projects.shared)
@@ -64,6 +57,11 @@ kotlin {
       implementation(kotlin("test"))
       implementation(libs.ktor.server.test.host)
       implementation(libs.moko.resources.test)
+    }
+
+    androidMain.dependencies {
+      implementation(libs.compose.ui.tooling.preview)
+      implementation(libs.androidx.activity.compose)
     }
 
     val desktopMain by getting
@@ -170,6 +168,8 @@ android {
 
     implementation(libs.amap)
     implementation(libs.jts.core)
+
+    implementation(libs.androidx.lifecycle.service)
   }
   signingConfigs {
     getByName("debug") {

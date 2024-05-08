@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.domain.Location
+import com.wanontech.helper.log
 
 @Composable
 fun App(
@@ -29,6 +31,11 @@ fun App(
   val prefs by vm.prefsStream.collectAsState()
   val modalState by vm.modalStateStream.collectAsState()
   val metrics by vm.metricsStream.collectAsState(listOf())
+  val location by vm.locationStream.collectAsState()
+  val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
+  val terminalLocation by vm.terminalLocationStream.collectAsState()
+
+  log("App.compose", "terminal: $terminalLocation")
 
   val barBackgroundColor = Color(0xEEFFFFFF)
   MaterialTheme {
@@ -52,10 +59,13 @@ fun App(
 
       MainArea(
         metrics = metrics,
-        clear = vm::clearMetric,
+        clearMetrics = vm::clearMetric,
+        modalState = modalState,
         updateModalState = vm::updateModalState,
+        movement = movement,
+        terminalLocation = terminalLocation,
         modifier = Modifier.weight(1f).fillMaxWidth(),
-        savedState,
+        savedState = savedState,
       )
 
       BottomBar(
@@ -67,6 +77,8 @@ fun App(
         updateModalState = vm::updateModalState,
         enqueue = vm::enqueueOutStream,
         postEvent = vm::postString,
+        prefs = prefs,
+        updatePrefs = vm::updateUserPrefs,
         modifier =
           Modifier.requiredHeight(48.dp)
             .background(barBackgroundColor, shape = RectangleShape)

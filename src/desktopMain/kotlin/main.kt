@@ -12,6 +12,7 @@ import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Ein
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.MessageProcessor
@@ -32,9 +33,11 @@ fun main() =
 
     val inStream = MutableSharedFlow<MessageContent>()
     val outStream = MutableSharedFlow<MessageContent>()
-    val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.Dummy)
+    val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
     val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
-    val einStream: MutableStateFlow<Ein> = MutableStateFlow(Ein.Nil)
+    val einStream: MutableStateFlow<Ein> = MutableStateFlow(Ein.None)
+    val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
+    val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
 
     val messageProcessor =
       MessageProcessor(
@@ -76,7 +79,9 @@ fun main() =
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
         _einStream = einStream,
-        prefsRepo = prefsRepo,
+        _prefsRepo = prefsRepo,
+        _locationStream = locationStream,
+        _terminalLocationStream = terminalLocationStream,
       )
 
     Window(onCloseRequest = ::exitApplication, title = APP_TITLE) { App(viewModel) }

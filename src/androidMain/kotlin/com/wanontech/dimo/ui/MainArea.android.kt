@@ -9,31 +9,43 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 
 @Composable
 actual fun MainArea(
   metrics: List<Metric>,
-  clear: () -> Unit,
+  clearMetrics: () -> Unit,
+  modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
+  movement: Pair<Location, Location>,
+  terminalLocation: Location,
   modifier: Modifier,
   savedState: Any?,
 ) {
+  val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
+
   Box(modifier = modifier) {
     Map(
-      metrics,
+      metrics = metrics,
+      movement = movement,
+      terminalLocation = center,
       modifier = Modifier.fillMaxSize(),
       savedState?.let { it as Bundle } ?: Bundle(),
     )
+
     val width = 280
     MetricsPanel(
       metrics = metrics,
-      clear = clear,
+      clearMetrics = clearMetrics,
       updateModalState = updateModalState,
       modifier =
         Modifier
@@ -48,5 +60,5 @@ actual fun MainArea(
 @Preview
 @Composable
 fun PreviewMainArea() {
-  MainArea(listOf(), {}, {})
+  MainArea(listOf(), {}, ModalState.None, {}, Pair(Location.None, Location.None), Location.None)
 }

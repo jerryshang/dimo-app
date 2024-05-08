@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.ModalState
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
@@ -26,6 +27,8 @@ fun BottomBar(
   enqueue: (MessageContent) -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
+  prefs: UserPreferences,
+  updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val module by moduleStream.collectAsState()
@@ -49,5 +52,7 @@ fun BottomBar(
     )
 
     EventsPanel(events, modifier = Modifier.weight(0.6f).padding(4.dp))
+
+    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs)
   }
 }

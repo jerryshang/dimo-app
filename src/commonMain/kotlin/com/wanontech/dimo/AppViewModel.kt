@@ -6,23 +6,33 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Ein
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
+import com.wanontech.helper.MockType
+import com.wanontech.helper.locationFlow
+import com.wanontech.helper.log
+import com.wanontech.helper.mockJobs
 import com.wanontech.helper.tickerFlow
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(
   private val db: Database,
   private val em: EventManager,
@@ -31,16 +41,36 @@ class AppViewModel(
   private val _moduleStream: MutableStateFlow<Module>,
   private val _einStream: MutableStateFlow<Ein>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
-  val prefsRepo: UserPreferencesRepository,
+  private val _prefsRepo: UserPreferencesRepository,
+  private val _locationStream: MutableStateFlow<Location>,
+  private val _terminalLocationStream: MutableStateFlow<Location>,
 ) : ViewModel() {
   val prefsStream: StateFlow<UserPreferences> =
-    prefsRepo.prefsStream.stateIn(
+    _prefsRepo.prefsStream.stateIn(
       scope = viewModelScope,
       started = SharingStarted.Eagerly,
       initialValue = UserPreferences.NotReady,
     )
 
-  fun updateMockPrefs(mock: UserPreferences.Mock) = prefsRepo.updateMockPrefs(mock)
+  fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { _prefsRepo.updateMockPrefs(prefs) }
+
+  fun updateMockPrefs(mock: UserPreferences.Mock) = viewModelScope.launch { _prefsRepo.updateMockPrefs(mock) }
+
+  val locationStream: StateFlow<Location> get() = _locationStream
+
+  fun updateLocation(location: Location) = viewModelScope.launch { _locationStream.emit(location) }
+
+  val movementStream: Flow<Pair<Location, Location>> =
+    locationStream.scan(Pair(Location.None, Location.None)) { prev, curr ->
+      Pair(
+        prev.second,
+        curr,
+      )
+    }
+
+  val terminalLocationStream: StateFlow<Location> get() = _terminalLocationStream
+
+  fun updateTerminalLocation(location: Location) = viewModelScope.launch { _terminalLocationStream.emit(location) }
 
   val deviceStream: StateFlow<Device> get() = _deviceStream
 
@@ -100,6 +130,23 @@ class AppViewModel(
       tickerFlow().collect {
         if (Clock.System.now() - _moduleStream.value.lastSeen > 5.seconds) {
           _moduleStream.emit(_moduleStream.value.deactive())
+        }
+      }
+    }
+
+    viewModelScope.launch(Dispatchers.Default) {
+      prefsStream.mapLatest { it.mock }.collect {
+        log("AppViewModel.init", "mock: ${it.enabled}")
+        if (it.enabled) {
+          mockJobs[MockType.VEHICLE] =
+            launch {
+              locationFlow()
+                .collect { loc ->
+                  _locationStream.emit(loc)
+                }
+            }
+        } else {
+          mockJobs.values.forEach(Job::cancel)
         }
       }
     }

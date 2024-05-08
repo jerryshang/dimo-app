@@ -9,6 +9,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -22,37 +23,45 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.amap.api.maps.AMap
+import com.amap.api.maps.AMap.CancelableCallback
 import com.amap.api.maps.AMap.MAP_TYPE_SATELLITE
 import com.amap.api.maps.AMapOptions
+import com.amap.api.maps.CameraUpdateFactory
 import com.amap.api.maps.MapView
-import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng
+import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.MarkerOptions
 import com.amap.api.maps.model.Polygon
 import com.amap.api.maps.model.PolygonOptions
 import com.amap.api.maps.model.PolylineOptions
-import com.wanontech.dimo.HOME_LATITUDE
-import com.wanontech.dimo.HOME_LONGITUDE
+import com.wanontech.dimo.DEFAULT_LATITUDE
+import com.wanontech.dimo.DEFAULT_LONGITUDE
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Position
 import com.wanontech.dimo.domain.Position.Companion.NAP
 import com.wanontech.dimo.helper.intersectionWith
 import com.wanontech.dimo.helper.polygon
 import com.wanontech.dimo.module.SignalHelper.normalizeBeta
+import com.wanontech.dimo.ui.map.colorIntersection
+import com.wanontech.dimo.ui.map.colorRanging
+import com.wanontech.dimo.ui.map.colorTrace
+import com.wanontech.dimo.ui.map.defaultCameraPosition
+import com.wanontech.dimo.ui.map.defaultZoom
+import com.wanontech.dimo.ui.map.hasLocation
+import com.wanontech.dimo.ui.map.toLatLng
+import com.wanontech.dimo.ui.map.toPosition
 import com.wanontech.helper.log
 import com.wanontech.helper.validateGps
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Hexagon
 
-val colorTrace = Color(0x99FFEB3B)
-val colorIntersection = Color(0xddff0000)
-val colorRanging = Color(0x33ffffff)
-val colorTransparent = Color(0x00000000)
-
 @Suppress("RememberReturnType")
 @Composable
 fun Map(
   metrics: List<Metric>,
+  movement: Pair<Location, Location>,
+  terminalLocation: Location,
   modifier: Modifier = Modifier,
   savedState: Bundle?,
 ) {
@@ -61,7 +70,19 @@ fun Map(
   val currentValue by rememberUpdatedState(metrics)
 
   var amap by remember { mutableStateOf(null as AMap?) }
-  var lastPosition by remember { mutableStateOf(NAP) }
+  var terminalMarker by remember { mutableStateOf(null as Marker?) }
+
+  var lastPosition by remember {
+    mutableStateOf(
+      if (movement.second == Location.None) {
+        log("Map.recompose", "position: default")
+        Position(latitude = DEFAULT_LATITUDE, longitude = DEFAULT_LONGITUDE)
+      } else {
+        log("Map.recompose", "position: ${movement.second}")
+        Position(latitude = movement.second.latitude, longitude = movement.second.longitude)
+      },
+    )
+  }
 
   // for estimate button
   var estimate by remember { mutableStateOf(false) }
@@ -74,19 +95,17 @@ fun Map(
     val savedInstanceState = remember { savedState ?: Bundle() }
 
     AndroidView(
-      modifier = Modifier.fillMaxSize(), // Occupy the max size in the Compose UI tree
+      modifier = Modifier.fillMaxSize(),
       factory = { context ->
         MapView(
           context,
-          AMapOptions().apply {
-            camera(CameraPosition(LatLng(HOME_LATITUDE.toDouble(), HOME_LONGITUDE.toDouble()), 17f, 0f, 0f))
-          },
+          AMapOptions().apply { camera(defaultCameraPosition) },
         ).apply {
           onCreate(savedInstanceState)
           onSaveInstanceState(savedInstanceState)
           amap =
             map.apply {
-              showMapText(false)
+              showMapText(true)
               mapType = MAP_TYPE_SATELLITE
 //              uiSettings.zoomPosition = AMapOptions.ZOOM_POSITION_RIGHT_CENTER
 
@@ -98,7 +117,7 @@ fun Map(
     )
 
     IconToggleButton(
-      enabled = metrics.any { validateGps(it.latitude, it.longitude) },
+      enabled = metrics.any { it.hasLocation() },
       checked = estimate,
       onCheckedChange = { checked ->
         estimate = checked
@@ -137,43 +156,60 @@ fun Map(
       )
     }
 
+    var prevTerminalLoc by remember { mutableStateOf(terminalLocation) }
+    val center by rememberUpdatedState(terminalLocation)
+
+    LaunchedEffect(terminalLocation) {
+      log("Map.recompose", "old: $prevTerminalLoc, new: $center")
+      if (prevTerminalLoc == Location.None && center != Location.None) {
+        amap?.run {
+          animateCamera(
+            CameraUpdateFactory
+              .newLatLngZoom(terminalLocation.toLatLng(), defaultZoom),
+            500L,
+            object : CancelableCallback {
+              override fun onFinish() {
+              }
+
+              override fun onCancel() {
+              }
+            },
+          )
+        }
+        prevTerminalLoc = terminalLocation
+      }
+    }
+
     SideEffect {
       amap?.run {
+        // mark terminal
+        terminalMarker =
+          addMarker(
+            MarkerOptions().position(center.toLatLng()),
+          )
+
         val added = currentValue - previousValue.toSet()
         var last = lastPosition
-        added.filter { validateGps(it.latitude, it.longitude) }
+        added.filter { it.hasLocation() }
           .sortedBy { it.t }
           .forEach { metric ->
             log("new metric here: position: ${metric.latitude}, ${metric.longitude}, signal: ${metric.signalLevel}")
 
             // place marker for signal strength
             addMarker(
-              MarkerOptions().position(
-                LatLng(
-                  metric.latitude!!.toDouble(),
-                  metric.longitude!!.toDouble(),
-                ),
-              )
+              MarkerOptions().position(metric.toLatLng())
                 .alpha(normalizeBeta(metric.signalLevel).measure / 100.0f),
             )
 
             // draw vehicle trace
             if (last != NAP) {
               addPolyline(
-                PolylineOptions().color(colorTrace.toArgb()).setDottedLine(true).add(
-                  LatLng(
-                    last.latitude.toDouble(),
-                    last.longitude.toDouble(),
-                  ),
-                ).add(
-                  LatLng(
-                    metric.latitude.toDouble(),
-                    metric.longitude.toDouble(),
-                  ),
-                ),
+                PolylineOptions().color(colorTrace.toArgb()).setDottedLine(true)
+                  .add(last.toLatLng())
+                  .add(metric.toLatLng()),
               )
             }
-            last = Position(metric.latitude, metric.longitude)
+            last = metric.toPosition()
           }
         lastPosition = last
         previousValue = currentValue

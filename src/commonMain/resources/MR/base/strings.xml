@@ -26,6 +26,12 @@
   <string name="title_dialog_targets">更新黑名单</string>
   <string name="label_imsi">IMSI</string>
 
+  <!-- prefs -->
+  <string name="desc_prefs">选项</string>
+  <string name="title_dialog_prefs">选项</string>
+  <string name="label_prefs_mock">模拟</string>
+  <string name="label_prefs_mock_enabled">开启模拟</string>
+
   <string name="enum_license_state_valid">有效</string>
   <string name="enum_license_state_expired">过期</string>
   <string name="enum_license_state_invalid">无效</string>

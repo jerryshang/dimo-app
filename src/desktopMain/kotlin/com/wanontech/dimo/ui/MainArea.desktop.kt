@@ -9,20 +9,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 
 @Composable
 actual fun MainArea(
   metrics: List<Metric>,
-  clear: () -> Unit,
+  clearMetrics: () -> Unit,
+  modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
+  movement: Pair<Location, Location>,
+  terminalLocation: Location,
   modifier: Modifier,
   savedState: Any?,
 ) {
   Row(modifier = modifier) {
     MetricsPanel(
       metrics = metrics,
-      clear = clear,
+      clearMetrics = clearMetrics,
       updateModalState = updateModalState,
       modifier =
         Modifier.fillMaxHeight().weight(1.0f)

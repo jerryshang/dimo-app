@@ -27,7 +27,7 @@ import dev.icerock.moko.resources.compose.stringResource
 @Composable
 fun MetricsPanel(
   metrics: List<Metric>,
-  clear: () -> Unit,
+  clearMetrics: () -> Unit,
   updateModalState: (ModalState) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -45,7 +45,7 @@ fun MetricsPanel(
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     if (metrics.isNotEmpty()) {
-      TextButton(onClick = clear, modifier = Modifier.fillMaxWidth()) {
+      TextButton(onClick = clearMetrics, modifier = Modifier.fillMaxWidth()) {
         Text(
           text = stringResource(MR.strings.action_clear),
           color = Color.DarkGray,
