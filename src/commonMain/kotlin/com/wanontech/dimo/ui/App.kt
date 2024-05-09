@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.SI_NONE
 import com.wanontech.dimo.domain.Location
 import com.wanontech.helper.log
 
@@ -34,6 +35,7 @@ fun App(
   val location by vm.locationStream.collectAsState()
   val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
   val terminalLocation by vm.terminalLocationStream.collectAsState()
+  val lastSignal by vm.signal.collectAsState(SI_NONE)
 
   log("App.compose", "terminal: $terminalLocation")
 
@@ -73,6 +75,7 @@ fun App(
         einStream = vm.einStream,
         eventsStream = vm.eventsStream,
         updateEin = vm::updateEin,
+        lastSignal = lastSignal,
         modalState = modalState,
         updateModalState = vm::updateModalState,
         enqueue = vm::enqueueOutStream,

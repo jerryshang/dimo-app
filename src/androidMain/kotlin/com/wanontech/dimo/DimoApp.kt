@@ -9,6 +9,7 @@ import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.module.PackedMessageProcessor
@@ -38,6 +39,7 @@ class DimoApp : Application() {
   private val einStream: MutableStateFlow<Ein> = MutableStateFlow(Ein.None)
   private val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
   private val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
+  private val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
 
   private lateinit var messageProcessor: PackedMessageProcessor
   lateinit var viewModel: AppViewModel
@@ -62,12 +64,14 @@ class DimoApp : Application() {
         deviceStream = deviceStream,
         moduleStream = moduleStream,
         einStream = einStream,
+        missionStream = missionStream,
       )
     applicationScope.launch {
       messageProcessor.start()
     }
 
     // Initialize MSDK
+    eventManager.post("Initializing Dji SDK...")
     SDKManager.getInstance().init(this, DjiCallback(eventManager))
 
     val djiHandler = DjiHandler(inStream, outStream, deviceStream, moduleStream, applicationScope)

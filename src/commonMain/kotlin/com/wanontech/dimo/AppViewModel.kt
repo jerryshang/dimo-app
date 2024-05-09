@@ -2,18 +2,23 @@ package com.wanontech.dimo
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
+import com.wanontech.dimo.domain.AreaSignal
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
+import com.wanontech.helper.EIN_DUMMY
 import com.wanontech.helper.MockType
 import com.wanontech.helper.locationFlow
 import com.wanontech.helper.log
 import com.wanontech.helper.mockJobs
+import com.wanontech.helper.runIdentifyingFlow
+import com.wanontech.helper.runPositioningFlow
 import com.wanontech.helper.tickerFlow
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +29,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.scan
@@ -95,6 +101,21 @@ class AppViewModel(
     _einStream.emit(Ein(ein, measure))
   }
 
+  val signal: Flow<Int> =
+    einStream.flatMapLatest {
+      db.metricQueries.selectLastByEin(it.ein)
+        .asFlow().mapToOneOrNull(Dispatchers.IO)
+    }
+      .map { it?.let { Metric.from(it) } ?: Metric.None }
+      .map { it.si }
+
+  val signals: Flow<List<AreaSignal>> =
+    einStream.flatMapLatest {
+      db.metricQueries.selectOlcSignalsByEin(it.ein) { olc, si ->
+        AreaSignal(olc, si?.toInt() ?: 0)
+      }.asFlow().mapToList(Dispatchers.IO)
+    }
+
   private val _eventsStream: MutableStateFlow<List<Event>> = em.eventsStream
 
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream
@@ -138,6 +159,7 @@ class AppViewModel(
       prefsStream.mapLatest { it.mock }.collect {
         log("AppViewModel.init", "mock: ${it.enabled}")
         if (it.enabled) {
+          _einStream.value = Ein(EIN_DUMMY)
           mockJobs[MockType.VEHICLE] =
             launch {
               locationFlow()
@@ -145,8 +167,17 @@ class AppViewModel(
                   _locationStream.emit(loc)
                 }
             }
+          mockJobs[MockType.UE_POSITIONING] =
+            launch {
+              runPositioningFlow(db, locationStream, einStream)
+            }
+          mockJobs[MockType.UE_IDENTIFYING] =
+            launch {
+              runIdentifyingFlow(db, locationStream)
+            }
         } else {
           mockJobs.values.forEach(Job::cancel)
+          _einStream.value = Ein.None
         }
       }
     }

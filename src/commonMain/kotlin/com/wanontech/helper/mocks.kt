@@ -2,17 +2,27 @@
 
 package com.wanontech.helper
 
+import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.DEFAULT_LATITUDE
 import com.wanontech.dimo.DEFAULT_LONGITUDE
+import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.data.saveable
+import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.domain.Metric
 import kotlinx.coroutines.Job
-import kotlinx.datetime.Clock
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock.System.now
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlin.random.nextInt
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.DurationUnit
 
 val mockJobs: MutableMap<MockType, Job> = mutableMapOf()
@@ -21,16 +31,15 @@ enum class MockType {
   DEVICE,
   VEHICLE,
   MODULES,
-  USER_EQUIPMENT,
+  UE_POSITIONING,
+  UE_IDENTIFYING,
   VEHICLE_LOC,
 }
 
 @Suppress("ktlint:standard:property-naming")
-// 10 m/s
-const val speed = 10
+const val speed = 5
 
-// half min, then 5 secs
-var steps = Pair(3, 2)
+var steps = Pair(5, 3)
 
 // init angle
 var angle = Random.nextDouble(-PI, PI)
@@ -38,16 +47,13 @@ var angle = Random.nextDouble(-PI, PI)
 var ticks = 0
 var turns = 0
 
-data class MockState(val angle: Double, val ticks: Int, val turns: Int, val speed: Double = 10.0) {
-  companion object {
-    val Init = MockState(Random.nextDouble(-PI, PI), 0, 0, 10.0)
-  }
-}
-
 fun nextLocation(
   current: Location,
   period: Duration,
 ): Location {
+  if (Random.nextBoolean() && Random.nextBoolean()) {
+    return current
+  }
   if (++ticks == steps.first) {
     ticks = 0
     steps = Pair(steps.second, steps.first)
@@ -79,7 +85,7 @@ fun nextLocation(
 fun locationFlow() =
   tickerGenFlow(
     Location(
-      t = Clock.System.now(),
+      t = now(),
       latitude = DEFAULT_LATITUDE,
       longitude = DEFAULT_LONGITUDE,
       altitude = Float.NaN,
@@ -87,3 +93,73 @@ fun locationFlow() =
     ::nextLocation,
     Duration.parseIsoString("PT3S"),
   )
+
+const val EIN_DUMMY = "460001234567890"
+
+suspend fun runPositioningFlow(
+  db: Database,
+  locationStream: StateFlow<Location>,
+  einStream: StateFlow<Ein>,
+) = coroutineScope {
+  runTicker(250.milliseconds) {
+    val ein = einStream.value.ein
+    if (Random.nextBoolean()) {
+      launch {
+        val location = locationStream.value
+        val metric =
+          Metric(
+            id = id(),
+            t = now(),
+            latitude = location.latitude,
+            longitude = location.longitude,
+            altitude = location.altitude,
+            olc =
+              OpenLocationCode.encode(
+                location.latitude.toDouble(),
+                location.longitude.toDouble(),
+                11,
+              ),
+            ein = ein,
+            si = Random.nextInt(60..100),
+          )
+        log("mocks.runPositioningFlow", "$metric")
+        db.metricQueries.insert(metric.saveable())
+      }
+    }
+  }
+}
+
+val eins =
+  listOf(
+    "460111234512345",
+    "460112222222222",
+    "460110987654321",
+  )
+
+suspend fun runIdentifyingFlow(
+  db: Database,
+  locationStream: StateFlow<Location>,
+) = coroutineScope {
+  while (true) {
+    val location = locationStream.value
+    val metric =
+      Metric(
+        id = id(),
+        t = now(),
+        latitude = location.latitude,
+        longitude = location.longitude,
+        altitude = location.altitude,
+        olc =
+          OpenLocationCode.encode(
+            location.latitude.toDouble(),
+            location.longitude.toDouble(),
+            11,
+          ),
+        ein = eins.random(),
+        si = 0,
+      )
+    log("mocks.runIdentifyingFlow", "$metric")
+    db.metricQueries.insert(metric.saveable())
+    delay(Random.nextLong(300, 1500))
+  }
+}

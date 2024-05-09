@@ -37,8 +37,8 @@ actual fun MetricItemContent(
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
       Text(text = metric.ein)
       Spacer(Modifier.weight(1.0f))
-      if (metric.signalLevel != null && metric.signalLevel > 0) {
-        Text(text = metric.signalLevel.toString())
+      if (metric.si > 0) {
+        Text(text = metric.si.toString())
         Text(
           metric.moduleExt
             ?.let { Json.decodeFromString<ModuleExt>(it) }

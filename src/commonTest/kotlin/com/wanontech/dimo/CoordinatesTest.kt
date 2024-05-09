@@ -13,6 +13,12 @@ class CoordinatesTest {
         DEFAULT_LONGITUDE.toDouble(),
         11,
       )
-    assertEquals("7PMM37P4+VR7", code, "home")
+    assertEquals("7PMM47Q7+55P", code, "default location")
+  }
+
+  @Test
+  fun testInvalidOLC_shouldOK() {
+    assertEquals("22222222+22", OpenLocationCode.encode(Double.NaN, Double.NaN))
+    println(OpenLocationCode.decode("22222222+22"))
   }
 }

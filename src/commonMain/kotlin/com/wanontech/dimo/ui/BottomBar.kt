@@ -24,6 +24,7 @@ fun BottomBar(
   eventsStream: StateFlow<List<Event>>,
   postEvent: (String) -> Unit,
   updateEin: (String) -> Unit,
+  lastSignal: Int,
   enqueue: (MessageContent) -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
@@ -44,10 +45,12 @@ fun BottomBar(
       module = module,
       ein = ein,
       updateEin = updateEin,
+      lastSignal = lastSignal,
       enqueue = enqueue,
       modalState = modalState,
       updateModalState = updateModalState,
       postEvent = postEvent,
+      prefs = prefs,
       modifier = Modifier.weight(0.4f),
     )
 

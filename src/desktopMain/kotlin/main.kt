@@ -14,8 +14,9 @@ import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.module.MessageProcessor
+import com.wanontech.dimo.module.DirectMessageProcessor
 import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
@@ -38,15 +39,16 @@ fun main() =
     val einStream: MutableStateFlow<Ein> = MutableStateFlow(Ein.None)
     val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
-
+    val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
     val messageProcessor =
-      MessageProcessor(
+      DirectMessageProcessor(
+        inStream = inStream,
         db = database,
         em = eventManager,
-        inStream = inStream,
         outStream = outStream,
         moduleStream = moduleStream,
         einStream = einStream,
+        missionStream = missionStream,
       )
     CoroutineScope(Dispatchers.IO).launch {
       messageProcessor.start()

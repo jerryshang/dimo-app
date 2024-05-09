@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.ModalState
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
@@ -48,15 +49,17 @@ fun FunctionModePanel(
   module: Module,
   ein: Ein,
   updateEin: (String) -> Unit,
+  lastSignal: Int,
   enqueue: (MessageContent) -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
   postEvent: (String) -> Unit,
+  prefs: UserPreferences,
   modifier: Modifier = Modifier,
 ) {
   var enabled by remember(ein, module) {
     mutableStateOf(
-      (ein.measure > 0 || ein.ein.isNotEmpty()) ||
+      (lastSignal > 0 || ein.ein.isNotEmpty()) ||
         module.functionMode == FunctionMode.Tracking,
     )
   }
@@ -66,7 +69,7 @@ fun FunctionModePanel(
 
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
     Switch(
-      enabled = module.type != ModuleType.DUMMY,
+      enabled = prefs.mock.enabled || module.type != ModuleType.DUMMY,
       checked = enabled,
       onCheckedChange = {
         if (it) {
@@ -100,11 +103,11 @@ fun FunctionModePanel(
       },
       thumbContent = {
         if (enabled) {
-          if (ein.measure < 0) {
+          if (lastSignal < 0) {
             Icon(imageVector = TablerIcons.DeviceMobileVibration, contentDescription = null)
           } else {
             Text(
-              text = ein.measure.toString(),
+              text = lastSignal.toString(),
               modifier = Modifier.background(color = Color.Unspecified, shape = CircleShape),
               style = MaterialTheme.typography.bodySmall,
             )

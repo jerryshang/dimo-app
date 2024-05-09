@@ -52,7 +52,6 @@ import com.wanontech.dimo.ui.map.hasLocation
 import com.wanontech.dimo.ui.map.toLatLng
 import com.wanontech.dimo.ui.map.toPosition
 import com.wanontech.helper.log
-import com.wanontech.helper.validateGps
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Hexagon
 
@@ -107,9 +106,6 @@ fun Map(
             map.apply {
               showMapText(true)
               mapType = MAP_TYPE_SATELLITE
-//              uiSettings.zoomPosition = AMapOptions.ZOOM_POSITION_RIGHT_CENTER
-
-              addOnMapClickListener { log("clicked: $it") }
             }
         }
       },
@@ -136,7 +132,7 @@ fun Map(
           }
         ranges =
           if (checked) {
-            metrics.filter { validateGps(it.latitude, it.longitude) }.map(Metric::polygon)
+            metrics.filter { it.hasLocation() }.map(Metric::polygon)
           } else {
             listOf()
           }
@@ -193,12 +189,12 @@ fun Map(
         added.filter { it.hasLocation() }
           .sortedBy { it.t }
           .forEach { metric ->
-            log("new metric here: position: ${metric.latitude}, ${metric.longitude}, signal: ${metric.signalLevel}")
+            log("new metric here: position: ${metric.latitude}, ${metric.longitude}, signal: ${metric.si}")
 
             // place marker for signal strength
             addMarker(
               MarkerOptions().position(metric.toLatLng())
-                .alpha(normalizeBeta(metric.signalLevel).measure / 100.0f),
+                .alpha(normalizeBeta(metric.si).measure / 100.0f),
             )
 
             // draw vehicle trace

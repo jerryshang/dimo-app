@@ -16,16 +16,16 @@ fun Position.toLatLng(): LatLng = LatLng(latitude.toDouble(), longitude.toDouble
 fun Location.toLatLng(): LatLng = LatLng(latitude.toDouble(), longitude.toDouble())
 
 fun Metric.hasLocation(): Boolean =
-  (latitude != null && !latitude.isNaN() && latitude != 0.0f) &&
-    (longitude != null && !longitude.isNaN() && longitude != 0.0f)
+  (!latitude.isNaN() && latitude != 0.0f) &&
+    (!longitude.isNaN() && longitude != 0.0f)
 
 fun Metric.toLatLng(): LatLng =
   LatLng(
-    latitude!!.toDouble(),
-    longitude!!.toDouble(),
+    latitude.toDouble(),
+    longitude.toDouble(),
   )
 
-fun Metric.toPosition(): Position = if (hasLocation()) Position(latitude!!, longitude!!) else Position.NAP
+fun Metric.toPosition(): Position = if (hasLocation()) Position(latitude, longitude) else Position.NAP
 
 @Suppress("ktlint:standard:property-naming")
 const val defaultZoom = 17.0f

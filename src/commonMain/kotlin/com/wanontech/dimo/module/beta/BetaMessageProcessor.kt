@@ -102,7 +102,7 @@ class BetaMessageProcessor(
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
-            signalLevel = if (msg.measureValue == Int.MIN_VALUE) null else msg.measureValue,
+            si = if (msg.measureValue == Int.MIN_VALUE) -1 else msg.measureValue,
           ).saveable(),
         )
       }

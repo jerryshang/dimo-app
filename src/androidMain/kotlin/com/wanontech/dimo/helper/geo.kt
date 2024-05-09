@@ -24,12 +24,12 @@ const val DEF_HEIGHT = 50.0
  */
 const val DEF_COVERAGE_ANGLE = 60.0
 
-fun Metric.latLng(): LatLng = LatLng(latitude?.toDouble() ?: Double.NaN, longitude?.toDouble() ?: Double.NaN)
+fun Metric.latLng(): LatLng = LatLng(latitude.toDouble(), longitude.toDouble())
 
 fun Metric.polygon(): List<LatLng> =
   regularPolygon(
     latLng(),
-    radius(altitude?.toDouble() ?: DEF_HEIGHT, SignalHelper.normalizeBeta(signalLevel)),
+    radius(altitude.toDouble(), SignalHelper.normalizeBeta(si)),
   ).map {
     LatLng(
       it.latitude,

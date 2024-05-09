@@ -15,30 +15,32 @@ import com.wanontech.dimo.domain.Target as TargetDomain
 fun MetricDomain.Companion.from(r: MetricRecord) =
   MetricDomain(
     id = uuidFrom(r.id),
+    missionId = uuidFrom(r.mission_id),
     t = Instant.fromEpochMilliseconds(r.t),
     ein = r.ein,
-    latitude = r.latitude?.toFloat(),
-    longitude = r.longitude?.toFloat(),
-    altitude = r.altitude?.toFloat(),
-    moduleId = r.module_id,
-    signalLevel = r.signal_level?.toInt(),
-    rfLevel = r.rf_level?.toInt(),
+    latitude = r.latitude?.toFloat() ?: Float.NaN,
+    longitude = r.longitude?.toFloat() ?: Float.NaN,
+    altitude = r.altitude?.toFloat() ?: Float.NaN,
+    olc = r.olc,
+    si = r.si.toInt(),
     vehicleExt = r.vehicle_ext,
+    deviceExt = r.device_ext,
     moduleExt = r.module_ext,
   )
 
 fun MetricDomain.saveable() =
   MetricRecord(
     id = id.toString(),
+    mission_id = missionId.toString(),
     t = t.toEpochMilliseconds(),
     ein = ein,
-    latitude = latitude?.toDouble(),
-    longitude = longitude?.toDouble(),
-    altitude = altitude?.toDouble(),
-    module_id = moduleId,
-    signal_level = signalLevel?.toLong(),
-    rf_level = rfLevel?.toLong(),
+    latitude = latitude.toDouble(),
+    longitude = longitude.toDouble(),
+    altitude = altitude.toDouble(),
+    olc = olc,
+    si = si.toLong(),
     vehicle_ext = vehicleExt,
+    device_ext = deviceExt,
     module_ext = moduleExt,
   )
 

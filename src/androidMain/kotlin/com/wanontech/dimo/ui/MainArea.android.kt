@@ -51,7 +51,7 @@ actual fun MainArea(
         Modifier
           .requiredSize(width = width.dp, height = (240 + 10).dp)
           .offset(x = 20.dp, y = 40.dp)
-          .background(Color(0x66FFFFFF), RoundedCornerShape(4.dp))
+          .background(Color(0xCCFFFFFF), RoundedCornerShape(4.dp))
           .padding(horizontal = 8.dp),
     )
   }

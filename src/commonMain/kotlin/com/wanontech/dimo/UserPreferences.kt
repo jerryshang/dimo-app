@@ -9,7 +9,7 @@ data class UserPreferences(
   fun ready(): Boolean = this != NotReady
 
   data class Mock(
-    val enabled: Boolean = true,
+    val enabled: Boolean = false,
     val latitude: Float = DEFAULT_LATITUDE,
     val longitude: Float = DEFAULT_LONGITUDE,
   )
