@@ -24,6 +24,7 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.metric.MetricsContainer
 
 @Composable
@@ -35,7 +36,7 @@ actual fun MainArea(
   latestTrackingMetric: Metric,
   capturingSummaries: List<EinSummary>,
   trackingSummaries: List<EinSummary>,
-  earAreaSummaries: List<AreaSummary>,
+  einAreaSummaries: List<AreaSummary>,
   prefs: UserPreferences,
   module: Module,
   ein: Ein,
@@ -50,10 +51,11 @@ actual fun MainArea(
   val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
 
   Box(modifier = modifier) {
-    Map(
+    MapBoard(
       metrics = metrics,
       movement = movement,
       terminalLocation = center,
+      einAreaSummaries = einAreaSummaries,
       modifier = Modifier.fillMaxSize(),
       savedState?.let { it as Bundle } ?: Bundle(),
     )
@@ -66,7 +68,7 @@ actual fun MainArea(
       latestTrackingMetric = latestTrackingMetric,
       capturingSummaries = capturingSummaries,
       trackingSummaries = trackingSummaries,
-      einAreaSummaries = earAreaSummaries,
+      einAreaSummaries = einAreaSummaries,
       prefs = prefs,
       module = module,
       ein = ein,

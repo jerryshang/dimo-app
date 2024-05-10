@@ -74,7 +74,7 @@ fun App(
         latestTrackingMetric = latestTrackingMetric,
         capturingSummaries = capturingSummaries,
         trackingSummaries = trackingSummaries,
-        earAreaSummaries = einAreaSummaries,
+        einAreaSummaries = einAreaSummaries,
         prefs = prefs,
         module = module,
         ein = ein,

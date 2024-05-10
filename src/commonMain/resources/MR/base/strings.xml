@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
+  <string name="title_app">凌察</string>
+
   <!-- shared -->
   <string name="action_confirm">确认</string>
   <string name="action_refresh">刷新</string>

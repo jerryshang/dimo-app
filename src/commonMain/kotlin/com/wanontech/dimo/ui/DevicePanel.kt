@@ -9,9 +9,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.APP_TITLE
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.Device
-import com.wanontech.helper.log
+import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -31,20 +31,18 @@ fun DevicePanel(
   val job = remember { mutableStateOf<Job?>(null) }
 
   Text(
-    text = APP_TITLE,
+    text = stringResource(MR.strings.title_app),
     style = MaterialTheme.typography.titleLarge,
     color = device.state.color(),
     modifier =
       modifier.clickable(enabled = !debug) {
         val count = clickCounter.incrementAndGet()
-        log("DevicePanel.click", "counter: ${clickCounter.get()}")
 
         job.value?.cancel()
 
         job.value =
           coroutineScope.launch {
             delay(timeWindow)
-            log("DevicePanel.check", "counter: ${clickCounter.get()}")
             clickCounter.set(0)
           }
 
@@ -53,7 +51,7 @@ fun DevicePanel(
           clickCounter.set(0)
           job.value?.cancel()
         }
-      }.padding(4.dp),
+      }.padding(horizontal = 8.dp, vertical = 4.dp),
   )
 }
 

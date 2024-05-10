@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
+  <string name="title_app">DIMO</string>
   <!-- shared -->
   <string name="action_confirm">Sure</string>
   <string name="action_refresh">Refresh</string>

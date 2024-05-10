@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo.ui.obsolete
 
 import android.os.Bundle
 import androidx.compose.foundation.layout.Box
@@ -39,6 +39,7 @@ import com.amap.api.maps.model.PolylineOptions
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.DEFAULT_LATITUDE
 import com.wanontech.dimo.DEFAULT_LONGITUDE
+import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Position
@@ -64,6 +65,7 @@ fun Map(
   metrics: List<Metric>,
   movement: Pair<Location, Location>,
   terminalLocation: Location,
+  einAreaSummaries: List<AreaSummary>,
   modifier: Modifier = Modifier,
   savedState: Bundle?,
 ) {

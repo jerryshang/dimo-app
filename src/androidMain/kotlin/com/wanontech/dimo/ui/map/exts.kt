@@ -2,7 +2,13 @@
 
 package com.wanontech.dimo.ui.map
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.drawable.toBitmap
+import com.amap.api.maps.model.BitmapDescriptor
+import com.amap.api.maps.model.BitmapDescriptorFactory
 import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng
 import com.wanontech.dimo.DEFAULT_LATITUDE
@@ -43,3 +49,14 @@ val colorTrace = Color(0x99FFEB3B)
 val colorIntersection = Color(0xddff0000)
 val colorRanging = Color(0x33ffffff)
 val colorTransparent = Color(0x00000000)
+
+fun Int.toBitmapDescriptor(context: Context): BitmapDescriptor {
+  val vectorDrawable = ResourcesCompat.getDrawable(context.resources, this, context.theme)
+  val bitmap =
+    vectorDrawable?.toBitmap(
+      vectorDrawable.intrinsicWidth,
+      vectorDrawable.intrinsicHeight,
+      Bitmap.Config.ARGB_8888,
+    )
+  return BitmapDescriptorFactory.fromBitmap(bitmap!!)
+}

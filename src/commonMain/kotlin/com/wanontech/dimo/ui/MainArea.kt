@@ -21,7 +21,7 @@ expect fun MainArea(
   latestTrackingMetric: Metric,
   capturingSummaries: List<EinSummary>,
   trackingSummaries: List<EinSummary>,
-  earAreaSummaries: List<AreaSummary>,
+  einAreaSummaries: List<AreaSummary>,
   prefs: UserPreferences,
   module: Module,
   ein: Ein,
