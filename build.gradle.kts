@@ -51,6 +51,7 @@ kotlin {
       implementation(libs.androidx.datastore.preferences)
       implementation(libs.kotlinx.serialization.json)
       implementation(libs.openlocationcode)
+      implementation(libs.humanReadble)
     }
 
     commonTest.dependencies {

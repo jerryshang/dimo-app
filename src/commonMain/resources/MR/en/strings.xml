@@ -32,6 +32,10 @@
   <string name="label_prefs_mock">Mock data</string>
   <string name="label_prefs_mock_enabled">Enable</string>
 
+  <string name="enum_unknown">Unknown</string>
+  <string name="enum_function_mode_capturing">Capturing Mode</string>
+  <string name="enum_function_mode_tracking">Tracking Mode</string>
+
   <string name="enum_license_state_valid">VALID</string>
   <string name="enum_license_state_expired">EXPIRED</string>
   <string name="enum_license_state_invalid">INVALID</string>

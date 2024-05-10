@@ -8,5 +8,6 @@ import kotlinx.datetime.Instant
 data class Mission(val id: Uuid, val t: Instant = Clock.System.now()) {
   companion object {
     val None = Mission(UUID_ZERO)
+    val NoneId = "00000000-0000-0000-0000-000000000000"
   }
 }

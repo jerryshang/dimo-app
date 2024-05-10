@@ -67,3 +67,5 @@ fun LocalTime.fmt(): String =
     second.toString().padStart(2, '0') +
     "." +
     (nanosecond / 1_000_000).toString().padEnd(3, '0')
+
+fun String.fmtImsi() = if (length != 15) this else "${substring(0..4)} ${substring(5..9)} ${substring(10..14)}"

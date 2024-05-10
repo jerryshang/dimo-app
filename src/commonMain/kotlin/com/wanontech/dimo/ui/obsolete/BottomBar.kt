@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo.ui.obsolete
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,6 +15,8 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.ui.EventsPanel
+import com.wanontech.dimo.ui.PreferencesEdit
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable

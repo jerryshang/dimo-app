@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo.ui.obsolete
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable

@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -33,7 +34,9 @@ import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.MarkerOptions
 import com.amap.api.maps.model.Polygon
 import com.amap.api.maps.model.PolygonOptions
+import com.amap.api.maps.model.Polyline
 import com.amap.api.maps.model.PolylineOptions
+import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.DEFAULT_LATITUDE
 import com.wanontech.dimo.DEFAULT_LONGITUDE
 import com.wanontech.dimo.domain.Location
@@ -89,6 +92,9 @@ fun Map(
   var intersectionPolygon by remember { mutableStateOf(null as Polygon?) }
   var ranges by remember { mutableStateOf<List<List<LatLng>>>(listOf()) }
   val rangePolygons = remember { mutableStateListOf<Polygon>() }
+
+  val markers = remember { mutableStateMapOf<Uuid, Marker>() }
+  val lines = remember { mutableStateMapOf<Uuid, Polyline>() }
 
   Box(modifier = modifier) {
     val savedInstanceState = remember { savedState ?: Bundle() }
@@ -156,7 +162,7 @@ fun Map(
     val center by rememberUpdatedState(terminalLocation)
 
     LaunchedEffect(terminalLocation) {
-      log("Map.recompose", "old: $prevTerminalLoc, new: $center")
+//      log("Map.recompose", "old: $prevTerminalLoc, new: $center")
       if (prevTerminalLoc == Location.None && center != Location.None) {
         amap?.run {
           animateCamera(
@@ -185,30 +191,39 @@ fun Map(
           )
 
         val added = currentValue - previousValue.toSet()
+        val removed = previousValue - currentValue.toSet()
+
         var last = lastPosition
         added.filter { it.hasLocation() }
           .sortedBy { it.t }
           .forEach { metric ->
-            log("new metric here: position: ${metric.latitude}, ${metric.longitude}, signal: ${metric.si}")
+//            log("new metric here: position: ${metric.latitude}, ${metric.longitude}, signal: ${metric.si}")
 
             // place marker for signal strength
-            addMarker(
-              MarkerOptions().position(metric.toLatLng())
-                .alpha(normalizeBeta(metric.si).measure / 100.0f),
-            )
+            markers[metric.id] =
+              addMarker(
+                MarkerOptions().position(metric.toLatLng())
+                  .alpha(normalizeBeta(metric.si).measure / 100.0f),
+              )
 
             // draw vehicle trace
             if (last != NAP) {
-              addPolyline(
-                PolylineOptions().color(colorTrace.toArgb()).setDottedLine(true)
-                  .add(last.toLatLng())
-                  .add(metric.toLatLng()),
-              )
+              lines[metric.id] =
+                addPolyline(
+                  PolylineOptions().color(colorTrace.toArgb()).setDottedLine(true)
+                    .add(last.toLatLng())
+                    .add(metric.toLatLng()),
+                )
             }
             last = metric.toPosition()
           }
         lastPosition = last
         previousValue = currentValue
+
+        removed.forEach {
+          markers[it.id]?.remove()
+          lines[it.id]?.remove()
+        }
 
         rangePolygons.forEach {
           it.remove()

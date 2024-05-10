@@ -31,8 +31,8 @@ enum class MockType {
   DEVICE,
   VEHICLE,
   MODULES,
-  UE_POSITIONING,
-  UE_IDENTIFYING,
+  UE_TRACKING,
+  UE_CAPTURING,
   VEHICLE_LOC,
 }
 
@@ -78,7 +78,7 @@ fun nextLocation(
       altitude = current.altitude + (if (Random.nextInt(100) > 95) 0.1f else 0.0f),
     )
 
-  log("mocks.nextLocation", "$nextLocation")
+//  log("mocks.nextLocation", "$nextLocation")
   return nextLocation
 }
 
@@ -96,14 +96,14 @@ fun locationFlow() =
 
 const val EIN_DUMMY = "460001234567890"
 
-suspend fun runPositioningFlow(
+suspend fun runTrackingUeFlow(
   db: Database,
   locationStream: StateFlow<Location>,
   einStream: StateFlow<Ein>,
 ) = coroutineScope {
   runTicker(250.milliseconds) {
     val ein = einStream.value.ein
-    if (Random.nextBoolean()) {
+    if (Random.nextBoolean() && ein != "") {
       launch {
         val location = locationStream.value
         val metric =
@@ -122,7 +122,7 @@ suspend fun runPositioningFlow(
             ein = ein,
             si = Random.nextInt(60..100),
           )
-        log("mocks.runPositioningFlow", "$metric")
+//        log("mocks.runPositioningFlow", "$metric")
         db.metricQueries.insert(metric.saveable())
       }
     }
@@ -158,7 +158,7 @@ suspend fun runIdentifyingFlow(
         ein = eins.random(),
         si = 0,
       )
-    log("mocks.runIdentifyingFlow", "$metric")
+//    log("mocks.runIdentifyingFlow", "$metric")
     db.metricQueries.insert(metric.saveable())
     delay(Random.nextLong(300, 1500))
   }

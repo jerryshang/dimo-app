@@ -19,9 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.SI_NONE
 import com.wanontech.dimo.domain.Location
-import com.wanontech.helper.log
+import com.wanontech.dimo.domain.Metric
 
 @Composable
 fun App(
@@ -30,14 +29,19 @@ fun App(
 ) {
   var debug by remember { mutableStateOf(false) }
   val prefs by vm.prefsStream.collectAsState()
+  val events by vm.eventsStream.collectAsState()
   val modalState by vm.modalStateStream.collectAsState()
+  val module by vm.moduleStream.collectAsState()
+  val ein by vm.einStream.collectAsState()
+
   val metrics by vm.metricsStream.collectAsState(listOf())
-  val location by vm.locationStream.collectAsState()
+  val latestTrackingMetric by vm.latestEinTrackingMetricStream.collectAsState(Metric.None)
+  val capturingSummaries by vm.capturingSummariesStream.collectAsState(listOf())
+  val trackingSummaries by vm.trackingSummariesStream.collectAsState(listOf())
+  val einAreaSummaries by vm.einAreaSummariesStream.collectAsState(listOf())
+
   val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
   val terminalLocation by vm.terminalLocationStream.collectAsState()
-  val lastSignal by vm.signal.collectAsState(SI_NONE)
-
-  log("App.compose", "terminal: $terminalLocation")
 
   val barBackgroundColor = Color(0xEEFFFFFF)
   MaterialTheme {
@@ -50,9 +54,12 @@ fun App(
         moduleStream = vm.moduleStream,
         updateModule = vm::updateModule,
         enqueue = vm::enqueueOutStream,
+        events = events,
         postEvent = vm::postString,
         debug = debug,
         toggleDebug = { debug = it },
+        prefs = prefs,
+        updatePrefs = vm::updateUserPrefs,
         modifier =
           Modifier.requiredHeight(48.dp)
             .background(barBackgroundColor, shape = RectangleShape)
@@ -60,32 +67,24 @@ fun App(
       )
 
       MainArea(
+        enqueue = vm::enqueueOutStream,
+        postEvent = vm::postString,
         metrics = metrics,
         clearMetrics = vm::clearMetric,
+        latestTrackingMetric = latestTrackingMetric,
+        capturingSummaries = capturingSummaries,
+        trackingSummaries = trackingSummaries,
+        earAreaSummaries = einAreaSummaries,
+        prefs = prefs,
+        module = module,
+        ein = ein,
+        updateEin = vm::updateEin,
         modalState = modalState,
         updateModalState = vm::updateModalState,
         movement = movement,
         terminalLocation = terminalLocation,
         modifier = Modifier.weight(1f).fillMaxWidth(),
         savedState = savedState,
-      )
-
-      BottomBar(
-        moduleStream = vm.moduleStream,
-        einStream = vm.einStream,
-        eventsStream = vm.eventsStream,
-        updateEin = vm::updateEin,
-        lastSignal = lastSignal,
-        modalState = modalState,
-        updateModalState = vm::updateModalState,
-        enqueue = vm::enqueueOutStream,
-        postEvent = vm::postString,
-        prefs = prefs,
-        updatePrefs = vm::updateUserPrefs,
-        modifier =
-          Modifier.requiredHeight(48.dp)
-            .background(barBackgroundColor, shape = RectangleShape)
-            .padding(horizontal = 8.dp),
       )
     }
   }
