@@ -11,12 +11,15 @@ import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.module.alpha.ModuleExt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock.System.now
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -79,7 +82,6 @@ fun nextLocation(
       altitude = current.altitude + (if (Random.nextInt(100) > 95) 0.1f else 0.0f),
     )
 
-//  log("mocks.nextLocation", "$nextLocation")
   return nextLocation
 }
 
@@ -122,8 +124,8 @@ suspend fun runTrackingUeFlow(
               ),
             ein = ein,
             si = Random.nextInt(60..100),
+            moduleExt = Json.encodeToString(ModuleExt(earfcn = 1650)),
           )
-//        log("mocks.runPositioningFlow", "$metric")
         db.metricQueries.insert(metric.saveable())
       }
     }
@@ -141,7 +143,7 @@ val eins =
     "460000000000000",
   )
 
-suspend fun runIdentifyingFlow(
+suspend fun runCapturingUeFlow(
   db: Database,
   locationStream: StateFlow<Location>,
 ) = coroutineScope {

@@ -19,7 +19,7 @@ import com.wanontech.helper.MockType
 import com.wanontech.helper.locationFlow
 import com.wanontech.helper.log
 import com.wanontech.helper.mockJobs
-import com.wanontech.helper.runIdentifyingFlow
+import com.wanontech.helper.runCapturingUeFlow
 import com.wanontech.helper.runTrackingUeFlow
 import com.wanontech.helper.tickerFlow
 import dev.icerock.moko.resources.StringResource
@@ -229,7 +229,7 @@ class AppViewModel(
             }
           mockJobs[MockType.UE_CAPTURING] =
             launch {
-              runIdentifyingFlow(db, locationStream)
+              runCapturingUeFlow(db, locationStream)
             }
         } else {
           mockJobs.values.forEach(Job::cancel)
