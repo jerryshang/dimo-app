@@ -46,6 +46,8 @@ import com.amap.api.maps.model.TextOptions
 import com.wanontech.dimo.R
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.ui.colorTileBackground
+import com.wanontech.dimo.ui.toAlpha
 import compose.icons.TablerIcons
 import compose.icons.tablericons.CurrentLocation
 import compose.icons.tablericons.Frame

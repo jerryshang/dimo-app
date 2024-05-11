@@ -43,7 +43,7 @@ fun CapturingSummariesSection(
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     if (summaries.isNotEmpty()) {
-      LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1.0f)) {
+      LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
         items(summaries) { summary ->
           CapturingSummaryRow(
             summary,

@@ -47,7 +47,6 @@ val defaultCameraPosition =
   )
 
 val colorTileBorder = Color.White.copy(alpha = 0.2f)
-val colorTileBackground = Color(0x00F04A00)
 
 fun Int.toBitmapDescriptor(context: Context): BitmapDescriptor {
   val vectorDrawable = ResourcesCompat.getDrawable(context.resources, this, context.theme)
@@ -73,13 +72,4 @@ fun String.toLatLngs() =
 fun String.toLatLng() =
   OpenLocationCode.decode(this).let {
     LatLng(it.centerLatitude, it.centerLongitude)
-  }
-
-fun Int.toAlpha(): Float =
-  when (this) {
-    in 1..40 -> 0.2f
-    in 41..70 -> 0.4f
-    in 71..90 -> 0.6f
-    in 91..Int.MAX_VALUE -> 1.0f
-    else -> 0.1f
   }
