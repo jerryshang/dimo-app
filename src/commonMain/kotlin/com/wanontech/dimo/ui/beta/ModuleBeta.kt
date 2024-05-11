@@ -1,6 +1,6 @@
 package com.wanontech.dimo.ui.beta
 
-import ServingCellCfgInfoButton
+import ServingCellCfgInfoDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -22,12 +22,10 @@ fun ModuleBeta(
     verticalArrangement = Arrangement.Center,
     modifier = modifier,
   ) {
-    DuplexMode(module.sysMode, enqueue = enqueue)
+    DuplexModeDialog(module.sysMode, enqueue = enqueue)
     Text(text = module.cellState.toString())
   }
   if (module.cellState != CellState.Unknown) {
-    ServingCellCfgInfoButton {
-      enqueue(it)
-    }
+    ServingCellCfgInfoDialog(enqueue)
   }
 }

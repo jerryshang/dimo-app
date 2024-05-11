@@ -71,12 +71,13 @@
 
 -keep class com.wanontech.dimo.domain.** { *; }
 -keep class com.wanontech.dimo.module.** { *; }
+-keep class com.wanontech.dimo.Localizer
 
--keep   class com.amap.api.maps.**{*;}
--keep   class com.autonavi.**{*;}
--keep   class com.amap.api.trace.**{*;}
+-keep class com.amap.api.maps.**{*;}
+-keep class com.autonavi.**{*;}
+-keep class com.amap.api.trace.**{*;}
 
--keep class androidx.appcompat.widget.SearchView { *; }
+#-keep class androidx.appcompat.widget.SearchView { *; }
 
 -keepclassmembers class * extends android.app.Service
 -keepclassmembers public class * extends android.view.View {

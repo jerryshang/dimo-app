@@ -5,46 +5,82 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.ModalState
+import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.domain.AreaSummary
+import com.wanontech.dimo.domain.Ein
+import com.wanontech.dimo.domain.EinSummary
+import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.ui.map.MapBoard
+import com.wanontech.dimo.ui.metric.MetricsContainer
 
 @Composable
 actual fun MainArea(
+  enqueue: (MessageContent) -> Unit,
+  postEvent: (String) -> Unit,
   metrics: List<Metric>,
-  clear: () -> Unit,
+  clearMetrics: () -> Unit,
+  latestTrackingMetric: Metric,
+  capturingSummaries: List<EinSummary>,
+  trackingSummaries: List<EinSummary>,
+  einAreaSummaries: List<AreaSummary>,
+  prefs: UserPreferences,
+  module: Module,
+  ein: Ein,
+  updateEin: (String) -> Unit,
+  modalState: ModalState,
+  updateModalState: (ModalState) -> Unit,
+  movement: Pair<Location, Location>,
+  terminalLocation: Location,
+  debugMode: Boolean,
   modifier: Modifier,
   savedState: Any?,
 ) {
+  val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
+
   Box(modifier = modifier) {
-    Map(
-      metrics,
+    MapBoard(
+      movement = movement,
+      terminalLocation = center,
+      einAreaSummaries = einAreaSummaries,
+      debugMode = debugMode,
       modifier = Modifier.fillMaxSize(),
       savedState?.let { it as Bundle } ?: Bundle(),
     )
-    val width = 280
-    MetricsPanel(
-      metrics,
-      clear = clear,
-      compact = true,
+
+    MetricsContainer(
+      enqueue = enqueue,
+      postEvent = postEvent,
+      clearMetrics = clearMetrics,
+      latestTrackingMetric = latestTrackingMetric,
+      capturingSummaries = capturingSummaries,
+      trackingSummaries = trackingSummaries,
+      einAreaSummaries = einAreaSummaries,
+      prefs = prefs,
+      module = module,
+      ein = ein,
+      updateEin = updateEin,
+      modalState = modalState,
+      updateModalState = updateModalState,
       modifier =
         Modifier
-          .requiredSize(width = width.dp, height = (240 + 10).dp)
-          .offset(x = 20.dp, y = 40.dp)
-          .background(Color(0x66FFFFFF), RoundedCornerShape(4.dp))
-          .padding(horizontal = 8.dp),
+          .align(Alignment.BottomStart)
+          .offset(x = 8.dp, y = (-8).dp)
+          .requiredWidth(280.dp)
+          .background(Color(0xCCFFFFFF), RoundedCornerShape(4.dp)),
     )
   }
-}
-
-@Preview
-@Composable
-fun PreviewMainArea() {
-  MainArea(listOf(), {})
 }

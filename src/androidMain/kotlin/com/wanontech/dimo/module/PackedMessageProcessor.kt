@@ -1,13 +1,18 @@
 package com.wanontech.dimo.module
 
+import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.device.DeviceHeartBeat
 import com.wanontech.dimo.device.DeviceInMessageType
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.join
@@ -15,6 +20,7 @@ import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.BetaMessageProcessor
 import com.wanontech.dimo.module.beta.enb.MessageEnb
+import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
 import kotlinx.coroutines.coroutineScope
@@ -22,23 +28,28 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 
 /**
  * after received in dji callback, messages all processed here.
  */
 class PackedMessageProcessor(
-  db: Database,
+  private val db: Database,
   em: EventManager,
   private val rawInStream: SharedFlow<PackedMessage>,
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
   private val deviceStream: MutableStateFlow<Device>,
   private val einStream: MutableStateFlow<Ein>,
+  private val missionStream: StateFlow<Mission>,
 ) {
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
   private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
-  private val alphaProcessor = AlphaMessageProcessor(db, em, outStream, moduleStream, einStream)
+  private val alphaProcessor =
+    AlphaMessageProcessor(db, em, outStream, moduleStream, einStream, missionStream)
 
   suspend fun start(): Unit =
     coroutineScope {
@@ -56,6 +67,7 @@ class PackedMessageProcessor(
     }
 
   private suspend fun processDeviceMessage(pm: PackedMessage) {
+    val pack = pm.pack
     val msg = pm.content as MessageDevice.MessageDeviceIn
     log("PackedMessageProcessor.processDeviceMessage", "device message: $msg")
     when (msg.type) {
@@ -67,6 +79,22 @@ class PackedMessageProcessor(
             licenseState = hb.licenseState,
             state = Device.DeviceState.Active,
           ),
+        )
+        db.metricQueries.insert(
+          Metric(
+            id = id(),
+            missionId = missionStream.value.id,
+            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+            latitude = pack.latitude,
+            longitude = pack.longitude,
+            altitude = pack.altitude,
+            olc =
+              OpenLocationCode.encode(
+                pack.latitude.toDouble(),
+                pack.longitude.toDouble(),
+                OLC_DIGITS,
+              ),
+          ).saveable(),
         )
       }
 

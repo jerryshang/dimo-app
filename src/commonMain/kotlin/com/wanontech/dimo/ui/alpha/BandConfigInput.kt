@@ -28,12 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.alpha.ALPHA_BANDS
 import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Refresh
+import compose.icons.tablericons.Trash
+import dev.icerock.moko.resources.compose.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +51,12 @@ fun BandConfigInput(
     modifier = modifier,
   ) {
     Text(
-      text = if (main) "Band" else "",
+      text =
+        if (main) {
+          stringResource(MR.strings.label_band)
+        } else {
+          ""
+        },
       modifier = Modifier.requiredWidth(120.dp),
       style = MaterialTheme.typography.titleMedium,
     )
@@ -63,13 +70,12 @@ fun BandConfigInput(
           onExpandedChange = { expanded = !expanded },
         ) {
           OutlinedTextField(
-            modifier = Modifier.menuAnchor().width(80.dp),
+            modifier = Modifier.menuAnchor().width(100.dp),
             readOnly = true,
             value = if (cfg.band == Band.Unspecified || cfg.band == Band.Unknown) "" else cfg.band.note,
             onValueChange = { },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = MaterialTheme.shapes.extraSmall,
-//        supportingText = { Text(text = "") },
           )
           ExposedDropdownMenu(
             expanded = expanded,
@@ -91,7 +97,7 @@ fun BandConfigInput(
         }
 
         Text(
-          text = "Earfcn",
+          stringResource(MR.strings.label_earfcn),
           modifier = Modifier.padding(horizontal = 8.dp),
           style = MaterialTheme.typography.bodyMedium,
         )
@@ -105,7 +111,7 @@ fun BandConfigInput(
           },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
-          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          modifier = Modifier.requiredWidth(92.dp).padding(horizontal = 4.dp),
         )
 
         OutlinedTextField(
@@ -114,7 +120,7 @@ fun BandConfigInput(
           onValueChange = {},
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
-          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          modifier = Modifier.requiredWidth(92.dp).padding(horizontal = 4.dp),
         )
 
         if (cfg.gpsOffset != null) {
@@ -127,7 +133,7 @@ fun BandConfigInput(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
-            modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+            modifier = Modifier.requiredWidth(92.dp).padding(horizontal = 4.dp),
           )
         } else {
           Spacer(modifier = Modifier.requiredWidth(100.dp))
@@ -143,7 +149,7 @@ fun BandConfigInput(
           )
         }, modifier = Modifier) {
           Icon(
-            imageVector = TablerIcons.Refresh,
+            imageVector = TablerIcons.Trash,
             "reset",
             modifier = Modifier.size(24.dp),
           )
@@ -154,11 +160,19 @@ fun BandConfigInput(
           if (cfg.band == Band.Unknown || cfg.band == Band.Unspecified) {
             ""
           } else {
-            "Earfcns range:  " +
-              cfg.band.dlEarfcn.let { "${it.first}~${it.last}" } +
-              ", common: " +
-              cfg.band.commonDownlinkEarfcns.joinToString() +
-              (cfg.band.commonGpsOffsets?.joinToString(prefix = ", Offsets: ") ?: "")
+            stringResource(
+              MR.strings.text_earfcn,
+              cfg.band.dlEarfcn.let { "${it.first}~${it.last}" },
+              cfg.band.commonDownlinkEarfcns.joinToString(),
+            ) + (
+              cfg.band.commonGpsOffsets?.let {
+                " " +
+                  stringResource(
+                    MR.strings.text_offset,
+                    it.joinToString(),
+                  )
+              } ?: ""
+            )
           },
         style = MaterialTheme.typography.bodySmall,
         color = Color.Gray,

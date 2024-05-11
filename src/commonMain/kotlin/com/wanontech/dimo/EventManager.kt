@@ -12,12 +12,11 @@ class EventManager(private val localizer: Localizer) {
     res: StringResource,
     vararg params: String,
   ) {
-//    eventsStream.value = listOf(Event(localizer.of(res.desc()))) + eventsStream.value
     val msg = localizer.of(StringDesc.ResourceFormatted(res, params))
-    eventsStream.value = listOf(Event(msg)) + eventsStream.value
+    eventsStream.value += listOf(Event(msg))
   }
 
   fun post(msg: String) {
-    eventsStream.value = listOf(Event(msg)) + eventsStream.value
+    eventsStream.value += listOf(Event(msg))
   }
 }

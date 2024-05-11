@@ -4,6 +4,7 @@ import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -14,17 +15,20 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 
-class MessageProcessor(
+class DirectMessageProcessor(
+  private val inStream: SharedFlow<MessageContent>,
   db: Database,
   em: EventManager,
-  private val inStream: SharedFlow<MessageContent>,
-  val outStream: MutableSharedFlow<MessageContent>,
-  val moduleStream: MutableStateFlow<Module>,
-  val einStream: MutableStateFlow<Ein>,
+  outStream: MutableSharedFlow<MessageContent>,
+  moduleStream: MutableStateFlow<Module>,
+  einStream: MutableStateFlow<Ein>,
+  missionStream: StateFlow<Mission>,
 ) {
   private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
-  private val alphaProcessor = AlphaMessageProcessor(db, em, outStream, moduleStream, einStream)
+  private val alphaProcessor =
+    AlphaMessageProcessor(db, em, outStream, moduleStream, einStream, missionStream)
 
   suspend fun start(): Nothing =
     coroutineScope {

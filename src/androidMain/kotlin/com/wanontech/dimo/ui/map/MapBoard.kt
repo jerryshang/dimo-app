@@ -1,0 +1,321 @@
+package com.wanontech.dimo.ui.map
+
+import android.os.Bundle
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.amap.api.maps.AMap
+import com.amap.api.maps.AMap.CancelableCallback
+import com.amap.api.maps.AMap.MAP_TYPE_SATELLITE
+import com.amap.api.maps.AMapOptions
+import com.amap.api.maps.CameraUpdateFactory
+import com.amap.api.maps.MapView
+import com.amap.api.maps.model.LatLng
+import com.amap.api.maps.model.Marker
+import com.amap.api.maps.model.MarkerOptions
+import com.amap.api.maps.model.Polygon
+import com.amap.api.maps.model.PolygonOptions
+import com.amap.api.maps.model.Polyline
+import com.amap.api.maps.model.PolylineOptions
+import com.amap.api.maps.model.Text
+import com.amap.api.maps.model.TextOptions
+import com.wanontech.dimo.R
+import com.wanontech.dimo.domain.AreaSummary
+import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.ui.colorTileBackground
+import com.wanontech.dimo.ui.toAlpha
+import compose.icons.TablerIcons
+import compose.icons.tablericons.CurrentLocation
+import compose.icons.tablericons.Frame
+import compose.icons.tablericons.Sum
+import compose.icons.tablericons.Wifi
+
+@Suppress("RememberReturnType")
+@Composable
+fun MapBoard(
+  movement: Pair<Location, Location>,
+  terminalLocation: Location,
+  einAreaSummaries: List<AreaSummary>,
+  debugMode: Boolean,
+  modifier: Modifier = Modifier,
+  savedState: Bundle?,
+) {
+  val ctx = LocalContext.current
+  var viewMode by remember { mutableStateOf(MapViewMode.PointSignal) }
+  var amap by remember { mutableStateOf(null as AMap?) }
+
+  Box(modifier = modifier) {
+    val savedInstanceState = remember { savedState ?: Bundle() }
+
+    AndroidView(
+      modifier = Modifier.fillMaxSize(),
+      factory = { context ->
+        MapView(
+          context,
+          AMapOptions().apply {
+            camera(defaultCameraPosition)
+            scaleControlsEnabled(true)
+            zoomControlsEnabled(false)
+            compassEnabled(true)
+          },
+        ).apply {
+          onCreate(savedInstanceState)
+          onSaveInstanceState(savedInstanceState)
+          amap =
+            map.apply {
+              mapType = MAP_TYPE_SATELLITE
+              showMapText(true)
+            }
+        }
+      },
+      update = { _ -> },
+    )
+
+    Column(
+      modifier =
+        Modifier
+          .align(Alignment.TopEnd)
+          .offset(x = (-8).dp, y = 8.dp)
+          .background(Color.LightGray, RoundedCornerShape(2.dp)),
+    ) {
+      IconToggleButton(
+        checked = viewMode == MapViewMode.PointSignal,
+        onCheckedChange = {
+          viewMode = if (it) MapViewMode.PointSignal else MapViewMode.Unspecified
+        },
+      ) {
+        Icon(
+          imageVector = TablerIcons.Frame,
+          contentDescription = null,
+          modifier = Modifier.size(32.dp),
+        )
+      }
+
+      AnimatedVisibility(debugMode) {
+        IconToggleButton(
+          checked = viewMode == MapViewMode.TileSignal,
+          onCheckedChange = {
+            viewMode = if (it) MapViewMode.TileSignal else MapViewMode.Unspecified
+          },
+        ) {
+          Icon(
+            imageVector = TablerIcons.Wifi,
+            contentDescription = null,
+            modifier = Modifier.size(32.dp),
+          )
+        }
+        IconToggleButton(
+          checked = viewMode == MapViewMode.TilePrediction,
+          onCheckedChange = {
+            viewMode = if (it) MapViewMode.TilePrediction else MapViewMode.Unspecified
+          },
+        ) {
+          Icon(
+            imageVector = TablerIcons.Sum,
+            contentDescription = null,
+            modifier = Modifier.size(32.dp),
+          )
+        }
+      }
+    }
+
+    IconButton(
+      onClick = {
+        if (movement.second != Location.None) {
+          amap?.center(movement.second.toLatLng())
+        }
+      },
+      modifier =
+        Modifier
+          .align(Alignment.BottomEnd)
+          .offset(x = (-8).dp, y = (-8).dp)
+          .background(Color.LightGray, RoundedCornerShape(2.dp)),
+    ) {
+      Icon(
+        imageVector = TablerIcons.CurrentLocation,
+        contentDescription = null,
+        modifier = Modifier.size(32.dp),
+      )
+    }
+  }
+
+  // center and mark terminal, only the first time
+  var terminalMarker by remember { mutableStateOf(null as Marker?) }
+  var previousTerminalLocation by remember { mutableStateOf(terminalLocation) }
+  val currentTerminalLocation by rememberUpdatedState(terminalLocation)
+
+  LaunchedEffect(terminalLocation) {
+    if (previousTerminalLocation == Location.None && currentTerminalLocation != Location.None) {
+      amap?.run {
+        animateCamera(
+          CameraUpdateFactory
+            .newLatLngZoom(terminalLocation.toLatLng(), defaultZoom),
+          500L,
+          object : CancelableCallback {
+            override fun onFinish() {
+            }
+
+            override fun onCancel() {
+            }
+          },
+        )
+
+        // mark terminal
+        terminalMarker =
+          addMarker(
+            MarkerOptions()
+              .position(currentTerminalLocation.toLatLng())
+              .icon(R.drawable.tabler_device_tv.toBitmapDescriptor(ctx)),
+          )
+      }
+      previousTerminalLocation = terminalLocation
+    }
+  }
+
+  var previousSummaries by remember { mutableStateOf(einAreaSummaries) }
+  val currentSummaries by rememberUpdatedState(einAreaSummaries)
+
+  val summaryPolygons = remember { mutableStateMapOf<String, Polygon>() }
+  val summaryTexts = remember { mutableStateMapOf<String, Text>() }
+
+  LaunchedEffect(currentSummaries, viewMode) {
+    if (viewMode == MapViewMode.Unspecified) {
+      summaryPolygons.values.forEach { it.remove() }
+      summaryPolygons.clear()
+
+      summaryTexts.values.forEach { it.remove() }
+      summaryTexts.clear()
+    } else {
+      amap?.run {
+        val prev =
+          previousSummaries.associateBy(AreaSummary::olc)
+            .filterNot { it.key.startsWith("22222222") }
+        val curr =
+          currentSummaries.associateBy(AreaSummary::olc)
+            .filterNot { it.key.startsWith("22222222") }
+
+        val updatedIds = prev.keys intersect curr.keys
+        val addedIds = curr.keys - prev.keys
+        val removedIds = prev.keys - curr.keys
+
+        // added
+        (addedIds + (updatedIds.filterNot { it in summaryPolygons.keys })).forEach { olc ->
+          curr[olc]?.let {
+            summaryPolygons[it.olc] =
+              addPolygon(
+                PolygonOptions()
+                  .strokeWidth(2.0f)
+                  .strokeColor(colorTileBorder.toArgb())
+                  .fillColor(colorTileBackground.copy(alpha = it.avgSi.toAlpha()).toArgb())
+                  .addAll(it.olc.toLatLngs()),
+              )
+            summaryTexts[it.olc] =
+              addText(
+                TextOptions()
+                  .text(it.avgSi.toString())
+                  .fontSize(32)
+                  .fontColor(Color.White.toArgb())
+                  .backgroundColor(Color.Transparent.toArgb())
+                  .position(it.olc.toLatLng()),
+              )
+          }
+        }
+
+        // updated
+        updatedIds.filter { it in summaryPolygons.keys }.forEach { olc ->
+          curr[olc]?.let {
+            summaryPolygons[it.olc]?.run {
+              fillColor = colorTileBackground.copy(alpha = it.avgSi.toAlpha()).toArgb()
+            }
+            summaryTexts[it.olc]?.run {
+              text = it.avgSi.toString()
+            }
+          }
+        }
+
+        // removed
+        removedIds.forEach { olc ->
+          summaryPolygons.remove(olc)?.remove()
+          summaryTexts.remove(olc)?.remove()
+        }
+      }
+    }
+    previousSummaries = currentSummaries
+  }
+
+  var vehicleMarker by remember { mutableStateOf(null as Marker?) }
+  val traceLines = remember { mutableStateListOf<Polyline>() }
+
+  LaunchedEffect(movement) {
+    amap?.run {
+      if (movement.second != Location.None) {
+        if (vehicleMarker == null) {
+          vehicleMarker =
+            addMarker(
+              MarkerOptions()
+                .icon(R.drawable.tabler_drone.toBitmapDescriptor(ctx))
+                .position(movement.second.toLatLng()),
+            )
+        } else {
+          vehicleMarker!!.setMarkerOptions(
+            MarkerOptions()
+              .position(movement.second.toLatLng()),
+          )
+        }
+        if (movement.first != Location.None) {
+          traceLines.add(
+            addPolyline(
+              PolylineOptions()
+                .color(Color.LightGray.toArgb())
+                .zIndex(-1.0f)
+                .add(movement.first.toLatLng())
+                .add(movement.second.toLatLng()),
+            ),
+          )
+        }
+      } else {
+        vehicleMarker?.run { remove() }
+        vehicleMarker = null
+        traceLines.forEach { it.remove() }
+      }
+    }
+  }
+}
+
+fun AMap.center(loc: LatLng) =
+  animateCamera(
+    CameraUpdateFactory
+      .newLatLng(loc),
+    500L,
+    object : CancelableCallback {
+      override fun onFinish() {
+      }
+
+      override fun onCancel() {
+      }
+    },
+  )

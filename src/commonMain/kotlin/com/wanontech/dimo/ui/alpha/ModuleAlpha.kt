@@ -32,6 +32,8 @@ fun ModuleAlpha(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
+  debug: Boolean,
+  disableDebug: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(
@@ -68,6 +70,13 @@ fun ModuleAlpha(
       )
     }
 
-    DebugMessagesMenu(enqueue, updateModule)
+    if (debug) {
+      DebugMessagesMenu(
+        module = module,
+        enqueue = enqueue,
+        updateModule = updateModule,
+        disableDebug = disableDebug,
+      )
+    }
   }
 }

@@ -1,4 +1,3 @@
-import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
@@ -6,7 +5,8 @@ plugins {
   alias(libs.plugins.kotlinMultiplatform)
   alias(libs.plugins.androidApplication)
   alias(libs.plugins.jetbrainsCompose)
-  alias(libs.plugins.moko.resources)
+  alias(libs.plugins.mokoResources)
+  alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -29,17 +29,11 @@ kotlin {
     getByName("desktopMain").dependsOn(commonMain.get())
     getByName("androidMain").dependsOn(commonMain.get())
 
-    androidMain.dependencies {
-      implementation(libs.compose.ui.tooling.preview)
-      implementation(libs.androidx.activity.compose)
-    }
-
     commonMain.dependencies {
       implementation(compose.runtime)
       implementation(compose.foundation)
 //      implementation(compose.material)
       implementation(compose.ui)
-      @OptIn(ExperimentalComposeLibrary::class)
       implementation(compose.components.resources)
       implementation(compose.material3)
       implementation(projects.shared)
@@ -53,12 +47,22 @@ kotlin {
       implementation(libs.ulid)
       implementation(libs.moko.resources)
       implementation(libs.moko.resources.compose)
+      implementation(libs.androidx.datastore)
+      implementation(libs.androidx.datastore.preferences)
+      implementation(libs.kotlinx.serialization.json)
+      implementation(libs.openlocationcode)
+      implementation(libs.humanReadble)
     }
 
     commonTest.dependencies {
       implementation(kotlin("test"))
       implementation(libs.ktor.server.test.host)
       implementation(libs.moko.resources.test)
+    }
+
+    androidMain.dependencies {
+      implementation(libs.compose.ui.tooling.preview)
+      implementation(libs.androidx.activity.compose)
     }
 
     val desktopMain by getting
@@ -70,6 +74,8 @@ kotlin {
 }
 
 android {
+  val suffix: String by rootProject.extra
+
   namespace = "com.wanontech.dimo"
   compileSdk = libs.versions.android.compileSdk.get().toInt()
 
@@ -82,7 +88,7 @@ android {
     minSdk = libs.versions.android.minSdk.get().toInt()
     targetSdk = libs.versions.android.targetSdk.get().toInt()
     versionCode = 1
-    versionName = "1.0"
+    versionName = suffix
     ndk {
       abiFilters.retainAll(setOf("arm64-v8a"))
     }
@@ -144,6 +150,14 @@ android {
 
     isCoreLibraryDesugaringEnabled = true
   }
+  applicationVariants.all {
+    outputs.all {
+      val fileName = "${rootProject.name}-$versionName.${buildType.name}.apk"
+      (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+        fileName
+    }
+  }
+
   dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
@@ -155,6 +169,8 @@ android {
 
     implementation(libs.amap)
     implementation(libs.jts.core)
+
+    implementation(libs.androidx.lifecycle.service)
   }
   signingConfigs {
     getByName("debug") {
@@ -167,6 +183,8 @@ android {
 }
 
 compose.desktop {
+  val verPackage: String by rootProject.extra
+
   application {
     mainClass = "MainKt"
 
@@ -177,7 +195,7 @@ compose.desktop {
         TargetFormat.Deb,
       )
       packageName = "com.wanontech.dimo"
-      packageVersion = "1.0.0"
+      packageVersion = verPackage
     }
   }
 }

@@ -1,5 +1,43 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
+  <string name="title_app">凌察</string>
+
+  <!-- shared -->
+  <string name="action_confirm">确认</string>
+  <string name="action_refresh">刷新</string>
+  <string name="action_abort">放弃</string>
+  <string name="action_reset">重置</string>
+  <string name="action_clear">清空</string>
+  <string name="action_apply">应用</string>
+  <string name="action_save">保存</string>
+
+  <!-- home -->
+  <string name="prompt_no_module">等待模块</string>
+  <string name="prompt_no_data">暂无数据</string>
+
+  <!-- alpha -->
+  <string name="title_config">配置</string>
+  <string name="label_operator">运营商</string>
+  <string name="label_power">功率</string>
+  <string name="label_band">频段</string>
+  <string name="label_earfcn">频点</string>
+  <string name="text_earfcn">频点范围：%s，常用频点：%s</string>
+  <string name="text_offset">常用频偏：%s</string>
+
+  <!-- blacklist -->
+  <string name="title_dialog_targets">更新黑名单</string>
+  <string name="label_imsi">IMSI</string>
+
+  <!-- prefs -->
+  <string name="desc_prefs">选项</string>
+  <string name="title_dialog_prefs">选项</string>
+  <string name="label_prefs_mock">模拟</string>
+  <string name="label_prefs_mock_enabled">开启模拟</string>
+
+  <string name="enum_unknown">未知</string>
+  <string name="enum_function_mode_capturing">采集模式</string>
+  <string name="enum_function_mode_tracking">定位模式</string>
+
   <string name="enum_license_state_valid">有效</string>
   <string name="enum_license_state_expired">过期</string>
   <string name="enum_license_state_invalid">无效</string>

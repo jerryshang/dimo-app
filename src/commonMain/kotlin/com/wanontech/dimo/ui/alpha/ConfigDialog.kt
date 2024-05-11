@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -45,6 +46,7 @@ import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.ui.FormDialog
+import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -70,10 +72,10 @@ fun ConfigDialog(
     )
   }
 
-  var operator by remember(module.funcPara) { mutableStateOf(ChinaOperator.ofMnc(module.funcPara?.mnc)) }
+  var currentOperator by remember(module.funcPara) { mutableStateOf(ChinaOperator.ofMnc(module.funcPara?.mnc)) }
 
-  val bands =
-    remember(module.rfPara, module.bandsPara, operator) {
+  val currentBands =
+    remember(module.rfPara, module.bandsPara, currentOperator) {
       mutableStateListOf<BandConfig>().apply {
         if (module.bandsPara?.boolPoll == true) {
           module.bandsPara!!.interBandPollCfgs.filter { it.dlEarfcns.isNotEmpty() }
@@ -81,47 +83,46 @@ fun ConfigDialog(
               BandConfig(
                 cfg.band,
                 cfg.dlEarfcns[0],
-                operator.gpsOffset?.let { cfg.gpsOffset },
+                currentOperator.gpsOffset?.let { cfg.gpsOffset },
               )
             }
             .forEach { add(it) }
         } else {
           module.rfPara?.let {
-            add(BandConfig(it.eutraBand, it.dlEarfcn, operator.gpsOffset))
+            add(BandConfig(it.eutraBand, it.dlEarfcn, currentOperator.gpsOffset))
           }
         }
         (0 until (TOTAL_INTER_BANDS - size)).forEach { _ ->
-          add(BandConfig(Band.Unspecified, 0, operator.gpsOffset))
+          add(BandConfig(Band.Unspecified, 0, currentOperator.gpsOffset))
         }
       }
     }
-  var powerLevel by remember(module) {
+  var currentPowerLevel by remember(module) {
     mutableStateOf(
       module.rfPara?.tx1PowerAttenuation?.toPowerLevel() ?: 10,
     )
   }
+  val currentRfPara by remember { mutableStateOf(module.rfPara) }
 
   AnimatedVisibility(showDialog) {
-    val para by remember { mutableStateOf(module.rfPara!!) }
     FormDialog(
-      "Config",
+      stringResource(MR.strings.title_config),
       module.rfPara!!,
-      toggle = { showDialog.targetState = it },
       action = {
-        val main = bands[0]
+        val main = currentBands[0]
 
         // 0xb2 poll band
         enqueue(
           MessageAlpha(
             RecvPktType.RecvPollBand,
             MessageRecvPollBand(
-              boolPoll = bands.count { it.band != Band.Unknown && it.band != Band.Unspecified } > 1,
+              boolPoll = currentBands.count { it.band != Band.Unknown && it.band != Band.Unspecified } > 1,
               interBandPollCfgs =
-                bands.filter { it.band != Band.Unknown && it.band != Band.Unspecified }.map {
+                currentBands.filter { it.band != Band.Unknown && it.band != Band.Unspecified }.map {
                   MessageRecvPollBand.InterBandPollCfg(
                     band = it.band,
                     dlEarfcns = listOf(it.earfcn),
-                    gpsOffset = it.gpsOffset ?: operator.gpsOffset ?: 0,
+                    gpsOffset = it.gpsOffset ?: currentOperator.gpsOffset ?: 0,
                   )
                 },
             ),
@@ -133,7 +134,13 @@ fun ConfigDialog(
           MessageAlpha(
             RecvPktType.RecvPlmnPara,
             MessageRecvPlmnPara(
-              plmns = operator.mncs.map { MessageRecvPlmnPara.Plmn(operator.mcc, it) },
+              plmns =
+                currentOperator.mncs.map {
+                  MessageRecvPlmnPara.Plmn(
+                    currentOperator.mcc,
+                    it,
+                  )
+                },
             ),
           ),
         )
@@ -143,7 +150,7 @@ fun ConfigDialog(
           MessageAlpha(
             RecvPktType.RecvFunctionPara,
             MessageRecvFunctionPara(
-              mnc = operator.mnc,
+              mnc = currentOperator.mnc,
               controlMode = MessageRecvFunctionPara.ControlMode.Repeatedly,
             ),
           ),
@@ -153,24 +160,26 @@ fun ConfigDialog(
         enqueue(
           MessageAlpha(
             RecvPktType.RecvAlignGps,
-            MessageRecvAlignGps(offset = operator.gpsOffset ?: 0),
+            MessageRecvAlignGps(offset = currentOperator.gpsOffset ?: 0),
           ),
         )
 
-        // 0x07 rf
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvRfPara,
-            para.copy(
-              eutraBand = main.band,
-              dlEarfcn = main.earfcn,
-              ulEarfcn = main.ulEarfcn,
-              frameStructureType = operator.duplexMode.toFrameStructureType(),
-              tx1PowerAttenuation = powerLevels[powerLevel] ?: 0,
-              tx2PowerAttenuation = powerLevels[powerLevel] ?: 0,
+        currentRfPara?.let {
+          // 0x07 rf
+          enqueue(
+            MessageAlpha(
+              RecvPktType.RecvRfPara,
+              it.copy(
+                eutraBand = main.band,
+                dlEarfcn = main.earfcn,
+                ulEarfcn = main.ulEarfcn,
+                frameStructureType = currentOperator.duplexMode.toFrameStructureType(),
+                tx1PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+                tx2PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+              ),
             ),
-          ),
-        )
+          )
+        }
 
         // 0xd4
         enqueue(
@@ -192,21 +201,20 @@ fun ConfigDialog(
         showDialog.targetState = false
       },
       modifier = modifier.padding(horizontal = 12.dp),
-    ) { _, _ ->
-
+    ) {
       // power level
       Row(
         modifier = Modifier.padding(4.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = "Power",
+          stringResource(MR.strings.label_power),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
         Slider(
-          value = powerLevel.toFloat(),
-          onValueChange = { powerLevel = it.toInt() },
+          value = currentPowerLevel.toFloat(),
+          onValueChange = { currentPowerLevel = it.toInt() },
           valueRange = 0f..10f,
           onValueChangeFinished = {},
           steps = 9,
@@ -218,7 +226,7 @@ fun ConfigDialog(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = "Operator",
+          stringResource(MR.strings.label_operator),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -227,8 +235,8 @@ fun ConfigDialog(
           options.forEachIndexed { index, selected ->
             SegmentedButton(
               shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-              onClick = { operator = selected },
-              selected = operator == selected,
+              onClick = { currentOperator = selected },
+              selected = currentOperator == selected,
             ) {
               Text(text = selected.note)
             }
@@ -238,11 +246,11 @@ fun ConfigDialog(
 
       // bands
       Column(modifier = Modifier.fillMaxWidth()) {
-        bands.forEachIndexed { index, bandConfig ->
+        currentBands.forEachIndexed { index, bandConfig ->
           BandConfigInput(
             bandConfig,
-            { bands[index] = it },
-            operator = operator,
+            { currentBands[index] = it },
+            operator = currentOperator,
             modifier = Modifier.padding(4.dp),
             main = index == 0,
           )

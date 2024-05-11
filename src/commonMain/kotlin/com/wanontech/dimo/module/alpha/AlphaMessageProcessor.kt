@@ -1,12 +1,15 @@
 package com.wanontech.dimo.module.alpha
 
+import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.RfStatus
@@ -42,12 +45,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class AlphaMessageProcessor(
   private val db: Database,
@@ -55,6 +61,7 @@ class AlphaMessageProcessor(
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
   private val einStream: MutableStateFlow<Ein>,
+  private val missionStream: StateFlow<Mission>,
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -180,11 +187,12 @@ class AlphaMessageProcessor(
         when (msgBody.nowType) {
           RecvPktType.RecvRfPara -> {
             moduleStream.emit(currentModule.copy(rfPara = msgBody.para as MessageRecvRfPara))
+            log("NowPara[rf]", "${msgBody.para}")
           }
 
           RecvPktType.RecvFunctionPara -> {
             moduleStream.emit(currentModule.copy(funcPara = msgBody.para as MessageRecvFunctionPara))
-            log("now para", "${msgBody.para}")
+            log("NowPara[function]", "${msgBody.para}")
           }
 
           RecvPktType.RecvWorkModeConfig -> {
@@ -237,19 +245,26 @@ class AlphaMessageProcessor(
 
       SendPktType.SendUeInfo -> {
         val msgBody = msg.body as MessageSendUeInfo
+        val si = msgBody.calcSignal(pack.altitude)
         db.metricQueries.insert(
           Metric(
             id = id(),
+            missionId = missionStream.value.id,
             t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
-            ein = msgBody.ueImsi,
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
-            signalLevel = msgBody.signalLevel(),
+            olc = OpenLocationCode.encode(pack.latitude.toDouble(), pack.longitude.toDouble(), OLC_DIGITS),
+            ein = msgBody.ueImsi,
+            si = si,
+            moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),
           ).saveable(),
         )
-        if (msgBody.signalLevel() > 0) {
-          einStream.emit(Ein(msgBody.ueImsi, msgBody.signalLevel()))
+        // FIXME keep imsi lib in db?
+        // if app restarts but the agent keep running
+        // no way to know the imsi lib
+        if (si > 0) {
+          einStream.emit(Ein(msgBody.ueImsi, si))
         }
       }
 
@@ -321,4 +336,6 @@ class AlphaMessageProcessor(
 //        ),
       )
   }
+
+  private fun MessageSendUeInfo.calcSignal(height: Float = 0.0f): Int = ueUlPwr.slice(0 until ueUlPwrNo).average().div(2.55).toInt()
 }

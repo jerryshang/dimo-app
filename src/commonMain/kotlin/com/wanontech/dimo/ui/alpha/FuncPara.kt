@@ -55,26 +55,25 @@ fun FuncPara(
   }) {
     Icon(
       imageVector = TablerIcons.DeviceMobile,
-      "fetch settings",
+      "function para",
       modifier = Modifier.size(24.dp),
     )
   }
 
+  var current by remember { mutableStateOf(para) }
   AnimatedVisibility(showDialog) {
-    var dirty by remember { mutableStateOf(para) }
     FormDialog(
       "Work Config",
       para,
-      toggle = { showDialog.targetState = it },
       action = {
-        enqueue(MessageAlpha(RecvPktType.RecvFunctionPara, dirty))
+        enqueue(MessageAlpha(RecvPktType.RecvFunctionPara, current))
         showDialog.targetState = false
       },
       cancel = {
         showDialog.targetState = false
       },
       modifier = modifier,
-    ) { oldValue, updateValue ->
+    ) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -85,9 +84,9 @@ fun FuncPara(
           style = MaterialTheme.typography.titleMedium,
         )
         TextField(
-          value = dirty.mcc,
+          value = current.mcc,
           onValueChange = {
-            dirty = dirty.copy(mcc = it)
+            current = current.copy(mcc = it)
           },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
@@ -104,9 +103,9 @@ fun FuncPara(
           style = MaterialTheme.typography.titleMedium,
         )
         TextField(
-          value = dirty.mnc,
+          value = current.mnc,
           onValueChange = {
-            dirty = dirty.copy(mnc = it)
+            current = current.copy(mnc = it)
           },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
@@ -123,16 +122,16 @@ fun FuncPara(
           style = MaterialTheme.typography.titleMedium,
         )
         RadioButton(
-          selected = dirty.controlRange == MessageRecvFunctionPara.ControlRange.Blacklist,
+          selected = current.controlRange == MessageRecvFunctionPara.ControlRange.Blacklist,
           onClick = {
-            dirty = dirty.copy(controlRange = MessageRecvFunctionPara.ControlRange.Blacklist)
+            current = current.copy(controlRange = MessageRecvFunctionPara.ControlRange.Blacklist)
           },
         )
         Text(text = "Blacklist")
         RadioButton(
-          selected = dirty.controlRange == MessageRecvFunctionPara.ControlRange.All,
+          selected = current.controlRange == MessageRecvFunctionPara.ControlRange.All,
           onClick = {
-            dirty = dirty.copy(controlRange = MessageRecvFunctionPara.ControlRange.All)
+            current = current.copy(controlRange = MessageRecvFunctionPara.ControlRange.All)
           },
         )
         Text(text = "All")
@@ -156,7 +155,7 @@ fun FuncPara(
           TextField(
             modifier = Modifier.menuAnchor(),
             readOnly = true,
-            value = dirty.controlMode.note,
+            value = current.controlMode.note,
             onValueChange = {},
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = MaterialTheme.shapes.extraSmall,
@@ -170,7 +169,7 @@ fun FuncPara(
                 text = { Text(text = selectionOption.note) },
                 onClick = {
                   expanded = false
-                  dirty = dirty.copy(controlMode = selectionOption)
+                  current = current.copy(controlMode = selectionOption)
                 },
                 contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
               )
@@ -188,14 +187,14 @@ fun FuncPara(
           style = MaterialTheme.typography.titleMedium,
         )
         TextField(
-          enabled = dirty.controlMode == MessageRecvFunctionPara.ControlMode.Periodic,
-          value = dirty.peri.toString(),
+          enabled = current.controlMode == MessageRecvFunctionPara.ControlMode.Periodic,
+          value = current.peri.toString(),
           onValueChange = {
-            dirty =
+            current =
               if (it.isNotBlank()) {
-                dirty.copy(peri = it.toInt())
+                current.copy(peri = it.toInt())
               } else {
-                dirty.copy(peri = 0)
+                current.copy(peri = 0)
               }
           },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -213,16 +212,16 @@ fun FuncPara(
           style = MaterialTheme.typography.titleMedium,
         )
         RadioButton(
-          selected = !dirty.start,
+          selected = !current.start,
           onClick = {
-            dirty = dirty.copy(start = false)
+            current = current.copy(start = false)
           },
         )
         Text(text = "Waiting for RF")
         RadioButton(
-          selected = dirty.start,
+          selected = current.start,
           onClick = {
-            dirty = dirty.copy(start = true)
+            current = current.copy(start = true)
           },
         )
         Text(text = "Auto start")

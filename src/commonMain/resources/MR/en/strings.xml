@@ -1,5 +1,42 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
+  <string name="title_app">DIMO</string>
+  <!-- shared -->
+  <string name="action_confirm">Sure</string>
+  <string name="action_refresh">Refresh</string>
+  <string name="action_abort">Cancel</string>
+  <string name="action_reset">Reset</string>
+  <string name="action_clear">Clear</string>
+  <string name="action_apply">Apply</string>
+  <string name="action_save">Save</string>
+
+  <!-- home -->
+  <string name="prompt_no_module">Waiting for module</string>
+  <string name="prompt_no_data">No data</string>
+
+  <!-- alpha -->
+  <string name="title_config">Config</string>
+  <string name="label_operator">Operator</string>
+  <string name="label_power">RF Power</string>
+  <string name="label_band">Band</string>
+  <string name="label_earfcn">EARFCN</string>
+  <string name="text_earfcn">Range：%s，common：%s</string>
+  <string name="text_offset">Common offsets：%s</string>
+
+  <!-- blacklist -->
+  <string name="title_dialog_targets">Set Blacklist</string>
+  <string name="label_imsi">IMSI</string>
+
+  <!-- prefs -->
+  <string name="desc_prefs">preferences</string>
+  <string name="title_dialog_prefs">Preferences</string>
+  <string name="label_prefs_mock">Mock data</string>
+  <string name="label_prefs_mock_enabled">Enable</string>
+
+  <string name="enum_unknown">Unknown</string>
+  <string name="enum_function_mode_capturing">Capturing Mode</string>
+  <string name="enum_function_mode_tracking">Tracking Mode</string>
+
   <string name="enum_license_state_valid">VALID</string>
   <string name="enum_license_state_expired">EXPIRED</string>
   <string name="enum_license_state_invalid">INVALID</string>
@@ -21,5 +58,4 @@
   <string name="event_device_lic_valid">Device license valid.</string>
   <string name="event_device_disconnected">Device offline.</string>
   <string name="event_message_received">Message received：%s</string>
-
 </resources>
