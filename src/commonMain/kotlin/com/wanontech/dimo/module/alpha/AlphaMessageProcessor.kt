@@ -2,6 +2,7 @@ package com.wanontech.dimo.module.alpha
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Ein
@@ -253,7 +254,7 @@ class AlphaMessageProcessor(
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
-            olc = OpenLocationCode.encode(pack.latitude.toDouble(), pack.longitude.toDouble(), 11),
+            olc = OpenLocationCode.encode(pack.latitude.toDouble(), pack.longitude.toDouble(), OLC_DIGITS),
             ein = msgBody.ueImsi,
             si = si,
             moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),

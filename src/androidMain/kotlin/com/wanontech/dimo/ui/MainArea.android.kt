@@ -45,6 +45,7 @@ actual fun MainArea(
   updateModalState: (ModalState) -> Unit,
   movement: Pair<Location, Location>,
   terminalLocation: Location,
+  debugMode: Boolean,
   modifier: Modifier,
   savedState: Any?,
 ) {
@@ -52,10 +53,10 @@ actual fun MainArea(
 
   Box(modifier = modifier) {
     MapBoard(
-      metrics = metrics,
       movement = movement,
       terminalLocation = center,
       einAreaSummaries = einAreaSummaries,
+      debugMode = debugMode,
       modifier = Modifier.fillMaxSize(),
       savedState?.let { it as Bundle } ?: Bundle(),
     )
@@ -63,7 +64,6 @@ actual fun MainArea(
     MetricsContainer(
       enqueue = enqueue,
       postEvent = postEvent,
-      metrics = metrics,
       clearMetrics = clearMetrics,
       latestTrackingMetric = latestTrackingMetric,
       capturingSummaries = capturingSummaries,

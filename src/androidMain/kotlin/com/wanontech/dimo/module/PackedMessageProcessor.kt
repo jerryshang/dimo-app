@@ -2,6 +2,7 @@ package com.wanontech.dimo.module
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.device.DeviceHeartBeat
@@ -47,7 +48,8 @@ class PackedMessageProcessor(
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
   private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
-  private val alphaProcessor = AlphaMessageProcessor(db, em, outStream, moduleStream, einStream, missionStream)
+  private val alphaProcessor =
+    AlphaMessageProcessor(db, em, outStream, moduleStream, einStream, missionStream)
 
   suspend fun start(): Unit =
     coroutineScope {
@@ -86,7 +88,12 @@ class PackedMessageProcessor(
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
-            olc = OpenLocationCode.encode(pack.latitude.toDouble(), pack.longitude.toDouble(), 11),
+            olc =
+              OpenLocationCode.encode(
+                pack.latitude.toDouble(),
+                pack.longitude.toDouble(),
+                OLC_DIGITS,
+              ),
           ).saveable(),
         )
       }

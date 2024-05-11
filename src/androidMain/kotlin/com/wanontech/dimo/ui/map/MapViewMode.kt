@@ -1,6 +1,6 @@
 package com.wanontech.dimo.ui.map
 
-enum class TrackingViewMode {
+enum class MapViewMode {
   PointSignal,
   TileSignal,
   TilePrediction,

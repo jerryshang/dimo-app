@@ -34,13 +34,13 @@ actual fun MainArea(
   updateModalState: (ModalState) -> Unit,
   movement: Pair<Location, Location>,
   terminalLocation: Location,
+  debugMode: Boolean,
   modifier: Modifier,
   savedState: Any?,
 ) {
   MetricsContainer(
     enqueue = enqueue,
     postEvent = postEvent,
-    metrics = metrics,
     clearMetrics = clearMetrics,
     latestTrackingMetric = latestTrackingMetric,
     capturingSummaries = capturingSummaries,

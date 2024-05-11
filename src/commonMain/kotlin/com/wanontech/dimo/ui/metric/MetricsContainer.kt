@@ -28,7 +28,6 @@ import com.wanontech.dimo.module.FunctionMode
 fun MetricsContainer(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
-  metrics: List<Metric>,
   clearMetrics: () -> Unit,
   latestTrackingMetric: Metric,
   capturingSummaries: List<EinSummary>,

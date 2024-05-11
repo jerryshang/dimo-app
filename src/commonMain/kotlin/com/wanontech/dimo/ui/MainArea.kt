@@ -30,6 +30,7 @@ expect fun MainArea(
   updateModalState: (ModalState) -> Unit,
   movement: Pair<Location, Location>,
   terminalLocation: Location,
+  debugMode: Boolean,
   modifier: Modifier = Modifier,
   savedState: Any? = null,
 )

@@ -70,7 +70,7 @@ fun App(
         enqueue = vm::enqueueOutStream,
         postEvent = vm::postString,
         metrics = metrics,
-        clearMetrics = vm::clearMetric,
+        clearMetrics = vm::resetMetrics,
         latestTrackingMetric = latestTrackingMetric,
         capturingSummaries = capturingSummaries,
         trackingSummaries = trackingSummaries,
@@ -83,6 +83,7 @@ fun App(
         updateModalState = vm::updateModalState,
         movement = movement,
         terminalLocation = terminalLocation,
+        debugMode = debug,
         modifier = Modifier.weight(1f).fillMaxWidth(),
         savedState = savedState,
       )

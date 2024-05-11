@@ -191,7 +191,11 @@ class AppViewModel(
     db.metricQueries.selectAll().asFlow().mapToList(Dispatchers.IO)
       .map { it.map { r -> Metric.from(r) } }
 
-  fun clearMetric(): Unit = db.metricQueries.deleteAll()
+  fun resetMetrics() =
+    viewModelScope.launch {
+      updateLocation(Location.None)
+      db.metricQueries.deleteAll()
+    }
 
   fun enqueueOutStream(msg: MessageContent) =
     viewModelScope.launch {

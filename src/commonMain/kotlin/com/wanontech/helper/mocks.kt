@@ -5,6 +5,7 @@ package com.wanontech.helper
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.DEFAULT_LATITUDE
 import com.wanontech.dimo.DEFAULT_LONGITUDE
+import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Ein
@@ -37,7 +38,7 @@ enum class MockType {
 }
 
 @Suppress("ktlint:standard:property-naming")
-const val speed = 5
+const val speed = 1.2
 
 var steps = Pair(5, 3)
 
@@ -117,7 +118,7 @@ suspend fun runTrackingUeFlow(
               OpenLocationCode.encode(
                 location.latitude.toDouble(),
                 location.longitude.toDouble(),
-                11,
+                OLC_DIGITS,
               ),
             ein = ein,
             si = Random.nextInt(60..100),
@@ -153,7 +154,7 @@ suspend fun runIdentifyingFlow(
           OpenLocationCode.encode(
             location.latitude.toDouble(),
             location.longitude.toDouble(),
-            11,
+            OLC_DIGITS,
           ),
         ein = eins.random(),
         si = 0,
