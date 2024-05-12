@@ -37,10 +37,10 @@ fun Metric.toPosition(): Position = if (hasLocation()) Position(latitude, longit
 @Suppress("ktlint:standard:property-naming")
 const val defaultZoom = 19.0f
 
-// Guangzhou Tower
+// Yuexiu Hill?
 val defaultCameraPosition =
   CameraPosition(
-    LatLng(DEFAULT_LATITUDE.toDouble(), DEFAULT_LONGITUDE.toDouble()),
+    LatLng(DEFAULT_LATITUDE.toDouble(), DEFAULT_LONGITUDE.toDouble()).asGcj02(),
     defaultZoom,
     0f,
     0f,
@@ -73,3 +73,5 @@ fun String.toLatLng() =
   OpenLocationCode.decode(this).let {
     LatLng(it.centerLatitude, it.centerLongitude)
   }
+
+fun LatLng.asGcj02(): LatLng = CoordinateTransformUtils.wgs84ToGcj02(longitude, latitude).let { LatLng(it.lat, it.lng) }

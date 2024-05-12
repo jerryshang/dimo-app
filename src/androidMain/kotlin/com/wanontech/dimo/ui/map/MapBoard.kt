@@ -3,6 +3,7 @@ package com.wanontech.dimo.ui.map
 import android.os.Bundle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -101,6 +102,7 @@ fun MapBoard(
           .align(Alignment.TopEnd)
           .offset(x = (-8).dp, y = 8.dp)
           .background(Color.LightGray, RoundedCornerShape(2.dp)),
+      verticalArrangement = Arrangement.Top,
     ) {
       IconToggleButton(
         checked = viewMode == MapViewMode.PointSignal,
@@ -146,7 +148,7 @@ fun MapBoard(
     IconButton(
       onClick = {
         if (movement.second != Location.None) {
-          amap?.center(movement.second.toLatLng())
+          amap?.center(movement.second.toLatLng().asGcj02())
         }
       },
       modifier =
@@ -173,7 +175,7 @@ fun MapBoard(
       amap?.run {
         animateCamera(
           CameraUpdateFactory
-            .newLatLngZoom(terminalLocation.toLatLng(), defaultZoom),
+            .newLatLngZoom(terminalLocation.toLatLng().asGcj02(), defaultZoom),
           500L,
           object : CancelableCallback {
             override fun onFinish() {
@@ -184,11 +186,10 @@ fun MapBoard(
           },
         )
 
-        // mark terminal
         terminalMarker =
           addMarker(
             MarkerOptions()
-              .position(currentTerminalLocation.toLatLng())
+              .position(currentTerminalLocation.toLatLng().asGcj02())
               .icon(R.drawable.tabler_device_tv.toBitmapDescriptor(ctx)),
           )
       }
@@ -231,7 +232,7 @@ fun MapBoard(
                   .strokeWidth(2.0f)
                   .strokeColor(colorTileBorder.toArgb())
                   .fillColor(colorTileBackground.copy(alpha = it.avgSi.toAlpha()).toArgb())
-                  .addAll(it.olc.toLatLngs()),
+                  .addAll(it.olc.toLatLngs().map(LatLng::asGcj02)),
               )
             summaryTexts[it.olc] =
               addText(
@@ -240,7 +241,7 @@ fun MapBoard(
                   .fontSize(32)
                   .fontColor(Color.White.toArgb())
                   .backgroundColor(Color.Transparent.toArgb())
-                  .position(it.olc.toLatLng()),
+                  .position(it.olc.toLatLng().asGcj02()),
               )
           }
         }
@@ -278,12 +279,12 @@ fun MapBoard(
             addMarker(
               MarkerOptions()
                 .icon(R.drawable.tabler_drone.toBitmapDescriptor(ctx))
-                .position(movement.second.toLatLng()),
+                .position(movement.second.toLatLng().asGcj02()),
             )
         } else {
           vehicleMarker!!.setMarkerOptions(
             MarkerOptions()
-              .position(movement.second.toLatLng()),
+              .position(movement.second.toLatLng().asGcj02()),
           )
         }
         if (movement.first != Location.None) {
@@ -292,8 +293,8 @@ fun MapBoard(
               PolylineOptions()
                 .color(Color.LightGray.toArgb())
                 .zIndex(-1.0f)
-                .add(movement.first.toLatLng())
-                .add(movement.second.toLatLng()),
+                .add(movement.first.toLatLng().asGcj02())
+                .add(movement.second.toLatLng().asGcj02()),
             ),
           )
         }
