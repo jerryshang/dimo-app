@@ -10,6 +10,7 @@ import com.wanontech.dimo.device.DeviceInMessageType
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Ein
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
@@ -44,6 +45,7 @@ class PackedMessageProcessor(
   private val deviceStream: MutableStateFlow<Device>,
   private val einStream: MutableStateFlow<Ein>,
   private val missionStream: StateFlow<Mission>,
+  private val locationStream: MutableStateFlow<Location>,
 ) {
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
@@ -96,6 +98,13 @@ class PackedMessageProcessor(
               ),
           ).saveable(),
         )
+        locationStream.value =
+          Location(
+            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+            latitude = pack.latitude,
+            longitude = pack.longitude,
+            altitude = pack.altitude,
+          )
       }
 
       DeviceInMessageType.DEVICE_LIC_UPDATE_RESULT -> TODO()

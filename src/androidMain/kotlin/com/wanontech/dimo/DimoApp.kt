@@ -65,6 +65,7 @@ class DimoApp : Application() {
         moduleStream = moduleStream,
         einStream = einStream,
         missionStream = missionStream,
+        locationStream = locationStream,
       )
     applicationScope.launch {
       messageProcessor.start()

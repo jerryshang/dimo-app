@@ -3,9 +3,9 @@ package com.wanontech.dimo.ui.alpha
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -65,8 +65,9 @@ fun ModuleAlpha(
     ) {
       Icon(
         imageVector = if (rf) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (rf) MaterialTheme.colorScheme.secondary else Color.Gray,
+        tint = if (rf) Color.Blue else Color.Gray,
         contentDescription = null,
+        modifier = Modifier.size(36.dp),
       )
     }
 
