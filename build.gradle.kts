@@ -52,7 +52,7 @@ kotlin {
       implementation(libs.kotlinx.serialization.json)
       implementation(libs.openlocationcode)
       implementation(libs.humanReadble)
-      implementation("io.github.alexzhirkevich:qrose:1.0.1")
+      implementation(libs.qrose)
     }
 
     commonTest.dependencies {
