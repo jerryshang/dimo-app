@@ -97,7 +97,7 @@ fun ConfigDialog(
         }
       }
     }
-  var currentPowerLevel by remember(module) {
+  var currentPowerLevel by remember(module.rfPara) {
     mutableStateOf(
       module.rfPara?.tx1PowerAttenuation?.toPowerLevel() ?: 10,
     )
