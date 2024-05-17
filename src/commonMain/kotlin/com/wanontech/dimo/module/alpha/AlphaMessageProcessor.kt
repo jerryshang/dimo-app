@@ -3,6 +3,7 @@ package com.wanontech.dimo.module.alpha
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Ein
@@ -12,6 +13,9 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.ModuleSettingKey
+import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAdjustTime
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAlignGps
@@ -22,6 +26,7 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollEarfcn
 import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
 import com.wanontech.dimo.module.alpha.enb.MessageSendAdjustTime
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevState
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevVersion
@@ -58,10 +63,13 @@ import kotlinx.serialization.json.Json
 class AlphaMessageProcessor(
   private val db: Database,
   private val em: EventManager,
+  private val prefs: StateFlow<UserPreferences>,
+  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
   private val einStream: MutableStateFlow<Ein>,
   private val missionStream: StateFlow<Mission>,
+  private val targetsStream: StateFlow<List<Target>>,
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -71,6 +79,7 @@ class AlphaMessageProcessor(
           log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
           em.post("Query module paras")
           initMessages.forEach { outStream.emit(it) }
+          moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
         }
         current
       }.collect {}
@@ -89,7 +98,7 @@ class AlphaMessageProcessor(
       }
 
     when (msg.header.type as SendPktType) {
-      // periodic heatbeat
+      // periodic heartbeat
       SendPktType.SendHeartBeat -> {
         val msgBody = msg.body as MessageSendHeartBeat
 
@@ -191,8 +200,31 @@ class AlphaMessageProcessor(
           }
 
           RecvPktType.RecvFunctionPara -> {
-            moduleStream.emit(currentModule.copy(funcPara = msgBody.para as MessageRecvFunctionPara))
+            val para = msgBody.para as MessageRecvFunctionPara
+            moduleStream.emit(currentModule.copy(funcPara = para))
             log("NowPara[function]", "${msgBody.para}")
+
+            if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
+              // FIXME resume this logic if multi target supported
+              if (prefs.value.module.autoTrackingTargets && false) {
+                outStream.emit(
+                  MessageAlpha(
+                    RecvPktType.RecvFunctionPara,
+                    para.copy(
+                      controlRange = MessageRecvFunctionPara.ControlRange.Blacklist,
+                      controlMode = MessageRecvFunctionPara.ControlMode.Default,
+                    ),
+                  ),
+                )
+                outStream.emit(
+                  MessageAlpha(
+                    RecvPktType.RecvUpdateImsiLib,
+                    MessageRecvUpdateImsiLib(targetsStream.value.filter { it.applied }.map { it.ein }),
+                  ),
+                )
+              }
+            }
+            moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.Ready
           }
 
           RecvPktType.RecvWorkModeConfig -> {
@@ -254,7 +286,12 @@ class AlphaMessageProcessor(
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
-            olc = OpenLocationCode.encode(pack.latitude.toDouble(), pack.longitude.toDouble(), OLC_DIGITS),
+            olc =
+              OpenLocationCode.encode(
+                pack.latitude.toDouble(),
+                pack.longitude.toDouble(),
+                OLC_DIGITS,
+              ),
             ein = msgBody.ueImsi,
             si = si,
             moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),

@@ -12,6 +12,9 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
+import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.ModuleSettingKey
+import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.DjiHandler
@@ -23,14 +26,26 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class DimoApp : Application() {
   private val applicationScope = CoroutineScope(SupervisorJob())
 
   private lateinit var database: Database
-  private val userPrefsRepo by lazy { UserPreferencesRepository(createDataStore(this)) }
   private lateinit var eventManager: EventManager
+  private val prefsRepo = UserPreferencesRepository(createDataStore(this))
+  private val prefsStream =
+    prefsRepo
+      .prefsStream
+      .stateIn(
+        scope = applicationScope,
+        started = SharingStarted.Eagerly,
+        initialValue = UserPreferences.NotReady,
+      )
+  private val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
 
   private val inStream = MutableSharedFlow<PackedMessage>()
   private val outStream = MutableSharedFlow<MessageContent>()
@@ -55,10 +70,33 @@ class DimoApp : Application() {
     database = createDatabase(DriverFactory(applicationContext))
     eventManager = EventManager(Localizer(applicationContext))
 
+    viewModel =
+      AppViewModel(
+        db = database,
+        em = eventManager,
+        moduleSettingStates = moduleSettingStates,
+        _outStream = outStream,
+        _deviceStream = deviceStream,
+        _moduleStream = moduleStream,
+        _einStream = einStream,
+        prefsStream = prefsStream,
+        prefsRepo = prefsRepo,
+        _locationStream = locationStream,
+        _terminalLocationStream = terminalLocationStream,
+      )
+
+    val targetsStream: StateFlow<List<Target>> =
+      viewModel.targetStream.stateIn(
+        scope = applicationScope,
+        started = SharingStarted.Eagerly,
+        initialValue = listOf(),
+      )
     messageProcessor =
       PackedMessageProcessor(
         db = database,
         em = eventManager,
+        moduleSettingStates = moduleSettingStates,
+        prefs = prefsStream,
         rawInStream = inStream,
         outStream = outStream,
         deviceStream = deviceStream,
@@ -66,6 +104,7 @@ class DimoApp : Application() {
         einStream = einStream,
         missionStream = missionStream,
         locationStream = locationStream,
+        targetsStream = targetsStream,
       )
     applicationScope.launch {
       messageProcessor.start()
@@ -84,18 +123,5 @@ class DimoApp : Application() {
       PayloadCenter.getInstance().payloadManager[it]?.addPayloadDataListener(djiHandler)
       log("callback registered on ${it.name}")
     }
-
-    viewModel =
-      AppViewModel(
-        db = database,
-        em = eventManager,
-        _outStream = outStream,
-        _deviceStream = deviceStream,
-        _moduleStream = moduleStream,
-        _einStream = einStream,
-        _prefsRepo = userPrefsRepo,
-        _locationStream = locationStream,
-        _terminalLocationStream = terminalLocationStream,
-      )
   }
 }

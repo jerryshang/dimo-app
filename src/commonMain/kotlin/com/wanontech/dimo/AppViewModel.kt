@@ -14,6 +14,9 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.ModuleSettingKey
+import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.helper.EIN_DUMMY
 import com.wanontech.helper.MockType
 import com.wanontech.helper.locationFlow
@@ -29,13 +32,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.scan
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -50,20 +51,13 @@ class AppViewModel(
   private val _moduleStream: MutableStateFlow<Module>,
   private val _einStream: MutableStateFlow<Ein>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
-  private val _prefsRepo: UserPreferencesRepository,
+  val prefsStream: StateFlow<UserPreferences>,
+  private val prefsRepo: UserPreferencesRepository,
   private val _locationStream: MutableStateFlow<Location>,
   private val _terminalLocationStream: MutableStateFlow<Location>,
+  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
 ) : ViewModel() {
-  val prefsStream: StateFlow<UserPreferences> =
-    _prefsRepo.prefsStream.stateIn(
-      scope = viewModelScope,
-      started = SharingStarted.Eagerly,
-      initialValue = UserPreferences.NotReady,
-    )
-
-  fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { _prefsRepo.updateMockPrefs(prefs) }
-
-  fun updateMockPrefs(mock: UserPreferences.Mock) = viewModelScope.launch { _prefsRepo.updateMockPrefs(mock) }
+  fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updateMockPrefs(prefs) }
 
   val locationStream: StateFlow<Location> get() = _locationStream
 
@@ -95,6 +89,7 @@ class AppViewModel(
       _moduleStream.emit(module)
     }
 
+  // blacklist for tracking
   val einStream: StateFlow<Ein> get() = _einStream
 
   fun updateEin(
@@ -103,6 +98,12 @@ class AppViewModel(
   ) = viewModelScope.launch {
     _einStream.emit(Ein(ein, measure))
   }
+
+  val targetStream: Flow<List<Target>> =
+    db.targetQueries.selectAll()
+      .asFlow()
+      .mapToList(Dispatchers.IO)
+      .map { list -> list.map { Target.from(it) } }
 
   val latestEinTrackingMetricStream: Flow<Metric> =
     einStream.flatMapLatest { ein ->

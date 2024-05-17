@@ -1,11 +1,13 @@
 package com.wanontech.dimo.module
 
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.BetaMessageProcessor
@@ -21,14 +23,27 @@ class DirectMessageProcessor(
   private val inStream: SharedFlow<MessageContent>,
   db: Database,
   em: EventManager,
+  prefs: StateFlow<UserPreferences>,
+  moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   outStream: MutableSharedFlow<MessageContent>,
   moduleStream: MutableStateFlow<Module>,
   einStream: MutableStateFlow<Ein>,
   missionStream: StateFlow<Mission>,
+  targetsStream: StateFlow<List<Target>>,
 ) {
   private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
   private val alphaProcessor =
-    AlphaMessageProcessor(db, em, outStream, moduleStream, einStream, missionStream)
+    AlphaMessageProcessor(
+      db = db,
+      em = em,
+      prefs = prefs,
+      moduleSettingStates = moduleSettingStates,
+      outStream = outStream,
+      moduleStream = moduleStream,
+      einStream = einStream,
+      missionStream = missionStream,
+      targetsStream = targetsStream,
+    )
 
   suspend fun start(): Nothing =
     coroutineScope {

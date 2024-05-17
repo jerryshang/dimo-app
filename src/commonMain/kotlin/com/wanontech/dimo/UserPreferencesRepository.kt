@@ -16,7 +16,7 @@ import java.io.IOException
 class UserPreferencesRepository(
   private val dataStore: DataStore<Preferences>,
 ) {
-  val prefsStream: Flow<UserPreferences> =
+  public val prefsStream: Flow<UserPreferences> =
     dataStore.data
       .catch { exception ->
         if (exception is IOException) {

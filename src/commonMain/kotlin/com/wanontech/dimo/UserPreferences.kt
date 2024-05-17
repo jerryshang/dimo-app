@@ -2,9 +2,11 @@ package com.wanontech.dimo
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
+import com.wanontech.dimo.module.FunctionMode
 
 data class UserPreferences(
   val mock: Mock = Mock(),
+  val module: Module = Module(),
 ) {
   fun ready(): Boolean = this != NotReady
 
@@ -12,6 +14,11 @@ data class UserPreferences(
     val enabled: Boolean = false,
     val latitude: Float = DEFAULT_LATITUDE,
     val longitude: Float = DEFAULT_LONGITUDE,
+  )
+
+  data class Module(
+    val defaultFunctionMode: FunctionMode = FunctionMode.Tracking,
+    val autoTrackingTargets: Boolean = true,
   )
 
   companion object {

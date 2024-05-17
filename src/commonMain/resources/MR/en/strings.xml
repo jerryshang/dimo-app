@@ -32,6 +32,11 @@
   <string name="title_dialog_prefs">Preferences</string>
   <string name="label_prefs_mock">Mock data</string>
   <string name="label_prefs_mock_enabled">Enable</string>
+  <string name="label_prefs_module">Module</string>
+  <string name="label_prefs_module_auto_start_rf">Autostart RF</string>
+  <string name="label_prefs_module_function_mode">Default function</string>
+  <string name="label_prefs_module_auto_tracking_targets">Apply targets when starting</string>
+  <string name="prompt_prefs_module_auto_tracking_targets">Automatically synchronize targets to module.</string>
 
   <string name="enum_unknown">Unknown</string>
   <string name="enum_function_mode_capturing">Capturing Mode</string>

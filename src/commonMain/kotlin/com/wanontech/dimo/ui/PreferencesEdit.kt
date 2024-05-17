@@ -3,6 +3,7 @@ package com.wanontech.dimo.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidth
@@ -66,6 +67,7 @@ fun PreferencesDialog(
     modifier = Modifier,
     instantly = true,
   ) {
+    // mock
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
@@ -88,6 +90,37 @@ fun PreferencesDialog(
           updatePrefs(prefs.copy(mock = prefs.mock.copy(enabled = it)))
         },
       )
+    }
+
+    // module function
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.Start,
+    ) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_module),
+        style = MaterialTheme.typography.titleMedium,
+      )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_module_auto_tracking_targets),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Column {
+        Switch(
+          checked = prefs.module.autoTrackingTargets,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(module = prefs.module.copy(autoTrackingTargets = it)))
+          },
+        )
+        Text(
+          text = stringResource(MR.strings.prompt_prefs_module_auto_tracking_targets),
+          style = MaterialTheme.typography.labelSmall,
+        )
+      }
     }
   }
 }

@@ -3,6 +3,7 @@
 package com.wanontech.dimo.data
 
 import com.benasher44.uuid.uuidFrom
+import com.wanontech.dimo.domain.Target
 import com.wanontech.helper.id
 import kotlinx.datetime.Instant
 import com.wanontech.dimo.data.Location as LocationRecord
@@ -46,18 +47,22 @@ fun MetricDomain.saveable() =
 
 fun TargetDomain.Companion.from(r: TargetRecord) =
   TargetDomain(
-    uuidFrom(r.id),
-    r.ein,
-    r.type,
-    r.note,
+    id = uuidFrom(r.id),
+    ein = r.ein,
+    note = r.note,
+    applied = r.applied > 0,
+    type = r.type,
+    source = Target.TargetSource.of(r.source),
   )
 
 fun TargetDomain.saveable() =
   TargetRecord(
-    this.id.toString(),
-    this.ein,
-    this.type,
-    this.note,
+    id = this.id.toString(),
+    ein = this.ein,
+    note = this.note,
+    applied = if (this.applied) 1 else 0,
+    type = this.type,
+    source = this.source.name,
   )
 
 fun LocationDomain.Companion.from(r: LocationRecord) =

@@ -3,6 +3,7 @@ package com.wanontech.dimo.module
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.device.DeviceHeartBeat
@@ -16,6 +17,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
+import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.join
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -39,19 +41,32 @@ import kotlinx.datetime.Instant
 class PackedMessageProcessor(
   private val db: Database,
   em: EventManager,
-  private val rawInStream: SharedFlow<PackedMessage>,
-  private val outStream: MutableSharedFlow<MessageContent>,
-  private val moduleStream: MutableStateFlow<Module>,
+  moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
+  prefs: StateFlow<UserPreferences>,
+  rawInStream: SharedFlow<PackedMessage>,
+  outStream: MutableSharedFlow<MessageContent>,
+  moduleStream: MutableStateFlow<Module>,
   private val deviceStream: MutableStateFlow<Device>,
-  private val einStream: MutableStateFlow<Ein>,
+  einStream: MutableStateFlow<Ein>,
   private val missionStream: StateFlow<Mission>,
   private val locationStream: MutableStateFlow<Location>,
+  targetsStream: StateFlow<List<Target>>,
 ) {
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
   private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
   private val alphaProcessor =
-    AlphaMessageProcessor(db, em, outStream, moduleStream, einStream, missionStream)
+    AlphaMessageProcessor(
+      db = db,
+      em = em,
+      moduleSettingStates = moduleSettingStates,
+      prefs = prefs,
+      outStream = outStream,
+      moduleStream = moduleStream,
+      einStream = einStream,
+      missionStream = missionStream,
+      targetsStream = targetsStream,
+    )
 
   suspend fun start(): Unit =
     coroutineScope {
