@@ -35,8 +35,7 @@ fun DuplexModeDialog(
       SysMode.FDD -> MessageSysModeCfg.SysMode.FDD
       else -> MessageSysModeCfg.SysMode.HW
     }
-  var current by remember { mutableStateOf(sysMode) }
-
+  var current by remember(sysMode) { mutableStateOf(sysMode) }
   val showDialog = remember { MutableTransitionState(false) }
 
   TextButton({ showDialog.targetState = true }, modifier = modifier) {
@@ -47,8 +46,8 @@ fun DuplexModeDialog(
     FormDialog(
       "Sys Mode",
       sysMode,
-      action = { enqueue(MessageSysModeCfg(it)) },
-      cancel = {},
+      action = { enqueue(MessageSysModeCfg(current)) },
+      cancel = { showDialog.targetState = false },
       modifier = modifier,
     ) {
       Row(

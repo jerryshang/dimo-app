@@ -100,7 +100,7 @@ fun main() =
     }
 
     val connector =
-      if (true) {
+      if (false) {
         AlphaConnector(
           inStream = inStream,
           outStream = outStream,
@@ -112,6 +112,7 @@ fun main() =
           inStream = inStream,
           outStream = outStream,
           deviceStream = deviceStream,
+          moduleStream = moduleStream,
         )
       }
     CoroutineScope(Dispatchers.Default).launch {

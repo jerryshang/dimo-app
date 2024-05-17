@@ -31,7 +31,15 @@ class DirectMessageProcessor(
   missionStream: StateFlow<Mission>,
   targetsStream: StateFlow<List<Target>>,
 ) {
-  private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
+  private val betaProcessor =
+    BetaMessageProcessor(
+      db = db,
+      em = em,
+      outStream = outStream,
+      moduleStream = moduleStream,
+      einStream = einStream,
+    )
+
   private val alphaProcessor =
     AlphaMessageProcessor(
       db = db,

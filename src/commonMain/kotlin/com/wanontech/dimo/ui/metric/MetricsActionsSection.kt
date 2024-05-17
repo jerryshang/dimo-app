@@ -138,7 +138,8 @@ fun MetricsActionsSection(
         showDialog = false
 
         if (module is Module.ModuleBeta) {
-          enqueue(MessageMeasUeCfg(MeasUeCfg(ein.ein)))
+          postEvent("beta:: Update blacklist $currentEin")
+          enqueue(MessageMeasUeCfg(MeasUeCfg(currentEin)))
         } else if (module is Module.ModuleAlpha) {
           module.funcPara?.let { para ->
             enqueue(

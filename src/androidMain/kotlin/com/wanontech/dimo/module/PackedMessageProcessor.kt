@@ -54,7 +54,15 @@ class PackedMessageProcessor(
 ) {
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
-  private val betaProcessor = BetaMessageProcessor(db, em, outStream, moduleStream)
+  private val betaProcessor =
+    BetaMessageProcessor(
+      db = db,
+      em = em,
+      outStream = outStream,
+      moduleStream = moduleStream,
+      einStream = einStream,
+    )
+
   private val alphaProcessor =
     AlphaMessageProcessor(
       db = db,

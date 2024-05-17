@@ -120,24 +120,24 @@ fun ServingCellCfgInfoDialog(
 //              text = stringResource(R.string.label_records_criteria_imsi),
           text = "Bandwidth",
           modifier = Modifier.requiredWidth(120.dp),
-          style = MaterialTheme.typography.titleLarge,
+          style = MaterialTheme.typography.titleMedium,
         )
         BandwidthSelect(current.bandwidth) { current = current.copy(bandwidth = it) }
       }
-    }
 
-    // band
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
+      // band
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
 //              text = stringResource(R.string.label_records_criteria_imsi),
-        text = "Band",
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      BandSelect(current.band) { current = current.copy(band = it) }
+          text = "Band",
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        BandSelect(current.band) { current = current.copy(band = it) }
+      }
     }
   }
 }
