@@ -14,6 +14,7 @@
   <!-- home -->
   <string name="prompt_no_module">等待模块</string>
   <string name="prompt_no_data">暂无数据</string>
+  <string name="prompt_no_active_targets">未指定目标</string>
 
   <!-- alpha -->
   <string name="title_config">配置</string>
@@ -25,8 +26,9 @@
   <string name="text_offset">常用频偏：%s</string>
 
   <!-- blacklist -->
-  <string name="title_dialog_targets">更新黑名单</string>
+  <string name="title_dialog_targets">黑名单</string>
   <string name="label_imsi">IMSI</string>
+
 
   <!-- prefs -->
   <string name="desc_prefs">选项</string>
@@ -40,8 +42,8 @@
   <string name="prompt_prefs_module_auto_tracking_targets">应用启动时，会自动将设备黑名单与应用内黑名单同步。</string>
 
   <string name="enum_unknown">未知</string>
-  <string name="enum_function_mode_capturing">采集模式</string>
-  <string name="enum_function_mode_tracking">定位模式</string>
+  <string name="enum_function_mode_capture">采集模式</string>
+  <string name="enum_function_mode_detect">强度模式</string>
 
   <string name="enum_license_state_valid">有效</string>
   <string name="enum_license_state_expired">过期</string>

@@ -18,7 +18,7 @@ import com.wanontech.dimo.domain.EinSummary
 import nl.jacobras.humanreadable.HumanReadable
 
 @Composable
-fun CapturingSummaryRow(
+fun CapturingItem(
   summary: EinSummary,
   action: (EinSummary) -> Unit,
   modifier: Modifier = Modifier,

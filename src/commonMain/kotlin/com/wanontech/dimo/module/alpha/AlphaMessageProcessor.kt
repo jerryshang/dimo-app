@@ -6,7 +6,6 @@ import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
@@ -67,7 +66,6 @@ class AlphaMessageProcessor(
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
-  private val einStream: MutableStateFlow<Ein>,
   private val missionStream: StateFlow<Mission>,
   private val targetsStream: StateFlow<List<Target>>,
 ) {
@@ -206,7 +204,7 @@ class AlphaMessageProcessor(
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
               // FIXME resume this logic if multi target supported
-              if (prefs.value.module.autoTrackingTargets && false) {
+              if (prefs.value.module.autoTrackingTargets) {
                 outStream.emit(
                   MessageAlpha(
                     RecvPktType.RecvFunctionPara,
@@ -219,7 +217,7 @@ class AlphaMessageProcessor(
                 outStream.emit(
                   MessageAlpha(
                     RecvPktType.RecvUpdateImsiLib,
-                    MessageRecvUpdateImsiLib(targetsStream.value.filter { it.applied }.map { it.ein }),
+                    MessageRecvUpdateImsiLib(targetsStream.value.filter { it.active }.map { it.ein }),
                   ),
                 )
               }
@@ -297,12 +295,6 @@ class AlphaMessageProcessor(
             moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),
           ).saveable(),
         )
-        // FIXME keep imsi lib in db?
-        // if app restarts but the agent keep running
-        // no way to know the imsi lib
-        if (si > 0) {
-          einStream.emit(Ein(msgBody.ueImsi, si))
-        }
       }
 
       SendPktType.SendAdjustTime -> {

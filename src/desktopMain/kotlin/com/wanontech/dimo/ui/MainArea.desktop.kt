@@ -8,12 +8,12 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.AreaSummary
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.ui.metric.MetricsContainer
 
 @Composable
@@ -22,14 +22,15 @@ actual fun MainArea(
   postEvent: (String) -> Unit,
   metrics: List<Metric>,
   clearMetrics: () -> Unit,
-  latestTrackingMetric: Metric,
   capturingSummaries: List<EinSummary>,
-  trackingSummaries: List<EinSummary>,
+  detections: List<Metric>,
   einAreaSummaries: List<AreaSummary>,
   prefs: UserPreferences,
   module: Module,
-  ein: Ein,
-  updateEin: (String) -> Unit,
+  targets: List<Target>,
+  saveTarget: (Target) -> Unit,
+  deleteTarget: (Target) -> Unit,
+  deactivateTargets: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
   movement: Pair<Location, Location>,
@@ -42,18 +43,16 @@ actual fun MainArea(
     enqueue = enqueue,
     postEvent = postEvent,
     clearMetrics = clearMetrics,
-    latestTrackingMetric = latestTrackingMetric,
-    capturingSummaries = capturingSummaries,
-    trackingSummaries = trackingSummaries,
-    einAreaSummaries = einAreaSummaries,
+    captures = capturingSummaries,
+    detections = detections,
     prefs = prefs,
     module = module,
-    ein = ein,
-    updateEin = updateEin,
     modalState = modalState,
     updateModalState = updateModalState,
-    modifier =
-      Modifier.fillMaxSize()
-        .padding(8.dp),
+    targets = targets,
+    saveTarget = saveTarget,
+    deleteTarget = deleteTarget,
+    deactivateTargets = deactivateTargets,
+    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
   )
 }

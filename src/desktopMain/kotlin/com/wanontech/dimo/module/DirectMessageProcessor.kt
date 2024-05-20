@@ -3,7 +3,6 @@ package com.wanontech.dimo.module
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
@@ -27,7 +26,6 @@ class DirectMessageProcessor(
   moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   outStream: MutableSharedFlow<MessageContent>,
   moduleStream: MutableStateFlow<Module>,
-  einStream: MutableStateFlow<Ein>,
   missionStream: StateFlow<Mission>,
   targetsStream: StateFlow<List<Target>>,
 ) {
@@ -37,7 +35,6 @@ class DirectMessageProcessor(
       em = em,
       outStream = outStream,
       moduleStream = moduleStream,
-      einStream = einStream,
     )
 
   private val alphaProcessor =
@@ -48,7 +45,6 @@ class DirectMessageProcessor(
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
       moduleStream = moduleStream,
-      einStream = einStream,
       missionStream = missionStream,
       targetsStream = targetsStream,
     )

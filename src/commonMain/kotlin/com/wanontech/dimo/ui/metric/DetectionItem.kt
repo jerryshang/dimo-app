@@ -33,24 +33,23 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.Qrcode
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import kotlinx.datetime.Clock
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
-fun TrackingMetricRow(
-  metric: Metric,
+fun DetectionItem(
+  detection: Metric,
   onClicked: (Metric) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val progress = if (Clock.System.now() - metric.t > 5.seconds) 0f else metric.si.toFloat()
+  val progress = if (Clock.System.now() - detection.t > 5.seconds) 0f else detection.si.toFloat()
   val showDialog = remember { MutableTransitionState(false) }
 
   val sharedInfo =
-    metric.moduleExt?.let { ext ->
+    detection.moduleExt?.let { ext ->
       val earfcn = Json.decodeFromString<ModuleExt>(ext).earfcn
-      SharedInfo(metric.ein, Band.byEarfcn(earfcn).code, earfcn)
+      SharedInfo(detection.ein, Band.byEarfcn(earfcn).code, earfcn)
     }
 
   Row(
@@ -60,13 +59,13 @@ fun TrackingMetricRow(
   ) {
     Column(modifier = Modifier.weight(1.0f)) {
       Text(
-        text = metric.ein,
+        text = detection.ein,
         style = MaterialTheme.typography.titleLarge,
         fontFamily = FontFamily.SansSerif,
       )
       LinearProgressIndicator(
         progress = { progress / 100.0f },
-        color = colorTileBackground.copy(alpha = metric.si.toAlpha()),
+        color = colorTileBackground.copy(alpha = detection.si.toAlpha()),
         modifier =
           Modifier.height(16.dp),
       )
@@ -103,7 +102,7 @@ fun TrackingMetricRow(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
           ) {
-            Text(text = metric.ein, style = MaterialTheme.typography.titleLarge)
+            Text(text = detection.ein, style = MaterialTheme.typography.titleLarge)
             sharedInfo?.let {
               Text(
                 text = "B${it.band} ${it.earfcn}",
@@ -127,6 +126,3 @@ fun TrackingMetricRow(
     }
   }
 }
-
-@Serializable
-data class SharedInfo(val imsi: String, val band: Int, val earfcn: Int)

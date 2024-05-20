@@ -17,7 +17,7 @@ data class UserPreferences(
   )
 
   data class Module(
-    val defaultFunctionMode: FunctionMode = FunctionMode.Tracking,
+    val defaultFunctionMode: FunctionMode = FunctionMode.Detect,
     val autoTrackingTargets: Boolean = true,
   )
 

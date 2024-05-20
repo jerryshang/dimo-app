@@ -40,7 +40,7 @@ fun TopBar(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     DevicePanel(device = device, debug = debug, enableDebug = { toggleDebug(true) })
-    EventsPanel(events, modifier = Modifier.weight(0.6f).padding(4.dp))
+    EventsPanel(events = events, modifier = Modifier.weight(0.8f).padding(4.dp))
     ModulePanel(
       module = module,
       updateModule = updateModule,

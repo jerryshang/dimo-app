@@ -6,7 +6,6 @@ import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.module.alpha.ModuleExt
@@ -21,16 +20,24 @@ import kotlin.random.Random
 import kotlin.random.nextInt
 import kotlin.time.Duration.Companion.milliseconds
 
-const val EIN_DUMMY = "460001234567890"
+// const val EIN_DUMMY = "460001234567890"
 
-suspend fun runTrackingUeFlow(
+// for test purpose
+// there are 3 active in target table
+// but 2 in mock here
+val targetEins =
+  listOf(
+    "460005784602157", // wanon
+    "460000060783501", // jerry-5616
+  )
+
+suspend fun runMockUeDetectionFlow(
   db: Database,
   locationStream: StateFlow<Location>,
-  einStream: StateFlow<Ein>,
 ) = coroutineScope {
   runTicker(250.milliseconds) {
-    val ein = einStream.value.ein
-    if (Random.nextBoolean() && ein != "") {
+    if (Random.nextBoolean()) {
+      val ein = targetEins.random()
       launch {
         val location = locationStream.value
         val metric =
@@ -56,7 +63,7 @@ suspend fun runTrackingUeFlow(
   }
 }
 
-suspend fun runCapturingUeFlow(
+suspend fun runMockUeCaptureFlow(
   db: Database,
   locationStream: StateFlow<Location>,
 ) = coroutineScope {

@@ -6,7 +6,6 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.domain.Device
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
@@ -51,7 +50,7 @@ class DimoApp : Application() {
   private val outStream = MutableSharedFlow<MessageContent>()
   private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
   private val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
-  private val einStream: MutableStateFlow<Ein> = MutableStateFlow(Ein.None)
+
   private val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
   private val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
   private val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
@@ -78,7 +77,6 @@ class DimoApp : Application() {
         _outStream = outStream,
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
-        _einStream = einStream,
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
@@ -86,7 +84,7 @@ class DimoApp : Application() {
       )
 
     val targetsStream: StateFlow<List<Target>> =
-      viewModel.targetStream.stateIn(
+      viewModel.targetsStream.stateIn(
         scope = applicationScope,
         started = SharingStarted.Eagerly,
         initialValue = listOf(),
@@ -101,7 +99,7 @@ class DimoApp : Application() {
         outStream = outStream,
         deviceStream = deviceStream,
         moduleStream = moduleStream,
-        einStream = einStream,
+//        einStream = einStream,
         missionStream = missionStream,
         locationStream = locationStream,
         targetsStream = targetsStream,

@@ -2,12 +2,10 @@ package com.wanontech.dimo
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Device
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
@@ -17,13 +15,15 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
-import com.wanontech.helper.EIN_DUMMY
 import com.wanontech.helper.MockType
-import com.wanontech.helper.locationFlow
+import com.wanontech.helper.dummyEin
+import com.wanontech.helper.dummyOlcString10
+import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.log
 import com.wanontech.helper.mockJobs
-import com.wanontech.helper.runCapturingUeFlow
-import com.wanontech.helper.runTrackingUeFlow
+import com.wanontech.helper.mockLocationFlow
+import com.wanontech.helper.runMockUeCaptureFlow
+import com.wanontech.helper.runMockUeDetectionFlow
 import com.wanontech.helper.tickerFlow
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,7 +50,6 @@ class AppViewModel(
   private val _outStream: MutableSharedFlow<MessageContent>,
   private val _deviceStream: MutableStateFlow<Device>,
   private val _moduleStream: MutableStateFlow<Module>,
-  private val _einStream: MutableStateFlow<Ein>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
   val prefsStream: StateFlow<UserPreferences>,
   private val prefsRepo: UserPreferencesRepository,
@@ -57,6 +57,8 @@ class AppViewModel(
   private val _terminalLocationStream: MutableStateFlow<Location>,
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
 ) : ViewModel() {
+  private val focusedEinStream = MutableStateFlow(dummyEin)
+
   fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updateMockPrefs(prefs) }
 
   val locationStream: StateFlow<Location> get() = _locationStream
@@ -89,60 +91,39 @@ class AppViewModel(
       _moduleStream.emit(module)
     }
 
-  // blacklist for tracking
-  val einStream: StateFlow<Ein> get() = _einStream
-
-  fun updateEin(
-    ein: String,
-    measure: Int = -1,
-  ) = viewModelScope.launch {
-    _einStream.emit(Ein(ein, measure))
-  }
-
-  val targetStream: Flow<List<Target>> =
-    db.targetQueries.selectAll()
-      .asFlow()
-      .mapToList(Dispatchers.IO)
-      .map { list -> list.map { Target.from(it) } }
-
-  val latestEinTrackingMetricStream: Flow<Metric> =
-    einStream.flatMapLatest { ein ->
-      db.metricQueries.selectLastTrackingByEin(ein.ein, Mission.NoneId)
-        .asFlow()
-        .mapToOneOrNull(Dispatchers.IO)
-        .map { it?.let { Metric.from(it) } ?: Metric.None.copy(ein = ein.ein) }
-    }
-
   val einAreaSummariesStream: Flow<List<AreaSummary>> =
-    einStream.flatMapLatest {
-      db.metricQueries.summarizeEinTrackingByArea(it.ein, Mission.NoneId) { olc, si ->
+    focusedEinStream.flatMapLatest {
+      db.metricQueries.summarizeEinDetectionByArea(it, Mission.NoneId) { olc, si ->
         AreaSummary(olc, si?.toInt() ?: 0)
       }.asFlow().mapToList(Dispatchers.IO)
     }
 
-  val trackingSummariesStream: Flow<List<EinSummary>> =
-    db.metricQueries.summarizeTrackingByMission(Mission.NoneId)
+  val detectionsStream: Flow<List<Metric>> =
+    db.metricQueries.lastActiveDetectionsByMission(Mission.NoneId)
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { list ->
-        list.map {
-          EinSummary(
-            ein = it.ein,
-            lastLocation =
-              Location(
-                t = Instant.fromEpochMilliseconds(it.t),
-                latitude = it.latitude?.toFloat() ?: Float.NaN,
-                longitude = it.longitude?.toFloat() ?: Float.NaN,
-                altitude = it.altitude?.toFloat() ?: Float.NaN,
-              ),
-            avgSi = it.avg_si?.toInt() ?: -1,
-            total = it.total.toInt(),
+//        log("vm.detectionsStream", "$list")
+        list.map { r ->
+          Metric(
+            id = r.id?.let { UUID.fromString(it) } ?: dummyUuid,
+            missionId = r.mission_id?.let { UUID.fromString(it) } ?: dummyUuid,
+            t = r.t?.let { Instant.fromEpochMilliseconds(it) } ?: Instant.DISTANT_PAST,
+            latitude = r.latitude?.toFloat() ?: Float.NaN,
+            longitude = r.longitude?.toFloat() ?: Float.NaN,
+            altitude = r.altitude?.toFloat() ?: Float.NaN,
+            olc = r.olc ?: dummyOlcString10,
+            ein = r.t_ein,
+            si = r.si?.toInt() ?: -1,
+            vehicleExt = r.vehicle_ext,
+            deviceExt = r.device_ext,
+            moduleExt = r.module_ext,
           )
         }
       }
 
-  val capturingSummariesStream: Flow<List<EinSummary>> =
-    db.metricQueries.summarizeCapturingByMission(Mission.NoneId)
+  val capturesStream: Flow<List<EinSummary>> =
+    db.metricQueries.summarizeCapturesByMission(Mission.NoneId)
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { list ->
@@ -185,6 +166,7 @@ class AppViewModel(
 
   fun updateModalState(state: ModalState) =
     viewModelScope.launch {
+      log("vm.updateModalState", "$state")
       _modalStateStream.emit(state)
     }
 
@@ -203,6 +185,31 @@ class AppViewModel(
       _outStream.emit(msg)
     }
 
+  val targetsStream: Flow<List<Target>> =
+    db.targetQueries.selectAll()
+      .asFlow()
+      .mapToList(Dispatchers.IO)
+      .map { list ->
+        log("vm.targetsStream", "$list")
+        list.map { Target.from(it) }
+      }
+
+  fun saveTarget(target: Target) =
+    viewModelScope.launch {
+      log("vm.saveTarget", "$target")
+      db.targetQueries.upsert(
+        id = target.id.toString(),
+        ein = target.ein,
+        note = target.note ?: "",
+        active = if (target.active) 1 else 0,
+        source = target.source.name,
+      )
+    }
+
+  fun deleteTarget(target: Target) = db.targetQueries.delete(setOf(target.id.toString()))
+
+  fun deactivateTargets() = db.targetQueries.deactivateAll()
+
   init {
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
@@ -216,25 +223,23 @@ class AppViewModel(
       prefsStream.mapLatest { it.mock }.collect {
         log("AppViewModel.init", "mock: ${it.enabled}")
         if (it.enabled) {
-          _einStream.value = Ein(EIN_DUMMY)
           mockJobs[MockType.VEHICLE] =
             launch {
-              locationFlow()
+              mockLocationFlow()
                 .collect { loc ->
                   _locationStream.emit(loc)
                 }
             }
-          mockJobs[MockType.UE_TRACKING] =
+          mockJobs[MockType.UE_DETECTION] =
             launch {
-              runTrackingUeFlow(db, locationStream, einStream)
+              runMockUeDetectionFlow(db, locationStream)
             }
-          mockJobs[MockType.UE_CAPTURING] =
+          mockJobs[MockType.UE_CAPTURE] =
             launch {
-              runCapturingUeFlow(db, locationStream)
+              runMockUeCaptureFlow(db, locationStream)
             }
         } else {
           mockJobs.values.forEach(Job::cancel)
-          _einStream.value = Ein.None
         }
       }
     }

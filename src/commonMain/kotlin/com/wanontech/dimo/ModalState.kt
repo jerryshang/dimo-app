@@ -7,7 +7,9 @@ sealed interface ModalState {
 
   data object Module : ModalState
 
-  data class Targets(val ein: String) : ModalState
+  data class TargetsAdd(val ein: String) : ModalState
+
+  data object Targets : ModalState
 
   data object Settings : ModalState
 }

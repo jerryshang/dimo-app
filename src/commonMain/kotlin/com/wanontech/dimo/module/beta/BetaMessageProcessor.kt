@@ -3,7 +3,6 @@ package com.wanontech.dimo.module.beta
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
@@ -40,7 +39,6 @@ class BetaMessageProcessor(
   private val em: EventManager,
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
-  private val einStream: MutableStateFlow<Ein>,
 ) {
   suspend fun processBetaMessage(
     msg: MessageEnb,
@@ -107,9 +105,6 @@ class BetaMessageProcessor(
             si = if (msg.measureValue == Int.MIN_VALUE) -1 else msg.measureValue,
           ).saveable(),
         )
-        if (msg.measureValue > 0) {
-          einStream.emit(Ein(msg.imsi, msg.measureValue))
-        }
       }
 
       // ack for config command

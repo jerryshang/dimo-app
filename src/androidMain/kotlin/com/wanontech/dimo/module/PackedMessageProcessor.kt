@@ -10,7 +10,6 @@ import com.wanontech.dimo.device.DeviceHeartBeat
 import com.wanontech.dimo.device.DeviceInMessageType
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
-import com.wanontech.dimo.domain.Ein
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
@@ -47,7 +46,6 @@ class PackedMessageProcessor(
   outStream: MutableSharedFlow<MessageContent>,
   moduleStream: MutableStateFlow<Module>,
   private val deviceStream: MutableStateFlow<Device>,
-  einStream: MutableStateFlow<Ein>,
   private val missionStream: StateFlow<Mission>,
   private val locationStream: MutableStateFlow<Location>,
   targetsStream: StateFlow<List<Target>>,
@@ -60,7 +58,6 @@ class PackedMessageProcessor(
       em = em,
       outStream = outStream,
       moduleStream = moduleStream,
-      einStream = einStream,
     )
 
   private val alphaProcessor =
@@ -71,7 +68,6 @@ class PackedMessageProcessor(
       prefs = prefs,
       outStream = outStream,
       moduleStream = moduleStream,
-      einStream = einStream,
       missionStream = missionStream,
       targetsStream = targetsStream,
     )

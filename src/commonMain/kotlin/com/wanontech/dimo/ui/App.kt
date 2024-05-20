@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.domain.Location
-import com.wanontech.dimo.domain.Metric
 
 @Composable
 fun App(
@@ -32,18 +31,18 @@ fun App(
   val events by vm.eventsStream.collectAsState()
   val modalState by vm.modalStateStream.collectAsState()
   val module by vm.moduleStream.collectAsState()
-  val ein by vm.einStream.collectAsState()
+  val targets by vm.targetsStream.collectAsState(listOf())
 
   val metrics by vm.metricsStream.collectAsState(listOf())
-  val latestTrackingMetric by vm.latestEinTrackingMetricStream.collectAsState(Metric.None)
-  val capturingSummaries by vm.capturingSummariesStream.collectAsState(listOf())
-  val trackingSummaries by vm.trackingSummariesStream.collectAsState(listOf())
+  val capturingSummaries by vm.capturesStream.collectAsState(listOf())
+  val detections by vm.detectionsStream.collectAsState(listOf())
   val einAreaSummaries by vm.einAreaSummariesStream.collectAsState(listOf())
 
   val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
   val terminalLocation by vm.terminalLocationStream.collectAsState()
 
   val barBackgroundColor = Color(0xEEFFFFFF)
+
   MaterialTheme {
     Column(
       Modifier.fillMaxSize(),
@@ -71,14 +70,15 @@ fun App(
         postEvent = vm::postString,
         metrics = metrics,
         clearMetrics = vm::resetMetrics,
-        latestTrackingMetric = latestTrackingMetric,
         capturingSummaries = capturingSummaries,
-        trackingSummaries = trackingSummaries,
+        detections = detections,
         einAreaSummaries = einAreaSummaries,
         prefs = prefs,
         module = module,
-        ein = ein,
-        updateEin = vm::updateEin,
+        targets = targets,
+        saveTarget = vm::saveTarget,
+        deleteTarget = vm::deleteTarget,
+        deactivateTargets = vm::deactivateTargets,
         modalState = modalState,
         updateModalState = vm::updateModalState,
         movement = movement,

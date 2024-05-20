@@ -13,6 +13,7 @@
   <!-- home -->
   <string name="prompt_no_module">Waiting for module</string>
   <string name="prompt_no_data">No data</string>
+  <string name="prompt_no_active_targets">No active targets</string>
 
   <!-- alpha -->
   <string name="title_config">Config</string>
@@ -24,7 +25,7 @@
   <string name="text_offset">Common offsets：%s</string>
 
   <!-- blacklist -->
-  <string name="title_dialog_targets">Set Blacklist</string>
+  <string name="title_dialog_targets">Targets</string>
   <string name="label_imsi">IMSI</string>
 
   <!-- prefs -->
@@ -39,8 +40,8 @@
   <string name="prompt_prefs_module_auto_tracking_targets">Automatically synchronize targets to module.</string>
 
   <string name="enum_unknown">Unknown</string>
-  <string name="enum_function_mode_capturing">Capturing Mode</string>
-  <string name="enum_function_mode_tracking">Tracking Mode</string>
+  <string name="enum_function_mode_capture">Capture Mode</string>
+  <string name="enum_function_mode_detect">Detection Mode</string>
 
   <string name="enum_license_state_valid">VALID</string>
   <string name="enum_license_state_expired">EXPIRED</string>

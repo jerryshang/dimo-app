@@ -1,13 +1,17 @@
 package com.wanontech.dimo.domain
 
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.toUpperCase
 import com.benasher44.uuid.Uuid
+import com.wanontech.helper.dummyEin
+import com.wanontech.helper.dummyUuid
+import com.wanontech.helper.id
 
 data class Target(
   val id: Uuid,
   val ein: String,
-  val type: String,
   val note: String?,
-  val applied: Boolean,
+  val active: Boolean,
   val source: TargetSource,
 ) {
   enum class TargetSource {
@@ -29,9 +33,15 @@ data class Target(
     ;
 
     companion object {
-      fun of(code: String) = entries.firstOrNull { it.name == code } ?: Unknown
+      fun of(code: String) =
+        entries.firstOrNull { it.name.toUpperCase(Locale.current) == code.toUpperCase(Locale.current) }
+          ?: Unknown
     }
   }
 
-  companion object
+  companion object {
+    val dummy = Target(dummyUuid, dummyEin, "dummy", true, TargetSource.Local)
+
+    fun template() = Target(id(), "", "", true, TargetSource.Local)
+  }
 }

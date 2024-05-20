@@ -50,8 +50,7 @@ fun TargetDomain.Companion.from(r: TargetRecord) =
     id = uuidFrom(r.id),
     ein = r.ein,
     note = r.note,
-    applied = r.applied > 0,
-    type = r.type,
+    active = r.active > 0,
     source = Target.TargetSource.of(r.source),
   )
 
@@ -60,8 +59,7 @@ fun TargetDomain.saveable() =
     id = this.id.toString(),
     ein = this.ein,
     note = this.note,
-    applied = if (this.applied) 1 else 0,
-    type = this.type,
+    active = if (this.active) 1 else 0,
     source = this.source.name,
   )
 
