@@ -31,7 +31,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.Target
-import com.wanontech.helper.log
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ClipboardList
 import compose.icons.tablericons.CloudDownload
@@ -54,7 +53,7 @@ fun TargetsFormDialog(
   }
 
   val newTargets = remember { mutableStateListOf<Target>() }
-  log("TargetsFormDialog.recomposition", "newTargets: $newTargets")
+//  log("TargetsFormDialog.recomposition", "newTargets: $newTargets")
 
   Dialog(
     onDismissRequest = {
@@ -150,12 +149,14 @@ fun TargetsFormDialog(
           IconButton(
             onClick = {},
             modifier = Modifier.requiredSize(32.dp),
+            enabled = false,
           ) {
             Icon(imageVector = TablerIcons.CloudDownload, contentDescription = null)
           }
           IconButton(
             onClick = {},
             modifier = Modifier.requiredSize(32.dp),
+            enabled = false,
           ) {
             Icon(imageVector = TablerIcons.ClipboardList, contentDescription = null)
           }

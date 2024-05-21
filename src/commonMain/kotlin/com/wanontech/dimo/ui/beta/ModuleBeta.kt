@@ -26,6 +26,6 @@ fun ModuleBeta(
     Text(text = module.cellState.toString())
   }
   if (module.cellState != CellState.Unknown) {
-    ServingCellCfgInfoDialog(enqueue)
+    ServingCellCfgInfoDialog(module, enqueue)
   }
 }

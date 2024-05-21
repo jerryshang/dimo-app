@@ -2,17 +2,33 @@ package com.wanontech.dimo.module.beta
 
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg
+import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.ClearType
+import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.Movement
+import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.UeProperty
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
+import com.wanontech.helper.log
 
 fun updateBetaTargets(
   activeTargets: List<Target>,
   enqueue: (MessageContent) -> Unit,
 ) {
-  val workMode = if (activeTargets.isEmpty()) WorkMode.RepeatedlyCapture else WorkMode.Tracking
-  val imsi = if (activeTargets.isEmpty()) "" else activeTargets[0].ein
+  log("BetaMessageHelper..updateBetaTargets", "$activeTargets")
+  enqueue(
+    MessageControlUeListCfg(
+      controlMovement = if (activeTargets.isEmpty()) Movement.Delete else Movement.Add,
+      controlUeProperty = UeProperty.Blacklist,
+      controlUeIdentities = activeTargets.map(Target::ein),
+      clearType = ClearType.Blacklist,
+    ),
+  )
 
-  enqueue(MessageMeasUeCfg(MeasUeCfg(imsi = imsi, workMode = workMode)))
-
-  // TODO 0xF039
-  val blacklist = activeTargets.map(Target::ein)
+  enqueue(
+    MessageMeasUeCfg(
+      MeasUeCfg(
+        imsi = if (activeTargets.isEmpty()) "" else activeTargets[0].ein,
+        workMode = if (activeTargets.isEmpty()) WorkMode.RepeatedlyCapture else WorkMode.Tracking,
+      ),
+    ),
+  )
 }

@@ -56,16 +56,20 @@ class PackedMessageProcessor(
     BetaMessageProcessor(
       db = db,
       em = em,
+      prefs = prefs,
+      moduleSettingStates = moduleSettingStates,
       outStream = outStream,
       moduleStream = moduleStream,
+      missionStream = missionStream,
+      targetsStream = targetsStream,
     )
 
   private val alphaProcessor =
     AlphaMessageProcessor(
       db = db,
       em = em,
-      moduleSettingStates = moduleSettingStates,
       prefs = prefs,
+      moduleSettingStates = moduleSettingStates,
       outStream = outStream,
       moduleStream = moduleStream,
       missionStream = missionStream,

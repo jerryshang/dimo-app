@@ -166,7 +166,7 @@ class AppViewModel(
 
   fun updateModalState(state: ModalState) =
     viewModelScope.launch {
-      log("vm.updateModalState", "$state")
+//      log("vm.updateModalState", "$state")
       _modalStateStream.emit(state)
     }
 
@@ -182,6 +182,7 @@ class AppViewModel(
 
   fun enqueueOutStream(msg: MessageContent) =
     viewModelScope.launch {
+//      log("AppViewModel.enqueue", "$msg")
       _outStream.emit(msg)
     }
 
@@ -190,13 +191,13 @@ class AppViewModel(
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { list ->
-        log("vm.targetsStream", "$list")
+//        log("vm.targetsStream", "$list")
         list.map { Target.from(it) }
       }
 
   fun saveTarget(target: Target) =
     viewModelScope.launch {
-      log("vm.saveTarget", "$target")
+//      log("vm.saveTarget", "$target")
       db.targetQueries.upsert(
         id = target.id.toString(),
         ein = target.ein,

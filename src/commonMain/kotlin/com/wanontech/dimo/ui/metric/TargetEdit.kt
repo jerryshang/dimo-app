@@ -21,7 +21,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.ui.components.SlimTextField
-import com.wanontech.helper.log
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Archive
 import compose.icons.tablericons.Cloud
@@ -77,7 +76,7 @@ fun TargetEdit(
       checked = current.active,
       onCheckedChange = {
         current = current.copy(active = it)
-        log("TargetEdit.onCheckChanged", "$current")
+//        log("TargetEdit.onCheckChanged", "$current")
         saveTarget(current)
       },
       modifier = Modifier.requiredSize(32.dp),

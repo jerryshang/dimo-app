@@ -1,16 +1,23 @@
 package com.wanontech.dimo.module.beta
 
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.ModuleSettingKey
+import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.beta.enb.MessageArfcnInd
 import com.wanontech.dimo.module.beta.enb.MessageBaseInfoQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageCellStateInfoQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageCommonEnbAck
+import com.wanontech.dimo.module.beta.enb.MessageControlUeListCfgAck
 import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.dimo.module.beta.enb.MessageMeasInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageMeasUeAck
@@ -24,28 +31,56 @@ import com.wanontech.dimo.module.beta.enb.MessageSysInitSuccInd
 import com.wanontech.dimo.module.beta.enb.MessageSysModeAck
 import com.wanontech.dimo.module.beta.enb.MessageUeInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageUnknown
+import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageRebootCfg
+import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
 import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 
 class BetaMessageProcessor(
   private val db: Database,
   private val em: EventManager,
+  private val prefs: StateFlow<UserPreferences>,
+  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
+  private val missionStream: StateFlow<Mission>,
+  private val targetsStream: StateFlow<List<Target>>,
 ) {
+  init {
+    CoroutineScope(Dispatchers.Default).launch {
+      log("BetaMessageProcessor.init", "Handling module changing")
+      moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
+        if (previous == Module.ModuleDummy && current.type == ModuleType.BETA) {
+          if (prefs.value.module.autoTrackingTargets) {
+            em.post("Query cell info")
+            outStream.emit(MessageGetArfcn())
+
+            moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
+          }
+        }
+        current
+      }.collect {}
+    }
+  }
+
   suspend fun processBetaMessage(
     msg: MessageEnb,
     pack: MessagePack = MessagePack.BetaToTerminal,
   ) {
     when (msg) {
-      // periodic heatbeat
+      // periodic heartbeat
       is MessageSysInitSuccInd -> {
         val lastModule = moduleStream.value
         if (lastModule is Module.ModuleBeta) {
@@ -75,8 +110,7 @@ class BetaMessageProcessor(
       }
 
       is MessageRemInfoRpt -> {
-        // TODO correct message
-        em.post("tdd scan/syning: ${msg.collectionTypeFlag}")
+        em.post("tdd scan/syncing: ${msg.collectionTypeFlag}")
       }
 
       // periodic report
@@ -119,7 +153,7 @@ class BetaMessageProcessor(
 
       is MessageSysArfcnAck -> {
         if (msg.result == 0) {
-          em.post("sys arfcn config successful, reboot now.")
+          em.post("sys arfcn config successful.")
         } else {
           em.post("sys arfcn config failed.")
         }
@@ -149,16 +183,43 @@ class BetaMessageProcessor(
         }
       }
 
-      // ack for query command
-      is MessageArfcnInd,
+      is MessageControlUeListCfgAck -> {
+        em.post("control list config: ${msg.result}")
+        log("BetaMessageProcessor.process", "MessageControlUeListCfgAck: $msg")
+      }
+
+      is MessageArfcnInd -> {
+        em.post("got cell cfg: band ${msg.cfgInfo.band}")
+        val module = moduleStream.value as Module.ModuleBeta
+        moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
+        if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
+          // cell not started yet, trigger it
+          outStream.emit(MessageSysArfcnCfg(msg.cfgInfo))
+          // and apply blacklist, hope it works
+          if (prefs.value.module.autoTrackingTargets) {
+            log("BetaMessageProcessor.init", "Apply settings from app")
+            updateBetaTargets(targetsStream.value.filter { it.active }) {
+              CoroutineScope(Dispatchers.Default).launch {
+                outStream.emit(it)
+              }
+            }
+          }
+          moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Ready
+        }
+      }
+      // ack for other query command
       is MessageBaseInfoQueryAck,
       is MessageCellStateInfoQueryAck,
       is MessageMeasUeCfgQueryAck,
       -> {
-        TODO()
+        em.post("unprocessed message: ${msg.header.type}")
+        log("BetaMessageProcessor.process", "unprocessed: $msg")
       }
 
-      is MessageCommonEnbAck -> TODO()
+      is MessageCommonEnbAck -> {
+        log("BetaMessageProcessor.process", "common ack: $msg")
+      }
+
       is MessageUnknown ->
         log(
           "ignore beta message: ${msg.header.type}, bytes: ${msg.encode().fmtHex()}, " +

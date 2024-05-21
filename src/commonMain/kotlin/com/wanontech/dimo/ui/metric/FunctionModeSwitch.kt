@@ -14,6 +14,7 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.alpha.updateAlphaTargets
 import com.wanontech.dimo.module.beta.updateBetaTargets
+import com.wanontech.helper.log
 import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
@@ -46,6 +47,7 @@ fun FunctionModeSwitch(
           }
 
           else -> {
+            log("FunctionModeSwitch", "no module, ignore targets change")
           }
         }
         toggleDetecting(false)

@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.Bandwidth
 import com.wanontech.dimo.module.beta.MessageBeta
@@ -37,6 +38,7 @@ import compose.icons.fontawesomeicons.solid.BroadcastTower
 
 @Composable
 fun ServingCellCfgInfoDialog(
+  module: Module.ModuleBeta,
   enqueue: (MessageBeta) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -51,7 +53,8 @@ fun ServingCellCfgInfoDialog(
     )
   }
 
-  var current by remember { mutableStateOf(ServingCellCfgInfo()) }
+  var current by remember(module) { mutableStateOf(module.cellCfg ?: ServingCellCfgInfo()) }
+
   AnimatedVisibility(showDialog) {
     FormDialog(
       "Work Config",

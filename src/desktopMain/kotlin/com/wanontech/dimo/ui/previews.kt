@@ -3,9 +3,11 @@
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.ui.FormDialog
 import com.wanontech.dimo.ui.beta.DuplexModeDialog
+import kotlinx.datetime.Clock
 
 @Composable
 @Preview
@@ -18,7 +20,7 @@ fun PreviewFormDialog() {
 @Composable
 @Preview
 fun PreviewServingCellCfgInfoDialog() {
-  ServingCellCfgInfoDialog({})
+  ServingCellCfgInfoDialog(Module.ModuleBeta(active = false, lastSeen = Clock.System.now()), {})
 }
 
 @Composable

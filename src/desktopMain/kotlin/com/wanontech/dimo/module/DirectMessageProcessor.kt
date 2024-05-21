@@ -33,8 +33,12 @@ class DirectMessageProcessor(
     BetaMessageProcessor(
       db = db,
       em = em,
+      prefs = prefs,
+      moduleSettingStates = moduleSettingStates,
       outStream = outStream,
       moduleStream = moduleStream,
+      missionStream = missionStream,
+      targetsStream = targetsStream,
     )
 
   private val alphaProcessor =
