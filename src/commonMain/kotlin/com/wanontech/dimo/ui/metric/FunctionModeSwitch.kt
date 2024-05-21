@@ -1,0 +1,66 @@
+package com.wanontech.dimo.ui.metric
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.MR
+import com.wanontech.dimo.ModalState
+import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.alpha.updateAlphaTargets
+import com.wanontech.dimo.module.beta.updateBetaTargets
+import dev.icerock.moko.resources.compose.stringResource
+
+@Composable
+fun FunctionModeSwitch(
+  prefs: UserPreferences,
+  module: Module,
+  detecting: Boolean,
+  toggleDetecting: (Boolean) -> Unit,
+  updateModalState: (ModalState) -> Unit,
+  deactivateTargets: () -> Unit,
+  enqueue: (MessageContent) -> Unit,
+  postEvent: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Switch(
+    enabled = prefs.mock.enabled || module.type != ModuleType.DUMMY,
+    checked = detecting,
+    onCheckedChange = {
+      if (it) {
+        updateModalState(ModalState.Targets)
+      } else {
+        deactivateTargets()
+        when (module) {
+          is Module.ModuleBeta -> {
+            updateBetaTargets(listOf(), enqueue)
+          }
+
+          is Module.ModuleAlpha -> {
+            updateAlphaTargets(listOf(), module.funcPara, enqueue)
+          }
+
+          else -> {
+          }
+        }
+        toggleDetecting(false)
+        postEvent("Switch to capturing mode")
+      }
+    },
+    modifier = modifier.padding(horizontal = 4.dp),
+  )
+
+  Text(
+    text =
+      if (detecting) {
+        stringResource(MR.strings.enum_function_mode_detect)
+      } else {
+        stringResource(MR.strings.enum_function_mode_capture)
+      },
+  )
+}

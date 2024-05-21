@@ -20,12 +20,9 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvAdjustTime
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAlignGps
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvHeartBeatCnf
-import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollEarfcn
-import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
-import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
 import com.wanontech.dimo.module.alpha.enb.MessageSendAdjustTime
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevState
 import com.wanontech.dimo.module.alpha.enb.MessageSendDevVersion
@@ -75,8 +72,10 @@ class AlphaMessageProcessor(
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
         if (previous == Module.ModuleDummy && current.type == ModuleType.ALPHA) {
           log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
+
           em.post("Query module paras")
-          initMessages.forEach { outStream.emit(it) }
+          queryAlphaParas { launch { outStream.emit(it) } }
+
           moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
         }
         current
@@ -203,23 +202,12 @@ class AlphaMessageProcessor(
             log("NowPara[function]", "${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
-              // FIXME resume this logic if multi target supported
               if (prefs.value.module.autoTrackingTargets) {
-                outStream.emit(
-                  MessageAlpha(
-                    RecvPktType.RecvFunctionPara,
-                    para.copy(
-                      controlRange = MessageRecvFunctionPara.ControlRange.Blacklist,
-                      controlMode = MessageRecvFunctionPara.ControlMode.Default,
-                    ),
-                  ),
-                )
-                outStream.emit(
-                  MessageAlpha(
-                    RecvPktType.RecvUpdateImsiLib,
-                    MessageRecvUpdateImsiLib(targetsStream.value.filter { it.active }.map { it.ein }),
-                  ),
-                )
+                updateAlphaTargets(targetsStream.value.filter { it.active }, para) {
+                  CoroutineScope(Dispatchers.Default).launch {
+                    outStream.emit(it)
+                  }
+                }
               }
             }
             moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.Ready
@@ -321,49 +309,6 @@ class AlphaMessageProcessor(
             "with ${if (pack != MessagePack.Dummy) pack.encode().fmtHex() else "no pack"}",
         )
     }
-  }
-
-  companion object {
-    val initMessages =
-      listOf(
-        MessageAlpha(
-          RecvPktType.RecvNowPara,
-          MessageRecvNowPara(nowType = RecvPktType.RecvAuthStatus),
-        ),
-        MessageAlpha(
-          RecvPktType.RecvNowPara,
-          MessageRecvNowPara(nowType = RecvPktType.RecvRfPara),
-        ),
-        MessageAlpha(
-          RecvPktType.RecvNowPara,
-          MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
-        ),
-        MessageAlpha(
-          RecvPktType.RecvNowPara,
-          MessageRecvNowPara(nowType = RecvPktType.RecvAlignGps),
-        ),
-        MessageAlpha(
-          RecvPktType.RecvNowPara,
-          MessageRecvNowPara(nowType = RecvPktType.RecvGetPaLnaInfo),
-        ),
-        MessageAlpha(
-          RecvPktType.RecvNowPara,
-          MessageRecvNowPara(nowType = RecvPktType.RecvPollBand),
-        ),
-        MessageAlpha(
-          RecvPktType.RecvQueryVer,
-          MessageRecvQueryVer(),
-        ),
-        MessageAlpha(
-          RecvPktType.RecvNowPara,
-          MessageRecvNowPara(nowType = RecvPktType.RecvAutoConfig),
-        ),
-        // FIXME: set sync mode should be user controlled
-//        MessageAlpha(
-//          RecvPktType.RecvWorkModeConfig,
-//          MessageRecvWorkModeConfig(syncMode = SyncMode.Free),
-//        ),
-      )
   }
 
   private fun MessageSendUeInfo.calcSignal(height: Float = 0.0f): Int = ueUlPwr.slice(0 until ueUlPwrNo).average().div(2.55).toInt()

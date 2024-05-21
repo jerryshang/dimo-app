@@ -30,7 +30,6 @@ import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
-import com.wanontech.dimo.module.alpha.AlphaMessageProcessor.Companion.initMessages
 import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -43,14 +42,11 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand.Companion.TOTAL_INTER_BANDS
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.module.alpha.powerLevels
+import com.wanontech.dimo.module.alpha.queryAlphaParas
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.ui.FormDialog
 import dev.icerock.moko.resources.compose.stringResource
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -189,11 +185,7 @@ fun ConfigDialog(
           ),
         )
 
-        // FIXME remove to the proper place
-        CoroutineScope(Dispatchers.IO).launch {
-          delay(100)
-          initMessages.forEach { enqueue(it) }
-        }
+        queryAlphaParas(100, enqueue)
 
         showDialog.targetState = false
       },

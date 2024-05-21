@@ -1,0 +1,99 @@
+package com.wanontech.dimo.module.alpha
+
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara.ControlMode
+import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara.ControlRange
+import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
+import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+val initMessages =
+  listOf(
+    MessageAlpha(
+      RecvPktType.RecvNowPara,
+      MessageRecvNowPara(nowType = RecvPktType.RecvAuthStatus),
+    ),
+    MessageAlpha(
+      RecvPktType.RecvNowPara,
+      MessageRecvNowPara(nowType = RecvPktType.RecvRfPara),
+    ),
+    MessageAlpha(
+      RecvPktType.RecvNowPara,
+      MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
+    ),
+    MessageAlpha(
+      RecvPktType.RecvNowPara,
+      MessageRecvNowPara(nowType = RecvPktType.RecvAlignGps),
+    ),
+    MessageAlpha(
+      RecvPktType.RecvNowPara,
+      MessageRecvNowPara(nowType = RecvPktType.RecvGetPaLnaInfo),
+    ),
+    MessageAlpha(
+      RecvPktType.RecvNowPara,
+      MessageRecvNowPara(nowType = RecvPktType.RecvPollBand),
+    ),
+    MessageAlpha(
+      RecvPktType.RecvQueryVer,
+      MessageRecvQueryVer(),
+    ),
+    MessageAlpha(
+      RecvPktType.RecvNowPara,
+      MessageRecvNowPara(nowType = RecvPktType.RecvAutoConfig),
+    ),
+    // FIXME: set sync mode should be user controlled
+//        MessageAlpha(
+//          RecvPktType.RecvWorkModeConfig,
+//          MessageRecvWorkModeConfig(syncMode = SyncMode.Free),
+//        ),
+  )
+
+fun queryAlphaParas(
+  delay: Long = 0L,
+  enqueue: (MessageContent) -> Unit,
+) {
+  CoroutineScope(Dispatchers.IO).launch {
+    delay(delay)
+    initMessages.forEach { enqueue(it) }
+  }
+}
+
+fun updateAlphaTargets(
+  activeTargets: List<Target>,
+  funcPara: MessageRecvFunctionPara?,
+  enqueue: (MessageContent) -> Unit,
+) {
+  val controlRange = if (activeTargets.isEmpty()) ControlRange.All else ControlRange.Blacklist
+  val controlMode = if (activeTargets.isEmpty()) ControlMode.Repeatedly else ControlMode.Default
+  val blacklist = activeTargets.map(Target::ein)
+
+  funcPara?.let { para ->
+    enqueue(
+      MessageAlpha(
+        RecvPktType.RecvFunctionPara,
+        para.copy(
+          controlRange = controlRange,
+          controlMode = controlMode,
+        ),
+      ),
+    )
+    enqueue(
+      MessageAlpha(
+        RecvPktType.RecvNowPara,
+        MessageRecvNowPara(nowType = RecvPktType.RecvFunctionPara),
+      ),
+    )
+  }
+  enqueue(
+    MessageAlpha(
+      RecvPktType.RecvUpdateImsiLib,
+      MessageRecvUpdateImsiLib(blacklist),
+    ),
+  )
+}
