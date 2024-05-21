@@ -16,6 +16,7 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.ModuleType
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
@@ -30,6 +31,7 @@ fun TopBar(
   toggleDebug: (Boolean) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
+  updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val device by deviceStream.collectAsState()
@@ -48,6 +50,7 @@ fun TopBar(
       postEvent = postEvent,
       debug = debug,
       disableDebug = { toggleDebug(false) },
+      updateModuleType = updateModuleType,
       modifier = Modifier.weight(1.0f),
     )
     PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs)

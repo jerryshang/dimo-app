@@ -16,13 +16,16 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.Connector
 import com.wanontech.dimo.module.DirectMessageProcessor
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
+import com.wanontech.helper.log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,6 +60,8 @@ fun main() =
     val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
+
+    val moduleConnectorStream: MutableStateFlow<ModuleType> = MutableStateFlow(ModuleType.DUMMY)
 
     val viewModel =
       AppViewModel(
@@ -95,25 +100,43 @@ fun main() =
       messageProcessor.start()
     }
 
-    val connector =
-      if (false) {
-        AlphaConnector(
-          inStream = inStream,
-          outStream = outStream,
-          deviceStream = deviceStream,
-          moduleStream = moduleStream,
-        )
-      } else {
-        BetaConnector(
-          inStream = inStream,
-          outStream = outStream,
-          deviceStream = deviceStream,
-          moduleStream = moduleStream,
-        )
+    applicationScope.launch {
+      moduleConnectorStream.collect { type ->
+        when (type) {
+          ModuleType.ALPHA ->
+            AlphaConnector(
+              inStream = inStream,
+              outStream = outStream,
+              deviceStream = deviceStream,
+              moduleStream = moduleStream,
+            )
+
+          ModuleType.BETA ->
+            BetaConnector(
+              inStream = inStream,
+              outStream = outStream,
+              deviceStream = deviceStream,
+              moduleStream = moduleStream,
+            )
+
+          else ->
+            object : Connector {
+              override suspend fun start() {
+                log("main", "dummy connector")
+              }
+            }
+        }
+          .run {
+            moduleStream.emit(Module.dummyOf(type))
+            start()
+          }
       }
-    CoroutineScope(Dispatchers.Default).launch {
-      connector.start()
     }
 
-    Window(onCloseRequest = ::exitApplication, title = APP_TITLE) { App(viewModel) }
+    Window(onCloseRequest = ::exitApplication, title = APP_TITLE) {
+      App(
+        viewModel,
+        { applicationScope.launch { moduleConnectorStream.emit(it) } },
+      )
+    }
   }

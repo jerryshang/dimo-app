@@ -57,7 +57,13 @@ class AppViewModel(
   private val _terminalLocationStream: MutableStateFlow<Location>,
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
 ) : ViewModel() {
-  private val focusedEinStream = MutableStateFlow(dummyEin)
+  private val _focusedEinStream = MutableStateFlow(dummyEin)
+  val focusedEinStream: StateFlow<String> get() = _focusedEinStream
+
+  fun updateFocusedEin(ein: String) =
+    viewModelScope.launch {
+      _focusedEinStream.emit(ein)
+    }
 
   fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updateMockPrefs(prefs) }
 
@@ -215,7 +221,7 @@ class AppViewModel(
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
         if (Clock.System.now() - _moduleStream.value.lastSeen > 5.seconds) {
-          _moduleStream.emit(_moduleStream.value.deactive())
+          _moduleStream.emit(_moduleStream.value.deactivate())
         }
       }
     }

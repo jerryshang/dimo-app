@@ -20,10 +20,12 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.domain.ModuleType
 
 @Composable
 fun App(
   vm: AppViewModel,
+  updateModuleType: (ModuleType) -> Unit,
   savedState: Any? = null,
 ) {
   var debug by remember { mutableStateOf(false) }
@@ -59,6 +61,7 @@ fun App(
         toggleDebug = { debug = it },
         prefs = prefs,
         updatePrefs = vm::updateUserPrefs,
+        updateModuleType = updateModuleType,
         modifier =
           Modifier.requiredHeight(48.dp)
             .background(barBackgroundColor, shape = RectangleShape)

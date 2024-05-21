@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
     )
 
     setContent {
-      App((application as DimoApp).viewModel, savedInstanceState)
+      App((application as DimoApp).viewModel, {}, savedInstanceState)
     }
   }
 }
