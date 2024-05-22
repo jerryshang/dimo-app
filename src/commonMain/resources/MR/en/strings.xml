@@ -12,6 +12,7 @@
 
   <!-- home -->
   <string name="prompt_no_module">Waiting for module</string>
+  <string name="prompt_module_mock">MOCK</string>
   <string name="prompt_no_data">No data</string>
   <string name="prompt_no_active_targets">No active targets</string>
 

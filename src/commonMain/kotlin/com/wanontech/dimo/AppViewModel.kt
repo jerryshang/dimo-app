@@ -228,22 +228,24 @@ class AppViewModel(
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream.mapLatest { it.mock }.collect {
 //        log("AppViewModel.init", "mock: ${it.enabled}")
-        if (it.enabled && mockJobs.isEmpty()) {
-          mockJobs[MockType.VEHICLE] =
-            launch {
-              mockLocationFlow()
-                .collect { loc ->
-                  _locationStream.emit(loc)
-                }
-            }
-          mockJobs[MockType.UE_DETECTION] =
-            launch {
-              runMockUeDetectionFlow(db, locationStream)
-            }
-          mockJobs[MockType.UE_CAPTURE] =
-            launch {
-              runMockUeCaptureFlow(db, locationStream)
-            }
+        if (it.enabled) {
+          if (mockJobs.isEmpty()) {
+            mockJobs[MockType.VEHICLE] =
+              launch {
+                mockLocationFlow()
+                  .collect { loc ->
+                    _locationStream.emit(loc)
+                  }
+              }
+            mockJobs[MockType.UE_DETECTION] =
+              launch {
+                runMockUeDetectionFlow(db, locationStream)
+              }
+            mockJobs[MockType.UE_CAPTURE] =
+              launch {
+                runMockUeCaptureFlow(db, locationStream)
+              }
+          }
         } else {
           mockJobs.values.forEach(Job::cancel)
           mockJobs.clear()
