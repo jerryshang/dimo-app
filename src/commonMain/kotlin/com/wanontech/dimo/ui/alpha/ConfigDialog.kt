@@ -41,6 +41,7 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvPlmnPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand.Companion.TOTAL_INTER_BANDS
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.module.alpha.duplexMode
 import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.queryAlphaParas
 import com.wanontech.dimo.module.alpha.toFrameStructureType
@@ -222,7 +223,9 @@ fun ConfigDialog(
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
-        val options = ChinaOperator.entries.filterNot { it == ChinaOperator.Unknown }
+        val options =
+          ChinaOperator.entries.filterNot { it == ChinaOperator.Unknown }
+            .filter { it.duplexMode == module.duplexMode() }
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
           options.forEachIndexed { index, selected ->
             SegmentedButton(
