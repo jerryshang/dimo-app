@@ -17,7 +17,6 @@ import dji.v5.common.error.IDJIError
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
-import fmtHex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -62,8 +61,8 @@ class DjiHandler(
       )
     }.map { it.slice(MAX_LEN__MSG_CONTENT) }.flatMapConcat { it.asFlow() }
       .collect { pm ->
-        log("DjiHandler.send: pm ::", pm.toString())
-        log("DjiHandler.send: hex::", pm.encode().fmtHex())
+//        log("DjiHandler.send: pm ::", pm.toString())
+//        log("DjiHandler.send: hex::", pm.encode().fmtHex())
 
         if (pm.content !is MessageDevice.MessageDeviceOut && pm.content !is MessageSysInitSuccRsp &&
           (pm.content is MessageAlpha && (pm.content as MessageAlpha).header.type != RecvPktType.RecvHeartBeatCnf)
@@ -85,8 +84,8 @@ class DjiHandler(
           pm.content !is MessageSysInitSuccInd &&
           pm.content !is MessageContent.Segment
         ) {
-          log("DjiHandler.onDataFromPayload", "bytes: ${bytes.fmtHex()}")
-          log("DjiHandler.onDataFromPayload", "decoded: $pm")
+//          log("DjiHandler.onDataFromPayload", "bytes: ${bytes.fmtHex()}")
+//          log("DjiHandler.onDataFromPayload", "decoded: $pm")
         }
         inStream.emit(pm)
       } catch (e: Exception) {

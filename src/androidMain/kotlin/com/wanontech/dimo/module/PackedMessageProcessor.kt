@@ -71,7 +71,7 @@ class PackedMessageProcessor(
   private suspend fun processDeviceMessage(pm: PackedMessage) {
     val pack = pm.pack
     val msg = pm.content as MessageDevice.MessageDeviceIn
-    log("PackedMessageProcessor.processDeviceMessage", "device message: $msg")
+//    log("PackedMessageProcessor.processDeviceMessage", "device message: $msg")
     when (msg.type) {
       DeviceInMessageType.DEVICE_HEARTBEAT -> {
         val hb = pm.content as DeviceHeartBeat

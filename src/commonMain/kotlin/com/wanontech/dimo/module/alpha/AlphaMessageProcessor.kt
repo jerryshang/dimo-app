@@ -245,21 +245,24 @@ class AlphaMessageProcessor(
 
       SendPktType.SendUeInfo -> {
         val msgBody = msg.body as MessageSendUeInfo
+        log("AlphaMessageProcessor", "got ueinfo: $msgBody")
         val si = msgBody.calcSignal(pack.altitude)
-        db.metricQueries.insert(
-          Metric(
-            id = id(),
-            missionId = missionStream.value.id,
-            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
-            latitude = pack.latitude,
-            longitude = pack.longitude,
-            altitude = pack.altitude,
-            olc = OpenLocationCode.encode(pack.latitude.toDouble(), pack.longitude.toDouble(), OLC_DIGITS),
-            ein = msgBody.ueImsi,
-            si = si,
-            moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),
-          ).saveable(),
-        )
+        Metric(
+          id = id(),
+          missionId = missionStream.value.id,
+          t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+          latitude = pack.latitude,
+          longitude = pack.longitude,
+          altitude = pack.altitude,
+          olc = OpenLocationCode.encode(pack.latitude.toDouble(), pack.longitude.toDouble(), OLC_DIGITS),
+          ein = msgBody.ueImsi,
+          si = si,
+          moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),
+        ).saveable().run {
+          db.metricQueries.insert(this)
+          log("AlphaMessageProcessor", "save metric: $this")
+        }
+
         // FIXME keep imsi lib in db?
         // if app restarts but the agent keep running
         // no way to know the imsi lib
