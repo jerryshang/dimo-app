@@ -35,15 +35,8 @@ class DimoApp : Application() {
 
   private lateinit var database: Database
   private lateinit var eventManager: EventManager
-  private val prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
-  private val prefsStream =
-    prefsRepo
-      .stream
-      .stateIn(
-        scope = applicationScope,
-        started = SharingStarted.Eagerly,
-        initialValue = UserPreferences.None,
-      )
+  private lateinit var prefsRepo: UserPreferencesRepository
+
   private val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
 
   private val inStream = MutableSharedFlow<PackedMessage>()
@@ -66,8 +59,18 @@ class DimoApp : Application() {
   override fun onCreate() {
     super.onCreate()
 
+    prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
     database = createDatabase(DriverFactory(applicationContext))
     eventManager = EventManager(Localizer(applicationContext))
+
+    val prefsStream =
+      prefsRepo
+        .stream
+        .stateIn(
+          scope = applicationScope,
+          started = SharingStarted.Eagerly,
+          initialValue = UserPreferences.None,
+        )
 
     viewModel =
       AppViewModel(
@@ -99,7 +102,6 @@ class DimoApp : Application() {
         outStream = outStream,
         deviceStream = deviceStream,
         moduleStream = moduleStream,
-//        einStream = einStream,
         missionStream = missionStream,
         locationStream = locationStream,
         targetsStream = targetsStream,
