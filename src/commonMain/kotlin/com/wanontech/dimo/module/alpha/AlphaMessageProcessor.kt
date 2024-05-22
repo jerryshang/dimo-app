@@ -264,6 +264,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendUeInfo -> {
         val msgBody = msg.body as MessageSendUeInfo
+        log("AlphaMessageProcessor", "got ueinfo: $msgBody")
         val si = msgBody.calcSignal(pack.altitude)
         db.metricQueries.insert(
           Metric(
