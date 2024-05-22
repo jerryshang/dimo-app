@@ -46,7 +46,7 @@ fun MetricsContainer(
   var detecting by remember(detections, module) {
     mutableStateOf(
       module.functionMode == FunctionMode.Detect ||
-        (prefs.module.autoTrackingTargets && detections.isNotEmpty()),
+        (prefs.module.autoTargeting && detections.isNotEmpty()),
     )
   }
 

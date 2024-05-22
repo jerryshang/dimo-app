@@ -35,14 +35,14 @@ class DimoApp : Application() {
 
   private lateinit var database: Database
   private lateinit var eventManager: EventManager
-  private val prefsRepo = UserPreferencesRepository(createDataStore(this))
+  private val prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
   private val prefsStream =
     prefsRepo
-      .prefsStream
+      .stream
       .stateIn(
         scope = applicationScope,
         started = SharingStarted.Eagerly,
-        initialValue = UserPreferences.NotReady,
+        initialValue = UserPreferences.None,
       )
   private val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
 

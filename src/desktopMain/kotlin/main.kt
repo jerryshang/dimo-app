@@ -45,11 +45,11 @@ fun main() =
     val prefsRepo = UserPreferencesRepository(createDataStore())
     val prefsStream =
       prefsRepo
-        .prefsStream
+        .stream
         .stateIn(
           scope = applicationScope,
           started = SharingStarted.Eagerly,
-          initialValue = UserPreferences.NotReady,
+          initialValue = UserPreferences.None,
         )
     val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
 

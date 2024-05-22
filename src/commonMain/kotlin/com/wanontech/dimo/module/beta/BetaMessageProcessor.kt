@@ -63,7 +63,7 @@ class BetaMessageProcessor(
       log("BetaMessageProcessor.init", "Handling module changing")
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
         if (previous == Module.ModuleDummy && current.type == ModuleType.BETA) {
-          if (prefs.value.module.autoTrackingTargets) {
+          if (prefs.value.module.autoTargeting) {
             em.post("Query cell info")
             outStream.emit(MessageGetArfcn())
 
@@ -196,7 +196,7 @@ class BetaMessageProcessor(
           // cell not started yet, trigger it
           outStream.emit(MessageSysArfcnCfg(msg.cfgInfo))
           // and apply blacklist, hope it works
-          if (prefs.value.module.autoTrackingTargets) {
+          if (prefs.value.module.autoTargeting) {
             log("BetaMessageProcessor.init", "Apply settings from app")
             updateBetaTargets(targetsStream.value.filter { it.active }) {
               CoroutineScope(Dispatchers.Default).launch {

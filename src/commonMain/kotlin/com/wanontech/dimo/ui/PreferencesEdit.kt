@@ -111,9 +111,9 @@ fun PreferencesDialog(
       )
       Column {
         Switch(
-          checked = prefs.module.autoTrackingTargets,
+          checked = prefs.module.autoTargeting,
           onCheckedChange = {
-            updatePrefs(prefs.copy(module = prefs.module.copy(autoTrackingTargets = it)))
+            updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
           },
         )
         Text(

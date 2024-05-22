@@ -202,7 +202,7 @@ class AlphaMessageProcessor(
             log("NowPara[function]", "${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
-              if (prefs.value.module.autoTrackingTargets) {
+              if (prefs.value.module.autoTargeting) {
                 log("AlphaMessageProcessor.process", "Got first response of func para, apply settings from app")
                 updateAlphaTargets(targetsStream.value.filter { it.active }, para) {
                   CoroutineScope(Dispatchers.Default).launch {

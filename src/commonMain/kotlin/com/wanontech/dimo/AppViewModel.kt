@@ -19,7 +19,6 @@ import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyUuid
-import com.wanontech.helper.log
 import com.wanontech.helper.mockJobs
 import com.wanontech.helper.mockLocationFlow
 import com.wanontech.helper.runMockUeCaptureFlow
@@ -65,7 +64,7 @@ class AppViewModel(
       _focusedEinStream.emit(ein)
     }
 
-  fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updateMockPrefs(prefs) }
+  fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updatePrefs(prefs) }
 
   val locationStream: StateFlow<Location> get() = _locationStream
 
@@ -228,8 +227,8 @@ class AppViewModel(
 
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream.mapLatest { it.mock }.collect {
-        log("AppViewModel.init", "mock: ${it.enabled}")
-        if (it.enabled) {
+//        log("AppViewModel.init", "mock: ${it.enabled}")
+        if (it.enabled && mockJobs.isEmpty()) {
           mockJobs[MockType.VEHICLE] =
             launch {
               mockLocationFlow()
@@ -247,6 +246,7 @@ class AppViewModel(
             }
         } else {
           mockJobs.values.forEach(Job::cancel)
+          mockJobs.clear()
         }
       }
     }

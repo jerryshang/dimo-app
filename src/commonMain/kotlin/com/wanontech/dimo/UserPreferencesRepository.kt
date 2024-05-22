@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LATITUDE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LONGITUDE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
 import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -16,7 +17,7 @@ import java.io.IOException
 class UserPreferencesRepository(
   private val dataStore: DataStore<Preferences>,
 ) {
-  public val prefsStream: Flow<UserPreferences> =
+  val stream: Flow<UserPreferences> =
     dataStore.data
       .catch { exception ->
         if (exception is IOException) {
@@ -29,16 +30,16 @@ class UserPreferencesRepository(
         mapUserPreferences(it)
       }
 
-  suspend fun updateMockPrefs(prefs: UserPreferences) {
-    updateMockPrefs(prefs.mock)
-  }
-
-  suspend fun updateMockPrefs(mock: UserPreferences.Mock) =
+  suspend fun updatePrefs(prefs: UserPreferences) =
     dataStore.edit { preferences ->
-      log("UserPrefsRepo", "mock prefs to save: $mock")
-      preferences[PREFS_MOCK_ENABLED] = mock.enabled
-      preferences[PREFS_MOCK_LONGITUDE] = mock.longitude
-      preferences[PREFS_MOCK_LATITUDE] = mock.latitude
+      prefs.mock.run {
+        preferences[PREFS_MOCK_ENABLED] = enabled
+        preferences[PREFS_MOCK_LONGITUDE] = longitude
+        preferences[PREFS_MOCK_LATITUDE] = latitude
+      }
+      prefs.module.run {
+        preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
+      }
     }
 
   private fun mapUserPreferences(preferences: Preferences) =
@@ -48,6 +49,10 @@ class UserPreferencesRepository(
           enabled = preferences[PREFS_MOCK_ENABLED] ?: true,
           latitude = preferences[PREFS_MOCK_LATITUDE] ?: DEFAULT_LATITUDE,
           longitude = preferences[PREFS_MOCK_LONGITUDE] ?: DEFAULT_LONGITUDE,
+        ),
+      module =
+        UserPreferences.Module(
+          autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: false,
         ),
     )
 }
