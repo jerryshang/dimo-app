@@ -60,7 +60,8 @@ import compose.icons.tablericons.Wifi
 fun MapBoard(
   movement: Pair<Location, Location>,
   terminalLocation: Location,
-  einAreaSummaries: List<AreaSummary>,
+  activeSummaries: Map<String, List<AreaSummary>>,
+  focusedEin: String,
   debugMode: Boolean,
   modifier: Modifier = Modifier,
   savedState: Bundle?,
@@ -197,13 +198,16 @@ fun MapBoard(
     }
   }
 
-  var previousSummaries by remember { mutableStateOf(einAreaSummaries) }
-  val currentSummaries by rememberUpdatedState(einAreaSummaries)
+  var previousEin by remember { mutableStateOf(focusedEin) }
+  val currentEin by rememberUpdatedState(focusedEin)
 
-  val summaryPolygons = remember { mutableStateMapOf<String, Polygon>() }
-  val summaryTexts = remember { mutableStateMapOf<String, Text>() }
+  var previousSummaries by remember { mutableStateOf(activeSummaries) }
+  val currentSummaries by rememberUpdatedState(activeSummaries)
 
-  LaunchedEffect(currentSummaries, viewMode) {
+  val summaryPolygons = remember { mutableStateMapOf<Pair<String, String>, Polygon>() }
+  val summaryTexts = remember { mutableStateMapOf<Pair<String, String>, Text>() }
+
+  LaunchedEffect(currentEin, currentSummaries, viewMode) {
     if (viewMode == MapViewMode.Unspecified) {
       summaryPolygons.values.forEach { it.remove() }
       summaryPolygons.clear()
@@ -213,11 +217,11 @@ fun MapBoard(
     } else {
       amap?.run {
         val prev =
-          previousSummaries.associateBy(AreaSummary::olc)
-            .filterNot { it.key.startsWith("22222222") }
+          (previousSummaries[previousEin] ?: listOf()).associateBy { Pair(it.olc, it.ein) }
+            .filterNot { it.key.first.startsWith("22222222") }
         val curr =
-          currentSummaries.associateBy(AreaSummary::olc)
-            .filterNot { it.key.startsWith("22222222") }
+          (currentSummaries[currentEin] ?: listOf()).associateBy { Pair(it.olc, it.ein) }
+            .filterNot { it.key.first.startsWith("22222222") }
 
         val updatedIds = prev.keys intersect curr.keys
         val addedIds = curr.keys - prev.keys
@@ -226,7 +230,7 @@ fun MapBoard(
         // added
         (addedIds + (updatedIds.filterNot { it in summaryPolygons.keys })).forEach { olc ->
           curr[olc]?.let {
-            summaryPolygons[it.olc] =
+            summaryPolygons[Pair(it.olc, it.ein)] =
               addPolygon(
                 PolygonOptions()
                   .strokeWidth(2.0f)
@@ -234,7 +238,7 @@ fun MapBoard(
                   .fillColor(colorTileBackground.copy(alpha = it.avgSi.toAlpha()).toArgb())
                   .addAll(it.olc.toLatLngs().map(LatLng::asGcj02)),
               )
-            summaryTexts[it.olc] =
+            summaryTexts[Pair(it.olc, it.ein)] =
               addText(
                 TextOptions()
                   .text(it.avgSi.toString())
@@ -249,10 +253,10 @@ fun MapBoard(
         // updated
         updatedIds.filter { it in summaryPolygons.keys }.forEach { olc ->
           curr[olc]?.let {
-            summaryPolygons[it.olc]?.run {
+            summaryPolygons[Pair(it.olc, it.ein)]?.run {
               fillColor = colorTileBackground.copy(alpha = it.avgSi.toAlpha()).toArgb()
             }
-            summaryTexts[it.olc]?.run {
+            summaryTexts[Pair(it.olc, it.ein)]?.run {
               text = it.avgSi.toString()
             }
           }
@@ -265,6 +269,7 @@ fun MapBoard(
         }
       }
     }
+    previousEin = currentEin
     previousSummaries = currentSummaries
   }
 

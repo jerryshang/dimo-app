@@ -19,6 +19,7 @@ import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyUuid
+import com.wanontech.helper.log
 import com.wanontech.helper.mockJobs
 import com.wanontech.helper.mockLocationFlow
 import com.wanontech.helper.runMockUeCaptureFlow
@@ -97,11 +98,28 @@ class AppViewModel(
     }
 
   val einAreaSummariesStream: Flow<List<AreaSummary>> =
-    focusedEinStream.flatMapLatest {
-      db.metricQueries.summarizeEinDetectionByArea(it, Mission.NoneId) { olc, si ->
-        AreaSummary(olc, si?.toInt() ?: 0)
+    focusedEinStream.flatMapLatest { ein ->
+      db.metricQueries.summarizeEinDetectionByArea(ein, Mission.NoneId) { olc, si ->
+        AreaSummary(olc, ein, si?.toInt() ?: 0)
       }.asFlow().mapToList(Dispatchers.IO)
     }
+
+  val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
+    db.metricQueries.summarizeActiveDetectionsByMission(Mission.NoneId) { ein: String, olc: String?, si: Double? ->
+      Pair(
+        ein,
+        AreaSummary(
+          olc = olc ?: dummyOlcString10,
+          ein = ein,
+          avgSi = si?.toInt() ?: -1,
+          total = -1,
+        ),
+      )
+    }.asFlow().mapToList(Dispatchers.IO)
+      .map { list ->
+        list.groupBy({ it.first }) { it.second }
+          .also { log("AppViewModel.activeSummaryStream", "$it") }
+      }
 
   val detectionsStream: Flow<List<Metric>> =
     db.metricQueries.lastActiveDetectionsByMission(Mission.NoneId)

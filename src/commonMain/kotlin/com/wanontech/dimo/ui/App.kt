@@ -37,7 +37,8 @@ fun App(
   val metrics by vm.metricsStream.collectAsState(listOf())
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
   val detections by vm.detectionsStream.collectAsState(listOf())
-  val einAreaSummaries by vm.einAreaSummariesStream.collectAsState(listOf())
+  val activeSummaries by vm.activeSummariesStream.collectAsState(mapOf())
+  val focusedEin by vm.focusedEinStream.collectAsState()
 
   val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
   val terminalLocation by vm.terminalLocationStream.collectAsState()
@@ -74,7 +75,8 @@ fun App(
         clearMetrics = vm::resetMetrics,
         capturingSummaries = capturingSummaries,
         detections = detections,
-        einAreaSummaries = einAreaSummaries,
+        focusedEin = focusedEin,
+        activeSummaries = activeSummaries,
         prefs = prefs,
         module = module,
         targets = targets,
