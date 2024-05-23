@@ -66,7 +66,7 @@ fun MetricsContainer(
         modifier = Modifier.fillMaxWidth(),
       )
     }
-    HorizontalDivider(color = Color.Blue)
+    HorizontalDivider(color = Color.White)
 
     CapturesPanel(
       captures = captures,
@@ -76,7 +76,7 @@ fun MetricsContainer(
       updateModalState = updateModalState,
       modifier = Modifier.fillMaxWidth().heightIn(0.dp, 180.dp),
     )
-    HorizontalDivider(color = Color.Blue)
+    HorizontalDivider(color = Color.White)
 
     MetricsActionBar(
       module = module,

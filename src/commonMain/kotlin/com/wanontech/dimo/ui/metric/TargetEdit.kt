@@ -22,9 +22,9 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.ui.components.SlimTextField
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Archive
 import compose.icons.tablericons.Cloud
 import compose.icons.tablericons.DeviceFloppy
+import compose.icons.tablericons.Inbox
 import compose.icons.tablericons.UserX
 
 @Composable
@@ -47,7 +47,7 @@ fun TargetEdit(
         if (target.source == Target.TargetSource.Managed) {
           TablerIcons.Cloud
         } else {
-          TablerIcons.Archive
+          TablerIcons.Inbox
         },
       contentDescription = null,
       modifier = Modifier.requiredSize(24.dp),

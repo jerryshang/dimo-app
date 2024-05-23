@@ -110,8 +110,8 @@ class AppViewModel(
         AreaSummary(
           olc = olc ?: dummyOlcString10,
           ein = ein,
-          avgSi = si?.toInt() ?: -1,
-          total = -1,
+          si = si?.toInt() ?: -1,
+          cnt = -1,
         ),
       )
     }.asFlow().mapToList(Dispatchers.IO)

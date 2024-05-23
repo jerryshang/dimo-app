@@ -1,7 +1,6 @@
 package com.wanontech.dimo.ui.map
 
 import android.os.Bundle
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,12 +47,14 @@ import com.wanontech.dimo.R
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.ui.colorTileBackground
+import com.wanontech.dimo.ui.predictions
 import com.wanontech.dimo.ui.toAlpha
+import com.wanontech.helper.dummyEin
+import com.wanontech.helper.dummyOlcString8
 import compose.icons.TablerIcons
-import compose.icons.tablericons.CurrentLocation
-import compose.icons.tablericons.Frame
-import compose.icons.tablericons.Sum
-import compose.icons.tablericons.Wifi
+import compose.icons.tablericons.BoxMargin
+import compose.icons.tablericons.BoxPadding
+import compose.icons.tablericons.LiveView
 
 @Suppress("RememberReturnType")
 @Composable
@@ -67,7 +68,13 @@ fun MapBoard(
   savedState: Bundle?,
 ) {
   val ctx = LocalContext.current
-  var viewMode by remember { mutableStateOf(MapViewMode.PointSignal) }
+  var viewMode by remember { mutableStateOf(MapViewMode.Unspecified) }
+  val summaries =
+    if (viewMode == MapViewMode.TilePrediction) {
+      activeSummaries.mapValues { it.value.predictions() }
+    } else {
+      activeSummaries
+    }
   var amap by remember { mutableStateOf(null as AMap?) }
 
   Box(modifier = modifier) {
@@ -97,28 +104,15 @@ fun MapBoard(
       update = { _ -> },
     )
 
-    Column(
-      modifier =
-        Modifier
-          .align(Alignment.TopEnd)
-          .offset(x = (-8).dp, y = 8.dp)
-          .background(Color.LightGray, RoundedCornerShape(2.dp)),
-      verticalArrangement = Arrangement.Top,
-    ) {
-      IconToggleButton(
-        checked = viewMode == MapViewMode.PointSignal,
-        onCheckedChange = {
-          viewMode = if (it) MapViewMode.PointSignal else MapViewMode.Unspecified
-        },
+    if (focusedEin != dummyEin) {
+      Column(
+        modifier =
+          Modifier
+            .align(Alignment.TopEnd)
+            .offset(x = (-8).dp, y = 8.dp)
+            .background(Color.LightGray, RoundedCornerShape(2.dp)),
+        verticalArrangement = Arrangement.Top,
       ) {
-        Icon(
-          imageVector = TablerIcons.Frame,
-          contentDescription = null,
-          modifier = Modifier.size(32.dp),
-        )
-      }
-
-      AnimatedVisibility(debugMode) {
         IconToggleButton(
           checked = viewMode == MapViewMode.TileSignal,
           onCheckedChange = {
@@ -126,7 +120,7 @@ fun MapBoard(
           },
         ) {
           Icon(
-            imageVector = TablerIcons.Wifi,
+            imageVector = TablerIcons.BoxPadding,
             contentDescription = null,
             modifier = Modifier.size(32.dp),
           )
@@ -138,7 +132,7 @@ fun MapBoard(
           },
         ) {
           Icon(
-            imageVector = TablerIcons.Sum,
+            imageVector = TablerIcons.BoxMargin,
             contentDescription = null,
             modifier = Modifier.size(32.dp),
           )
@@ -159,7 +153,7 @@ fun MapBoard(
           .background(Color.LightGray, RoundedCornerShape(2.dp)),
     ) {
       Icon(
-        imageVector = TablerIcons.CurrentLocation,
+        imageVector = TablerIcons.LiveView,
         contentDescription = null,
         modifier = Modifier.size(32.dp),
       )
@@ -201,8 +195,8 @@ fun MapBoard(
   var previousEin by remember { mutableStateOf(focusedEin) }
   val currentEin by rememberUpdatedState(focusedEin)
 
-  var previousSummaries by remember { mutableStateOf(activeSummaries) }
-  val currentSummaries by rememberUpdatedState(activeSummaries)
+  var previousSummaries by remember { mutableStateOf(summaries) }
+  val currentSummaries by rememberUpdatedState(summaries)
 
   val summaryPolygons = remember { mutableStateMapOf<Pair<String, String>, Polygon>() }
   val summaryTexts = remember { mutableStateMapOf<Pair<String, String>, Text>() }
@@ -218,10 +212,10 @@ fun MapBoard(
       amap?.run {
         val prev =
           (previousSummaries[previousEin] ?: listOf()).associateBy { Pair(it.olc, it.ein) }
-            .filterNot { it.key.first.startsWith("22222222") }
+            .filterNot { it.key.first.startsWith(dummyOlcString8) }
         val curr =
           (currentSummaries[currentEin] ?: listOf()).associateBy { Pair(it.olc, it.ein) }
-            .filterNot { it.key.first.startsWith("22222222") }
+            .filterNot { it.key.first.startsWith(dummyOlcString8) }
 
         val updatedIds = prev.keys intersect curr.keys
         val addedIds = curr.keys - prev.keys
@@ -235,13 +229,17 @@ fun MapBoard(
                 PolygonOptions()
                   .strokeWidth(2.0f)
                   .strokeColor(colorTileBorder.toArgb())
-                  .fillColor(colorTileBackground.copy(alpha = it.avgSi.toAlpha()).toArgb())
+                  .fillColor(
+                    colorTileBackground.copy(
+                      alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
+                    ).toArgb(),
+                  )
                   .addAll(it.olc.toLatLngs().map(LatLng::asGcj02)),
               )
             summaryTexts[Pair(it.olc, it.ein)] =
               addText(
                 TextOptions()
-                  .text(it.avgSi.toString())
+                  .text((if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toString())
                   .fontSize(32)
                   .fontColor(Color.White.toArgb())
                   .backgroundColor(Color.Transparent.toArgb())
@@ -254,10 +252,14 @@ fun MapBoard(
         updatedIds.filter { it in summaryPolygons.keys }.forEach { olc ->
           curr[olc]?.let {
             summaryPolygons[Pair(it.olc, it.ein)]?.run {
-              fillColor = colorTileBackground.copy(alpha = it.avgSi.toAlpha()).toArgb()
+              fillColor =
+                colorTileBackground.copy(
+                  alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
+                ).toArgb()
             }
             summaryTexts[Pair(it.olc, it.ein)]?.run {
-              text = it.avgSi.toString()
+              text =
+                (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toString()
             }
           }
         }

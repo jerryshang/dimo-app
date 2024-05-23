@@ -54,63 +54,65 @@ fun CapturesPanel(
     }
   }
 
-  AnimatedVisibility(
-    visible = showDetails,
-  ) {
-    Column(
-      modifier = modifier,
-      verticalArrangement = Arrangement.Center,
-      horizontalAlignment = Alignment.CenterHorizontally,
+  Column(modifier = modifier) {
+    AnimatedVisibility(
+      visible = showDetails,
     ) {
-      if (captures.isNotEmpty()) {
-        LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-          items(captures) { summary ->
-            CapturingItem(
-              summary,
-              action = { updateModalState(ModalState.TargetsAdd(it.ein)) },
-              modifier = Modifier.fillMaxWidth(), // .padding(8.dp),
-            )
+      Column(
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        if (captures.isNotEmpty()) {
+          LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+          ) {
+            items(captures) { summary ->
+              CapturingItem(
+                summary,
+                action = { updateModalState(ModalState.TargetsAdd(it.ein)) },
+                modifier = Modifier.fillMaxWidth(), // .padding(8.dp),
+              )
+            }
           }
+        } else {
+          Text(
+            text = stringResource(MR.strings.prompt_no_data),
+            color = Color.DarkGray,
+          )
         }
-      } else {
-        Text(
-          text = stringResource(MR.strings.prompt_no_data),
-          color = Color.DarkGray,
-        )
       }
     }
-  }
 
-  Row(
-    horizontalArrangement = Arrangement.Start,
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = Modifier.requiredHeight(32.dp),
-  ) {
-    IconButton(
-      onClick = { updateShowDetails(!showDetails) },
-      modifier = Modifier.requiredSize(24.dp),
+    Row(
+      horizontalArrangement = Arrangement.Start,
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.requiredHeight(32.dp),
     ) {
-      Icon(
-        imageVector = if (showDetails) TablerIcons.CaretUp else TablerIcons.CaretRight,
-        contentDescription = null,
+      IconButton(
+        onClick = { updateShowDetails(!showDetails) },
+        modifier = Modifier.requiredSize(24.dp),
+      ) {
+        Icon(
+          imageVector = if (showDetails) TablerIcons.CaretUp else TablerIcons.CaretRight,
+          contentDescription = null,
+        )
+      }
+      Text(
+        text = captures.size.toString(),
+        style = MaterialTheme.typography.titleSmall,
+        fontFamily = FontFamily.SansSerif,
       )
-    }
-    Text(
-      text = captures.size.toString(),
-      style = MaterialTheme.typography.titleSmall,
-      fontFamily = FontFamily.SansSerif,
-    )
-    Text("/")
-    Text(
-      text = captures.fold(0) { acc, s -> acc + s.total }.toString(),
-      style = MaterialTheme.typography.titleSmall,
-      fontFamily = FontFamily.SansSerif,
-    )
-    Spacer(modifier = Modifier.weight(1.0f))
-    if (showDetails) {
+      Text("/")
+      Text(
+        text = captures.fold(0) { acc, s -> acc + s.total }.toString(),
+        style = MaterialTheme.typography.titleSmall,
+        fontFamily = FontFamily.SansSerif,
+      )
+      Spacer(modifier = Modifier.weight(1.0f))
       IconButton(
         onClick = clearMetrics,
-        modifier = Modifier.requiredSize(24.dp),
+        modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
       ) {
         Icon(
           imageVector = TablerIcons.Trash,
