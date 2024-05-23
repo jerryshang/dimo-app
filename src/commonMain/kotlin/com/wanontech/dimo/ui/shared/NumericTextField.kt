@@ -1,0 +1,35 @@
+package com.wanontech.dimo.ui.shared
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun NumericTextField(
+  value: String,
+  onValueChange: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  BasicTextField(
+    value = value,
+    onValueChange = onValueChange,
+    modifier = modifier,
+  ) { innerTextField ->
+    Box(
+      Modifier
+        .background(Color.Transparent, RoundedCornerShape(4.dp))
+        .border(border = BorderStroke(1.dp, Color.Gray), shape = RoundedCornerShape(4.dp))
+        .padding(6.dp),
+    ) {
+      innerTextField()
+    }
+  }
+}
