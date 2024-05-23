@@ -34,7 +34,7 @@ fun TargetEdit(
   deleteTarget: (Target) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var current by remember(target) { mutableStateOf(target) }
+  var current by remember { mutableStateOf(target) }
   var dirty by remember { mutableStateOf(false) }
 
   Row(
