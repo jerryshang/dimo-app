@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredSize
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,35 +57,43 @@ fun CapturesPanel(
     }
   }
 
-  Column(modifier = modifier) {
+  Column(
+    modifier = modifier,
+    verticalArrangement = Arrangement.Bottom,
+  ) {
     AnimatedVisibility(
       visible = showDetails,
     ) {
-      Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        if (captures.isNotEmpty()) {
-          LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-          ) {
-            items(captures) { summary ->
-              CapturingItem(
-                summary,
-                action = { updateModalState(ModalState.TargetsAdd(it.ein)) },
-                modifier = Modifier.fillMaxWidth(), // .padding(8.dp),
-              )
-            }
+//      Column(
+//        verticalArrangement = Arrangement.Center,
+//        horizontalAlignment = Alignment.CenterHorizontally,
+//      ) {
+      if (captures.isNotEmpty()) {
+        LazyColumn(
+          state = listState,
+          modifier =
+            Modifier.fillMaxWidth()
+              .verticalScroll(rememberScrollState())
+              .weight(1.0f, fill = false)
+              .heightIn(min = 0.dp, max = 88.dp),
+//              .padding(8.dp),
+        ) {
+          items(captures) { summary ->
+            CapturingItem(
+              summary,
+              action = { updateModalState(ModalState.TargetsAdd(it.ein)) },
+              modifier = Modifier.fillMaxWidth(), // .padding(8.dp),
+            )
           }
-        } else {
-          Text(
-            text = stringResource(MR.strings.prompt_no_data),
-            color = Color.DarkGray,
-          )
         }
+      } else {
+        Text(
+          text = stringResource(MR.strings.prompt_no_data),
+          color = Color.DarkGray,
+        )
       }
     }
+//    }
 
     Row(
       horizontalArrangement = Arrangement.Start,

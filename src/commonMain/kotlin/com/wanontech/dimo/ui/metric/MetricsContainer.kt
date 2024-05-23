@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -56,14 +55,17 @@ fun MetricsContainer(
 
   Column(
     verticalArrangement = Arrangement.Bottom,
-    modifier = modifier.padding(8.dp),
+    modifier = modifier,
   ) {
     AnimatedVisibility(detecting) {
       DetectionsPanel(
         detections = detections,
         focusedEin = focusedEin,
         onItemClicked = updateFocusedEin,
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+          Modifier.fillMaxWidth()
+            .weight(1f, fill = true)
+            .heightIn(min = 60.dp, max = 180.dp),
       )
     }
     HorizontalDivider(color = Color.White)
@@ -74,7 +76,10 @@ fun MetricsContainer(
       showDetails = showCaptureDetails,
       updateShowDetails = { showCaptureDetails = it },
       updateModalState = updateModalState,
-      modifier = Modifier.fillMaxWidth().heightIn(0.dp, 180.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .weight(0.8f, fill = false)
+          .heightIn(min = 32.dp, max = 120.dp),
     )
     HorizontalDivider(color = Color.White)
 

@@ -28,7 +28,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.alpha.ModuleExt
-import com.wanontech.dimo.ui.colorTileBackground
 import com.wanontech.dimo.ui.toAlpha
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Qrcode
@@ -66,7 +65,7 @@ fun DetectionMetricItem(
       )
       LinearProgressIndicator(
         progress = { progress / 100.0f },
-        color = colorTileBackground.copy(alpha = metric.si.toAlpha()),
+        color = MaterialTheme.colorScheme.error.copy(alpha = metric.si.toAlpha()),
         modifier =
           Modifier.height(16.dp),
       )

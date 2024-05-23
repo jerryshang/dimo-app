@@ -2,18 +2,19 @@ package com.wanontech.dimo.ui
 
 import android.os.Bundle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
@@ -54,7 +55,12 @@ actual fun MainArea(
 ) {
   val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
 
-  Box(modifier = modifier) {
+  BoxWithConstraints(
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    val screenHeight = constraints.maxHeight.dp
+//    val fixedValue = with(LocalDensity.current) { topBarDp.toPx() }
+
     MapBoard(
       movement = movement,
       terminalLocation = center,
@@ -83,10 +89,13 @@ actual fun MainArea(
       updateFocusedEin = updateFocusedEin,
       modifier =
         Modifier
+          .heightIn(max = (screenHeight - topBarDp))
+          .padding(8.dp)
           .align(Alignment.BottomStart)
-          .offset(x = 8.dp, y = (-8).dp)
+          .offset(x = 0.dp, y = (-0).dp)
           .requiredWidth(280.dp)
-          .background(Color(0xCCFFFFFF), RoundedCornerShape(4.dp)),
+          .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall)
+          .padding(8.dp),
     )
   }
 }

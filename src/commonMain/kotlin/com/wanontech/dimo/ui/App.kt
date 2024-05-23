@@ -63,7 +63,7 @@ fun App(
         updatePrefs = vm::updateUserPrefs,
         updateModuleType = updateModuleType,
         modifier =
-          Modifier.requiredHeight(48.dp)
+          Modifier.requiredHeight(topBarDp)
             .background(barBackgroundColor, shape = RectangleShape)
             .padding(horizontal = 8.dp),
       )

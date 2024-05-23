@@ -3,6 +3,9 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+val topBarDp = 48.dp
 
 val colorTileBackground = Color(0x00F04A00)
 
