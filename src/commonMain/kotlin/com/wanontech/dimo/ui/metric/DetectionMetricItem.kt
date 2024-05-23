@@ -3,6 +3,7 @@ package com.wanontech.dimo.ui.metric
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,34 +39,34 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
-fun DetectionItem(
-  detection: Metric,
-  onClicked: (Metric) -> Unit,
+fun DetectionMetricItem(
+  metric: Metric,
+  onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val progress = if (Clock.System.now() - detection.t > 5.seconds) 0f else detection.si.toFloat()
+  val progress = if (Clock.System.now() - metric.t > 5.seconds) 0f else metric.si.toFloat()
   val showDialog = remember { MutableTransitionState(false) }
 
   val sharedInfo =
-    detection.moduleExt?.let { ext ->
+    metric.moduleExt?.let { ext ->
       val earfcn = Json.decodeFromString<ModuleExt>(ext).earfcn
-      SharedInfo(detection.ein, Band.byEarfcn(earfcn).code, earfcn)
+      SharedInfo(metric.ein, Band.byEarfcn(earfcn).code, earfcn)
     }
 
   Row(
-    modifier = modifier.padding(vertical = 8.dp),
+    modifier = modifier.padding(horizontal = 4.dp, vertical = 8.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Column(modifier = Modifier.weight(1.0f)) {
+    Column(modifier = Modifier.weight(1.0f).clickable { onClick() }) {
       Text(
-        text = detection.ein,
+        text = metric.ein,
         style = MaterialTheme.typography.titleLarge,
         fontFamily = FontFamily.SansSerif,
       )
       LinearProgressIndicator(
         progress = { progress / 100.0f },
-        color = colorTileBackground.copy(alpha = detection.si.toAlpha()),
+        color = colorTileBackground.copy(alpha = metric.si.toAlpha()),
         modifier =
           Modifier.height(16.dp),
       )
@@ -102,7 +103,7 @@ fun DetectionItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
           ) {
-            Text(text = detection.ein, style = MaterialTheme.typography.titleLarge)
+            Text(text = metric.ein, style = MaterialTheme.typography.titleLarge)
             sharedInfo?.let {
               Text(
                 text = "B${it.band} ${it.earfcn}",

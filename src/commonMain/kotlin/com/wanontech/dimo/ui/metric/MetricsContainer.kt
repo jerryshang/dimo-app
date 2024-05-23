@@ -40,6 +40,8 @@ fun MetricsContainer(
   deactivateTargets: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
+  focusedEin: String,
+  updateFocusedEin: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var showCaptureDetails by remember { mutableStateOf(false) }
@@ -57,7 +59,12 @@ fun MetricsContainer(
     modifier = modifier.padding(8.dp),
   ) {
     AnimatedVisibility(detecting) {
-      DetectionsPanel(detections, {}, modifier = Modifier.fillMaxWidth())
+      DetectionsPanel(
+        detections = detections,
+        focusedEin = focusedEin,
+        onItemClicked = updateFocusedEin,
+        modifier = Modifier.fillMaxWidth(),
+      )
     }
     HorizontalDivider(color = Color.Blue)
 

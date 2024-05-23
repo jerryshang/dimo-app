@@ -36,7 +36,6 @@ actual fun MainArea(
   capturingSummaries: List<EinSummary>,
   detections: List<Metric>,
   activeSummaries: Map<String, List<AreaSummary>>,
-  focusedEin: String,
   prefs: UserPreferences,
   module: Module,
   targets: List<Target>,
@@ -45,6 +44,8 @@ actual fun MainArea(
   deactivateTargets: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
+  focusedEin: String,
+  updateFocusedEin: (String) -> Unit,
   movement: Pair<Location, Location>,
   terminalLocation: Location,
   debugMode: Boolean,
@@ -78,6 +79,8 @@ actual fun MainArea(
       deactivateTargets = deactivateTargets,
       modalState = modalState,
       updateModalState = updateModalState,
+      focusedEin = focusedEin,
+      updateFocusedEin = updateFocusedEin,
       modifier =
         Modifier
           .align(Alignment.BottomStart)

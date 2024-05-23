@@ -19,7 +19,6 @@ import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyUuid
-import com.wanontech.helper.log
 import com.wanontech.helper.mockJobs
 import com.wanontech.helper.mockLocationFlow
 import com.wanontech.helper.runMockUeCaptureFlow
@@ -118,7 +117,6 @@ class AppViewModel(
     }.asFlow().mapToList(Dispatchers.IO)
       .map { list ->
         list.groupBy({ it.first }) { it.second }
-          .also { log("AppViewModel.activeSummaryStream", "$it") }
       }
 
   val detectionsStream: Flow<List<Metric>> =
