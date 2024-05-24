@@ -38,7 +38,6 @@ import com.wanontech.dimo.ui.MissionActions
 import compose.icons.TablerIcons
 import compose.icons.tablericons.CaretRight
 import compose.icons.tablericons.CaretUp
-import compose.icons.tablericons.Download
 import compose.icons.tablericons.RotateRectangle
 import dev.icerock.moko.resources.compose.stringResource
 
@@ -133,20 +132,9 @@ fun CapturesPanel(
         )
       }
 
-      // export current mission
-      IconButton(
-        onClick = {
-          val metrics = missionActions.metrics(mission.id)
-//          export(metrics)
-        },
-        modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
-      ) {
-        Icon(
-          imageVector = TablerIcons.Download,
-          contentDescription = null,
-          modifier = Modifier.size(24.dp),
-        )
-      }
+      ExportInvoker({
+        missionActions.metrics(mission.id)
+      })
     }
   }
 }

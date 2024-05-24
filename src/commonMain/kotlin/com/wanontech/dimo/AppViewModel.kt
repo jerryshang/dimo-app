@@ -252,16 +252,16 @@ class AppViewModel(
     // create or load mission
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream.firstOrNull { !it.dummy }?.let {
-        log("AppViewModel.init", "autoMission: ${prefsStream.value.data.autoMission}")
-        log("AppViewModel.init", "lastMissionId: ${prefsStream.value.data.lastMissionId}")
-        if (prefsStream.value.data.autoMission) {
+        val dataPrefs = it.data
+        log("AppViewModel.init", "autoMission: $dataPrefs.autoMission}")
+        log("AppViewModel.init", "lastMissionId: ${dataPrefs.lastMissionId}")
+        if (dataPrefs.autoMission) {
           newMission()
         } else {
           val mission =
-            Mission.from(
-              db.missionQueries.selectOne(prefsStream.value.data.lastMissionId.toString())
-                .executeAsOne(),
-            )
+            db.missionQueries.selectOne(dataPrefs.lastMissionId.toString())
+              .executeAsOneOrNull()?.let(Mission::from) ?: Mission(dummyUuid)
+
           missionStream.emit(mission)
         }
       }

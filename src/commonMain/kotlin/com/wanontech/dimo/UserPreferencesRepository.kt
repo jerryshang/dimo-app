@@ -56,7 +56,7 @@ class UserPreferencesRepository(
   suspend fun updateLastMissionId(id: Uuid) =
     dataStore.edit { preferences ->
       preferences[PREFS_DATA_LAST_MISSION_ID] = id.toString()
-      log("prefsRepo.updateLastMissionId", "$id")
+//      log("prefsRepo.updateLastMissionId", "$id")
     }
 
   private fun mapUserPreferences(preferences: Preferences) =
