@@ -25,6 +25,7 @@ import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
+import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +68,6 @@ fun main() =
       AppViewModel(
         db = database,
         em = eventManager,
-        moduleSettingStates = moduleSettingStates,
         _outStream = outStream,
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
@@ -75,6 +75,8 @@ fun main() =
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
         _terminalLocationStream = terminalLocationStream,
+        moduleSettingStates = moduleSettingStates,
+        missionStream = missionStream,
       )
 
     val targetsStream: StateFlow<List<Target>> =
@@ -136,6 +138,9 @@ fun main() =
     Window(onCloseRequest = {
       if (prefsStream.value.data.autoVacuum) {
         database.functionalQueries.vacuumData()
+        applicationScope.launch {
+          prefsRepo.updateLastMissionId(dummyUuid)
+        }
       }
       exitApplication()
     }, title = APP_TITLE) {

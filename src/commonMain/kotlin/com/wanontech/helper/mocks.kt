@@ -8,6 +8,7 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.module.alpha.ModuleExt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -34,15 +35,18 @@ val targetEins =
 suspend fun runMockUeDetectionFlow(
   db: Database,
   locationStream: StateFlow<Location>,
+  missionStream: StateFlow<Mission>,
 ) = coroutineScope {
   runTicker(250.milliseconds) {
     if (Random.nextBoolean()) {
       val ein = targetEins.random()
       launch {
         val location = locationStream.value
+        val mission = missionStream.value
         val metric =
           Metric(
             id = id(),
+            missionId = mission.id,
             t = now(),
             latitude = location.latitude,
             longitude = location.longitude,
@@ -66,12 +70,15 @@ suspend fun runMockUeDetectionFlow(
 suspend fun runMockUeCaptureFlow(
   db: Database,
   locationStream: StateFlow<Location>,
+  missionStream: StateFlow<Mission>,
 ) = coroutineScope {
   while (true) {
     val location = locationStream.value
+    val mission = missionStream.value
     val metric =
       Metric(
         id = id(),
+        missionId = mission.id,
         t = now(),
         latitude = location.latitude,
         longitude = location.longitude,

@@ -2,8 +2,12 @@ package com.wanontech.dimo
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.benasher44.uuid.Uuid
+import com.wanontech.helper.dummyUuid
 
 data class UserPreferences(
+  val dummy: Boolean = false,
   val mock: Mock = Mock(),
   val module: Module = Module(),
   val data: Data = Data(),
@@ -21,12 +25,13 @@ data class UserPreferences(
 
   data class Data(
     val autoMission: Boolean = true,
+    val lastMissionId: Uuid = dummyUuid,
     val autoVacuum: Boolean = false,
     val encryption: Boolean = true,
   )
 
   companion object {
-    val None = UserPreferences()
+    val None = UserPreferences(dummy = true)
   }
 
   object Keys {
@@ -35,6 +40,7 @@ data class UserPreferences(
     val PREFS_MOCK_LONGITUDE = floatPreferencesKey("mock_longitude")
     val PREFS_MODULE_AUTO_TARGETING = booleanPreferencesKey("module_auto_targeting")
     val PREFS_DATA_AUTO_MISSION = booleanPreferencesKey("data_auto_mission")
+    val PREFS_DATA_LAST_MISSION_ID = stringPreferencesKey("data_last_mission_id")
     val PREFS_DATA_AUTO_VACUUM = booleanPreferencesKey("data_auto_vacuum")
     val PREFS_DATA_ENCRYPTION = booleanPreferencesKey("data_encryption")
   }

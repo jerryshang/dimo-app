@@ -43,6 +43,14 @@ fun App(
   val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
   val terminalLocation by vm.terminalLocationStream.collectAsState()
 
+  val mission by vm.missionStream.collectAsState()
+  val missionActions =
+    MissionActions(
+      newMission = vm::newMission,
+      deleteMission = vm::deleteMission,
+      metrics = vm::missionMetrics,
+    )
+
   val barBackgroundColor = Color(0xEEFFFFFF)
 
   AppTheme {
@@ -72,7 +80,6 @@ fun App(
         enqueue = vm::enqueueOutStream,
         postEvent = vm::postString,
         metrics = metrics,
-        clearMetrics = vm::resetMetrics,
         capturingSummaries = capturingSummaries,
         detections = detections,
         activeSummaries = activeSummaries,
@@ -89,6 +96,8 @@ fun App(
         movement = movement,
         terminalLocation = terminalLocation,
         debugMode = debug,
+        mission = mission,
+        missionActions = missionActions,
         modifier = Modifier.weight(1f).fillMaxWidth(),
         savedState = savedState,
       )

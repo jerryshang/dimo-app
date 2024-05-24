@@ -12,6 +12,7 @@ import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.ui.metric.MetricsContainer
@@ -21,7 +22,6 @@ actual fun MainArea(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   metrics: List<Metric>,
-  clearMetrics: () -> Unit,
   capturingSummaries: List<EinSummary>,
   detections: List<Metric>,
   activeSummaries: Map<String, List<AreaSummary>>,
@@ -38,13 +38,14 @@ actual fun MainArea(
   movement: Pair<Location, Location>,
   terminalLocation: Location,
   debugMode: Boolean,
+  mission: Mission,
+  missionActions: MissionActions,
   modifier: Modifier,
   savedState: Any?,
 ) {
   MetricsContainer(
     enqueue = enqueue,
     postEvent = postEvent,
-    clearMetrics = clearMetrics,
     captures = capturingSummaries,
     detections = detections,
     prefs = prefs,
@@ -57,6 +58,8 @@ actual fun MainArea(
     updateModalState = updateModalState,
     focusedEin = focusedEin,
     updateFocusedEin = updateFocusedEin,
+    mission = mission,
+    missionActions = missionActions,
     modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
   )
 }

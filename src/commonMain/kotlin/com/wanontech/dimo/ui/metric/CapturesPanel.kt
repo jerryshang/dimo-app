@@ -33,19 +33,23 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.EinSummary
+import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.ui.MissionActions
 import compose.icons.TablerIcons
 import compose.icons.tablericons.CaretRight
 import compose.icons.tablericons.CaretUp
-import compose.icons.tablericons.Trash
+import compose.icons.tablericons.Download
+import compose.icons.tablericons.RotateRectangle
 import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
 fun CapturesPanel(
   captures: List<EinSummary>,
-  clearMetrics: () -> Unit,
   showDetails: Boolean,
   updateShowDetails: (Boolean) -> Unit,
   updateModalState: (ModalState) -> Unit,
+  mission: Mission,
+  missionActions: MissionActions,
   modifier: Modifier = Modifier,
 ) {
   val listState = rememberLazyListState()
@@ -64,10 +68,6 @@ fun CapturesPanel(
     AnimatedVisibility(
       visible = showDetails,
     ) {
-//      Column(
-//        verticalArrangement = Arrangement.Center,
-//        horizontalAlignment = Alignment.CenterHorizontally,
-//      ) {
       if (captures.isNotEmpty()) {
         LazyColumn(
           state = listState,
@@ -93,7 +93,6 @@ fun CapturesPanel(
         )
       }
     }
-//    }
 
     Row(
       horizontalArrangement = Arrangement.Start,
@@ -121,12 +120,29 @@ fun CapturesPanel(
         fontFamily = FontFamily.SansSerif,
       )
       Spacer(modifier = Modifier.weight(1.0f))
+
+      // start a new mission
       IconButton(
-        onClick = clearMetrics,
+        onClick = { missionActions.newMission() },
         modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
       ) {
         Icon(
-          imageVector = TablerIcons.Trash,
+          imageVector = TablerIcons.RotateRectangle,
+          contentDescription = null,
+          modifier = Modifier.size(24.dp),
+        )
+      }
+
+      // export current mission
+      IconButton(
+        onClick = {
+          val metrics = missionActions.metrics(mission.id)
+//          export(metrics)
+        },
+        modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+      ) {
+        Icon(
+          imageVector = TablerIcons.Download,
           contentDescription = null,
           modifier = Modifier.size(24.dp),
         )

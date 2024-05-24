@@ -8,9 +8,11 @@ import com.wanontech.helper.id
 import kotlinx.datetime.Instant
 import com.wanontech.dimo.data.Location as LocationRecord
 import com.wanontech.dimo.data.Metric as MetricRecord
+import com.wanontech.dimo.data.Mission as MissionRecord
 import com.wanontech.dimo.data.Target as TargetRecord
 import com.wanontech.dimo.domain.Location as LocationDomain
 import com.wanontech.dimo.domain.Metric as MetricDomain
+import com.wanontech.dimo.domain.Mission as MissionDomain
 import com.wanontech.dimo.domain.Target as TargetDomain
 
 fun MetricDomain.Companion.from(r: MetricRecord) =
@@ -80,4 +82,16 @@ fun LocationDomain.saveable() =
     altitude = altitude.toDouble(),
     vehicle_id = "",
     vehicle_ext = null,
+  )
+
+fun MissionDomain.Companion.from(r: MissionRecord) =
+  MissionDomain(
+    id = uuidFrom(r.id),
+    t = Instant.fromEpochMilliseconds(r.t),
+  )
+
+fun MissionDomain.saveable() =
+  MissionRecord(
+    id = this.id.toString(),
+    t = t.toEpochMilliseconds(),
   )

@@ -9,6 +9,7 @@ import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 
@@ -17,7 +18,6 @@ expect fun MainArea(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   metrics: List<Metric>,
-  clearMetrics: () -> Unit,
   capturingSummaries: List<EinSummary>,
   detections: List<Metric>,
   activeSummaries: Map<String, List<AreaSummary>>,
@@ -34,6 +34,8 @@ expect fun MainArea(
   movement: Pair<Location, Location>,
   terminalLocation: Location,
   debugMode: Boolean,
+  mission: Mission,
+  missionActions: MissionActions,
   modifier: Modifier = Modifier,
   savedState: Any? = null,
 )

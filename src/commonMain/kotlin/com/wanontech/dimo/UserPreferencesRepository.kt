@@ -4,13 +4,16 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_MISSION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_VACUUM
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LATITUDE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LONGITUDE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
+import com.wanontech.helper.dummyUuidString
 import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -50,6 +53,12 @@ class UserPreferencesRepository(
       }
     }
 
+  suspend fun updateLastMissionId(id: Uuid) =
+    dataStore.edit { preferences ->
+      preferences[PREFS_DATA_LAST_MISSION_ID] = id.toString()
+      log("prefsRepo.updateLastMissionId", "$id")
+    }
+
   private fun mapUserPreferences(preferences: Preferences) =
     UserPreferences(
       mock =
@@ -65,6 +74,7 @@ class UserPreferencesRepository(
       data =
         UserPreferences.Data(
           autoMission = preferences[PREFS_DATA_AUTO_MISSION] ?: true,
+          lastMissionId = Uuid.fromString(preferences[PREFS_DATA_LAST_MISSION_ID] ?: dummyUuidString),
           autoVacuum = preferences[PREFS_DATA_AUTO_VACUUM] ?: false,
           encryption = preferences[PREFS_DATA_ENCRYPTION] ?: false,
         ),

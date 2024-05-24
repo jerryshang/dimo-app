@@ -20,15 +20,16 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.FunctionMode
+import com.wanontech.dimo.ui.MissionActions
 
 @Composable
 fun MetricsContainer(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
-  clearMetrics: () -> Unit,
   captures: List<EinSummary>,
   detections: List<Metric>,
   prefs: UserPreferences,
@@ -41,6 +42,8 @@ fun MetricsContainer(
   updateModalState: (ModalState) -> Unit,
   focusedEin: String,
   updateFocusedEin: (String) -> Unit,
+  mission: Mission,
+  missionActions: MissionActions,
   modifier: Modifier = Modifier,
 ) {
   var showCaptureDetails by remember { mutableStateOf(false) }
@@ -72,10 +75,11 @@ fun MetricsContainer(
 
     CapturesPanel(
       captures = captures,
-      clearMetrics = clearMetrics,
       showDetails = showCaptureDetails,
       updateShowDetails = { showCaptureDetails = it },
       updateModalState = updateModalState,
+      mission = mission,
+      missionActions = missionActions,
       modifier =
         Modifier.fillMaxWidth()
           .weight(0.8f, fill = false)
@@ -96,6 +100,8 @@ fun MetricsContainer(
       saveTarget = saveTarget,
       deleteTarget = deleteTarget,
       deactivateTargets = deactivateTargets,
+      mission = mission,
+      missionActions = missionActions,
       modifier = Modifier.fillMaxWidth().requiredHeight(48.dp),
     )
   }

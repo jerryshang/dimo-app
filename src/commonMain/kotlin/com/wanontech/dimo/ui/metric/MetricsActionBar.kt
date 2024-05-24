@@ -8,8 +8,10 @@ import androidx.compose.ui.Modifier
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.ui.MissionActions
 
 @Composable
 fun MetricsActionBar(
@@ -25,6 +27,8 @@ fun MetricsActionBar(
   saveTarget: (Target) -> Unit,
   deleteTarget: (Target) -> Unit,
   deactivateTargets: () -> Unit,
+  mission: Mission,
+  missionActions: MissionActions,
   modifier: Modifier = Modifier,
 ) {
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
