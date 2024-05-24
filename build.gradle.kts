@@ -53,6 +53,8 @@ kotlin {
       implementation(libs.openlocationcode)
       implementation(libs.humanReadble)
       implementation(libs.qrose)
+
+      implementation(libs.kodein)
     }
 
     commonTest.dependencies {
