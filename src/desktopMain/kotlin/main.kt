@@ -133,7 +133,12 @@ fun main() =
       }
     }
 
-    Window(onCloseRequest = ::exitApplication, title = APP_TITLE) {
+    Window(onCloseRequest = {
+      if (prefsStream.value.data.autoVacuum) {
+        database.functionalQueries.vacuumData()
+      }
+      exitApplication()
+    }, title = APP_TITLE) {
       App(
         viewModel,
         { applicationScope.launch { moduleConnectorStream.emit(it) } },

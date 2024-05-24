@@ -122,5 +122,55 @@ fun PreferencesDialog(
         )
       }
     }
+
+    // module function
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.Start,
+    ) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_data),
+        style = MaterialTheme.typography.titleMedium,
+      )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_data_auto_mission),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Column {
+        Switch(
+          checked = prefs.data.autoMission,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(data = prefs.data.copy(autoMission = it)))
+          },
+        )
+        Text(
+          text = stringResource(MR.strings.prompt_prefs_data_auto_mission),
+          style = MaterialTheme.typography.labelSmall,
+        )
+      }
+    }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_data_auto_vacuum),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Column {
+        Switch(
+          checked = prefs.data.autoVacuum,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(data = prefs.data.copy(autoVacuum = it)))
+          },
+        )
+        Text(
+          text = stringResource(MR.strings.prompt_prefs_data_auto_vacuum),
+          style = MaterialTheme.typography.labelSmall,
+        )
+      }
+    }
   }
 }

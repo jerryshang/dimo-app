@@ -2,6 +2,9 @@ package com.wanontech.dimo
 
 import android.app.Application
 import android.content.Context
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
@@ -30,12 +33,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class DimoApp : Application() {
+class DimoApp : Application(), DefaultLifecycleObserver {
   private val applicationScope = CoroutineScope(SupervisorJob())
 
   private lateinit var database: Database
   private lateinit var eventManager: EventManager
   private lateinit var prefsRepo: UserPreferencesRepository
+  private lateinit var prefsStream: StateFlow<UserPreferences>
 
   private val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
 
@@ -57,13 +61,15 @@ class DimoApp : Application() {
   }
 
   override fun onCreate() {
-    super.onCreate()
+    super<Application>.onCreate()
+
+    ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 
     prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
     database = createDatabase(DriverFactory(applicationContext))
     eventManager = EventManager(Localizer(applicationContext))
 
-    val prefsStream =
+    prefsStream =
       prefsRepo
         .stream
         .stateIn(
@@ -122,6 +128,14 @@ class DimoApp : Application() {
     PayloadIndexType.entries.forEach {
       PayloadCenter.getInstance().payloadManager[it]?.addPayloadDataListener(djiHandler)
       log("callback registered on ${it.name}")
+    }
+  }
+
+  override fun onStop(owner: LifecycleOwner) {
+    super.onStop(owner)
+
+    if (prefsStream.value.data.autoVacuum) {
+      database.functionalQueries.vacuumData()
     }
   }
 }

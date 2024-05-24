@@ -39,6 +39,13 @@
   <string name="label_prefs_module_function_mode">Default function</string>
   <string name="label_prefs_module_auto_tracking_targets">Apply targets when starting</string>
   <string name="prompt_prefs_module_auto_tracking_targets">Automatically synchronize targets to module.</string>
+  <string name="label_prefs_data">Data</string>
+  <string name="label_prefs_data_auto_mission">Auto mission</string>
+  <string name="prompt_prefs_data_auto_mission">Create a new mission when app starts.</string>
+  <string name="label_prefs_data_auto_vacuum">Auto vacuum</string>
+  <string name="prompt_prefs_data_auto_vacuum">Vacuum data when closing.</string>
+  <string name="label_prefs_data_encryption">Encryption</string>
+  <string name="prompt_prefs_data_encryption">Save hash value of imsi.</string>
 
   <string name="enum_unknown">Unknown</string>
   <string name="enum_function_mode_capture">Capture Mode</string>

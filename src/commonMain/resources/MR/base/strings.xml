@@ -34,13 +34,20 @@
   <!-- prefs -->
   <string name="desc_prefs">选项</string>
   <string name="title_dialog_prefs">选项</string>
-  <string name="label_prefs_mock">数据模拟</string>
-  <string name="label_prefs_mock_enabled">开启模拟</string>
+  <string name="label_prefs_mock">演示模式</string>
+  <string name="label_prefs_mock_enabled">开启数据模拟</string>
   <string name="label_prefs_module">模块功能</string>
   <string name="label_prefs_module_auto_start_rf">自动启动射频</string>
   <string name="label_prefs_module_function_mode">默认功能模式</string>
   <string name="label_prefs_module_auto_tracking_targets">自动应用黑名单</string>
   <string name="prompt_prefs_module_auto_tracking_targets">应用启动时，会自动将设备黑名单与应用内黑名单同步。</string>
+  <string name="label_prefs_data">数据</string>
+  <string name="label_prefs_data_auto_mission">自动新任务</string>
+  <string name="prompt_prefs_data_auto_mission">应用启动时，自动创建新任务</string>
+  <string name="label_prefs_data_auto_vacuum">退出时清空</string>
+  <string name="prompt_prefs_data_auto_vacuum">应用关闭时，自动清理采集数据</string>
+  <string name="label_prefs_data_encryption">数据加密</string>
+  <string name="prompt_prefs_data_encryption">对用户标识做不可逆加密处理</string>
 
   <string name="enum_unknown">未知</string>
   <string name="enum_function_mode_capture">采集模式</string>

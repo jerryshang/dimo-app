@@ -172,6 +172,7 @@ android {
     implementation(libs.jts.core)
 
     implementation(libs.androidx.lifecycle.service)
+    implementation(libs.androidx.lifecycle.process)
   }
   signingConfigs {
     getByName("debug") {

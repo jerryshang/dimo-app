@@ -4,6 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_MISSION
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_VACUUM
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LATITUDE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LONGITUDE
@@ -40,6 +43,11 @@ class UserPreferencesRepository(
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
       }
+      prefs.data.run {
+        preferences[PREFS_DATA_AUTO_MISSION] = autoMission
+        preferences[PREFS_DATA_AUTO_VACUUM] = autoVacuum
+        preferences[PREFS_DATA_ENCRYPTION] = encryption
+      }
     }
 
   private fun mapUserPreferences(preferences: Preferences) =
@@ -53,6 +61,12 @@ class UserPreferencesRepository(
       module =
         UserPreferences.Module(
           autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: false,
+        ),
+      data =
+        UserPreferences.Data(
+          autoMission = preferences[PREFS_DATA_AUTO_MISSION] ?: true,
+          autoVacuum = preferences[PREFS_DATA_AUTO_VACUUM] ?: false,
+          encryption = preferences[PREFS_DATA_ENCRYPTION] ?: false,
         ),
     )
 }

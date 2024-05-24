@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 data class UserPreferences(
   val mock: Mock = Mock(),
   val module: Module = Module(),
+  val data: Data = Data(),
 ) {
   data class Mock(
     val enabled: Boolean = false,
@@ -18,6 +19,12 @@ data class UserPreferences(
     val autoTargeting: Boolean = true,
   )
 
+  data class Data(
+    val autoMission: Boolean = true,
+    val autoVacuum: Boolean = false,
+    val encryption: Boolean = true,
+  )
+
   companion object {
     val None = UserPreferences()
   }
@@ -27,5 +34,8 @@ data class UserPreferences(
     val PREFS_MOCK_LATITUDE = floatPreferencesKey("mock_latitude")
     val PREFS_MOCK_LONGITUDE = floatPreferencesKey("mock_longitude")
     val PREFS_MODULE_AUTO_TARGETING = booleanPreferencesKey("module_auto_targeting")
+    val PREFS_DATA_AUTO_MISSION = booleanPreferencesKey("data_auto_mission")
+    val PREFS_DATA_AUTO_VACUUM = booleanPreferencesKey("data_auto_vacuum")
+    val PREFS_DATA_ENCRYPTION = booleanPreferencesKey("data_encryption")
   }
 }
