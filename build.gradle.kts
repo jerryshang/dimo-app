@@ -66,6 +66,10 @@ kotlin {
     androidMain.dependencies {
       implementation(libs.compose.ui.tooling.preview)
       implementation(libs.androidx.activity.compose)
+      implementation(libs.kodein.android.core)
+//      implementation(libs.kodein.android.support)
+      implementation(libs.kodein.androidx)
+//      implementation(libs.kodein.androidx.viewmodel)
     }
 
     val desktopMain by getting
