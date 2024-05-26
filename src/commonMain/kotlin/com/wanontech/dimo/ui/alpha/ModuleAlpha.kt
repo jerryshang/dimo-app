@@ -22,7 +22,7 @@ import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
-import com.wanontech.dimo.ui.theme.colorStateRunning
+import com.wanontech.dimo.ui.theme.colorStateActive
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AccessPoint
 import compose.icons.tablericons.AccessPointOff
@@ -42,19 +42,6 @@ fun ModuleAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    ConfigDialog(
-      module = module,
-      enqueue = enqueue,
-      modifier = Modifier.padding(horizontal = 8.dp),
-    )
-
-    if (module.active) {
-      SyncModeSwitcher(
-        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
-        enqueue = enqueue,
-      )
-    }
-
     val rf by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
 
     IconToggleButton(
@@ -66,9 +53,23 @@ fun ModuleAlpha(
     ) {
       Icon(
         imageVector = if (rf) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (rf) colorStateRunning else MaterialTheme.colorScheme.outline,
+        tint = if (rf) colorStateActive else MaterialTheme.colorScheme.outline,
         contentDescription = null,
-        modifier = Modifier.size(36.dp),
+        modifier = Modifier.size(32.dp),
+      )
+    }
+
+    ConfigDialog(
+      module = module,
+      enqueue = enqueue,
+      modifier = Modifier.padding(horizontal = 8.dp),
+    )
+
+    if (module.active) {
+      SyncModeSwitcher(
+        module = module,
+        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
+        enqueue = enqueue,
       )
     }
 
