@@ -96,7 +96,7 @@ actual fun MainArea(
           .align(Alignment.BottomStart)
           .offset(x = 0.dp, y = (-0).dp)
           .requiredWidth(280.dp)
-          .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall)
+          .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f), MaterialTheme.shapes.extraSmall)
           .padding(8.dp),
     )
   }

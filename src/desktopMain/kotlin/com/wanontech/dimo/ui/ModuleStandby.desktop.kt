@@ -1,6 +1,7 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -19,11 +20,22 @@ actual fun ModuleStandby(
   SingleChoiceSegmentedButtonRow(modifier = modifier) {
     types.forEachIndexed { index, selected ->
       SegmentedButton(
-        shape = SegmentedButtonDefaults.itemShape(index = index, count = types.size),
-        onClick = { updateModuleType(selected) },
         selected = false,
+        onClick = { updateModuleType(selected) },
+        shape =
+          SegmentedButtonDefaults.itemShape(
+            index = index,
+            count = types.size,
+            baseShape = MaterialTheme.shapes.extraSmall,
+          ),
+        colors =
+          SegmentedButtonDefaults.colors().copy(
+            activeContainerColor = MaterialTheme.colorScheme.inverseSurface,
+            inactiveContainerColor = MaterialTheme.colorScheme.inversePrimary,
+          ),
+        border = SegmentedButtonDefaults.borderStroke(color = MaterialTheme.colorScheme.outline),
       ) {
-        Text(text = selected.name)
+        Text(text = selected.name, color = MaterialTheme.colorScheme.onPrimary)
       }
     }
   }

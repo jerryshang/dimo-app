@@ -65,7 +65,7 @@ fun DetectionMetricItem(
       )
       LinearProgressIndicator(
         progress = { progress / 100.0f },
-        color = MaterialTheme.colorScheme.error.copy(alpha = metric.si.toAlpha()),
+        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = metric.si.toAlpha()),
         modifier =
           Modifier.height(16.dp),
       )

@@ -37,12 +37,14 @@ fun EventsPanel(
       Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
           text = event.t.toLocalDateTime(TimeZone.currentSystemDefault()).time.fmt(),
+          color = MaterialTheme.colorScheme.onPrimary,
           style = MaterialTheme.typography.bodySmall,
           fontFamily = FontFamily.SansSerif,
         )
         Spacer(Modifier.requiredWidth(4.dp))
         Text(
           text = event.message,
+          color = MaterialTheme.colorScheme.onPrimary,
           style = MaterialTheme.typography.bodySmall,
           fontFamily = FontFamily.SansSerif,
         )

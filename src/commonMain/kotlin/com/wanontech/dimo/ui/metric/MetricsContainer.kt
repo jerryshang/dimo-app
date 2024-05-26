@@ -7,13 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
@@ -71,7 +71,7 @@ fun MetricsContainer(
             .heightIn(min = 60.dp, max = 180.dp),
       )
     }
-    HorizontalDivider(color = Color.White)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
     CapturesPanel(
       captures = captures,
@@ -85,7 +85,7 @@ fun MetricsContainer(
           .weight(0.8f, fill = false)
           .heightIn(min = 32.dp, max = 120.dp),
     )
-    HorizontalDivider(color = Color.White)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
     MetricsActionBar(
       module = module,

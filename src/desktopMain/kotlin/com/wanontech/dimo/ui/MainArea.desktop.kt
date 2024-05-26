@@ -1,7 +1,9 @@
 package com.wanontech.dimo.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -60,6 +62,9 @@ actual fun MainArea(
     updateFocusedEin = updateFocusedEin,
     mission = mission,
     missionActions = missionActions,
-    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
+    modifier =
+      Modifier
+        .background(MaterialTheme.colorScheme.surface)
+        .fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
   )
 }

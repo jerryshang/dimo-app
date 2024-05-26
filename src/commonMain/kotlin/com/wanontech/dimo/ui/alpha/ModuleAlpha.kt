@@ -6,13 +6,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
@@ -22,6 +22,7 @@ import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.ui.theme.colorStateRunning
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AccessPoint
 import compose.icons.tablericons.AccessPointOff
@@ -65,7 +66,7 @@ fun ModuleAlpha(
     ) {
       Icon(
         imageVector = if (rf) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (rf) Color.Blue else Color.Gray,
+        tint = if (rf) colorStateRunning else MaterialTheme.colorScheme.outline,
         contentDescription = null,
         modifier = Modifier.size(36.dp),
       )

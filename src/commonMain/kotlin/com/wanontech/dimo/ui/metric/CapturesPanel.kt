@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
@@ -88,7 +87,7 @@ fun CapturesPanel(
       } else {
         Text(
           text = stringResource(MR.strings.prompt_no_data),
-          color = Color.DarkGray,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }

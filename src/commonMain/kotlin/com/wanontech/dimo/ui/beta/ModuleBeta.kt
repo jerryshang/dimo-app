@@ -3,6 +3,7 @@ package com.wanontech.dimo.ui.beta
 import ServingCellCfgInfoDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,7 +24,11 @@ fun ModuleBeta(
     modifier = modifier,
   ) {
     DuplexModeDialog(module.sysMode, enqueue = enqueue)
-    Text(text = module.cellState.toString())
+    Text(
+      text = module.cellState.toString(),
+      color = MaterialTheme.colorScheme.outline,
+      style = MaterialTheme.typography.labelSmall,
+    )
   }
   if (module.cellState != CellState.Unknown) {
     ServingCellCfgInfoDialog(module, enqueue)

@@ -4,7 +4,6 @@ package com.wanontech.dimo.ui.map
 
 import android.content.Context
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.Color
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.amap.api.maps.model.BitmapDescriptor
@@ -45,8 +44,6 @@ val defaultCameraPosition =
     0f,
     0f,
   )
-
-val colorTileBorder = Color.White.copy(alpha = 0.2f)
 
 fun Int.toBitmapDescriptor(context: Context): BitmapDescriptor {
   val vectorDrawable = ResourcesCompat.getDrawable(context.resources, this, context.theme)

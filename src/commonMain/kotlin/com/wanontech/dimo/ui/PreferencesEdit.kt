@@ -39,8 +39,9 @@ fun PreferencesEdit(
   ) {
     Icon(
       imageVector = TablerIcons.Settings,
-      stringResource(MR.strings.desc_prefs),
+      contentDescription = stringResource(MR.strings.desc_prefs),
       modifier = Modifier.size(24.dp),
+      tint = MaterialTheme.colorScheme.onPrimary,
     )
   }
 
@@ -60,8 +61,8 @@ fun PreferencesDialog(
   updatePrefs: (UserPreferences) -> Unit,
 ) {
   FormDialog(
-    stringResource(MR.strings.title_dialog_prefs),
-    prefs,
+    title = stringResource(MR.strings.title_dialog_prefs),
+    initial = prefs,
     action = {},
     cancel = hideDialog,
     modifier = Modifier,

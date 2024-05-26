@@ -2,6 +2,7 @@ package com.wanontech.dimo.ui.metric
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -10,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +53,9 @@ fun TargetEdit(
         },
       contentDescription = null,
       modifier = Modifier.requiredSize(24.dp),
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    Spacer(modifier = Modifier.requiredWidth(4.dp))
     SlimTextField(
       value = current.ein,
       onValueChange = {
@@ -62,7 +66,6 @@ fun TargetEdit(
       readOnly = current.source == Target.TargetSource.Managed,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     )
-//      Spacer(modifier = Modifier.requiredWidth(4.dp))
     SlimTextField(
       value = current.note ?: "",
       onValueChange = {
@@ -76,7 +79,6 @@ fun TargetEdit(
       checked = current.active,
       onCheckedChange = {
         current = current.copy(active = it)
-//        log("TargetEdit.onCheckChanged", "$current")
         saveTarget(current)
       },
       modifier = Modifier.requiredSize(32.dp),

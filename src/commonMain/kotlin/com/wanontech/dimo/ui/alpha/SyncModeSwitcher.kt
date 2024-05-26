@@ -7,6 +7,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,13 +40,18 @@ fun SyncModeSwitcher(
   ) {
     AssistChip(
       onClick = { showDropdown = true },
-      label = { Text(text = current.note) },
+      label = {
+        Text(
+          text = current.note,
+          color = MaterialTheme.colorScheme.onPrimary,
+        )
+      },
       leadingIcon = {
-        if (showDropdown) {
-          Icon(imageVector = TablerIcons.ChevronDown, contentDescription = null)
-        } else {
-          Icon(imageVector = TablerIcons.ChevronRight, contentDescription = null)
-        }
+        Icon(
+          imageVector = if (showDropdown) TablerIcons.ChevronDown else TablerIcons.ChevronRight,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onPrimary,
+        )
       },
     )
     AnimatedVisibility(showDropdown) {

@@ -1,7 +1,9 @@
 package com.wanontech.dimo.ui.metric
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -55,6 +57,14 @@ fun FunctionModeSwitch(
       }
     },
     modifier = modifier.padding(horizontal = 4.dp),
+    colors =
+      SwitchDefaults.colors(
+        checkedThumbColor = MaterialTheme.colorScheme.tertiary,
+        checkedTrackColor = MaterialTheme.colorScheme.tertiaryContainer,
+        uncheckedThumbColor = MaterialTheme.colorScheme.primary,
+        uncheckedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+        uncheckedBorderColor = MaterialTheme.colorScheme.primaryContainer,
+      ),
   )
 
   Text(

@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -46,10 +45,7 @@ fun DebugMessagesMenu(
   var expanded by remember { mutableStateOf(false) }
 
   Box(
-    modifier =
-      modifier
-//        .fillMaxSize()
-        .wrapContentSize(Alignment.TopStart),
+    modifier = modifier.wrapContentSize(Alignment.TopStart),
   ) {
     IconButton(
       onClick = { expanded = true },
@@ -61,6 +57,7 @@ fun DebugMessagesMenu(
       DropdownMenu(
         expanded = expanded,
         onDismissRequest = { expanded = false },
+        modifier = Modifier,
       ) {
         listOf(
           RecvPktType.RecvPollBand,
@@ -125,9 +122,12 @@ fun MessageNowParaMenuItem(
       Text(
         text = "0x" + type.code().toHexString().takeLast(2),
         modifier =
-          Modifier.background(color = Color.Gray, shape = RectangleShape)
+          Modifier.background(
+            color = MaterialTheme.colorScheme.inverseSurface,
+            shape = RectangleShape,
+          )
             .padding(2.dp),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.inverseOnSurface,
         style = MaterialTheme.typography.bodySmall,
         fontFamily = FontFamily.Monospace,
       )
@@ -149,9 +149,12 @@ fun MessageMenuItem(
       Text(
         text = "0x" + type.code().toHexString().takeLast(2),
         modifier =
-          Modifier.background(color = Color.DarkGray, shape = RectangleShape)
+          Modifier.background(
+            color = MaterialTheme.colorScheme.inverseSurface,
+            shape = RectangleShape,
+          )
             .padding(2.dp),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.inverseOnSurface,
         style = MaterialTheme.typography.bodySmall,
         fontFamily = FontFamily.Monospace,
       )

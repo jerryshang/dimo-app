@@ -7,7 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.Device
@@ -32,8 +33,15 @@ fun DevicePanel(
 
   Text(
     text = stringResource(MR.strings.title_app),
-    style = MaterialTheme.typography.titleLarge,
-    color = device.state.color(),
+    style = MaterialTheme.typography.headlineSmall,
+    fontWeight = FontWeight.ExtraBold,
+    fontFamily = FontFamily.Serif,
+    color =
+      if (device.state == Device.DeviceState.Active) {
+        MaterialTheme.colorScheme.onPrimary
+      } else {
+        MaterialTheme.colorScheme.outlineVariant
+      },
     modifier =
       modifier.clickable(enabled = !debug) {
         val count = clickCounter.incrementAndGet()
@@ -54,5 +62,3 @@ fun DevicePanel(
       }.padding(horizontal = 8.dp, vertical = 4.dp),
   )
 }
-
-fun Device.DeviceState.color() = if (this == Device.DeviceState.Active) Color.Blue else Color.LightGray

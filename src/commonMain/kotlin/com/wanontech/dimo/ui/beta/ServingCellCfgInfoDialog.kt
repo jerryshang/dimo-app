@@ -50,6 +50,7 @@ fun ServingCellCfgInfoDialog(
       imageVector = FontAwesomeIcons.Solid.BroadcastTower,
       "cell",
       modifier = Modifier.size(24.dp),
+      tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
     )
   }
 

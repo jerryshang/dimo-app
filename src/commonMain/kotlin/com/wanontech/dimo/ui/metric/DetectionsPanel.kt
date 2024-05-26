@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.Metric
@@ -35,7 +34,7 @@ fun DetectionsPanel(
     if (detections.isEmpty()) {
       Text(
         text = stringResource(MR.strings.prompt_no_active_targets),
-        color = Color.DarkGray,
+        color = MaterialTheme.colorScheme.outline,
         modifier = Modifier,
       )
     } else {

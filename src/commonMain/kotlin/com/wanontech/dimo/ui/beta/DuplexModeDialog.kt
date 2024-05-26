@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.SysMode
@@ -39,7 +40,12 @@ fun DuplexModeDialog(
   val showDialog = remember { MutableTransitionState(false) }
 
   TextButton({ showDialog.targetState = true }, modifier = modifier) {
-    Text(text = mode.name)
+    Text(
+      text = mode.name,
+      color = MaterialTheme.colorScheme.onPrimary,
+      style = MaterialTheme.typography.titleSmall,
+      fontFamily = FontFamily.SansSerif,
+    )
   }
 
   AnimatedVisibility(showDialog) {

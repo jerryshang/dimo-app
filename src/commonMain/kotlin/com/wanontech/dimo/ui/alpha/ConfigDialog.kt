@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
@@ -63,8 +62,13 @@ fun ConfigDialog(
   }, modifier = modifier) {
     Text(
       text = module.type.name,
-      color = if (module.active) MaterialTheme.colorScheme.primary else Color.LightGray,
-      style = MaterialTheme.typography.headlineSmall,
+      color =
+        if (module.active) {
+          MaterialTheme.colorScheme.onPrimary
+        } else {
+          MaterialTheme.colorScheme.outline
+        },
+      style = MaterialTheme.typography.titleSmall,
       fontFamily = FontFamily.SansSerif,
     )
   }

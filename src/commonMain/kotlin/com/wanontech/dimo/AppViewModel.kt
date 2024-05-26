@@ -25,6 +25,7 @@ import com.wanontech.helper.id
 import com.wanontech.helper.log
 import com.wanontech.helper.mockJobs
 import com.wanontech.helper.mockLocationFlow
+import com.wanontech.helper.mockModuleFlow
 import com.wanontech.helper.runMockUeCaptureFlow
 import com.wanontech.helper.runMockUeDetectionFlow
 import com.wanontech.helper.tickerFlow
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -278,9 +280,9 @@ class AppViewModel(
 
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
-      prefsStream.mapLatest { it.mock }.collect {
+      prefsStream.mapLatest { it.mock }.collect { mock ->
 //        log("AppViewModel.init", "mock: ${it.enabled}")
-        if (it.enabled) {
+        if (mock.enabled) {
           if (mockJobs.isEmpty()) {
             mockJobs[MockType.VEHICLE] =
               launch {
@@ -289,6 +291,12 @@ class AppViewModel(
                     _locationStream.emit(loc)
                   }
               }
+            mockJobs[MockType.MODULES] =
+              launch {
+                mockModuleFlow()
+                  .collect { module -> _moduleStream.emit(module) }
+              }
+
             mockJobs[MockType.UE_DETECTION] =
               launch {
                 runMockUeDetectionFlow(db, locationStream, missionStream)

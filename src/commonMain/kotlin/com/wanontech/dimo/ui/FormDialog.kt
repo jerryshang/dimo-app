@@ -52,6 +52,7 @@ fun <T> FormDialog(
   ) {
     Surface(
       shape = MaterialTheme.shapes.small,
+      color = MaterialTheme.colorScheme.surfaceContainer,
       modifier = modifier.width(640.dp).heightIn(min = 240.dp, max = 400.dp),
     ) {
       Column(

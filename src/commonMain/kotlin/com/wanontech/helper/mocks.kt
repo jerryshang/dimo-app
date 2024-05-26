@@ -21,8 +21,6 @@ import kotlin.random.Random
 import kotlin.random.nextInt
 import kotlin.time.Duration.Companion.milliseconds
 
-// const val EIN_DUMMY = "460001234567890"
-
 // for test purpose
 // there are 3 active in target table
 // but 2 in mock here

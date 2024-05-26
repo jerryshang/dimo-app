@@ -11,7 +11,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
@@ -44,12 +43,7 @@ fun SlimTextField(
       enabled = true,
       interactionSource = interactionSource,
       contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-      colors =
-        OutlinedTextFieldDefaults.colors(
-          errorBorderColor = Color.Red,
-          focusedBorderColor = Color.Gray,
-          unfocusedBorderColor = Color.LightGray,
-        ),
+      colors = OutlinedTextFieldDefaults.colors(),
     )
   }
 }

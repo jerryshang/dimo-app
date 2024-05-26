@@ -31,7 +31,10 @@ fun MetricsActionBar(
   missionActions: MissionActions,
   modifier: Modifier = Modifier,
 ) {
-  Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+  Row(
+    modifier = modifier,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
     FunctionModeSwitch(
       module = module,
       enqueue = enqueue,
@@ -42,6 +45,7 @@ fun MetricsActionBar(
       updateModalState = updateModalState,
       deactivateTargets = deactivateTargets,
     )
+
     Spacer(modifier = Modifier.weight(1.0f))
 
     TargetsInvoker(

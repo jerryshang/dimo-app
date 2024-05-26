@@ -23,7 +23,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -46,8 +45,13 @@ import com.amap.api.maps.model.TextOptions
 import com.wanontech.dimo.R
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
-import com.wanontech.dimo.ui.colorTileBackground
 import com.wanontech.dimo.ui.predictions
+import com.wanontech.dimo.ui.theme.colorMapIconBackground
+import com.wanontech.dimo.ui.theme.colorMapLine
+import com.wanontech.dimo.ui.theme.colorMapText
+import com.wanontech.dimo.ui.theme.colorMapTextBackground
+import com.wanontech.dimo.ui.theme.colorMapTileBackground
+import com.wanontech.dimo.ui.theme.colorMapTileBorder
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString8
@@ -110,7 +114,7 @@ fun MapBoard(
           Modifier
             .align(Alignment.TopEnd)
             .offset(x = (-8).dp, y = 8.dp)
-            .background(Color.LightGray, RoundedCornerShape(2.dp)),
+            .background(colorMapIconBackground, RoundedCornerShape(2.dp)),
         verticalArrangement = Arrangement.Top,
       ) {
         IconToggleButton(
@@ -150,7 +154,7 @@ fun MapBoard(
         Modifier
           .align(Alignment.BottomEnd)
           .offset(x = (-8).dp, y = (-8).dp)
-          .background(Color.LightGray, RoundedCornerShape(2.dp)),
+          .background(colorMapIconBackground, RoundedCornerShape(2.dp)),
     ) {
       Icon(
         imageVector = TablerIcons.LiveView,
@@ -228,9 +232,9 @@ fun MapBoard(
               addPolygon(
                 PolygonOptions()
                   .strokeWidth(2.0f)
-                  .strokeColor(colorTileBorder.toArgb())
+                  .strokeColor(colorMapTileBorder.toArgb())
                   .fillColor(
-                    colorTileBackground.copy(
+                    colorMapTileBackground.copy(
                       alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
                     ).toArgb(),
                   )
@@ -241,8 +245,8 @@ fun MapBoard(
                 TextOptions()
                   .text((if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toString())
                   .fontSize(32)
-                  .fontColor(Color.White.toArgb())
-                  .backgroundColor(Color.Transparent.toArgb())
+                  .fontColor(colorMapText.toArgb())
+                  .backgroundColor(colorMapTextBackground.toArgb())
                   .position(it.olc.toLatLng().asGcj02()),
               )
           }
@@ -253,7 +257,7 @@ fun MapBoard(
           curr[olc]?.let {
             summaryPolygons[Pair(it.olc, it.ein)]?.run {
               fillColor =
-                colorTileBackground.copy(
+                colorMapTileBackground.copy(
                   alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
                 ).toArgb()
             }
@@ -298,7 +302,7 @@ fun MapBoard(
           traceLines.add(
             addPolyline(
               PolylineOptions()
-                .color(Color.LightGray.toArgb())
+                .color(colorMapLine.toArgb())
                 .zIndex(-1.0f)
                 .add(movement.first.toLatLng().asGcj02())
                 .add(movement.second.toLatLng().asGcj02()),

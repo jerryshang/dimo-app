@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -68,6 +68,7 @@ fun TargetsFormDialog(
       ),
   ) {
     Surface(
+      color = MaterialTheme.colorScheme.surfaceContainer,
       shape = MaterialTheme.shapes.small,
       modifier = modifier.width(640.dp).heightIn(min = 240.dp, max = 400.dp),
     ) {
@@ -138,13 +139,21 @@ fun TargetsFormDialog(
           horizontalArrangement = Arrangement.Start,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Button(
+          TextButton(
             onClick = {
               newTargets.add(Target.template())
             },
           ) {
-            Icon(imageVector = TablerIcons.UserPlus, contentDescription = null)
-            Text(text = "New", modifier = Modifier.padding(horizontal = 4.dp))
+            Icon(
+              imageVector = TablerIcons.UserPlus,
+              modifier = Modifier.requiredSize(20.dp),
+              contentDescription = null,
+            )
+            Text(
+              text = "New",
+              modifier = Modifier.padding(horizontal = 4.dp),
+              style = MaterialTheme.typography.labelLarge,
+            )
           }
           IconButton(
             onClick = {},
