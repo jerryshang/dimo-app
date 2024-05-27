@@ -74,5 +74,6 @@ fun FunctionModeSwitch(
       } else {
         stringResource(MR.strings.enum_function_mode_capture)
       },
+    color = MaterialTheme.colorScheme.onSurface,
   )
 }

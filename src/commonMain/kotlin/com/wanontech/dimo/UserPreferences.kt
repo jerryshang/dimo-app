@@ -30,6 +30,15 @@ data class UserPreferences(
     val encryption: Boolean = true,
   )
 
+  data class General(
+    val themeMode: ThemeMode = ThemeMode.Auto,
+  )
+
+  data class Experimental(
+    val enableMock: Boolean = false,
+    val enableEstimateMode: Boolean = false,
+  )
+
   companion object {
     val None = UserPreferences(dummy = true)
   }

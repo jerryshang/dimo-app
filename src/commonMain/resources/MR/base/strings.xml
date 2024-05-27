@@ -26,6 +26,10 @@
   <string name="text_earfcn">频点范围：%s，常用频点：%s</string>
   <string name="text_offset">常用频偏：%s</string>
 
+  <!-- beta -->
+  <string name="label_bandwidth">带宽</string>
+  <string name="label_plmn">PLMN</string>
+
   <!-- blacklist -->
   <string name="title_dialog_targets">黑名单</string>
   <string name="label_imsi">IMSI</string>

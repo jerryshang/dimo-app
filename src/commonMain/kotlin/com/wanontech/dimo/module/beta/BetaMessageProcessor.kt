@@ -63,12 +63,9 @@ class BetaMessageProcessor(
       log("BetaMessageProcessor.init", "Handling module changing")
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
         if (previous == Module.ModuleDummy && current.type == ModuleType.BETA) {
-          if (prefs.value.module.autoTargeting) {
-            em.post("Query cell info")
-            outStream.emit(MessageGetArfcn())
-
-            moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
-          }
+          em.post("Query cell info")
+          outStream.emit(MessageGetArfcn())
+          moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
         }
         current
       }.collect {}

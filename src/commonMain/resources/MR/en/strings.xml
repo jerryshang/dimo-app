@@ -25,6 +25,11 @@
   <string name="text_earfcn">Range：%s，common：%s</string>
   <string name="text_offset">Common offsets：%s</string>
 
+  <!-- beta -->
+  <string name="label_bandwidth">Bandwidth</string>
+  <string name="label_plmn">PLMN</string>
+
+
   <!-- blacklist -->
   <string name="title_dialog_targets">Targets</string>
   <string name="label_imsi">IMSI</string>

@@ -87,7 +87,7 @@ fun CapturesPanel(
       } else {
         Text(
           text = stringResource(MR.strings.prompt_no_data),
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = MaterialTheme.colorScheme.outlineVariant,
         )
       }
     }
@@ -104,18 +104,24 @@ fun CapturesPanel(
         Icon(
           imageVector = if (showDetails) TablerIcons.CaretUp else TablerIcons.CaretRight,
           contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurface,
         )
       }
       Text(
         text = captures.size.toString(),
         style = MaterialTheme.typography.titleSmall,
         fontFamily = FontFamily.SansSerif,
+        color = MaterialTheme.colorScheme.onSurface,
       )
-      Text("/")
+      Text(
+        text = "/",
+        color = MaterialTheme.colorScheme.onSurface,
+      )
       Text(
         text = captures.fold(0) { acc, s -> acc + s.total }.toString(),
         style = MaterialTheme.typography.titleSmall,
         fontFamily = FontFamily.SansSerif,
+        color = MaterialTheme.colorScheme.onSurface,
       )
       Spacer(modifier = Modifier.weight(1.0f))
 
@@ -128,6 +134,7 @@ fun CapturesPanel(
           imageVector = TablerIcons.RotateRectangle,
           contentDescription = null,
           modifier = Modifier.size(24.dp),
+          tint = MaterialTheme.colorScheme.onSurface,
         )
       }
 

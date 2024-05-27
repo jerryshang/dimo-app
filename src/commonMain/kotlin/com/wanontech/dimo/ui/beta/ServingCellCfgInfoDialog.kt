@@ -14,8 +14,8 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,16 +25,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.Bandwidth
+import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
+import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
 import com.wanontech.dimo.ui.FormDialog
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.BroadcastTower
+import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
 fun ServingCellCfgInfoDialog(
@@ -43,7 +47,9 @@ fun ServingCellCfgInfoDialog(
   modifier: Modifier = Modifier,
 ) {
   val showDialog = remember { MutableTransitionState(false) }
+
   IconButton({
+    enqueue(MessageGetArfcn())
     showDialog.targetState = true
   }) {
     Icon(
@@ -54,14 +60,24 @@ fun ServingCellCfgInfoDialog(
     )
   }
 
-  var current by remember(module) { mutableStateOf(module.cellCfg ?: ServingCellCfgInfo()) }
+  var current by remember(module.cellCfg) { mutableStateOf(module.cellCfg ?: ServingCellCfgInfo()) }
 
   AnimatedVisibility(showDialog) {
     FormDialog(
-      "Work Config",
-      current,
+      title = stringResource(MR.strings.title_config),
+      initial = current,
       action = {
-        enqueue(MessageSysArfcnCfg(it))
+        enqueue(
+          MessageSysArfcnCfg(
+            ServingCellCfgInfo().copy(
+              ulEarfcn = current.ulEarfcn,
+              dlEarfcn = current.dlEarfcn,
+              band = current.band,
+              bandwidth = current.bandwidth,
+              plmn = current.plmn,
+            ),
+          ),
+        )
         showDialog.targetState = false
       },
       cancel = {
@@ -69,48 +85,51 @@ fun ServingCellCfgInfoDialog(
       },
       modifier = modifier,
     ) {
-      // ulearfcn
+      // band
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-//              text = stringResource(R.string.label_records_criteria_imsi),
-          text = "UlEarfcn",
+          text = stringResource(MR.strings.label_band),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
-        TextField(
-          modifier = Modifier.weight(1.0f),
-          placeholder = {},
-          value = current.ulEarfcn.toString(),
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          onValueChange = {
-            current = current.copy(ulEarfcn = it.toInt())
-          },
-          singleLine = true,
-        )
+        BandSelect(current.band) { current = current.copy(band = it) }
       }
 
-      // dlearfn
+      // earfcn
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-//              text = stringResource(R.string.label_records_criteria_imsi),
-          text = "DlEarfcn",
+          text = stringResource(MR.strings.label_earfcn),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
-        TextField(
+        OutlinedTextField(
+          value = current.dlEarfcn.toString(),
+          onValueChange = {
+            if (it.isNotBlank()) {
+              current =
+                current.copy(
+                  dlEarfcn = it.toInt(),
+                  ulEarfcn = if (DuplexMode.FDD == module.sysMode.mode) it.toInt() + 18_000 else 255,
+                )
+            }
+          },
           modifier = Modifier.weight(1.0f),
           placeholder = {},
-          value = current.dlEarfcn.toString(),
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          onValueChange = {
-            current = current.copy(dlEarfcn = it.toInt())
-          },
+          singleLine = true,
+        )
+        OutlinedTextField(
+          value = current.ulEarfcn.toString(),
+          onValueChange = {},
+          modifier = Modifier.weight(1.0f),
+          placeholder = {},
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
         )
       }
@@ -121,26 +140,35 @@ fun ServingCellCfgInfoDialog(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-//              text = stringResource(R.string.label_records_criteria_imsi),
-          text = "Bandwidth",
+          text = stringResource(MR.strings.label_bandwidth),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
-        BandwidthSelect(current.bandwidth) { current = current.copy(bandwidth = it) }
+        BandwidthSelect(current.bandwidth) {
+          current = current.copy(bandwidth = it)
+        }
       }
 
-      // band
+      // plmn
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-//              text = stringResource(R.string.label_records_criteria_imsi),
-          text = "Band",
+          text = stringResource(MR.strings.label_plmn),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
-        BandSelect(current.band) { current = current.copy(band = it) }
+        OutlinedTextField(
+          value = current.plmn,
+          onValueChange = {
+            current = current.copy(plmn = it)
+          },
+          modifier = Modifier.weight(1.0f),
+          placeholder = {},
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          singleLine = true,
+        )
       }
     }
   }
@@ -149,7 +177,7 @@ fun ServingCellCfgInfoDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BandwidthSelect(
-  current: Bandwidth,
+  selected: Bandwidth,
   onSelect: (Bandwidth) -> Unit,
 ) {
   Row(
@@ -157,16 +185,15 @@ fun BandwidthSelect(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     var expanded by remember { mutableStateOf(false) }
-    val selectedOption by remember { mutableStateOf(current) }
 
     ExposedDropdownMenuBox(
       expanded = expanded,
       onExpandedChange = { expanded = !expanded },
     ) {
-      TextField(
+      OutlinedTextField(
         modifier = Modifier.menuAnchor(),
         readOnly = true,
-        value = selectedOption.note,
+        value = selected.note,
         onValueChange = {},
         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
         shape = MaterialTheme.shapes.extraSmall,
@@ -175,16 +202,12 @@ fun BandwidthSelect(
         expanded = expanded,
         onDismissRequest = { expanded = false },
       ) {
-        Band.entries.forEach { selectionOption ->
+        Bandwidth.entries.forEach {
           DropdownMenuItem(
-            text = {
-              Text(
-                selectionOption.note,
-              )
-            },
+            text = { Text(it.note) },
             onClick = {
               expanded = false
-              onSelect(selectedOption)
+              onSelect(it)
             },
             contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
           )
@@ -197,7 +220,7 @@ fun BandwidthSelect(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BandSelect(
-  current: Band,
+  selected: Band,
   onSelect: (Band) -> Unit,
 ) {
   Row(
@@ -205,16 +228,15 @@ fun BandSelect(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     var expanded by remember { mutableStateOf(false) }
-    val selectedOption by remember { mutableStateOf(current) }
 
     ExposedDropdownMenuBox(
       expanded = expanded,
       onExpandedChange = { expanded = !expanded },
     ) {
-      TextField(
+      OutlinedTextField(
         modifier = Modifier.menuAnchor(),
         readOnly = true,
-        value = selectedOption.note,
+        value = selected.note,
         onValueChange = {},
         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
         shape = MaterialTheme.shapes.extraSmall,
@@ -223,16 +245,12 @@ fun BandSelect(
         expanded = expanded,
         onDismissRequest = { expanded = false },
       ) {
-        Band.entries.forEach { selectionOption ->
+        Band.entries.forEach {
           DropdownMenuItem(
-            text = {
-              Text(
-                selectionOption.note,
-              )
-            },
+            text = { Text(it.note) },
             onClick = {
               expanded = false
-              onSelect(selectedOption)
+              onSelect(it)
             },
             contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
           )
