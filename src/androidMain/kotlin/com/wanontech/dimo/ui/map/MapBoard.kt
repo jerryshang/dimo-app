@@ -43,6 +43,7 @@ import com.amap.api.maps.model.PolylineOptions
 import com.amap.api.maps.model.Text
 import com.amap.api.maps.model.TextOptions
 import com.wanontech.dimo.R
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.ui.predictions
@@ -67,7 +68,7 @@ fun MapBoard(
   terminalLocation: Location,
   activeSummaries: Map<String, List<AreaSummary>>,
   focusedEin: String,
-  debugMode: Boolean,
+  prefs: UserPreferences,
   modifier: Modifier = Modifier,
   savedState: Bundle?,
 ) {
@@ -129,17 +130,19 @@ fun MapBoard(
             modifier = Modifier.size(32.dp),
           )
         }
-        IconToggleButton(
-          checked = viewMode == MapViewMode.TilePrediction,
-          onCheckedChange = {
-            viewMode = if (it) MapViewMode.TilePrediction else MapViewMode.Unspecified
-          },
-        ) {
-          Icon(
-            imageVector = TablerIcons.BoxMargin,
-            contentDescription = null,
-            modifier = Modifier.size(32.dp),
-          )
+        if (prefs.experimental.enableEstimate) {
+          IconToggleButton(
+            checked = viewMode == MapViewMode.TilePrediction,
+            onCheckedChange = {
+              viewMode = if (it) MapViewMode.TilePrediction else MapViewMode.Unspecified
+            },
+          ) {
+            Icon(
+              imageVector = TablerIcons.BoxMargin,
+              contentDescription = null,
+              modifier = Modifier.size(32.dp),
+            )
+          }
         }
       }
     }

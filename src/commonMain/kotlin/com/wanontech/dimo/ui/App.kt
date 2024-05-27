@@ -50,7 +50,7 @@ fun App(
       metrics = vm::missionMetrics,
     )
 
-  AppTheme {
+  AppTheme(prefs.general.themeMode) {
     Column(
       Modifier.fillMaxSize(),
       horizontalAlignment = Alignment.CenterHorizontally,
@@ -91,7 +91,6 @@ fun App(
         updateFocusedEin = vm::updateFocusedEin,
         movement = movement,
         terminalLocation = terminalLocation,
-        debugMode = debug,
         mission = mission,
         missionActions = missionActions,
         modifier = Modifier.weight(1f).fillMaxWidth(),

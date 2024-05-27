@@ -48,7 +48,7 @@ fun TopBar(
   ) {
     DevicePanel(device = device, debug = debug, enableDebug = { toggleDebug(true) })
     EventsPanel(events = events, modifier = Modifier.weight(0.8f).padding(4.dp))
-    if (prefs.mock.enabled) {
+    if (prefs.experimental.enableMock) {
       Text(
         text = stringResource(MR.strings.prompt_module_mock),
         modifier = Modifier.width(120.dp),

@@ -33,7 +33,6 @@ expect fun MainArea(
   updateFocusedEin: (String) -> Unit,
   movement: Pair<Location, Location>,
   terminalLocation: Location,
-  debugMode: Boolean,
   mission: Mission,
   missionActions: MissionActions,
   modifier: Modifier = Modifier,

@@ -3,14 +3,18 @@ package com.wanontech.dimo.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +58,7 @@ fun PreferencesEdit(
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PreferencesDialog(
   hideDialog: () -> Unit,
@@ -68,29 +73,38 @@ fun PreferencesDialog(
     modifier = Modifier,
     instantly = true,
   ) {
-    // mock
+    // general
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Start,
     ) {
       Text(
-        text = stringResource(MR.strings.label_prefs_mock),
+        text = stringResource(MR.strings.label_prefs_general),
         style = MaterialTheme.typography.titleMedium,
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
-        text = stringResource(MR.strings.label_prefs_mock_enabled),
+        text = stringResource(MR.strings.label_prefs_theme),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
-      Switch(
-        checked = prefs.mock.enabled,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(mock = prefs.mock.copy(enabled = it)))
-        },
-      )
+      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+        UserPreferences.ThemeMode.entries.forEachIndexed { index, selected ->
+          SegmentedButton(
+            selected = prefs.general.themeMode == selected,
+            onClick = { updatePrefs(prefs.copy(general = prefs.general.copy(themeMode = selected))) },
+            shape =
+              SegmentedButtonDefaults.itemShape(
+                index = index,
+                count = UserPreferences.ThemeMode.entries.size,
+              ),
+          ) {
+            Text(text = selected.name)
+          }
+        }
+      }
     }
 
     // module function
@@ -110,21 +124,20 @@ fun PreferencesDialog(
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
-      Column {
-        Switch(
-          checked = prefs.module.autoTargeting,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
-          },
-        )
-        Text(
-          text = stringResource(MR.strings.prompt_prefs_module_auto_tracking_targets),
-          style = MaterialTheme.typography.labelSmall,
-        )
-      }
+      Switch(
+        checked = prefs.module.autoTargeting,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+      Text(
+        text = stringResource(MR.strings.prompt_prefs_module_auto_tracking_targets),
+        style = MaterialTheme.typography.labelSmall,
+      )
     }
 
-    // module function
+    // data
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
@@ -141,18 +154,17 @@ fun PreferencesDialog(
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
-      Column {
-        Switch(
-          checked = prefs.data.autoMission,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(data = prefs.data.copy(autoMission = it)))
-          },
-        )
-        Text(
-          text = stringResource(MR.strings.prompt_prefs_data_auto_mission),
-          style = MaterialTheme.typography.labelSmall,
-        )
-      }
+      Switch(
+        checked = prefs.data.autoMission,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(data = prefs.data.copy(autoMission = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+      Text(
+        text = stringResource(MR.strings.prompt_prefs_data_auto_mission),
+        style = MaterialTheme.typography.labelSmall,
+      )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
@@ -160,18 +172,65 @@ fun PreferencesDialog(
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
-      Column {
-        Switch(
-          checked = prefs.data.autoVacuum,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(data = prefs.data.copy(autoVacuum = it)))
-          },
-        )
-        Text(
-          text = stringResource(MR.strings.prompt_prefs_data_auto_vacuum),
-          style = MaterialTheme.typography.labelSmall,
-        )
-      }
+      Switch(
+        checked = prefs.data.autoVacuum,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(data = prefs.data.copy(autoVacuum = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+      Text(
+        text = stringResource(MR.strings.prompt_prefs_data_auto_vacuum),
+        style = MaterialTheme.typography.labelSmall,
+      )
+    }
+
+    // experimental
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.Start,
+    ) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_experimental),
+        style = MaterialTheme.typography.titleMedium,
+      )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_enable_mock),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Switch(
+        checked = prefs.experimental.enableMock,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableMock = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+      Text(
+        text = stringResource(MR.strings.prompt_prefs_enable_mock),
+        style = MaterialTheme.typography.labelSmall,
+      )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_enable_estimate),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Switch(
+        checked = prefs.experimental.enableEstimate,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEstimate = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+      Text(
+        text = stringResource(MR.strings.prompt_prefs_enable_estimate),
+        style = MaterialTheme.typography.labelSmall,
+      )
     }
   }
 }

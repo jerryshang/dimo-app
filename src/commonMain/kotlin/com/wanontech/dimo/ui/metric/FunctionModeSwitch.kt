@@ -32,7 +32,7 @@ fun FunctionModeSwitch(
   modifier: Modifier = Modifier,
 ) {
   Switch(
-    enabled = prefs.mock.enabled || module.type != ModuleType.DUMMY,
+    enabled = prefs.experimental.enableMock || module.type != ModuleType.DUMMY,
     checked = detecting,
     onCheckedChange = {
       if (it) {

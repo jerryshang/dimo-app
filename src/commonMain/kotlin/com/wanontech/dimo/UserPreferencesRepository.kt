@@ -9,10 +9,10 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_MISSION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_VACUUM
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_ENABLED
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LATITUDE
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_LONGITUDE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_MOCK
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
 import com.wanontech.helper.dummyUuidString
 import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
@@ -38,11 +38,14 @@ class UserPreferencesRepository(
 
   suspend fun updatePrefs(prefs: UserPreferences) =
     dataStore.edit { preferences ->
-      prefs.mock.run {
-        preferences[PREFS_MOCK_ENABLED] = enabled
-        preferences[PREFS_MOCK_LONGITUDE] = longitude
-        preferences[PREFS_MOCK_LATITUDE] = latitude
+      prefs.general.run {
+        preferences[PREFS_THEME_MODE] = themeMode.name
       }
+//      prefs.mock.run {
+//        preferences[PREFS_MOCK_ENABLED] = enabled
+//        preferences[PREFS_MOCK_LONGITUDE] = longitude
+//        preferences[PREFS_MOCK_LATITUDE] = latitude
+//      }
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
       }
@@ -51,22 +54,29 @@ class UserPreferencesRepository(
         preferences[PREFS_DATA_AUTO_VACUUM] = autoVacuum
         preferences[PREFS_DATA_ENCRYPTION] = encryption
       }
+      prefs.experimental.run {
+        preferences[PREFS_ENABLE_MOCK] = enableMock
+        preferences[PREFS_ENABLE_ESTIMATE] = enableEstimate
+      }
     }
 
   suspend fun updateLastMissionId(id: Uuid) =
     dataStore.edit { preferences ->
       preferences[PREFS_DATA_LAST_MISSION_ID] = id.toString()
-//      log("prefsRepo.updateLastMissionId", "$id")
     }
 
   private fun mapUserPreferences(preferences: Preferences) =
     UserPreferences(
-      mock =
-        UserPreferences.Mock(
-          enabled = preferences[PREFS_MOCK_ENABLED] ?: true,
-          latitude = preferences[PREFS_MOCK_LATITUDE] ?: DEFAULT_LATITUDE,
-          longitude = preferences[PREFS_MOCK_LONGITUDE] ?: DEFAULT_LONGITUDE,
+      general =
+        UserPreferences.General(
+          themeMode = UserPreferences.ThemeMode.of(preferences[PREFS_THEME_MODE]),
         ),
+//      mock =
+//        UserPreferences.Mock(
+//          enabled = preferences[PREFS_MOCK_ENABLED] ?: true,
+//          latitude = preferences[PREFS_MOCK_LATITUDE] ?: DEFAULT_LATITUDE,
+//          longitude = preferences[PREFS_MOCK_LONGITUDE] ?: DEFAULT_LONGITUDE,
+//        ),
       module =
         UserPreferences.Module(
           autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: false,
@@ -77,6 +87,11 @@ class UserPreferencesRepository(
           lastMissionId = Uuid.fromString(preferences[PREFS_DATA_LAST_MISSION_ID] ?: dummyUuidString),
           autoVacuum = preferences[PREFS_DATA_AUTO_VACUUM] ?: false,
           encryption = preferences[PREFS_DATA_ENCRYPTION] ?: false,
+        ),
+      experimental =
+        UserPreferences.Experimental(
+          enableMock = preferences[PREFS_ENABLE_MOCK] ?: false,
+          enableEstimate = preferences[PREFS_ENABLE_ESTIMATE] ?: false,
         ),
     )
 }

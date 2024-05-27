@@ -1,4 +1,5 @@
 package com.wanontech.dimo.ui.theme
+
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -6,6 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import com.wanontech.dimo.UserPreferences
 
 private val lightScheme =
   lightColorScheme(
@@ -259,13 +261,16 @@ val unspecified_scheme =
 
 @Composable
 fun AppTheme(
-  darkTheme: Boolean = isSystemInDarkTheme(),
+  themeMode: UserPreferences.ThemeMode = UserPreferences.ThemeMode.Auto,
   content: @Composable () -> Unit,
 ) {
-  val colorScheme = if (darkTheme) darkScheme else lightScheme
-
   MaterialTheme(
-    colorScheme = colorScheme,
+    colorScheme =
+      when (themeMode) {
+        UserPreferences.ThemeMode.Auto -> if (isSystemInDarkTheme()) darkScheme else lightScheme
+        UserPreferences.ThemeMode.Light -> lightScheme
+        UserPreferences.ThemeMode.Dark -> darkScheme
+      },
     typography = AppTypography,
     content = content,
   )

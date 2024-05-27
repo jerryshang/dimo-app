@@ -280,9 +280,9 @@ class AppViewModel(
 
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
-      prefsStream.mapLatest { it.mock }.collect { mock ->
+      prefsStream.mapLatest { it.experimental.enableMock }.collect { mock ->
 //        log("AppViewModel.init", "mock: ${it.enabled}")
-        if (mock.enabled) {
+        if (mock) {
           if (mockJobs.isEmpty()) {
             mockJobs[MockType.VEHICLE] =
               launch {

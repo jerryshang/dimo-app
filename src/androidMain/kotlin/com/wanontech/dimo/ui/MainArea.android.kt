@@ -49,7 +49,6 @@ actual fun MainArea(
   updateFocusedEin: (String) -> Unit,
   movement: Pair<Location, Location>,
   terminalLocation: Location,
-  debugMode: Boolean,
   mission: Mission,
   missionActions: MissionActions,
   modifier: Modifier,
@@ -67,7 +66,7 @@ actual fun MainArea(
       terminalLocation = center,
       activeSummaries = activeSummaries,
       focusedEin = focusedEin,
-      debugMode = debugMode,
+      prefs = prefs,
       modifier = Modifier.fillMaxSize(),
       savedState?.let { it as Bundle } ?: Bundle(),
     )
