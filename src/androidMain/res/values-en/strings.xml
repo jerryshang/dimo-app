@@ -1,3 +1,5 @@
 <resources>
   <string name="app_name_dimo">DIMO</string>
+  <string name="event_dji_sdk_registered">Dji SDK registered.</string>
+
 </resources>

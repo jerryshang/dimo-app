@@ -2,6 +2,7 @@ package com.wanontech.dimo.module.alpha
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
@@ -51,8 +52,6 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -73,7 +72,7 @@ class AlphaMessageProcessor(
         if (previous == Module.ModuleDummy && current.type == ModuleType.ALPHA) {
           log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
 
-          em.post("Query module paras")
+          em.post(MR.strings.event_sent_init_queries)
           queryAlphaParas { launch { outStream.emit(it) } }
 
           moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
@@ -115,77 +114,74 @@ class AlphaMessageProcessor(
       SendPktType.SendReqCnf -> {
         val msgBody = msg.body as MessageSendReqCnf
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
-          em.post("Confirmed:: type: ${msgBody.cnfType}, result: ${msgBody.cnfInd}")
+          em.post(
+            MR.strings.event_recv_confirm,
+            "${msgBody.cnfType}",
+            if (msgBody.cnfInd == 0) MR.strings.enum_successful else MR.strings.enum_failed,
+          )
         }
       }
 
       SendPktType.SendDevVersion -> {
         val msgBody = msg.body as MessageSendDevVersion
-        em.post(
-          "Version:: license overdue: ${msgBody.licenseOverdue}, fpga: ${msgBody.fpgaVersion}, bbu: ${msgBody.bbuVersion}, " +
-            "software: ${msgBody.softwareVersion}, pa: ${msgBody.paVersion}",
-        )
       }
 
       SendPktType.SendDeviceType -> {
         val msgBody = msg.body as MessageSendDeviceType
-        em.post("Type:: device: ${msgBody.deviceType.note}, auth: ${msgBody.authType.note}")
       }
 
       SendPktType.SendDevState -> {
         val msgBody = msg.body as MessageSendDevState
-        em.post("State:: temperature: ${msgBody.temperature}, cpu: ${msgBody.cpuUtility}, expiration: ${msgBody.expirationTime}")
+        moduleStream.emit(currentModule.copy(temperature = msgBody.temperature))
       }
 
       SendPktType.SendMatchMasterSlave -> {
         val msgBody = msg.body as MessageSendMatchMasterSlave
-        em.post(
-          "Board:: type: ${msgBody.currentBoardCfg.note}" +
-            "master mac: ${msgBody.macMaster}, slave mac: ${msgBody.macSlave}",
-        )
       }
 
       SendPktType.SendWorkModeConfig -> {
         val msgBody = msg.body as MessageSendWorkModeConfig
         moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
-        em.post("Work Config:: $msgBody")
+        em.post(MR.strings.event_recv_work_config, "${msgBody.syncMode}")
       }
 
       SendPktType.SendDlSniffer -> {
         val msgBody = msg.body as MessageSendDlSniffer
+
         em.post(
-          "Sniffer:: enabled: ${msgBody.valid}" +
-            if (msgBody.valid) ", status: ${msgBody.syncStatus.note}" else "",
+          MR.strings.event_recv_work_config,
+          if (msgBody.valid) msgBody.syncStatus.note else MR.strings.enum_sniffer_state_invalid,
         )
       }
 
       SendPktType.SendSyncResult -> {
         val msgBody = msg.body as MessageSendSyncResult
-        em.post("Sync:: mode: ${msgBody.syncMode}, success: ${msgBody.syncResult}")
+        em.post(
+          MR.strings.event_recv_sync_result,
+          "${msgBody.syncMode}",
+          if (msgBody.syncResult) MR.strings.enum_successful else MR.strings.enum_failed,
+        )
       }
 
       SendPktType.SendWarning -> {
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post("Warning:: $it")
+            em.post(MR.strings.event_recv_warning, it)
           }
         }
       }
 
       SendPktType.SendPollStatusReport -> {
         val msgBody = msg.body as MessageSendPollStatusReport
-        em.post("Band poll:: band: ${msgBody.band.note}, earfcn: ${msgBody.dlEarfcn}")
       }
 
       SendPktType.SendGetPaLnaStatus -> {
         val msgBody = msg.body as MessageSendGetPaLnaStatus
-        em.post("PaLna Status:: valid: ${msgBody.valid}, on: ${msgBody.onOffPa}, band: ${msgBody.band.note}")
       }
 
       SendPktType.SendGetPaLnaInfo -> {
         val msgBody = msg.body as MessageSendGetPaLnaInfo
-        em.post("PA/LNA:: total: ${msgBody.paCount}, current: ${msgBody.paInfoElments[msgBody.currentPa].provider}")
       }
 
       SendPktType.SendNowPara -> {
@@ -202,8 +198,12 @@ class AlphaMessageProcessor(
             log("NowPara[function]", "${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
+              em.post(MR.strings.event_recv_func_para)
               if (prefs.value.module.autoTargeting) {
-                log("AlphaMessageProcessor.process", "Got first response of func para, apply settings from app")
+                log(
+                  "AlphaMessageProcessor.process",
+                  "Got first response of func para, apply settings from app",
+                )
                 updateAlphaTargets(targetsStream.value.filter { it.active }, para) {
                   CoroutineScope(Dispatchers.Default).launch {
                     outStream.emit(it)
@@ -216,41 +216,20 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvWorkModeConfig -> {
             val actualBody = msgBody.para as MessageSendWorkModeConfig
-            em.post("Queried Work Config:: sync mode: ${actualBody.syncMode.note}")
           }
 
           RecvPktType.RecvPollBand -> {
             val actualBody = msgBody.para as MessageRecvPollBand
             moduleStream.emit(currentModule.copy(bandsPara = actualBody))
-            em.post(
-              "Queried Poll Band:: enabled: ${actualBody.boolPoll}, " +
-                "bands: ${
-                  actualBody.interBandPollCfgs.joinToString(",") {
-                    it.band.note +
-                      it.dlEarfcns.joinToString(",", "[", "]")
-                  }
-                }",
-            )
           }
 
           RecvPktType.RecvPollEarfcn -> {
             val actualBody = msgBody.para as MessageRecvPollEarfcn
-            em.post(
-              "Queried Poll Earfcn:: enabled: ${actualBody.boolPoll}, " +
-                "bands: ${
-                  actualBody.intraBandPollCfgs.joinToString(",") {
-                    it.band.note + "[" + it.dlEarfcn + "]"
-                  }
-                }",
-            )
           }
 
           RecvPktType.RecvAlignGps -> {
             val actualBody = msgBody.para as MessageRecvAlignGps
             moduleStream.emit(currentModule.copy(gpsOffset = actualBody.offset))
-            em.post(
-              "Queried Aligh Gps:: ${actualBody.offset}",
-            )
           }
 
           RecvPktType.RecvAuthStatus,
@@ -258,7 +237,9 @@ class AlphaMessageProcessor(
           -> {
           }
 
-          else -> TODO()
+          else -> {
+            log("AlphaMessageProcessor.", "received unknown now para: $msgBody")
+          }
         }
       }
 
@@ -289,12 +270,6 @@ class AlphaMessageProcessor(
 
       SendPktType.SendAdjustTime -> {
         val msgBody = msg.body as MessageSendAdjustTime
-        em.post(
-          "Time:: ${
-            Instant.fromEpochSeconds(msgBody.clientSecond.toLong())
-              .toLocalDateTime(TimeZone.currentSystemDefault())
-          }",
-        )
         outStream.emit(MessageAlpha(RecvPktType.RecvAdjustTime, MessageRecvAdjustTime()))
       }
 

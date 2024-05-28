@@ -26,9 +26,37 @@
   <string name="text_earfcn">频点范围：%s，常用频点：%s</string>
   <string name="text_offset">常用频偏：%s</string>
 
+  <!-- vvv events alpha vvv -->
+  <string name="event_sent_init_queries">已发送参数查询请求。</string>
+  <string name="event_recv_func_para">已获取功能参数。</string>
+  <string name="event_recv_work_config">已获取当前工作配置。同步模式：%s。</string>
+  <string name="event_recv_sniffer">Sniffer状态：%s。</string>
+  <string name="enum_sniffer_state_invalid">未启用</string>
+  <string name="event_recv_sync_result">同步模式：%s，同步%s。</string>
+  <string name="event_recv_warning">模块告警：%s。</string>
+  <string name="event_recv_confirm">已下发模块指令%s，结果：%s。</string>
+  <!-- ^^^ events alpha ^^^ -->
+
   <!-- beta -->
   <string name="label_bandwidth">带宽</string>
   <string name="label_plmn">PLMN</string>
+
+  <!-- vvv events beta vvv -->
+  <string name="event_sent_query_cell_info">小区配置获取中……</string>
+  <string name="event_recv_cell_info">已获取小区配置。</string>
+  <string name="event_recv_cell_state">小区状态：%s。</string>
+  <string name="event_succ_cfg_sys_mode">系统模式切换成功，准备重启。</string>
+  <string name="event_fail_cfg_sys_mode">系统模式切换失败。</string>
+  <string name="event_succ_cfg_arfcn">频点参数设置成功。</string>
+  <string name="event_fail_cfg_arfcn">频点参数设置失败。</string>
+  <string name="event_succ_cfg_meas">工作参数设置成功。</string>
+  <string name="event_fail_cfg_meas">工作参数设置失败。</string>
+  <string name="event_sent_set_admin_state">小区激活/去激活成功。</string>
+  <string name="event_fail_set_admin_state">小区激活/去激活失败。</string>
+  <string name="event_sent_reboot">重启中……</string>
+  <string name="event_fail_reboot">重启失败。</string>
+  <string name="event_cfg_ctrl_ue_list">黑名单设置：%s。</string>
+  <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
   <string name="title_dialog_targets">黑名单</string>
@@ -63,6 +91,8 @@
   <string name="prompt_prefs_data_encryption">对用户标识做不可逆加密处理</string>
   <!-- ^^^ prefs ^^^ -->
 
+  <string name="enum_successful">成功</string>
+  <string name="enum_failed">失败</string>
   <string name="enum_unknown">未知</string>
   <string name="enum_function_mode_capture">采集模式</string>
   <string name="enum_function_mode_detect">强度模式</string>

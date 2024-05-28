@@ -1,13 +1,15 @@
 package com.wanontech.dimo.vehicle
 
+import android.content.Context
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.R
 import com.wanontech.helper.log
 import dji.v5.common.error.IDJIError
 import dji.v5.common.register.DJISDKInitEvent
 import dji.v5.manager.SDKManager
 import dji.v5.manager.interfaces.SDKManagerCallback
 
-class DjiCallback(private val em: EventManager) : SDKManagerCallback {
+class DjiCallback(private val em: EventManager, private val ctx: Context) : SDKManagerCallback {
   override fun onInitProcess(
     event: DJISDKInitEvent?,
     totalProcess: Int,
@@ -20,7 +22,7 @@ class DjiCallback(private val em: EventManager) : SDKManagerCallback {
 
   override fun onRegisterSuccess() {
     log("onRegisterSuccess: ")
-    em.post("dji sdk registered")
+    em.post(ctx.getString(R.string.event_dji_sdk_registered))
   }
 
   override fun onRegisterFailure(error: IDJIError?) {

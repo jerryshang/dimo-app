@@ -10,9 +10,21 @@ class EventManager(private val localizer: Localizer) {
 
   fun post(
     res: StringResource,
-    vararg params: String,
+    vararg params: Any,
   ) {
-    val msg = localizer.of(StringDesc.ResourceFormatted(res, params))
+    val msg =
+      localizer.of(
+        StringDesc.ResourceFormatted(
+          res,
+          params.map {
+            when (it) {
+              is String -> it
+              is StringResource -> localizer.of(StringDesc.ResourceFormatted(it))
+              else -> it.toString()
+            }
+          },
+        ),
+      )
     eventsStream.value += listOf(Event(msg))
   }
 

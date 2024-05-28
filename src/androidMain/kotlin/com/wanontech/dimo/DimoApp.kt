@@ -129,7 +129,7 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
 
     // Initialize MSDK
     eventManager.post("Initializing Dji SDK...")
-    SDKManager.getInstance().init(this, DjiCallback(eventManager))
+    SDKManager.getInstance().init(this, DjiCallback(eventManager, applicationContext))
 
     val djiHandler = DjiHandler(inStream, outStream, deviceStream, moduleStream, applicationScope)
     applicationScope.launch {

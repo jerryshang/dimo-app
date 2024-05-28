@@ -26,9 +26,37 @@
   <string name="text_earfcn">Range：%s，common：%s</string>
   <string name="text_offset">Common offsets：%s</string>
 
+  <!-- vvv events alpha vvv -->
+  <string name="event_sent_init_queries">Para queries sent.</string>
+  <string name="event_recv_func_para">Received functional config.</string>
+  <string name="event_recv_work_config">Fetched current work config. Sync mode: %s.</string>
+  <string name="event_recv_sniffer">Sniffer state: %s.</string>
+  <string name="enum_sniffer_state_invalid">Not valid</string>
+  <string name="event_recv_sync_result">Sync mode：%s, %s.</string>
+  <string name="event_recv_warning">Module warning：%s.</string>
+  <string name="event_recv_confirm">Module received %s,result: %s.</string>
+  <!-- ^^^ events alpha ^^^ -->
+
   <!-- beta -->
   <string name="label_bandwidth">Bandwidth</string>
   <string name="label_plmn">PLMN</string>
+
+  <!-- vvv events beta vvv -->
+  <string name="event_sent_query_cell_info">Fetching cell config...</string>
+  <string name="event_recv_cell_info">Fetched cell config.</string>
+  <string name="event_recv_cell_state">Cell state: %s.</string>
+  <string name="event_succ_cfg_sys_mode">Sysmode switched successfully, rebooting now.</string>
+  <string name="event_fail_cfg_sys_mode">Failed to switch sysmode.</string>
+  <string name="event_succ_cfg_arfcn">Config arfcn successfully.</string>
+  <string name="event_fail_cfg_arfcn">Failed to config arfcn.</string>
+  <string name="event_succ_cfg_meas">Config measure parameters successfully.</string>
+  <string name="event_fail_cfg_meas">Failed to config measure parameters.</string>
+  <string name="event_sent_set_admin_state">Activate/deactivate successfully.</string>
+  <string name="event_fail_set_admin_state">Failed to activate/deactivate.</string>
+  <string name="event_sent_reboot">Rebooting...</string>
+  <string name="event_fail_reboot">Failed to reboot。</string>
+  <string name="event_cfg_ctrl_ue_list">Config blacklist：%s.</string>
+  <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
   <string name="title_dialog_targets">Targets</string>
@@ -63,6 +91,8 @@
   <string name="prompt_prefs_data_encryption">Save hash value of imsi.</string>
   <!-- ^^^ prefs ^^^ -->
 
+  <string name="enum_successful">成功</string>
+  <string name="enum_failed">失败</string>
   <string name="enum_unknown">Unknown</string>
   <string name="enum_function_mode_capture">Capture Mode</string>
   <string name="enum_function_mode_detect">Detection Mode</string>

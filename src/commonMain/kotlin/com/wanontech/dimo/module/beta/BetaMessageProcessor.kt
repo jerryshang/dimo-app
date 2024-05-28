@@ -1,6 +1,7 @@
 package com.wanontech.dimo.module.beta
 
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
@@ -63,7 +64,7 @@ class BetaMessageProcessor(
       log("BetaMessageProcessor.init", "Handling module changing")
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
         if (previous == Module.ModuleDummy && current.type == ModuleType.BETA) {
-          em.post("Query cell info")
+          em.post(MR.strings.event_sent_query_cell_info)
           outStream.emit(MessageGetArfcn())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
         }
@@ -101,13 +102,13 @@ class BetaMessageProcessor(
         }
         outStream.emit(MessageSysInitSuccRsp(msg.header.mode))
       }
+
       // every reboot/power on of the cell
       is MessageStateInd -> {
-        em.post("enb state changed to: ${msg.enbState}")
+        em.post(MR.strings.event_recv_cell_state, "${msg.enbState}")
       }
 
       is MessageRemInfoRpt -> {
-        em.post("tdd scan/syncing: ${msg.collectionTypeFlag}")
       }
 
       // periodic report
@@ -141,55 +142,55 @@ class BetaMessageProcessor(
       // ack for config command
       is MessageSysModeAck -> {
         if (msg.result == 0) {
-          em.post("sysmode config successful, reboot now.")
+          em.post(MR.strings.event_succ_cfg_sys_mode)
           outStream.emit(MessageRebootCfg())
         } else {
-          em.post("sysmode config failed.")
+          em.post(MR.strings.event_fail_cfg_sys_mode)
         }
       }
 
       is MessageSysArfcnAck -> {
         if (msg.result == 0) {
-          em.post("sys arfcn config successful.")
+          em.post(MR.strings.event_succ_cfg_arfcn)
         } else {
-          em.post("sys arfcn config failed.")
+          em.post(MR.strings.event_fail_cfg_arfcn)
         }
       }
 
       is MessageMeasUeAck -> {
         if (msg.result == 0) {
-          em.post("meas ue config successful.")
+          em.post(MR.strings.event_succ_cfg_meas)
         } else {
-          em.post("meas ue config failed.")
+          em.post(MR.strings.event_fail_cfg_meas)
         }
       }
 
       is MessageSetAdminStateAck -> {
         if (msg.result == 0) {
-          em.post("admin state config successful.")
+          em.post(MR.strings.event_sent_set_admin_state)
         } else {
-          em.post("admin state config failed.")
+          em.post(MR.strings.event_fail_set_admin_state)
         }
       }
 
       is MessageRebootAck -> {
         if (msg.result == 0) {
-          em.post("rebooting.")
+          em.post(MR.strings.event_sent_reboot)
         } else {
-          em.post("reboot failed.")
+          em.post(MR.strings.event_fail_reboot)
         }
       }
 
       is MessageControlUeListCfgAck -> {
-        em.post("control list config: ${msg.result}")
+        em.post(MR.strings.event_cfg_ctrl_ue_list, "${msg.result}")
         log("BetaMessageProcessor.process", "MessageControlUeListCfgAck: $msg")
       }
 
       is MessageArfcnInd -> {
-        em.post("got cell cfg: band ${msg.cfgInfo.band}")
         val module = moduleStream.value as Module.ModuleBeta
         moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
         if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
+          em.post(MR.strings.event_recv_cell_info)
           // cell not started yet, trigger it
           outStream.emit(MessageSysArfcnCfg(msg.cfgInfo))
           // and apply blacklist, hope it works
@@ -204,12 +205,12 @@ class BetaMessageProcessor(
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Ready
         }
       }
+
       // ack for other query command
       is MessageBaseInfoQueryAck,
       is MessageCellStateInfoQueryAck,
       is MessageMeasUeCfgQueryAck,
       -> {
-        em.post("unprocessed message: ${msg.header.type}")
         log("BetaMessageProcessor.process", "unprocessed: $msg")
       }
 
