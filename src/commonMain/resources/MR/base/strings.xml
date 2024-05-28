@@ -40,6 +40,9 @@
   <!-- beta -->
   <string name="label_bandwidth">带宽</string>
   <string name="label_plmn">PLMN</string>
+  <string name="title_sys_mode">系统模式</string>
+  <string name="label_sys_mode">系统模式</string>
+  <string name="prompt_sys_mode">注意：模式切换成功后，模块会自动重启。频点需要重新手动设置。</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">小区配置获取中……</string>
@@ -56,6 +59,8 @@
   <string name="event_sent_reboot">重启中……</string>
   <string name="event_fail_reboot">重启失败。</string>
   <string name="event_cfg_ctrl_ue_list">黑名单设置：%s。</string>
+  <string name="event_sent_rem_mode">同步参数设置成功。</string>
+  <string name="event_fail_rem_mode">同步参数设置失败。</string>
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
@@ -94,6 +99,12 @@
   <string name="enum_successful">成功</string>
   <string name="enum_failed">失败</string>
   <string name="enum_unknown">未知</string>
+  <string name="enum_tdd">TDD</string>
+  <string name="enum_fdd">FDD</string>
+  <string name="enum_sync_gps">GPS</string>
+  <string name="enum_sync_air">空口</string>
+  <string name="enum_sync_free">自由跑</string>
+
   <string name="enum_function_mode_capture">采集模式</string>
   <string name="enum_function_mode_detect">强度模式</string>
 

@@ -20,7 +20,7 @@ fun PreviewFormDialog() {
 @Composable
 @Preview
 fun PreviewServingCellCfgInfoDialog() {
-  ServingCellCfgInfoDialog(Module.ModuleBeta(active = false, lastSeen = Clock.System.now()), {})
+  CellConfigInvoker(Module.ModuleBeta(active = false, lastSeen = Clock.System.now()), {})
 }
 
 @Composable

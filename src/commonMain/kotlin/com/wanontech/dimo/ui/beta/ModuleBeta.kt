@@ -1,36 +1,90 @@
 package com.wanontech.dimo.ui.beta
 
-import ServingCellCfgInfoDialog
+import CellConfigInvoker
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.beta.CellState
+import com.wanontech.dimo.module.beta.SysMode
+import com.wanontech.dimo.module.beta.lmt.MessageSetAdminStateCfg
+import com.wanontech.dimo.ui.theme.colorStateActive
+import compose.icons.TablerIcons
+import compose.icons.tablericons.AccessPoint
+import compose.icons.tablericons.AccessPointOff
 
 @Composable
 fun ModuleBeta(
   module: Module.ModuleBeta,
   enqueue: (MessageContent) -> Unit = {},
+  postEvent: (String) -> Unit,
+  prefs: UserPreferences,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
+  Row(
+    horizontalArrangement = Arrangement.End,
+    verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    DuplexModeDialog(module.sysMode, enqueue = enqueue)
-    Text(
-      text = module.cellState.toString(),
-      color = MaterialTheme.colorScheme.outline,
-      style = MaterialTheme.typography.labelSmall,
-    )
-  }
-  if (module.cellState != CellState.Unknown) {
-    ServingCellCfgInfoDialog(module, enqueue)
+    var cellActivated by remember(
+      module.active,
+      module.cellState,
+    ) { mutableStateOf(module.cellState == CellState.Activated) }
+
+    IconToggleButton(
+      enabled = module.active,
+      checked = cellActivated,
+      onCheckedChange = {
+        cellActivated = !cellActivated
+        enqueue(
+          MessageSetAdminStateCfg(
+            workAdminState =
+              if (it) {
+                if (module.sysMode == SysMode.TDD) {
+                  MessageSetAdminStateCfg.WorkAdminState.ActivationAndSync
+                } else {
+                  MessageSetAdminStateCfg.WorkAdminState.Activation
+                }
+              } else {
+                MessageSetAdminStateCfg.WorkAdminState.Deactivation
+              },
+          ),
+        )
+      },
+    ) {
+      Icon(
+        imageVector = if (cellActivated) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
+        tint = if (cellActivated) colorStateActive else MaterialTheme.colorScheme.outline,
+        contentDescription = null,
+        modifier = Modifier.size(32.dp),
+      )
+    }
+
+    DuplexModeDialog(mode = module.sysMode, enqueue = enqueue)
+
+    if (module.configurable) {
+      SyncModeSwitcher(
+        module = module,
+        syncMode = module.syncMode,
+        enqueue = enqueue,
+      )
+    }
+
+    if (module.configurable) {
+      CellConfigInvoker(module = module, enqueue = enqueue)
+    }
   }
 }

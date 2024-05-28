@@ -42,18 +42,18 @@ fun ModuleAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    val rf by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
+    val rfOn by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
 
     IconToggleButton(
       enabled = module.active,
-      checked = rf,
+      checked = rfOn,
       onCheckedChange = {
         enqueue(MessageAlpha(RecvPktType.RecvStartRf, MessageRecvStartRf(rfEnable = it)))
       },
     ) {
       Icon(
-        imageVector = if (rf) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (rf) colorStateActive else MaterialTheme.colorScheme.outline,
+        imageVector = if (rfOn) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
+        tint = if (rfOn) colorStateActive else MaterialTheme.colorScheme.outline,
         contentDescription = null,
         modifier = Modifier.size(32.dp),
       )

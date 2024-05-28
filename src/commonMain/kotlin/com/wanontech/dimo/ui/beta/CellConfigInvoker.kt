@@ -35,13 +35,12 @@ import com.wanontech.dimo.module.beta.ServingCellCfgInfo
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
 import com.wanontech.dimo.ui.FormDialog
-import compose.icons.FontAwesomeIcons
-import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.BroadcastTower
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Adjustments
 import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
-fun ServingCellCfgInfoDialog(
+fun CellConfigInvoker(
   module: Module.ModuleBeta,
   enqueue: (MessageBeta) -> Unit,
   modifier: Modifier = Modifier,
@@ -53,7 +52,7 @@ fun ServingCellCfgInfoDialog(
     showDialog.targetState = true
   }) {
     Icon(
-      imageVector = FontAwesomeIcons.Solid.BroadcastTower,
+      imageVector = TablerIcons.Adjustments,
       "cell",
       modifier = Modifier.size(24.dp),
       tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
@@ -124,14 +123,16 @@ fun ServingCellCfgInfoDialog(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
         )
-        OutlinedTextField(
-          value = current.ulEarfcn.toString(),
-          onValueChange = {},
-          modifier = Modifier.weight(1.0f),
-          placeholder = {},
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          singleLine = true,
-        )
+        if (DuplexMode.FDD == module.sysMode.mode) {
+          OutlinedTextField(
+            value = current.ulEarfcn.toString(),
+            onValueChange = {},
+            modifier = Modifier.weight(1.0f).padding(horizontal = 4.dp),
+            placeholder = {},
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+          )
+        }
       }
 
       // bandwidth

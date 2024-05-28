@@ -1,7 +1,9 @@
 package com.wanontech.dimo.module.beta
 
+import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.MR
+import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
@@ -25,8 +27,10 @@ import com.wanontech.dimo.module.beta.enb.MessageMeasUeAck
 import com.wanontech.dimo.module.beta.enb.MessageMeasUeCfgQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageRebootAck
 import com.wanontech.dimo.module.beta.enb.MessageRemInfoRpt
+import com.wanontech.dimo.module.beta.enb.MessageRemModeCfgAck
 import com.wanontech.dimo.module.beta.enb.MessageSetAdminStateAck
 import com.wanontech.dimo.module.beta.enb.MessageStateInd
+import com.wanontech.dimo.module.beta.enb.MessageSyncInfoQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageSysArfcnAck
 import com.wanontech.dimo.module.beta.enb.MessageSysInitSuccInd
 import com.wanontech.dimo.module.beta.enb.MessageSysModeAck
@@ -34,7 +38,7 @@ import com.wanontech.dimo.module.beta.enb.MessageUeInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageUnknown
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageRebootCfg
-import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
+import com.wanontech.dimo.module.beta.lmt.MessageSyncInfoQuery
 import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
 import com.wanontech.helper.id
 import com.wanontech.helper.log
@@ -46,8 +50,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.time.delay
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.toJavaDuration
 
 class BetaMessageProcessor(
   private val db: Database,
@@ -63,10 +70,13 @@ class BetaMessageProcessor(
     CoroutineScope(Dispatchers.Default).launch {
       log("BetaMessageProcessor.init", "Handling module changing")
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-        if (previous == Module.ModuleDummy && current.type == ModuleType.BETA) {
+        if (previous == Module.ModuleBeta.None && current.type == ModuleType.BETA && current != Module.ModuleBeta.None) {
+          log("BetaMessageProcessor.init", "First connect, query cell info")
           em.post(MR.strings.event_sent_query_cell_info)
           outStream.emit(MessageGetArfcn())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
+          delay(50.milliseconds.toJavaDuration())
+          outStream.emit(MessageSyncInfoQuery())
         }
         current
       }.collect {}
@@ -88,6 +98,8 @@ class BetaMessageProcessor(
               cellState = msg.cellState,
               active = true,
               lastSeen = Clock.System.now(),
+              syncMode = msg.syncMode,
+              syncState = msg.syncState,
             ),
           )
         } else {
@@ -97,6 +109,8 @@ class BetaMessageProcessor(
               cellState = msg.cellState,
               active = true,
               lastSeen = Clock.System.now(),
+              syncMode = msg.syncMode,
+              syncState = msg.syncState,
             ),
           )
         }
@@ -116,25 +130,40 @@ class BetaMessageProcessor(
         db.metricQueries.insert(
           Metric(
             id = id(),
+            missionId = missionStream.value.id,
             t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
-            ein = msg.imsi,
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
+            olc =
+              OpenLocationCode.encode(
+                pack.latitude.toDouble(),
+                pack.longitude.toDouble(),
+                OLC_DIGITS,
+              ),
+            ein = msg.imsi,
           ).saveable(),
         )
       }
 
       is MessageMeasInfoRpt -> {
+        val si = msg.calcSignal()
         db.metricQueries.insert(
           Metric(
             id = id(),
+            missionId = missionStream.value.id,
             t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
-            ein = msg.imsi,
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
-            si = if (msg.measureValue == Int.MIN_VALUE) -1 else msg.measureValue,
+            olc =
+              OpenLocationCode.encode(
+                pack.latitude.toDouble(),
+                pack.longitude.toDouble(),
+                OLC_DIGITS,
+              ),
+            ein = msg.imsi,
+            si = si,
           ).saveable(),
         )
       }
@@ -176,6 +205,8 @@ class BetaMessageProcessor(
       is MessageRebootAck -> {
         if (msg.result == 0) {
           em.post(MR.strings.event_sent_reboot)
+          moduleStream.emit(Module.ModuleBeta.None)
+          moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
         } else {
           em.post(MR.strings.event_fail_reboot)
         }
@@ -191,8 +222,6 @@ class BetaMessageProcessor(
         moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
         if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
           em.post(MR.strings.event_recv_cell_info)
-          // cell not started yet, trigger it
-          outStream.emit(MessageSysArfcnCfg(msg.cfgInfo))
           // and apply blacklist, hope it works
           if (prefs.value.module.autoTargeting) {
             log("BetaMessageProcessor.init", "Apply settings from app")
@@ -203,6 +232,20 @@ class BetaMessageProcessor(
             }
           }
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Ready
+        }
+      }
+
+      is MessageSyncInfoQueryAck -> {
+        val module = moduleStream.value as Module.ModuleBeta
+        moduleStream.emit(module.copy(syncMode = msg.syncMode, syncState = msg.syncState))
+      }
+
+      is MessageRemModeCfgAck -> {
+        val module = moduleStream.value as Module.ModuleBeta
+        if (msg.result == 0) {
+          em.post(MR.strings.event_sent_rem_mode)
+        } else {
+          em.post(MR.strings.event_fail_rem_mode)
         }
       }
 
@@ -225,4 +268,6 @@ class BetaMessageProcessor(
         )
     }
   }
+
+  private fun MessageMeasInfoRpt.calcSignal() = if (measureValue == Int.MIN_VALUE) -1 else (measureValue / 2.55).toInt()
 }

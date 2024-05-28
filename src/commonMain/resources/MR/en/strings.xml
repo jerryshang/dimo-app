@@ -40,6 +40,9 @@
   <!-- beta -->
   <string name="label_bandwidth">Bandwidth</string>
   <string name="label_plmn">PLMN</string>
+  <string name="title_sys_mode">Sys Mode</string>
+  <string name="label_sys_mode">Sys mode</string>
+  <string name="prompt_sys_mode">Attention: The device will reboot if the sys mode successful changed.  You might need to re-configure station work mode.</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">Fetching cell config...</string>
@@ -56,6 +59,8 @@
   <string name="event_sent_reboot">Rebooting...</string>
   <string name="event_fail_reboot">Failed to reboot。</string>
   <string name="event_cfg_ctrl_ue_list">Config blacklist：%s.</string>
+  <string name="event_sent_rem_mode">Config sync mode successfully.</string>
+  <string name="event_fail_rem_mode">Failed to config sync mode.</string>
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
@@ -91,9 +96,16 @@
   <string name="prompt_prefs_data_encryption">Save hash value of imsi.</string>
   <!-- ^^^ prefs ^^^ -->
 
-  <string name="enum_successful">成功</string>
-  <string name="enum_failed">失败</string>
+  <string name="enum_successful">Successful</string>
+  <string name="enum_failed">Failed</string>
   <string name="enum_unknown">Unknown</string>
+  <string name="enum_tdd">TDD</string>
+  <string name="enum_fdd">FDD</string>
+  <string name="enum_sync_gps">GPS</string>
+  <string name="enum_sync_air">Air interface</string>
+  <string name="enum_sync_free">Free run</string>
+
+
   <string name="enum_function_mode_capture">Capture Mode</string>
   <string name="enum_function_mode_detect">Detection Mode</string>
 

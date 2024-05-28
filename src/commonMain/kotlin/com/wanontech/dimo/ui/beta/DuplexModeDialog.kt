@@ -19,10 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.MR
 import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageSysModeCfg
 import com.wanontech.dimo.ui.FormDialog
+import dev.icerock.moko.resources.compose.stringResource
 
 @Composable
 fun DuplexModeDialog(
@@ -41,7 +43,7 @@ fun DuplexModeDialog(
 
   TextButton({ showDialog.targetState = true }, modifier = modifier) {
     Text(
-      text = mode.name,
+      text = stringResource(mode.stringRes()),
       color = MaterialTheme.colorScheme.onPrimary,
       style = MaterialTheme.typography.titleSmall,
       fontFamily = FontFamily.SansSerif,
@@ -50,8 +52,8 @@ fun DuplexModeDialog(
 
   AnimatedVisibility(showDialog) {
     FormDialog(
-      "Sys Mode",
-      sysMode,
+      title = stringResource(MR.strings.title_sys_mode),
+      initial = sysMode,
       action = { enqueue(MessageSysModeCfg(current)) },
       cancel = { showDialog.targetState = false },
       modifier = modifier,
@@ -61,8 +63,7 @@ fun DuplexModeDialog(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-//              text = stringResource(R.string.label_records_criteria_imsi),
-          text = "Sys Mode",
+          text = stringResource(MR.strings.label_sys_mode),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -70,19 +71,15 @@ fun DuplexModeDialog(
           checked = current == MessageSysModeCfg.SysMode.TDD,
           onCheckedChange = { current = MessageSysModeCfg.SysMode.TDD },
         )
-        Text(text = "TDD")
+        Text(text = stringResource(MR.strings.enum_tdd))
         Checkbox(
           checked = current == MessageSysModeCfg.SysMode.FDD,
           onCheckedChange = { current = MessageSysModeCfg.SysMode.FDD },
         )
-        Text(text = "FDD")
+        Text(text = stringResource(MR.strings.enum_fdd))
       }
       Row {
-        Text(
-          text =
-            "Attention: The device will reboot if the sysmode successful changed. " +
-              "You might need to re-configure station work mode, and/or the blacklist. ",
-        )
+        Text(text = stringResource(MR.strings.prompt_sys_mode))
       }
     }
   }

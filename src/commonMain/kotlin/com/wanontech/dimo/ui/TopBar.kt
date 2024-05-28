@@ -42,10 +42,11 @@ fun TopBar(
   val device by deviceStream.collectAsState()
   val module by moduleStream.collectAsState()
   Row(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp),
+    modifier = modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
+    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs)
     DevicePanel(device = device, debug = debug, enableDebug = { toggleDebug(true) })
     EventsPanel(events = events, modifier = Modifier.weight(0.8f).padding(4.dp))
     if (prefs.experimental.enableMock) {
@@ -60,12 +61,12 @@ fun TopBar(
         updateModule = updateModule,
         enqueue = enqueue,
         postEvent = postEvent,
+        prefs = prefs,
         debug = debug,
         disableDebug = { toggleDebug(false) },
         updateModuleType = updateModuleType,
-        modifier = Modifier.weight(1.0f),
+        modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
       )
     }
-    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs)
   }
 }

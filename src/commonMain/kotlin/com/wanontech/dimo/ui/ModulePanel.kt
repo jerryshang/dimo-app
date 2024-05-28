@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
@@ -17,6 +18,7 @@ fun ModulePanel(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
+  prefs: UserPreferences,
   debug: Boolean,
   disableDebug: () -> Unit,
   updateModuleType: (ModuleType) -> Unit,
@@ -35,6 +37,8 @@ fun ModulePanel(
         ModuleBeta(
           module = module,
           enqueue = enqueue,
+          postEvent = postEvent,
+          prefs = prefs,
         )
 
       is Module.ModuleAlpha ->
