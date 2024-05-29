@@ -31,15 +31,12 @@ import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFactoryConfig
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
-import compose.icons.TablerIcons
-import compose.icons.tablericons.ReceiptOff
 
 @Composable
 fun DebugMessagesMenu(
   module: Module,
   enqueue: (MessageContent) -> Unit,
   updateModule: (Module) -> Unit,
-  disableDebug: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var expanded by remember { mutableStateOf(false) }
@@ -87,16 +84,6 @@ fun DebugMessagesMenu(
             expanded = false
           }
         }
-
-        HorizontalDivider()
-
-        DropdownMenuItem(
-          text = { Text("Disable Debug") },
-          onClick = disableDebug,
-          leadingIcon = {
-            Icon(imageVector = TablerIcons.ReceiptOff, contentDescription = null)
-          },
-        )
       }
     }
   }

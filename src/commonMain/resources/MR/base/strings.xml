@@ -67,16 +67,25 @@
   <string name="title_dialog_targets">黑名单</string>
   <string name="label_imsi">IMSI</string>
 
+  <!-- device -->
+  <string name="title_device">设备信息</string>
+  <string name="label_device_id">设备标识码</string>
+  <string name="label_license">授权</string>
+
   <!-- vvv prefs vvv -->
   <string name="desc_prefs">选项</string>
   <string name="title_dialog_prefs">选项</string>
+  <string name="label_prefs_build">版本</string>
   <string name="label_prefs_general">通用</string>
   <string name="label_prefs_theme">主题</string>
+
   <string name="label_prefs_experimental">试验特性</string>
   <string name="label_prefs_enable_mock">开启数据模拟</string>
   <string name="prompt_prefs_enable_mock">模拟飞行轨迹及采集数据。</string>
   <string name="label_prefs_enable_estimate">推算模式</string>
   <string name="prompt_prefs_enable_estimate">在地图中显示可能性网格。</string>
+  <string name="label_prefs_enable_engineering">工程模式</string>
+  <string name="prompt_prefs_enable_engineering">显示模块高级指令菜单，以及更详尽的系统日志。</string>
 
   <string name="label_prefs_mock">演示模式</string>
   <string name="label_prefs_mock_enabled">开启数据模拟</string>
@@ -96,11 +105,13 @@
   <string name="prompt_prefs_data_encryption">对用户标识做不可逆加密处理</string>
   <!-- ^^^ prefs ^^^ -->
 
+  <string name="enum_unknown">未知</string>
   <string name="enum_successful">成功</string>
   <string name="enum_failed">失败</string>
-  <string name="enum_unknown">未知</string>
+
   <string name="enum_tdd">TDD</string>
   <string name="enum_fdd">FDD</string>
+
   <string name="enum_sync_gps">GPS</string>
   <string name="enum_sync_air">空口</string>
   <string name="enum_sync_free">自由跑</string>
@@ -111,7 +122,10 @@
   <string name="enum_license_state_valid">有效</string>
   <string name="enum_license_state_expired">过期</string>
   <string name="enum_license_state_invalid">无效</string>
-  <string name="enum_license_state_unknown">未知</string>
+
+  <string name="enum_theme_system">系统</string>
+  <string name="enum_theme_light">浅色</string>
+  <string name="enum_theme_dark">深色</string>
 
   <string name="enum_mountable_type_device">设备</string>
   <string name="enum_mountable_type_tdd">TDD</string>

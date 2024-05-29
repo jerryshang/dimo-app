@@ -32,8 +32,6 @@ fun TopBar(
   enqueue: (MessageContent) -> Unit,
   events: List<Event>,
   postEvent: (String) -> Unit,
-  debug: Boolean,
-  toggleDebug: (Boolean) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
@@ -47,7 +45,7 @@ fun TopBar(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs)
-    DevicePanel(device = device, debug = debug, enableDebug = { toggleDebug(true) })
+    DevicePanel(device = device)
     EventsPanel(events = events, modifier = Modifier.weight(0.8f).padding(4.dp))
     if (prefs.experimental.enableMock) {
       Text(
@@ -62,8 +60,6 @@ fun TopBar(
         enqueue = enqueue,
         postEvent = postEvent,
         prefs = prefs,
-        debug = debug,
-        disableDebug = { toggleDebug(false) },
         updateModuleType = updateModuleType,
         modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
       )

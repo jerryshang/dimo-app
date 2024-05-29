@@ -19,8 +19,6 @@ fun ModulePanel(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   prefs: UserPreferences,
-  debug: Boolean,
-  disableDebug: () -> Unit,
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -47,8 +45,7 @@ fun ModulePanel(
           updateModule = updateModule,
           enqueue = enqueue,
           postEvent = postEvent,
-          debug = debug,
-          disableDebug = disableDebug,
+          prefs = prefs,
         )
 
       is Module.ModuleUnknown -> TODO()

@@ -261,13 +261,13 @@ val unspecified_scheme =
 
 @Composable
 fun AppTheme(
-  themeMode: UserPreferences.ThemeMode = UserPreferences.ThemeMode.Auto,
+  themeMode: UserPreferences.ThemeMode = UserPreferences.ThemeMode.System,
   content: @Composable () -> Unit,
 ) {
   MaterialTheme(
     colorScheme =
       when (themeMode) {
-        UserPreferences.ThemeMode.Auto -> if (isSystemInDarkTheme()) darkScheme else lightScheme
+        UserPreferences.ThemeMode.System -> if (isSystemInDarkTheme()) darkScheme else lightScheme
         UserPreferences.ThemeMode.Light -> lightScheme
         UserPreferences.ThemeMode.Dark -> darkScheme
       },

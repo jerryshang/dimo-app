@@ -9,8 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,7 +24,6 @@ fun App(
   updateModuleType: (ModuleType) -> Unit,
   savedState: Any? = null,
 ) {
-  var debug by remember { mutableStateOf(false) }
   val prefs by vm.prefsStream.collectAsState()
   val events by vm.eventsStream.collectAsState()
   val modalState by vm.modalStateStream.collectAsState()
@@ -62,8 +59,6 @@ fun App(
         enqueue = vm::enqueueOutStream,
         events = events,
         postEvent = vm::postString,
-        debug = debug,
-        toggleDebug = { debug = it },
         prefs = prefs,
         updatePrefs = vm::updateUserPrefs,
         updateModuleType = updateModuleType,

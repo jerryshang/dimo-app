@@ -2,6 +2,7 @@ package com.wanontech.dimo.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +19,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,6 +30,10 @@ import com.wanontech.dimo.UserPreferences
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Settings
 import dev.icerock.moko.resources.compose.stringResource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
 
 @Composable
 fun PreferencesEdit(
@@ -65,6 +72,12 @@ fun PreferencesDialog(
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
 ) {
+  val threshold = 5
+  val timeWindow = 2000L
+  val clickCounter = remember { AtomicInteger(0) }
+  val coroutineScope = rememberCoroutineScope()
+  val job = remember { mutableStateOf<Job?>(null) }
+
   FormDialog(
     title = stringResource(MR.strings.title_dialog_prefs),
     initial = prefs,
@@ -73,6 +86,41 @@ fun PreferencesDialog(
     modifier = Modifier,
     instantly = true,
   ) {
+    // common info
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.Start,
+    ) {
+      Text(
+        text = stringResource(MR.strings.label_prefs_build),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Text(
+        text = "0.0.0",
+        modifier =
+          Modifier.requiredWidth(120.dp).clickable(enabled = !prefs.experimental.enableEngineering) {
+            val count = clickCounter.incrementAndGet()
+
+            job.value?.cancel()
+
+            job.value =
+              coroutineScope.launch {
+                delay(timeWindow)
+                clickCounter.set(0)
+              }
+
+            if (count >= threshold) {
+              updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = true)))
+              clickCounter.set(0)
+              job.value?.cancel()
+            }
+          },
+        style = MaterialTheme.typography.titleSmall,
+      )
+    }
+
     // general
     Row(
       modifier = Modifier.fillMaxWidth(),
@@ -101,7 +149,7 @@ fun PreferencesDialog(
                 count = UserPreferences.ThemeMode.entries.size,
               ),
           ) {
-            Text(text = selected.name)
+            Text(text = stringResource(selected.stringRes()))
           }
         }
       }
@@ -231,6 +279,26 @@ fun PreferencesDialog(
         text = stringResource(MR.strings.prompt_prefs_enable_estimate),
         style = MaterialTheme.typography.labelSmall,
       )
+    }
+    if (prefs.experimental.enableEngineering) {
+      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = stringResource(MR.strings.label_prefs_enable_engineering),
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleSmall,
+        )
+        Switch(
+          checked = prefs.experimental.enableEngineering,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = it)))
+          },
+          modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        Text(
+          text = stringResource(MR.strings.prompt_prefs_enable_engineering),
+          style = MaterialTheme.typography.labelSmall,
+        )
+      }
     }
   }
 }

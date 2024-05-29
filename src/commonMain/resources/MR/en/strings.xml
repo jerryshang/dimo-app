@@ -67,16 +67,25 @@
   <string name="title_dialog_targets">Targets</string>
   <string name="label_imsi">IMSI</string>
 
+  <!-- device -->
+  <string name="title_device">Device</string>
+  <string name="label_device_id">SN</string>
+  <string name="label_license">License</string>
+
   <!-- vvv prefs vvv -->
   <string name="desc_prefs">preferences</string>
   <string name="title_dialog_prefs">Preferences</string>
+  <string name="label_prefs_build">Version</string>
   <string name="label_prefs_general">General</string>
   <string name="label_prefs_theme">Theme</string>
+
   <string name="label_prefs_experimental">Experimental Features</string>
   <string name="label_prefs_enable_mock">Mock data</string>
   <string name="prompt_prefs_enable_mock">Mock flying data and ue info.</string>
   <string name="label_prefs_enable_estimate">Prediction mode</string>
   <string name="prompt_prefs_enable_estimate">Display probability tiles on map.</string>
+  <string name="label_prefs_enable_engineering">Engineering mode</string>
+  <string name="prompt_prefs_enable_engineering">Support advanced module messages, and more detailed log.</string>
 
   <string name="label_prefs_mock">Mock data</string>
   <string name="label_prefs_mock_enabled">Enable</string>
@@ -96,23 +105,28 @@
   <string name="prompt_prefs_data_encryption">Save hash value of imsi.</string>
   <!-- ^^^ prefs ^^^ -->
 
+  <string name="enum_unknown">Unknown</string>
   <string name="enum_successful">Successful</string>
   <string name="enum_failed">Failed</string>
-  <string name="enum_unknown">Unknown</string>
+
   <string name="enum_tdd">TDD</string>
   <string name="enum_fdd">FDD</string>
+
   <string name="enum_sync_gps">GPS</string>
   <string name="enum_sync_air">Air interface</string>
   <string name="enum_sync_free">Free run</string>
 
-
   <string name="enum_function_mode_capture">Capture Mode</string>
   <string name="enum_function_mode_detect">Detection Mode</string>
 
-  <string name="enum_license_state_valid">VALID</string>
-  <string name="enum_license_state_expired">EXPIRED</string>
-  <string name="enum_license_state_invalid">INVALID</string>
-  <string name="enum_license_state_unknown">UNKNOWN</string>
+  <string name="enum_license_state_valid">Valid</string>
+  <string name="enum_license_state_expired">Expired</string>
+  <string name="enum_license_state_invalid">Invalid</string>
+
+  <string name="enum_theme_system">System</string>
+  <string name="enum_theme_light">Light</string>
+  <string name="enum_theme_dark">Dark</string>
+
 
   <string name="enum_mountable_type_device">Device</string>
   <string name="enum_mountable_type_tdd">TDD</string>

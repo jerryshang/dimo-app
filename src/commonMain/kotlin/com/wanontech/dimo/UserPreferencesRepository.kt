@@ -9,6 +9,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_MISSION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_VACUUM
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_MOCK
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
@@ -41,11 +42,6 @@ class UserPreferencesRepository(
       prefs.general.run {
         preferences[PREFS_THEME_MODE] = themeMode.name
       }
-//      prefs.mock.run {
-//        preferences[PREFS_MOCK_ENABLED] = enabled
-//        preferences[PREFS_MOCK_LONGITUDE] = longitude
-//        preferences[PREFS_MOCK_LATITUDE] = latitude
-//      }
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
       }
@@ -57,6 +53,7 @@ class UserPreferencesRepository(
       prefs.experimental.run {
         preferences[PREFS_ENABLE_MOCK] = enableMock
         preferences[PREFS_ENABLE_ESTIMATE] = enableEstimate
+        preferences[PREFS_ENABLE_ENGINEERING] = enableEngineering
       }
     }
 
@@ -71,12 +68,6 @@ class UserPreferencesRepository(
         UserPreferences.General(
           themeMode = UserPreferences.ThemeMode.of(preferences[PREFS_THEME_MODE]),
         ),
-//      mock =
-//        UserPreferences.Mock(
-//          enabled = preferences[PREFS_MOCK_ENABLED] ?: true,
-//          latitude = preferences[PREFS_MOCK_LATITUDE] ?: DEFAULT_LATITUDE,
-//          longitude = preferences[PREFS_MOCK_LONGITUDE] ?: DEFAULT_LONGITUDE,
-//        ),
       module =
         UserPreferences.Module(
           autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: false,
@@ -92,6 +83,7 @@ class UserPreferencesRepository(
         UserPreferences.Experimental(
           enableMock = preferences[PREFS_ENABLE_MOCK] ?: false,
           enableEstimate = preferences[PREFS_ENABLE_ESTIMATE] ?: false,
+          enableEngineering = preferences[PREFS_ENABLE_ENGINEERING] ?: false,
         ),
     )
 }

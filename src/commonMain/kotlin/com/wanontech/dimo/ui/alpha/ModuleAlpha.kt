@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.RfStatus
@@ -33,8 +34,9 @@ fun ModuleAlpha(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
-  debug: Boolean,
-  disableDebug: () -> Unit,
+  prefs: UserPreferences,
+//  debug: Boolean,
+//  disableDebug: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(
@@ -73,12 +75,11 @@ fun ModuleAlpha(
       )
     }
 
-    if (debug) {
+    if (prefs.experimental.enableEngineering) {
       DebugMessagesMenu(
         module = module,
         enqueue = enqueue,
         updateModule = updateModule,
-        disableDebug = disableDebug,
       )
     }
   }

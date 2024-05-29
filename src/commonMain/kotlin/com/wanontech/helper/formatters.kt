@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:filename")
+
 package com.wanontech.helper
 
 import kotlinx.datetime.LocalTime

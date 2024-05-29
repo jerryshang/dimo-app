@@ -23,6 +23,7 @@ import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
 import com.wanontech.helper.log
+import com.wanontech.helper.mockDeviceFlow
 import com.wanontech.helper.mockJobs
 import com.wanontech.helper.mockLocationFlow
 import com.wanontech.helper.mockModuleFlow
@@ -304,6 +305,11 @@ class AppViewModel(
             mockJobs[MockType.UE_CAPTURE] =
               launch {
                 runMockUeCaptureFlow(db, locationStream, missionStream)
+              }
+            mockJobs[MockType.DEVICE] =
+              launch {
+                mockDeviceFlow()
+                  .collect { _deviceStream.emit(it) }
               }
           }
         } else {

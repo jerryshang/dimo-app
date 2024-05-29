@@ -1,64 +1,103 @@
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.device.stringRes
+import compose.icons.TablerIcons
+import compose.icons.tablericons.AlertOctagon
 import dev.icerock.moko.resources.compose.stringResource
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicInteger
 
 @Composable
 fun DevicePanel(
   device: Device,
-  debug: Boolean,
-  enableDebug: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val threshold = 5
-  val timeWindow = 2000L
-  val clickCounter = remember { AtomicInteger(0) }
-  val coroutineScope = rememberCoroutineScope()
-  val job = remember { mutableStateOf<Job?>(null) }
+  val showDialog = remember { MutableTransitionState(false) }
 
-  Text(
-    text = stringResource(MR.strings.title_app),
-    style = MaterialTheme.typography.headlineSmall,
-    fontWeight = FontWeight.ExtraBold,
-    fontFamily = FontFamily.Serif,
-    color =
-      if (device.state == Device.DeviceState.Active) {
-        MaterialTheme.colorScheme.onPrimary
-      } else {
-        MaterialTheme.colorScheme.outlineVariant
-      },
+  Row(
     modifier =
-      modifier.clickable(enabled = !debug) {
-        val count = clickCounter.incrementAndGet()
-
-        job.value?.cancel()
-
-        job.value =
-          coroutineScope.launch {
-            delay(timeWindow)
-            clickCounter.set(0)
-          }
-
-        if (count >= threshold) {
-          enableDebug()
-          clickCounter.set(0)
-          job.value?.cancel()
+      modifier
+        .clickable(enabled = device.state == Device.DeviceState.Active) {
+          showDialog.targetState = true
         }
-      }.padding(horizontal = 8.dp, vertical = 4.dp),
-  )
+        .padding(horizontal = 8.dp, vertical = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = stringResource(MR.strings.title_app),
+      style = MaterialTheme.typography.headlineSmall,
+      fontWeight = FontWeight.ExtraBold,
+      fontFamily = FontFamily.Serif,
+      color =
+        if (device.state == Device.DeviceState.Active) {
+          MaterialTheme.colorScheme.onPrimary
+        } else {
+          MaterialTheme.colorScheme.outlineVariant
+        },
+    )
+    if (device.licenseState != Device.LicenseState.Valid) {
+      Icon(
+        imageVector = TablerIcons.AlertOctagon,
+        contentDescription = null,
+        modifier = Modifier.padding(4.dp).size(16.dp),
+        tint = MaterialTheme.colorScheme.outlineVariant,
+      )
+    }
+  }
+
+  AnimatedVisibility(showDialog) {
+    FormDialog(
+      title = stringResource(MR.strings.title_device),
+      initial = device,
+      action = {
+        showDialog.targetState = false
+      },
+      cancel = {
+        showDialog.targetState = false
+      },
+      instantly = true,
+      modifier = modifier,
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = stringResource(MR.strings.label_device_id),
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        Text(text = device.id.encodeToByteArray().fmtHex(chunkSize = 2, separator = ":"))
+      }
+
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = stringResource(MR.strings.label_license),
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        Text(text = stringResource(device.licenseState.stringRes()))
+      }
+    }
+  }
 }

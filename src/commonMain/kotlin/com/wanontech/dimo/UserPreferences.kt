@@ -8,19 +8,11 @@ import com.wanontech.helper.dummyUuid
 data class UserPreferences(
   val dummy: Boolean = false,
   val general: General = General(),
-//  val mock: Mock = Mock(),
   val module: Module = Module(),
   val data: Data = Data(),
   val experimental: Experimental = Experimental(),
 ) {
-//  data class Mock(
-//    val enabled: Boolean = false,
-//    val latitude: Float = DEFAULT_LATITUDE,
-//    val longitude: Float = DEFAULT_LONGITUDE,
-//  )
-
   data class Module(
-//    val defaultFunctionMode: FunctionMode = FunctionMode.Detect,
     val autoTargeting: Boolean = true,
   )
 
@@ -32,12 +24,14 @@ data class UserPreferences(
   )
 
   data class General(
-    val themeMode: ThemeMode = ThemeMode.Auto,
+    val themeMode: ThemeMode = ThemeMode.System,
+    val language: Language = Language.System,
   )
 
   data class Experimental(
     val enableMock: Boolean = false,
     val enableEstimate: Boolean = false,
+    val enableEngineering: Boolean = false,
   )
 
   companion object {
@@ -45,9 +39,6 @@ data class UserPreferences(
   }
 
   object Keys {
-//    val PREFS_MOCK_ENABLED = booleanPreferencesKey("mock_enabled")
-//    val PREFS_MOCK_LATITUDE = floatPreferencesKey("mock_latitude")
-//    val PREFS_MOCK_LONGITUDE = floatPreferencesKey("mock_longitude")
     val PREFS_MODULE_AUTO_TARGETING = booleanPreferencesKey("module_auto_targeting")
     val PREFS_DATA_AUTO_MISSION = booleanPreferencesKey("data_auto_mission")
     val PREFS_DATA_LAST_MISSION_ID = stringPreferencesKey("data_last_mission_id")
@@ -57,17 +48,25 @@ data class UserPreferences(
     val PREFS_THEME_MODE = stringPreferencesKey("theme_mode")
     val PREFS_ENABLE_MOCK = booleanPreferencesKey("enable_mock")
     val PREFS_ENABLE_ESTIMATE = booleanPreferencesKey("enable_estimate")
+    val PREFS_ENABLE_ENGINEERING = booleanPreferencesKey("enable_engineering")
   }
 
   enum class ThemeMode {
-    Auto,
+    System,
     Light,
     Dark,
     ;
 
     companion object {
-      fun of(name: String?) = ThemeMode.entries.firstOrNull { it.name == name } ?: Auto
+      fun of(name: String?) = ThemeMode.entries.firstOrNull { it.name == name } ?: System
     }
+
+    fun stringRes() =
+      when (this) {
+        System -> MR.strings.enum_theme_system
+        Light -> MR.strings.enum_theme_light
+        Dark -> MR.strings.enum_theme_dark
+      }
   }
 
   enum class Language {
