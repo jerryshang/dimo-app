@@ -45,16 +45,14 @@ import com.wanontech.helper.log
 import fmtHex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.time.delay
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.toJavaDuration
 
 class BetaMessageProcessor(
   private val db: Database,
@@ -75,7 +73,7 @@ class BetaMessageProcessor(
           em.post(MR.strings.event_sent_query_cell_info)
           outStream.emit(MessageGetArfcn())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
-          delay(50.milliseconds.toJavaDuration())
+          delay(50)
           outStream.emit(MessageSyncInfoQuery())
         }
         current
@@ -268,6 +266,4 @@ class BetaMessageProcessor(
         )
     }
   }
-
-  private fun MessageMeasInfoRpt.calcSignal() = if (measureValue == Int.MIN_VALUE) -1 else (measureValue / 2.55).toInt()
 }
