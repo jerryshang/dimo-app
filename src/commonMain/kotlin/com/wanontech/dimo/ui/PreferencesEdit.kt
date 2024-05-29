@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.MR
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.buildInfo
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Settings
 import dev.icerock.moko.resources.compose.stringResource
@@ -98,26 +99,27 @@ fun PreferencesDialog(
         style = MaterialTheme.typography.titleSmall,
       )
       Text(
-        text = "0.0.0",
+        text = buildInfo(),
         modifier =
-          Modifier.requiredWidth(120.dp).clickable(enabled = !prefs.experimental.enableEngineering) {
-            val count = clickCounter.incrementAndGet()
+          Modifier.padding(horizontal = 8.dp)
+            .clickable(enabled = !prefs.experimental.enableEngineering) {
+              val count = clickCounter.incrementAndGet()
 
-            job.value?.cancel()
-
-            job.value =
-              coroutineScope.launch {
-                delay(timeWindow)
-                clickCounter.set(0)
-              }
-
-            if (count >= threshold) {
-              updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = true)))
-              clickCounter.set(0)
               job.value?.cancel()
-            }
-          },
-        style = MaterialTheme.typography.titleSmall,
+
+              job.value =
+                coroutineScope.launch {
+                  delay(timeWindow)
+                  clickCounter.set(0)
+                }
+
+              if (count >= threshold) {
+                updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = true)))
+                clickCounter.set(0)
+                job.value?.cancel()
+              }
+            },
+        style = MaterialTheme.typography.labelSmall,
       )
     }
 

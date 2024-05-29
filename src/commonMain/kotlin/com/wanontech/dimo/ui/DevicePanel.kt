@@ -52,7 +52,9 @@ fun DevicePanel(
           MaterialTheme.colorScheme.outlineVariant
         },
     )
-    if (device.licenseState != Device.LicenseState.Valid) {
+    if (device.state == Device.DeviceState.Active &&
+      device.licenseState != Device.LicenseState.Valid
+    ) {
       Icon(
         imageVector = TablerIcons.AlertOctagon,
         contentDescription = null,

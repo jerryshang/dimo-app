@@ -1,5 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
   alias(libs.plugins.kotlinMultiplatform)
@@ -7,6 +8,30 @@ plugins {
   alias(libs.plugins.jetbrainsCompose)
   alias(libs.plugins.mokoResources)
   alias(libs.plugins.kotlinSerialization)
+}
+
+abstract class GenerateCommonConstantsTask : DefaultTask() {
+  @TaskAction
+  fun generate() {
+    val suffix = project.rootProject.extra["suffix"] as String
+    val outputDir = project.file("build/generated/source/constants/commonMain/kotlin/com/wanontech/dimo")
+    outputDir.mkdirs()
+    val outputFile = project.file("$outputDir/Constants.kt")
+    outputFile.writeText(
+      """
+      package com.wanontech.dimo
+
+      fun buildInfo(): String {
+          return "$suffix"
+      }
+      """.trimIndent(),
+    )
+  }
+}
+
+tasks.register<GenerateCommonConstantsTask>("generateCommonConstants")
+tasks.withType<KotlinCompile>().configureEach {
+  dependsOn("generateCommonConstants")
 }
 
 kotlin {
@@ -26,8 +51,11 @@ kotlin {
   jvm("desktop")
 
   sourceSets {
-    getByName("desktopMain").dependsOn(commonMain.get())
-    getByName("androidMain").dependsOn(commonMain.get())
+    val commonMain by getting {
+      kotlin.srcDir("build/generated/source/constants/commonMain/kotlin")
+    }
+    getByName("desktopMain").dependsOn(commonMain)
+    getByName("androidMain").dependsOn(commonMain)
 
     commonMain.dependencies {
       implementation(compose.runtime)
@@ -209,10 +237,9 @@ compose.desktop {
 }
 
 multiplatformResources {
-  multiplatformResourcesPackage = "com.wanontech.dimo" // required
-  multiplatformResourcesClassName = "MR" // optional, default MR
-  multiplatformResourcesVisibility =
-    dev.icerock.gradle.MRVisibility.Internal // optional, default Public
-  multiplatformResourcesSourceSet = "commonMain" // optional, default "commonMain"
-  iosBaseLocalizationRegion = "en" // optional, default "en"
+  multiplatformResourcesPackage = "com.wanontech.dimo"
+  multiplatformResourcesClassName = "MR"
+  multiplatformResourcesVisibility = dev.icerock.gradle.MRVisibility.Internal
+  multiplatformResourcesSourceSet = "commonMain"
+  iosBaseLocalizationRegion = "en"
 }
