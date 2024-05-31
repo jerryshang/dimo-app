@@ -122,6 +122,7 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
         missionStream = missionStream,
         locationStream = locationStream,
         targetsStream = targetsStream,
+        ctx = applicationContext,
       )
     applicationScope.launch {
       messageProcessor.start()

@@ -1,13 +1,19 @@
 package com.wanontech.dimo.module
 
+import android.content.Context
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
+import com.wanontech.dimo.R
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.device.DeviceHeartBeat
+import com.wanontech.dimo.device.DeviceHeartBeatResponse
 import com.wanontech.dimo.device.DeviceInMessageType
+import com.wanontech.dimo.device.DeviceLicenseStateRequest
+import com.wanontech.dimo.device.DeviceLicenseStateResponse
+import com.wanontech.dimo.device.DeviceLicenseUpdateResult
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
@@ -39,16 +45,17 @@ import kotlinx.datetime.Instant
  */
 class PackedMessageProcessor(
   private val db: Database,
-  em: EventManager,
+  private val em: EventManager,
   moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   prefs: StateFlow<UserPreferences>,
   rawInStream: SharedFlow<PackedMessage>,
-  outStream: MutableSharedFlow<MessageContent>,
+  private val outStream: MutableSharedFlow<MessageContent>,
   moduleStream: MutableStateFlow<Module>,
   private val deviceStream: MutableStateFlow<Device>,
   private val missionStream: StateFlow<Mission>,
   private val locationStream: MutableStateFlow<Location>,
   targetsStream: StateFlow<List<Target>>,
+  private val ctx: Context,
 ) {
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
@@ -101,6 +108,7 @@ class PackedMessageProcessor(
         deviceStream.emit(
           deviceStream.value.copy(
             id = pm.pack.deviceId,
+            lastSeen = Instant.fromEpochSeconds(pm.pack.epoch),
             licenseState = hb.licenseState,
             state = Device.DeviceState.Active,
           ),
@@ -128,10 +136,31 @@ class PackedMessageProcessor(
             longitude = pack.longitude,
             altitude = pack.altitude,
           )
+
+        outStream.emit(DeviceHeartBeatResponse())
       }
 
-      DeviceInMessageType.DEVICE_LIC_UPDATE_RESULT -> TODO()
-      DeviceInMessageType.DEVICE_LIC_STATE_RESPONSE -> TODO()
+      DeviceInMessageType.DEVICE_LIC_UPDATE_RESULT -> {
+        val result = (pm.content as DeviceLicenseUpdateResult).success
+        if (result) {
+          em.post(ctx.getString(R.string.event_lic_update_successfully))
+          outStream.emit(DeviceLicenseStateRequest())
+        } else {
+          em.post(ctx.getString(R.string.event_lic_update_failed))
+        }
+      }
+
+      DeviceInMessageType.DEVICE_LIC_STATE_RESPONSE -> {
+        msg as DeviceLicenseStateResponse
+        log("PackMessageProcessor.device_lic_state_response", "$msg")
+        deviceStream.emit(
+          deviceStream.value.copy(
+            licenseState = msg.licenseState,
+            expiredAt = msg.expireDate,
+          ),
+        )
+      }
+
       else -> {
         log("unrecognized device message: ${pm.encode().fmtHex()}")
       }

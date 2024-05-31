@@ -44,8 +44,8 @@ fun TopBar(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs)
-    DevicePanel(device = device)
+    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, modifier = Modifier)
+    DevicePanel(device = device, enqueue = enqueue, modifier = Modifier)
     EventsPanel(events = events, modifier = Modifier.weight(0.8f).padding(4.dp))
     if (prefs.experimental.enableMock) {
       Text(

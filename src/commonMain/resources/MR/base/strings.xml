@@ -71,6 +71,7 @@
   <string name="title_device">设备信息</string>
   <string name="label_device_id">设备标识码</string>
   <string name="label_license">授权</string>
+  <string name="label_update_license">更新授权</string>
 
   <!-- vvv prefs vvv -->
   <string name="desc_prefs">选项</string>

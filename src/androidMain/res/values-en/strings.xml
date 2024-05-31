@@ -2,4 +2,8 @@
   <string name="app_name_dimo">DIMO</string>
   <string name="event_dji_sdk_registered">Dji SDK registered.</string>
 
+  <!-- vvv events device vvv -->
+  <string name="event_lic_update_successfully">License updated successfully.</string>
+  <string name="event_lic_update_failed">Failed to update license.</string>
+  <!-- ^^^ events device ^^^ -->
 </resources>
