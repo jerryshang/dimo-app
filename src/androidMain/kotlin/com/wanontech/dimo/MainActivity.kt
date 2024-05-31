@@ -36,9 +36,8 @@ class MainActivity : ComponentActivity() {
       ActivityResultContracts.RequestMultiplePermissions(),
     ) { permissions ->
       when {
-//          permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {}
-
-        permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
+        permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) &&
+          permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
           val start = Clock.System.now()
           app.viewModel.postString("Waiting location from gps provider")
           listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).forEach {
@@ -103,7 +102,7 @@ class MainActivity : ComponentActivity() {
       }
     }.launch(
       arrayOf(
-//        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION,
       ),
     )
