@@ -5,7 +5,6 @@ import androidx.compose.ui.window.application
 import com.wanontech.dimo.APP_TITLE
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
-import com.wanontech.dimo.Localizer
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.UserPreferencesRepository
 import com.wanontech.dimo.createDataStore
@@ -42,7 +41,7 @@ fun main() =
     val applicationScope = CoroutineScope(SupervisorJob())
 
     val database = createDatabase(DriverFactory())
-    val eventManager = EventManager(Localizer())
+    val eventManager = EventManager()
     val prefsRepo = UserPreferencesRepository(createDataStore())
     val prefsStream =
       prefsRepo

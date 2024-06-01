@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -45,8 +44,12 @@ import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.queryAlphaParas
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_operator
+import com.wanontech.dimo.resources.label_power
+import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.FormDialog
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,7 +110,7 @@ fun ConfigDialog(
 
   AnimatedVisibility(showDialog) {
     FormDialog(
-      stringResource(MR.strings.title_config),
+      stringResource(Res.string.title_config),
       module.rfPara!!,
       action = {
         val main = currentBands[0]
@@ -205,7 +208,7 @@ fun ConfigDialog(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          stringResource(MR.strings.label_power),
+          stringResource(Res.string.label_power),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -223,7 +226,7 @@ fun ConfigDialog(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          stringResource(MR.strings.label_operator),
+          stringResource(Res.string.label_operator),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )

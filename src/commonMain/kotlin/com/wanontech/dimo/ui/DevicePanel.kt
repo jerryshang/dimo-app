@@ -23,18 +23,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.device.DeviceLicenseStateRequest
 import com.wanontech.dimo.device.DeviceLicenseUpdate
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_device_id
+import com.wanontech.dimo.resources.label_license
+import com.wanontech.dimo.resources.label_update_license
+import com.wanontech.dimo.resources.title_app
+import com.wanontech.dimo.resources.title_device
 import com.wanontech.dimo.ui.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.device.stringRes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AlertOctagon
 import compose.icons.tablericons.Checks
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DevicePanel(
@@ -51,14 +56,14 @@ fun DevicePanel(
           enqueue(DeviceLicenseStateRequest())
           showDialog.targetState = true
         }
-        .padding(horizontal = 8.dp, vertical = 4.dp),
+        .padding(horizontal = 4.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
-      text = stringResource(MR.strings.title_app),
+      text = stringResource(Res.string.title_app),
       style = MaterialTheme.typography.headlineSmall,
       fontWeight = FontWeight.ExtraBold,
-      fontFamily = FontFamily.Serif,
+      fontFamily = FontFamily.SansSerif,
       color =
         if (device.state == Device.DeviceState.Active) {
           MaterialTheme.colorScheme.onPrimary
@@ -80,7 +85,7 @@ fun DevicePanel(
 
   AnimatedVisibility(showDialog) {
     FormDialog(
-      title = stringResource(MR.strings.title_device),
+      title = stringResource(Res.string.title_device),
       initial = device,
       action = {
         showDialog.targetState = false
@@ -96,7 +101,7 @@ fun DevicePanel(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = stringResource(MR.strings.label_device_id),
+          text = stringResource(Res.string.label_device_id),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -108,7 +113,7 @@ fun DevicePanel(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = stringResource(MR.strings.label_license),
+          text = stringResource(Res.string.label_license),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -123,7 +128,7 @@ fun DevicePanel(
       ) {
         var code by remember { mutableStateOf("") }
         Text(
-          text = stringResource(MR.strings.label_update_license),
+          text = stringResource(Res.string.label_update_license),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )

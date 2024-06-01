@@ -1,0 +1,160 @@
+<resources>
+  <string name="title_app">DIMO</string>
+
+  <!-- shared -->
+  <string name="action_confirm">Sure</string>
+  <string name="action_refresh">Refresh</string>
+  <string name="action_abort">Cancel</string>
+  <string name="action_reset">Reset</string>
+  <string name="action_clear">Clear</string>
+  <string name="action_apply">Apply</string>
+  <string name="action_save">Save</string>
+
+  <!-- home -->
+  <string name="prompt_no_module">Waiting for module</string>
+  <string name="prompt_module_mock">MOCK</string>
+  <string name="prompt_no_data">No data</string>
+  <string name="prompt_no_active_targets">No active targets</string>
+
+  <!-- alpha -->
+  <string name="title_config">Config</string>
+  <string name="label_operator">Operator</string>
+  <string name="label_power">RF Power</string>
+  <string name="label_band">Band</string>
+  <string name="label_earfcn">EARFCN</string>
+  <string name="text_earfcn">Range：%s，common：%s</string>
+  <string name="text_offset">Common offsets：%s</string>
+
+  <!-- vvv events alpha vvv -->
+  <string name="event_sent_init_queries">Para queries sent.</string>
+  <string name="event_recv_func_para">Received functional config.</string>
+  <string name="event_recv_work_config">Fetched current work config. Sync mode: %s.</string>
+  <string name="event_recv_sniffer">Sniffer state: %s.</string>
+  <string name="enum_sniffer_state_invalid">Not valid</string>
+  <string name="event_recv_sync_result">Sync mode：%s, %s.</string>
+  <string name="event_recv_warning">Module warning：%s.</string>
+  <string name="event_recv_confirm">Module received %s,result: %s.</string>
+  <!-- ^^^ events alpha ^^^ -->
+
+  <!-- beta -->
+  <string name="label_bandwidth">Bandwidth</string>
+  <string name="label_plmn">PLMN</string>
+  <string name="title_sys_mode">Sys Mode</string>
+  <string name="label_sys_mode">Sys mode</string>
+  <string name="prompt_sys_mode">Attention: The device will reboot if the sys mode successful changed.  You might need to re-configure station work mode.</string>
+
+  <!-- vvv events beta vvv -->
+  <string name="event_sent_query_cell_info">Fetching cell config...</string>
+  <string name="event_recv_cell_info">Fetched cell config.</string>
+  <string name="event_recv_cell_state">Cell state: %s.</string>
+  <string name="event_succ_cfg_sys_mode">Sysmode switched successfully, rebooting now.</string>
+  <string name="event_fail_cfg_sys_mode">Failed to switch sysmode.</string>
+  <string name="event_succ_cfg_arfcn">Config arfcn successfully.</string>
+  <string name="event_fail_cfg_arfcn">Failed to config arfcn.</string>
+  <string name="event_succ_cfg_meas">Config measure parameters successfully.</string>
+  <string name="event_fail_cfg_meas">Failed to config measure parameters.</string>
+  <string name="event_sent_set_admin_state">Activate/deactivate successfully.</string>
+  <string name="event_fail_set_admin_state">Failed to activate/deactivate.</string>
+  <string name="event_sent_reboot">Rebooting...</string>
+  <string name="event_fail_reboot">Failed to reboot。</string>
+  <string name="event_cfg_ctrl_ue_list">Config blacklist：%s.</string>
+  <string name="event_sent_rem_mode">Config sync mode successfully.</string>
+  <string name="event_fail_rem_mode">Failed to config sync mode.</string>
+  <!-- ^^^ events beta ^^^ -->
+
+  <!-- blacklist -->
+  <string name="title_dialog_targets">Targets</string>
+  <string name="label_imsi">IMSI</string>
+
+  <!-- device -->
+  <string name="title_device">Device</string>
+  <string name="label_device_id">SN</string>
+  <string name="label_license">License</string>
+  <string name="label_update_license">Update license</string>
+
+  <!-- vvv events device vvv -->
+  <string name="event_lic_update_successfully">License updated successfully.</string>
+  <string name="event_lic_update_failed">Failed to update license.</string>
+  <!-- ^^^ events device ^^^ -->
+
+  <!-- vvv prefs vvv -->
+  <string name="desc_prefs">preferences</string>
+  <string name="title_dialog_prefs">Preferences</string>
+  <string name="label_prefs_build">Version</string>
+  <string name="label_prefs_general">General</string>
+  <string name="label_prefs_theme">Theme</string>
+
+  <string name="label_prefs_experimental">Experimental Features</string>
+  <string name="label_prefs_enable_mock">Mock data</string>
+  <string name="prompt_prefs_enable_mock">Mock flying data and ue info.</string>
+  <string name="label_prefs_enable_estimate">Prediction mode</string>
+  <string name="prompt_prefs_enable_estimate">Display probability tiles on map.</string>
+  <string name="label_prefs_enable_engineering">Engineering mode</string>
+  <string name="prompt_prefs_enable_engineering">Support advanced module messages, and more detailed log.</string>
+
+  <string name="label_prefs_mock">Mock data</string>
+  <string name="label_prefs_mock_enabled">Enable</string>
+
+  <string name="label_prefs_module">Module</string>
+  <string name="label_prefs_module_auto_start_rf">Autostart RF</string>
+  <string name="label_prefs_module_function_mode">Default function</string>
+  <string name="label_prefs_module_auto_tracking_targets">Apply targets when starting</string>
+  <string name="prompt_prefs_module_auto_tracking_targets">Automatically synchronize targets to module.</string>
+
+  <string name="label_prefs_data">Data</string>
+  <string name="label_prefs_data_auto_mission">Auto mission</string>
+  <string name="prompt_prefs_data_auto_mission">Create a new mission when app starts.</string>
+  <string name="label_prefs_data_auto_vacuum">Auto vacuum</string>
+  <string name="prompt_prefs_data_auto_vacuum">Vacuum data when closing.</string>
+  <string name="label_prefs_data_encryption">Encryption</string>
+  <string name="prompt_prefs_data_encryption">Save hash value of imsi.</string>
+  <!-- ^^^ prefs ^^^ -->
+
+  <string name="event_location_waiting">Waiting location from gps provider...</string>
+  <string name="event_location_failed">Cannot get location from gps, init map with default location instead.</string>
+  <string name="event_location_permission_not_granted">Location permission not granted, init map with default location instead.</string>
+
+  <!-- vvv dji vvv -->
+  <string name="event_dji_sdk_registering">Registering Dji SDK...</string>
+  <string name="event_dji_sdk_registered">Dji SDK registered.</string>
+  <!-- ^^^ dji ^^^ -->
+
+  <string name="enum_unknown">Unknown</string>
+  <string name="enum_successful">Successful</string>
+  <string name="enum_failed">Failed</string>
+
+  <string name="enum_tdd">TDD</string>
+  <string name="enum_fdd">FDD</string>
+
+  <string name="enum_sync_gps">GPS</string>
+  <string name="enum_sync_air">Air interface</string>
+  <string name="enum_sync_free">Free run</string>
+
+  <string name="enum_function_mode_capture">Capture Mode</string>
+  <string name="enum_function_mode_detect">Detection Mode</string>
+
+  <string name="enum_license_state_valid">Valid</string>
+  <string name="enum_license_state_expired">Expired</string>
+  <string name="enum_license_state_invalid">Invalid</string>
+
+  <string name="enum_theme_system">System</string>
+  <string name="enum_theme_light">Light</string>
+  <string name="enum_theme_dark">Dark</string>
+
+  <string name="enum_mountable_type_device">Device</string>
+  <string name="enum_mountable_type_tdd">TDD</string>
+  <string name="enum_mountable_type_fdd">FDD</string>
+  <string name="enum_mountable_type_remote">Remote</string>
+  <string name="enum_mountable_type_dummy">Dummy</string>
+  <string name="enum_mountable_type_unknown">Unknown</string>
+
+  <string name="event_device_connected">Device [%s] connected.</string>
+  <string name="event_device_lic_requested">Checking device license…</string>
+  <string name="event_device_lic_unknown">Unknown device license state, please check gps clock of
+    the drone.
+  </string>
+  <string name="event_device_lic_invalid">Device license invalid.</string>
+  <string name="event_device_lic_valid">Device license valid.</string>
+  <string name="event_device_disconnected">Device offline.</string>
+  <string name="event_message_received">Message received：%s</string>
+</resources>

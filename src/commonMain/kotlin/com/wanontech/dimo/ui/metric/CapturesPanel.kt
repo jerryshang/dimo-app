@@ -29,16 +29,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.ui.MissionActions
 import compose.icons.TablerIcons
 import compose.icons.tablericons.CaretRight
 import compose.icons.tablericons.CaretUp
 import compose.icons.tablericons.RotateRectangle
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CapturesPanel(
@@ -86,7 +87,7 @@ fun CapturesPanel(
         }
       } else {
         Text(
-          text = stringResource(MR.strings.prompt_no_data),
+          text = stringResource(Res.string.prompt_no_data),
           color = MaterialTheme.colorScheme.outlineVariant,
         )
       }

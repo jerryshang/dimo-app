@@ -3,6 +3,10 @@ package com.wanontech.dimo
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.enum_theme_dark
+import com.wanontech.dimo.resources.enum_theme_light
+import com.wanontech.dimo.resources.enum_theme_system
 import com.wanontech.helper.dummyUuid
 
 data class UserPreferences(
@@ -63,9 +67,9 @@ data class UserPreferences(
 
     fun stringRes() =
       when (this) {
-        System -> MR.strings.enum_theme_system
-        Light -> MR.strings.enum_theme_light
-        Dark -> MR.strings.enum_theme_dark
+        System -> Res.string.enum_theme_system
+        Light -> Res.string.enum_theme_light
+        Dark -> Res.string.enum_theme_dark
       }
   }
 

@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
@@ -16,8 +15,11 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.alpha.updateAlphaTargets
 import com.wanontech.dimo.module.beta.updateBetaTargets
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.enum_function_mode_capture
+import com.wanontech.dimo.resources.enum_function_mode_detect
 import com.wanontech.helper.log
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FunctionModeSwitch(
@@ -70,9 +72,9 @@ fun FunctionModeSwitch(
   Text(
     text =
       if (detecting) {
-        stringResource(MR.strings.enum_function_mode_detect)
+        stringResource(Res.string.enum_function_mode_detect)
       } else {
-        stringResource(MR.strings.enum_function_mode_capture)
+        stringResource(Res.string.enum_function_mode_capture)
       },
     color = MaterialTheme.colorScheme.onSurface,
   )

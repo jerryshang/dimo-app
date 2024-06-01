@@ -1,0 +1,158 @@
+<resources>
+  <string name="title_app">凌察</string>
+
+  <!-- shared -->
+  <string name="action_confirm">确认</string>
+  <string name="action_refresh">刷新</string>
+  <string name="action_abort">放弃</string>
+  <string name="action_reset">重置</string>
+  <string name="action_clear">清空</string>
+  <string name="action_apply">应用</string>
+  <string name="action_save">保存</string>
+
+  <!-- home -->
+  <string name="prompt_no_module">等待模块</string>
+  <string name="prompt_module_mock">等待模块</string>
+  <string name="prompt_no_data">暂无数据</string>
+  <string name="prompt_no_active_targets">未指定目标</string>
+
+  <!-- alpha -->
+  <string name="title_config">配置</string>
+  <string name="label_operator">运营商</string>
+  <string name="label_power">功率</string>
+  <string name="label_band">频段</string>
+  <string name="label_earfcn">频点</string>
+  <string name="text_earfcn">频点范围：%s，常用频点：%s</string>
+  <string name="text_offset">常用频偏：%s</string>
+
+  <!-- vvv events alpha vvv -->
+  <string name="event_sent_init_queries">已发送参数查询请求。</string>
+  <string name="event_recv_func_para">已获取功能参数。</string>
+  <string name="event_recv_work_config">已获取当前工作配置。同步模式：%s。</string>
+  <string name="event_recv_sniffer">Sniffer状态：%s。</string>
+  <string name="enum_sniffer_state_invalid">未启用</string>
+  <string name="event_recv_sync_result">同步模式：%s，同步%s。</string>
+  <string name="event_recv_warning">模块告警：%s。</string>
+  <string name="event_recv_confirm">已下发模块指令%s，结果：%s。</string>
+  <!-- ^^^ events alpha ^^^ -->
+
+  <!-- beta -->
+  <string name="label_bandwidth">带宽</string>
+  <string name="label_plmn">PLMN</string>
+  <string name="title_sys_mode">系统模式</string>
+  <string name="label_sys_mode">系统模式</string>
+  <string name="prompt_sys_mode">注意：模式切换成功后，模块会自动重启。频点需要重新手动设置。</string>
+
+  <!-- vvv events beta vvv -->
+  <string name="event_sent_query_cell_info">小区配置获取中……</string>
+  <string name="event_recv_cell_info">已获取小区配置。</string>
+  <string name="event_recv_cell_state">小区状态：%s。</string>
+  <string name="event_succ_cfg_sys_mode">系统模式切换成功，准备重启。</string>
+  <string name="event_fail_cfg_sys_mode">系统模式切换失败。</string>
+  <string name="event_succ_cfg_arfcn">频点参数设置成功。</string>
+  <string name="event_fail_cfg_arfcn">频点参数设置失败。</string>
+  <string name="event_succ_cfg_meas">工作参数设置成功。</string>
+  <string name="event_fail_cfg_meas">工作参数设置失败。</string>
+  <string name="event_sent_set_admin_state">小区激活/去激活成功。</string>
+  <string name="event_fail_set_admin_state">小区激活/去激活失败。</string>
+  <string name="event_sent_reboot">重启中……</string>
+  <string name="event_fail_reboot">重启失败。</string>
+  <string name="event_cfg_ctrl_ue_list">黑名单设置：%s。</string>
+  <string name="event_sent_rem_mode">同步参数设置成功。</string>
+  <string name="event_fail_rem_mode">同步参数设置失败。</string>
+  <!-- ^^^ events beta ^^^ -->
+
+  <!-- blacklist -->
+  <string name="title_dialog_targets">黑名单</string>
+  <string name="label_imsi">IMSI</string>
+
+  <!-- device -->
+  <string name="title_device">设备信息</string>
+  <string name="label_device_id">设备标识码</string>
+  <string name="label_license">授权</string>
+  <string name="label_update_license">更新授权</string>
+
+  <!-- vvv events device vvv -->
+  <string name="event_lic_update_successfully">授权码更新成功。</string>
+  <string name="event_lic_update_failed">授权码更新失败。</string>
+  <!-- ^^^ events device ^^^ -->
+
+  <!-- vvv prefs vvv -->
+  <string name="desc_prefs">选项</string>
+  <string name="title_dialog_prefs">选项</string>
+  <string name="label_prefs_build">版本</string>
+  <string name="label_prefs_general">通用</string>
+  <string name="label_prefs_theme">主题</string>
+
+  <string name="label_prefs_experimental">试验特性</string>
+  <string name="label_prefs_enable_mock">开启数据模拟</string>
+  <string name="prompt_prefs_enable_mock">模拟飞行轨迹及采集数据。</string>
+  <string name="label_prefs_enable_estimate">推算模式</string>
+  <string name="prompt_prefs_enable_estimate">在地图中显示可能性网格。</string>
+  <string name="label_prefs_enable_engineering">工程模式</string>
+  <string name="prompt_prefs_enable_engineering">显示模块高级指令菜单，以及更详尽的系统日志。</string>
+
+  <string name="label_prefs_mock">演示模式</string>
+  <string name="label_prefs_mock_enabled">开启数据模拟</string>
+
+  <string name="label_prefs_module">模块功能</string>
+  <string name="label_prefs_module_auto_start_rf">自动启动射频</string>
+  <string name="label_prefs_module_function_mode">默认功能模式</string>
+  <string name="label_prefs_module_auto_tracking_targets">自动应用黑名单</string>
+  <string name="prompt_prefs_module_auto_tracking_targets">应用启动时，会自动将设备黑名单与应用内黑名单同步。</string>
+
+  <string name="label_prefs_data">数据</string>
+  <string name="label_prefs_data_auto_mission">自动新任务</string>
+  <string name="prompt_prefs_data_auto_mission">应用启动时，自动创建新任务</string>
+  <string name="label_prefs_data_auto_vacuum">退出时清空</string>
+  <string name="prompt_prefs_data_auto_vacuum">应用关闭时，自动清理采集数据</string>
+  <string name="label_prefs_data_encryption">数据加密</string>
+  <string name="prompt_prefs_data_encryption">对用户标识做不可逆加密处理</string>
+  <!-- ^^^ prefs ^^^ -->
+
+  <string name="event_location_waiting">等待遥控器位置信息……</string>
+  <string name="event_location_failed">无法获取遥控器位置信息，将使用默认位置显示。</string>
+  <string name="event_location_permission_not_granted">应用位置信息未授权，将使用默认位置初始化地图。</string>
+
+  <!-- vvv dji vvv -->
+  <string name="event_dji_sdk_registering">注册大疆SDK……</string>
+  <string name="event_dji_sdk_registered">大疆SDK注册成功。</string>
+  <!-- ^^^ dji ^^^ -->
+
+  <string name="enum_unknown">未知</string>
+  <string name="enum_successful">成功</string>
+  <string name="enum_failed">失败</string>
+
+  <string name="enum_tdd">TDD</string>
+  <string name="enum_fdd">FDD</string>
+
+  <string name="enum_sync_gps">GPS</string>
+  <string name="enum_sync_air">空口</string>
+  <string name="enum_sync_free">自由跑</string>
+
+  <string name="enum_function_mode_capture">采集模式</string>
+  <string name="enum_function_mode_detect">强度模式</string>
+
+  <string name="enum_license_state_valid">有效</string>
+  <string name="enum_license_state_expired">过期</string>
+  <string name="enum_license_state_invalid">无效</string>
+
+  <string name="enum_theme_system">系统</string>
+  <string name="enum_theme_light">浅色</string>
+  <string name="enum_theme_dark">深色</string>
+
+  <string name="enum_mountable_type_device">设备</string>
+  <string name="enum_mountable_type_tdd">TDD</string>
+  <string name="enum_mountable_type_fdd">FDD</string>
+  <string name="enum_mountable_type_remote">遥控器</string>
+  <string name="enum_mountable_type_dummy">示例</string>
+  <string name="enum_mountable_type_unknown">未知</string>
+
+  <string name="event_device_connected">设备已连接。</string>
+  <string name="event_device_lic_requested">获取设备授权…</string>
+  <string name="event_device_lic_unknown">设备授权状态未知，请确认无人机GPS授时正常</string>
+  <string name="event_device_lic_invalid">设备授权已过期</string>
+  <string name="event_device_lic_valid">设备授权正常</string>
+  <string name="event_device_disconnected">设备已离线</string>
+  <string name="event_message_received">收到消息：%s</string>
+</resources>

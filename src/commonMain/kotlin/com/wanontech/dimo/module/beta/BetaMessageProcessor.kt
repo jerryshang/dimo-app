@@ -2,7 +2,6 @@ package com.wanontech.dimo.module.beta
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
@@ -40,6 +39,23 @@ import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageRebootCfg
 import com.wanontech.dimo.module.beta.lmt.MessageSyncInfoQuery
 import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_cfg_ctrl_ue_list
+import com.wanontech.dimo.resources.event_fail_cfg_arfcn
+import com.wanontech.dimo.resources.event_fail_cfg_meas
+import com.wanontech.dimo.resources.event_fail_cfg_sys_mode
+import com.wanontech.dimo.resources.event_fail_reboot
+import com.wanontech.dimo.resources.event_fail_rem_mode
+import com.wanontech.dimo.resources.event_fail_set_admin_state
+import com.wanontech.dimo.resources.event_recv_cell_info
+import com.wanontech.dimo.resources.event_recv_cell_state
+import com.wanontech.dimo.resources.event_sent_query_cell_info
+import com.wanontech.dimo.resources.event_sent_reboot
+import com.wanontech.dimo.resources.event_sent_rem_mode
+import com.wanontech.dimo.resources.event_sent_set_admin_state
+import com.wanontech.dimo.resources.event_succ_cfg_arfcn
+import com.wanontech.dimo.resources.event_succ_cfg_meas
+import com.wanontech.dimo.resources.event_succ_cfg_sys_mode
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
@@ -70,7 +86,7 @@ class BetaMessageProcessor(
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
         if (previous == Module.ModuleBeta.None && current.type == ModuleType.BETA && current != Module.ModuleBeta.None) {
           log("BetaMessageProcessor.init", "First connect, query cell info")
-          em.post(MR.strings.event_sent_query_cell_info)
+          em.post(Res.string.event_sent_query_cell_info)
           outStream.emit(MessageGetArfcn())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
           delay(50)
@@ -117,7 +133,7 @@ class BetaMessageProcessor(
 
       // every reboot/power on of the cell
       is MessageStateInd -> {
-        em.post(MR.strings.event_recv_cell_state, "${msg.enbState}")
+        em.post(Res.string.event_recv_cell_state, "${msg.enbState}")
       }
 
       is MessageRemInfoRpt -> {
@@ -169,49 +185,49 @@ class BetaMessageProcessor(
       // ack for config command
       is MessageSysModeAck -> {
         if (msg.result == 0) {
-          em.post(MR.strings.event_succ_cfg_sys_mode)
+          em.post(Res.string.event_succ_cfg_sys_mode)
           outStream.emit(MessageRebootCfg())
         } else {
-          em.post(MR.strings.event_fail_cfg_sys_mode)
+          em.post(Res.string.event_fail_cfg_sys_mode)
         }
       }
 
       is MessageSysArfcnAck -> {
         if (msg.result == 0) {
-          em.post(MR.strings.event_succ_cfg_arfcn)
+          em.post(Res.string.event_succ_cfg_arfcn)
         } else {
-          em.post(MR.strings.event_fail_cfg_arfcn)
+          em.post(Res.string.event_fail_cfg_arfcn)
         }
       }
 
       is MessageMeasUeAck -> {
         if (msg.result == 0) {
-          em.post(MR.strings.event_succ_cfg_meas)
+          em.post(Res.string.event_succ_cfg_meas)
         } else {
-          em.post(MR.strings.event_fail_cfg_meas)
+          em.post(Res.string.event_fail_cfg_meas)
         }
       }
 
       is MessageSetAdminStateAck -> {
         if (msg.result == 0) {
-          em.post(MR.strings.event_sent_set_admin_state)
+          em.post(Res.string.event_sent_set_admin_state)
         } else {
-          em.post(MR.strings.event_fail_set_admin_state)
+          em.post(Res.string.event_fail_set_admin_state)
         }
       }
 
       is MessageRebootAck -> {
         if (msg.result == 0) {
-          em.post(MR.strings.event_sent_reboot)
+          em.post(Res.string.event_sent_reboot)
           moduleStream.emit(Module.ModuleBeta.None)
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
         } else {
-          em.post(MR.strings.event_fail_reboot)
+          em.post(Res.string.event_fail_reboot)
         }
       }
 
       is MessageControlUeListCfgAck -> {
-        em.post(MR.strings.event_cfg_ctrl_ue_list, "${msg.result}")
+        em.post(Res.string.event_cfg_ctrl_ue_list, "${msg.result}")
         log("BetaMessageProcessor.process", "MessageControlUeListCfgAck: $msg")
       }
 
@@ -219,7 +235,7 @@ class BetaMessageProcessor(
         val module = moduleStream.value as Module.ModuleBeta
         moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
         if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
-          em.post(MR.strings.event_recv_cell_info)
+          em.post(Res.string.event_recv_cell_info)
           // and apply blacklist, hope it works
           if (prefs.value.module.autoTargeting) {
             log("BetaMessageProcessor.init", "Apply settings from app")
@@ -241,9 +257,9 @@ class BetaMessageProcessor(
       is MessageRemModeCfgAck -> {
         val module = moduleStream.value as Module.ModuleBeta
         if (msg.result == 0) {
-          em.post(MR.strings.event_sent_rem_mode)
+          em.post(Res.string.event_sent_rem_mode)
         } else {
-          em.post(MR.strings.event_fail_rem_mode)
+          em.post(Res.string.event_fail_rem_mode)
         }
       }
 

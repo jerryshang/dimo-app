@@ -12,10 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.prompt_no_active_targets
 import com.wanontech.helper.dummyEin
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DetectionsPanel(
@@ -33,7 +34,7 @@ fun DetectionsPanel(
   ) {
     if (detections.isEmpty()) {
       Text(
-        text = stringResource(MR.strings.prompt_no_active_targets),
+        text = stringResource(Res.string.prompt_no_active_targets),
         color = MaterialTheme.colorScheme.outline,
         modifier = Modifier,
       )

@@ -1,12 +1,14 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
   alias(libs.plugins.kotlinMultiplatform)
   alias(libs.plugins.androidApplication)
   alias(libs.plugins.jetbrainsCompose)
-  alias(libs.plugins.mokoResources)
+  alias(libs.plugins.compose.compiler)
+//  alias(libs.plugins.mokoResources)
   alias(libs.plugins.kotlinSerialization)
 }
 
@@ -39,12 +41,13 @@ kotlin {
   compilerOptions {
     // expect/actual **classes** is not encouraged
     freeCompilerArgs.add("-Xexpect-actual-classes")
+    apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
   }
+
   androidTarget {
-    compilations.all {
-      kotlinOptions {
-        jvmTarget = "1.8"
-      }
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    compilerOptions {
+      jvmTarget.set(JvmTarget.JVM_1_8)
     }
   }
 
@@ -73,8 +76,8 @@ kotlin {
       implementation(libs.sqldelight.coroutines)
       implementation(libs.uuid)
       implementation(libs.ulid)
-      implementation(libs.moko.resources)
-      implementation(libs.moko.resources.compose)
+//      implementation(libs.moko.resources)
+//      implementation(libs.moko.resources.compose)
       implementation(libs.androidx.datastore)
       implementation(libs.androidx.datastore.preferences)
       implementation(libs.kotlinx.serialization.json)
@@ -88,7 +91,7 @@ kotlin {
     commonTest.dependencies {
       implementation(kotlin("test"))
       implementation(libs.ktor.server.test.host)
-      implementation(libs.moko.resources.test)
+//      implementation(libs.moko.resources.test)
     }
 
     androidMain.dependencies {
@@ -185,6 +188,7 @@ android {
 
     isCoreLibraryDesugaringEnabled = true
   }
+
   applicationVariants.all {
     outputs.all {
       val fileName = "${rootProject.name}-$versionName.${buildType.name}.apk"
@@ -218,6 +222,12 @@ android {
   }
 }
 
+compose.resources {
+  publicResClass = true
+  packageOfResClass = "com.wanontech.dimo.resources"
+  generateResClass = always
+}
+
 compose.desktop {
   val verPackage: String by rootProject.extra
 
@@ -236,10 +246,10 @@ compose.desktop {
   }
 }
 
-multiplatformResources {
-  multiplatformResourcesPackage = "com.wanontech.dimo"
-  multiplatformResourcesClassName = "MR"
-  multiplatformResourcesVisibility = dev.icerock.gradle.MRVisibility.Internal
-  multiplatformResourcesSourceSet = "commonMain"
-  iosBaseLocalizationRegion = "en"
-}
+// multiplatformResources {
+//  multiplatformResourcesPackage = "com.wanontech.dimo"
+//  multiplatformResourcesClassName = "MR"
+//  multiplatformResourcesVisibility = dev.icerock.gradle.MRVisibility.Internal
+//  multiplatformResourcesSourceSet = "commonMain"
+//  iosBaseLocalizationRegion = "en"
+// }

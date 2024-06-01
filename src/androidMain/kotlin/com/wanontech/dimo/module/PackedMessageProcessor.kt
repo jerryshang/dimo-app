@@ -4,7 +4,6 @@ import android.content.Context
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
-import com.wanontech.dimo.R
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
@@ -28,6 +27,9 @@ import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.BetaMessageProcessor
 import com.wanontech.dimo.module.beta.enb.MessageEnb
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_lic_update_failed
+import com.wanontech.dimo.resources.event_lic_update_successfully
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
@@ -143,10 +145,10 @@ class PackedMessageProcessor(
       DeviceInMessageType.DEVICE_LIC_UPDATE_RESULT -> {
         val result = (pm.content as DeviceLicenseUpdateResult).success
         if (result) {
-          em.post(ctx.getString(R.string.event_lic_update_successfully))
+          em.post(Res.string.event_lic_update_successfully)
           outStream.emit(DeviceLicenseStateRequest())
         } else {
-          em.post(ctx.getString(R.string.event_lic_update_failed))
+          em.post(Res.string.event_lic_update_failed)
         }
       }
 

@@ -2,7 +2,8 @@ package com.wanontech.dimo.vehicle
 
 import android.content.Context
 import com.wanontech.dimo.EventManager
-import com.wanontech.dimo.R
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_dji_sdk_registered
 import com.wanontech.helper.log
 import dji.v5.common.error.IDJIError
 import dji.v5.common.register.DJISDKInitEvent
@@ -22,7 +23,7 @@ class DjiCallback(private val em: EventManager, private val ctx: Context) : SDKM
 
   override fun onRegisterSuccess() {
     log("onRegisterSuccess: ")
-    em.post(ctx.getString(R.string.event_dji_sdk_registered))
+    em.post(Res.string.event_dji_sdk_registered)
   }
 
   override fun onRegisterFailure(error: IDJIError?) {

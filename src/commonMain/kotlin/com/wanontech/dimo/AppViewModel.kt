@@ -30,7 +30,6 @@ import com.wanontech.helper.mockModuleFlow
 import com.wanontech.helper.runMockUeCaptureFlow
 import com.wanontech.helper.runMockUeDetectionFlow
 import com.wanontech.helper.tickerFlow
-import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -47,6 +46,7 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import org.jetbrains.compose.resources.StringResource
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
@@ -182,13 +182,12 @@ class AppViewModel(
 
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream
 
-  fun postEvent(res: StringResource) {
-    em.post(res)
-  }
+  fun postString(msg: String) = em.post(msg)
 
-  fun postString(msg: String) {
-    em.post(msg)
-  }
+  fun postEvent(
+    res: StringResource,
+    vararg params: Any,
+  ) = em.post(res, params)
 
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 

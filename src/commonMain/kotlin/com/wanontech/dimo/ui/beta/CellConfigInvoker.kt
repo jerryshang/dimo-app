@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.Bandwidth
@@ -34,10 +33,16 @@ import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_band
+import com.wanontech.dimo.resources.label_bandwidth
+import com.wanontech.dimo.resources.label_earfcn
+import com.wanontech.dimo.resources.label_plmn
+import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.FormDialog
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Adjustments
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CellConfigInvoker(
@@ -63,7 +68,7 @@ fun CellConfigInvoker(
 
   AnimatedVisibility(showDialog) {
     FormDialog(
-      title = stringResource(MR.strings.title_config),
+      title = stringResource(Res.string.title_config),
       initial = current,
       action = {
         enqueue(
@@ -90,7 +95,7 @@ fun CellConfigInvoker(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = stringResource(MR.strings.label_band),
+          text = stringResource(Res.string.label_band),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -103,7 +108,7 @@ fun CellConfigInvoker(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = stringResource(MR.strings.label_earfcn),
+          text = stringResource(Res.string.label_earfcn),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -141,7 +146,7 @@ fun CellConfigInvoker(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = stringResource(MR.strings.label_bandwidth),
+          text = stringResource(Res.string.label_bandwidth),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
@@ -156,7 +161,7 @@ fun CellConfigInvoker(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = stringResource(MR.strings.label_plmn),
+          text = stringResource(Res.string.label_plmn),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )

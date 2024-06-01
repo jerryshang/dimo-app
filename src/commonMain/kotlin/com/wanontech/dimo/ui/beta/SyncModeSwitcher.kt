@@ -30,7 +30,7 @@ import compose.icons.fontawesomeicons.solid.BroadcastTower
 import compose.icons.tablericons.ArrowsUpDown
 import compose.icons.tablericons.QuestionMark
 import compose.icons.tablericons.Satellite
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SyncModeSwitcher(

@@ -28,15 +28,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.title_dialog_targets
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ClipboardList
 import compose.icons.tablericons.CloudDownload
 import compose.icons.tablericons.UserPlus
 import compose.icons.tablericons.X
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TargetsFormDialog(
@@ -86,7 +87,7 @@ fun TargetsFormDialog(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
-            text = stringResource(MR.strings.title_dialog_targets),
+            text = stringResource(Res.string.title_dialog_targets),
             style = MaterialTheme.typography.titleLarge,
           )
           IconButton(onClick = onDismiss, modifier = Modifier.requiredSize(32.dp)) {

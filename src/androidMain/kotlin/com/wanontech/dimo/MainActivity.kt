@@ -11,6 +11,10 @@ import androidx.core.location.LocationListenerCompat
 import androidx.lifecycle.lifecycleScope
 import com.amap.api.maps.MapsInitializer
 import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_location_failed
+import com.wanontech.dimo.resources.event_location_permission_not_granted
+import com.wanontech.dimo.resources.event_location_waiting
 import com.wanontech.dimo.ui.App
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -39,7 +43,7 @@ class MainActivity : ComponentActivity() {
         permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) &&
           permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
           val start = Clock.System.now()
-          app.viewModel.postString("Waiting location from gps provider")
+          app.viewModel.postEvent(Res.string.event_location_waiting)
           listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).forEach {
             if (lm.isProviderEnabled(it)) {
               lm.requestLocationUpdates(
@@ -48,10 +52,6 @@ class MainActivity : ComponentActivity() {
                 0.0f,
                 object : LocationListenerCompat {
                   override fun onLocationChanged(location: android.location.Location) {
-                    app.viewModel.postString(
-                      "Finally got location from gps provider, " +
-                        "after ${Clock.System.now().epochSeconds - start.epochSeconds} seconds",
-                    )
                     if (!located.get() && Clock.System.now() - start <
                       LOCATION_WAIT_SECS.toDuration(DurationUnit.SECONDS)
                     ) {
@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
           lifecycleScope.launch {
             delay(LOCATION_WAIT_SECS.toDuration(DurationUnit.SECONDS))
             if (!located.get()) {
-              app.viewModel.postString("Cannot get location from gps, init map with default location instead")
+              app.viewModel.postEvent(Res.string.event_location_failed)
               app.viewModel.updateTerminalLocation(
                 Location(
                   t = Clock.System.now(),
@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
         }
 
         else -> {
-          app.viewModel.postString("Location permission not granted, init map with default location instead")
+          app.viewModel.postEvent(Res.string.event_location_permission_not_granted)
           app.viewModel.updateTerminalLocation(
             Location(
               t = Clock.System.now(),

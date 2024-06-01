@@ -25,15 +25,35 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.buildInfo
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.desc_prefs
+import com.wanontech.dimo.resources.label_prefs_build
+import com.wanontech.dimo.resources.label_prefs_data
+import com.wanontech.dimo.resources.label_prefs_data_auto_mission
+import com.wanontech.dimo.resources.label_prefs_data_auto_vacuum
+import com.wanontech.dimo.resources.label_prefs_enable_engineering
+import com.wanontech.dimo.resources.label_prefs_enable_estimate
+import com.wanontech.dimo.resources.label_prefs_enable_mock
+import com.wanontech.dimo.resources.label_prefs_experimental
+import com.wanontech.dimo.resources.label_prefs_general
+import com.wanontech.dimo.resources.label_prefs_module
+import com.wanontech.dimo.resources.label_prefs_module_auto_tracking_targets
+import com.wanontech.dimo.resources.label_prefs_theme
+import com.wanontech.dimo.resources.prompt_prefs_data_auto_mission
+import com.wanontech.dimo.resources.prompt_prefs_data_auto_vacuum
+import com.wanontech.dimo.resources.prompt_prefs_enable_engineering
+import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
+import com.wanontech.dimo.resources.prompt_prefs_enable_mock
+import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
+import com.wanontech.dimo.resources.title_dialog_prefs
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Settings
-import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.atomic.AtomicInteger
 
 @Composable
@@ -51,7 +71,7 @@ fun PreferencesEdit(
   ) {
     Icon(
       imageVector = TablerIcons.Settings,
-      contentDescription = stringResource(MR.strings.desc_prefs),
+      contentDescription = stringResource(Res.string.desc_prefs),
       modifier = Modifier.size(24.dp),
       tint = MaterialTheme.colorScheme.onPrimary,
     )
@@ -80,7 +100,7 @@ fun PreferencesDialog(
   val job = remember { mutableStateOf<Job?>(null) }
 
   FormDialog(
-    title = stringResource(MR.strings.title_dialog_prefs),
+    title = stringResource(Res.string.title_dialog_prefs),
     initial = prefs,
     action = {},
     cancel = hideDialog,
@@ -94,7 +114,7 @@ fun PreferencesDialog(
       horizontalArrangement = Arrangement.Start,
     ) {
       Text(
-        text = stringResource(MR.strings.label_prefs_build),
+        text = stringResource(Res.string.label_prefs_build),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
@@ -130,13 +150,13 @@ fun PreferencesDialog(
       horizontalArrangement = Arrangement.Start,
     ) {
       Text(
-        text = stringResource(MR.strings.label_prefs_general),
+        text = stringResource(Res.string.label_prefs_general),
         style = MaterialTheme.typography.titleMedium,
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
-        text = stringResource(MR.strings.label_prefs_theme),
+        text = stringResource(Res.string.label_prefs_theme),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
@@ -164,13 +184,13 @@ fun PreferencesDialog(
       horizontalArrangement = Arrangement.Start,
     ) {
       Text(
-        text = stringResource(MR.strings.label_prefs_module),
+        text = stringResource(Res.string.label_prefs_module),
         style = MaterialTheme.typography.titleMedium,
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
-        text = stringResource(MR.strings.label_prefs_module_auto_tracking_targets),
+        text = stringResource(Res.string.label_prefs_module_auto_tracking_targets),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
@@ -182,7 +202,7 @@ fun PreferencesDialog(
         modifier = Modifier.padding(horizontal = 8.dp),
       )
       Text(
-        text = stringResource(MR.strings.prompt_prefs_module_auto_tracking_targets),
+        text = stringResource(Res.string.prompt_prefs_module_auto_tracking_targets),
         style = MaterialTheme.typography.labelSmall,
       )
     }
@@ -194,13 +214,13 @@ fun PreferencesDialog(
       horizontalArrangement = Arrangement.Start,
     ) {
       Text(
-        text = stringResource(MR.strings.label_prefs_data),
+        text = stringResource(Res.string.label_prefs_data),
         style = MaterialTheme.typography.titleMedium,
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
-        text = stringResource(MR.strings.label_prefs_data_auto_mission),
+        text = stringResource(Res.string.label_prefs_data_auto_mission),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
@@ -212,13 +232,13 @@ fun PreferencesDialog(
         modifier = Modifier.padding(horizontal = 8.dp),
       )
       Text(
-        text = stringResource(MR.strings.prompt_prefs_data_auto_mission),
+        text = stringResource(Res.string.prompt_prefs_data_auto_mission),
         style = MaterialTheme.typography.labelSmall,
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
-        text = stringResource(MR.strings.label_prefs_data_auto_vacuum),
+        text = stringResource(Res.string.label_prefs_data_auto_vacuum),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
@@ -230,7 +250,7 @@ fun PreferencesDialog(
         modifier = Modifier.padding(horizontal = 8.dp),
       )
       Text(
-        text = stringResource(MR.strings.prompt_prefs_data_auto_vacuum),
+        text = stringResource(Res.string.prompt_prefs_data_auto_vacuum),
         style = MaterialTheme.typography.labelSmall,
       )
     }
@@ -242,13 +262,13 @@ fun PreferencesDialog(
       horizontalArrangement = Arrangement.Start,
     ) {
       Text(
-        text = stringResource(MR.strings.label_prefs_experimental),
+        text = stringResource(Res.string.label_prefs_experimental),
         style = MaterialTheme.typography.titleMedium,
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
-        text = stringResource(MR.strings.label_prefs_enable_mock),
+        text = stringResource(Res.string.label_prefs_enable_mock),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
@@ -260,13 +280,13 @@ fun PreferencesDialog(
         modifier = Modifier.padding(horizontal = 8.dp),
       )
       Text(
-        text = stringResource(MR.strings.prompt_prefs_enable_mock),
+        text = stringResource(Res.string.prompt_prefs_enable_mock),
         style = MaterialTheme.typography.labelSmall,
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
-        text = stringResource(MR.strings.label_prefs_enable_estimate),
+        text = stringResource(Res.string.label_prefs_enable_estimate),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
@@ -278,14 +298,14 @@ fun PreferencesDialog(
         modifier = Modifier.padding(horizontal = 8.dp),
       )
       Text(
-        text = stringResource(MR.strings.prompt_prefs_enable_estimate),
+        text = stringResource(Res.string.prompt_prefs_enable_estimate),
         style = MaterialTheme.typography.labelSmall,
       )
     }
     if (prefs.experimental.enableEngineering) {
       Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-          text = stringResource(MR.strings.label_prefs_enable_engineering),
+          text = stringResource(Res.string.label_prefs_enable_engineering),
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleSmall,
         )
@@ -297,7 +317,7 @@ fun PreferencesDialog(
           modifier = Modifier.padding(horizontal = 8.dp),
         )
         Text(
-          text = stringResource(MR.strings.prompt_prefs_enable_engineering),
+          text = stringResource(Res.string.prompt_prefs_enable_engineering),
           style = MaterialTheme.typography.labelSmall,
         )
       }

@@ -2,20 +2,25 @@
 
 package com.wanontech.dimo.ui.beta
 
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.module.beta.SyncMode
 import com.wanontech.dimo.module.beta.SysMode
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.enum_fdd
+import com.wanontech.dimo.resources.enum_sync_air
+import com.wanontech.dimo.resources.enum_sync_gps
+import com.wanontech.dimo.resources.enum_tdd
+import com.wanontech.dimo.resources.enum_unknown
 
 fun SysMode.stringRes() =
   when (this) {
-    SysMode.FDD -> MR.strings.enum_fdd
-    SysMode.TDD -> MR.strings.enum_tdd
-    SysMode.Unknown -> MR.strings.enum_unknown
+    SysMode.FDD -> Res.string.enum_fdd
+    SysMode.TDD -> Res.string.enum_tdd
+    SysMode.Unknown -> Res.string.enum_unknown
   }
 
 fun SyncMode.stringRes() =
   when (this) {
-    SyncMode.Air -> MR.strings.enum_sync_air
-    SyncMode.Gps -> MR.strings.enum_sync_gps
-    SyncMode.Unknown -> MR.strings.enum_unknown
+    SyncMode.Air -> Res.string.enum_sync_air
+    SyncMode.Gps -> Res.string.enum_sync_gps
+    SyncMode.Unknown -> Res.string.enum_unknown
   }

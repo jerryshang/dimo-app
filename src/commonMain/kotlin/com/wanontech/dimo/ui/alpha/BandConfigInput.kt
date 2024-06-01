@@ -27,14 +27,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.alpha.ALPHA_BANDS
 import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_band
+import com.wanontech.dimo.resources.label_earfcn
+import com.wanontech.dimo.resources.text_earfcn
+import com.wanontech.dimo.resources.text_offset
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Trash
-import dev.icerock.moko.resources.compose.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +56,7 @@ fun BandConfigInput(
     Text(
       text =
         if (main) {
-          stringResource(MR.strings.label_band)
+          stringResource(Res.string.label_band)
         } else {
           ""
         },
@@ -96,7 +100,7 @@ fun BandConfigInput(
         }
 
         Text(
-          stringResource(MR.strings.label_earfcn),
+          stringResource(Res.string.label_earfcn),
           modifier = Modifier.padding(horizontal = 8.dp),
           style = MaterialTheme.typography.bodyMedium,
         )
@@ -160,14 +164,14 @@ fun BandConfigInput(
             ""
           } else {
             stringResource(
-              MR.strings.text_earfcn,
+              Res.string.text_earfcn,
               cfg.band.dlEarfcn.let { "${it.first}~${it.last}" },
               cfg.band.commonDownlinkEarfcns.joinToString(),
             ) + (
               cfg.band.commonGpsOffsets?.let {
                 " " +
                   stringResource(
-                    MR.strings.text_offset,
+                    Res.string.text_offset,
                     it.joinToString(),
                   )
               } ?: ""

@@ -18,6 +18,8 @@ import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PackedMessageProcessor
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_dji_sdk_registering
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.DjiHandler
 import com.wanontech.helper.dummyUuid
@@ -77,7 +79,7 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
 
     prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
     database = createDatabase(DriverFactory(applicationContext))
-    eventManager = EventManager(Localizer(applicationContext))
+    eventManager = EventManager()
 
     prefsStream =
       prefsRepo
@@ -129,7 +131,7 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
     }
 
     // Initialize MSDK
-    eventManager.post("Initializing Dji SDK...")
+    eventManager.post(Res.string.event_dji_sdk_registering)
     SDKManager.getInstance().init(this, DjiCallback(eventManager, applicationContext))
 
     val djiHandler = DjiHandler(inStream, outStream, deviceStream, moduleStream, applicationScope)

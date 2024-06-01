@@ -2,7 +2,6 @@ package com.wanontech.dimo.module.alpha
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
-import com.wanontech.dimo.MR
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
@@ -40,6 +39,16 @@ import com.wanontech.dimo.module.alpha.enb.MessageSendSyncResult
 import com.wanontech.dimo.module.alpha.enb.MessageSendUeInfo
 import com.wanontech.dimo.module.alpha.enb.MessageSendWarning
 import com.wanontech.dimo.module.alpha.enb.MessageSendWorkModeConfig
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.enum_failed
+import com.wanontech.dimo.resources.enum_sniffer_state_invalid
+import com.wanontech.dimo.resources.enum_successful
+import com.wanontech.dimo.resources.event_recv_confirm
+import com.wanontech.dimo.resources.event_recv_func_para
+import com.wanontech.dimo.resources.event_recv_sync_result
+import com.wanontech.dimo.resources.event_recv_warning
+import com.wanontech.dimo.resources.event_recv_work_config
+import com.wanontech.dimo.resources.event_sent_init_queries
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
@@ -72,7 +81,7 @@ class AlphaMessageProcessor(
         if (previous == Module.ModuleDummy && current.type == ModuleType.ALPHA) {
           log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
 
-          em.post(MR.strings.event_sent_init_queries)
+          em.post(Res.string.event_sent_init_queries)
           queryAlphaParas { launch { outStream.emit(it) } }
 
           moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
@@ -115,9 +124,9 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendReqCnf
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
           em.post(
-            MR.strings.event_recv_confirm,
+            Res.string.event_recv_confirm,
             "${msgBody.cnfType}",
-            if (msgBody.cnfInd == 0) MR.strings.enum_successful else MR.strings.enum_failed,
+            if (msgBody.cnfInd == 0) Res.string.enum_successful else Res.string.enum_failed,
           )
         }
       }
@@ -142,24 +151,24 @@ class AlphaMessageProcessor(
       SendPktType.SendWorkModeConfig -> {
         val msgBody = msg.body as MessageSendWorkModeConfig
         moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
-        em.post(MR.strings.event_recv_work_config, "${msgBody.syncMode}")
+        em.post(Res.string.event_recv_work_config, "${msgBody.syncMode}")
       }
 
       SendPktType.SendDlSniffer -> {
         val msgBody = msg.body as MessageSendDlSniffer
 
         em.post(
-          MR.strings.event_recv_work_config,
-          if (msgBody.valid) msgBody.syncStatus.note else MR.strings.enum_sniffer_state_invalid,
+          Res.string.event_recv_work_config,
+          if (msgBody.valid) msgBody.syncStatus.note else Res.string.enum_sniffer_state_invalid,
         )
       }
 
       SendPktType.SendSyncResult -> {
         val msgBody = msg.body as MessageSendSyncResult
         em.post(
-          MR.strings.event_recv_sync_result,
+          Res.string.event_recv_sync_result,
           "${msgBody.syncMode}",
-          if (msgBody.syncResult) MR.strings.enum_successful else MR.strings.enum_failed,
+          if (msgBody.syncResult) Res.string.enum_successful else Res.string.enum_failed,
         )
       }
 
@@ -167,7 +176,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post(MR.strings.event_recv_warning, it)
+            em.post(Res.string.event_recv_warning, it)
           }
         }
       }
@@ -198,7 +207,7 @@ class AlphaMessageProcessor(
             log("NowPara[function]", "${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
-              em.post(MR.strings.event_recv_func_para)
+              em.post(Res.string.event_recv_func_para)
               if (prefs.value.module.autoTargeting) {
                 log(
                   "AlphaMessageProcessor.process",
