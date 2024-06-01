@@ -62,6 +62,7 @@ fun DetectionMetricItem(
         text = metric.ein,
         style = MaterialTheme.typography.titleLarge,
         fontFamily = FontFamily.SansSerif,
+        color = MaterialTheme.colorScheme.onSurface,
       )
       LinearProgressIndicator(
         progress = { progress / 100.0f },

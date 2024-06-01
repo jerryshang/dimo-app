@@ -47,6 +47,8 @@ import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_operator
 import com.wanontech.dimo.resources.label_power
+import com.wanontech.dimo.resources.label_power_high
+import com.wanontech.dimo.resources.label_power_low
 import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.FormDialog
 import org.jetbrains.compose.resources.stringResource
@@ -212,12 +214,18 @@ fun ConfigDialog(
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
+        Text(text = stringResource(Res.string.label_power_low), color = MaterialTheme.colorScheme.outline)
         Slider(
           value = currentPowerLevel.toFloat(),
           onValueChange = { currentPowerLevel = it.toInt() },
           valueRange = 0f..10f,
           onValueChangeFinished = {},
           steps = 9,
+          modifier = Modifier.weight(1.0f).padding(4.dp),
+        )
+        Text(
+          text = stringResource(Res.string.label_power_high),
+          color = MaterialTheme.colorScheme.outline,
         )
       }
 

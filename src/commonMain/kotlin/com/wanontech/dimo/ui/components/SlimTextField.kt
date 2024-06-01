@@ -31,7 +31,7 @@ fun SlimTextField(
     modifier = modifier.padding(4.dp),
     enabled = enabled,
     readOnly = readOnly,
-    textStyle = MaterialTheme.typography.bodyMedium,
+    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
     keyboardOptions = keyboardOptions,
     singleLine = true,
   ) { innerTextField ->
@@ -40,7 +40,7 @@ fun SlimTextField(
       visualTransformation = VisualTransformation.None,
       innerTextField = innerTextField,
       singleLine = false,
-      enabled = true,
+      enabled = enabled,
       interactionSource = interactionSource,
       contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
       colors = OutlinedTextFieldDefaults.colors(),

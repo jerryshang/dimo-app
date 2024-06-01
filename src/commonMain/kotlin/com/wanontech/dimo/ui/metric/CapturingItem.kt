@@ -48,12 +48,14 @@ fun CapturingItem(
         style = MaterialTheme.typography.titleMedium,
         fontFamily = FontFamily.SansSerif,
         modifier = Modifier.padding(4.dp),
+        color = MaterialTheme.colorScheme.onSurface,
       )
     }
 
     Text(
       text = HumanReadable.timeAgo(summary.lastLocation.t),
       style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurface,
     )
   }
 }

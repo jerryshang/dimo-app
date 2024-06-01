@@ -89,6 +89,7 @@ fun TargetsFormDialog(
           Text(
             text = stringResource(Res.string.title_dialog_targets),
             style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
           )
           IconButton(onClick = onDismiss, modifier = Modifier.requiredSize(32.dp)) {
             Icon(imageVector = TablerIcons.X, contentDescription = null)

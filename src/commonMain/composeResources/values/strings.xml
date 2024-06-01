@@ -20,6 +20,8 @@
   <string name="title_config">配置</string>
   <string name="label_operator">运营商</string>
   <string name="label_power">功率</string>
+  <string name="label_power_low">低</string>
+  <string name="label_power_high">高</string>
   <string name="label_band">频段</string>
   <string name="label_earfcn">频点</string>
   <string name="text_earfcn">频点范围：%s，常用频点：%s</string>
