@@ -221,7 +221,7 @@ fun ConfigDialog(
           valueRange = 0f..10f,
           onValueChangeFinished = {},
           steps = 9,
-          modifier = Modifier.weight(1.0f).padding(4.dp),
+          modifier = Modifier.weight(1.0f).padding(horizontal = 16.dp),
         )
         Text(
           text = stringResource(Res.string.label_power_high),

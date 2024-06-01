@@ -3,6 +3,7 @@ package com.wanontech.dimo
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_theme_dark
 import com.wanontech.dimo.resources.enum_theme_light
@@ -34,6 +35,7 @@ data class UserPreferences(
 
   data class Experimental(
     val enableMock: Boolean = false,
+    val mockModuleType: ModuleType = ModuleType.Unspecified,
     val enableEstimate: Boolean = false,
     val enableEngineering: Boolean = false,
   )
@@ -51,6 +53,7 @@ data class UserPreferences(
 
     val PREFS_THEME_MODE = stringPreferencesKey("theme_mode")
     val PREFS_ENABLE_MOCK = booleanPreferencesKey("enable_mock")
+    val PREFS_MOCK_MODULE_TYPE = stringPreferencesKey("mock_module_type")
     val PREFS_ENABLE_ESTIMATE = booleanPreferencesKey("enable_estimate")
     val PREFS_ENABLE_ENGINEERING = booleanPreferencesKey("enable_engineering")
   }

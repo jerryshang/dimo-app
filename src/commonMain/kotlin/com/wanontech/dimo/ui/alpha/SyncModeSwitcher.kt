@@ -33,7 +33,7 @@ import compose.icons.tablericons.ArrowsUpDown
 import compose.icons.tablericons.QuestionMark
 import compose.icons.tablericons.Run
 import compose.icons.tablericons.Satellite
-import compose.icons.tablericons.Upload
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SyncModeSwitcher(
@@ -82,7 +82,7 @@ fun SyncModeSwitcher(
       ) {
         SyncMode.selectable.forEach { mode ->
           DropdownMenuItem(
-            text = { Text(text = mode.note) },
+            text = { Text(text = stringResource(mode.stringRes())) },
             onClick = {
               current = mode
               enqueue(
@@ -112,6 +112,6 @@ fun SyncMode.icon() =
     SyncMode.Free -> TablerIcons.Run
     SyncMode.Gps -> TablerIcons.Satellite
     SyncMode.Sniffer -> FontAwesomeIcons.Solid.BroadcastTower
-    SyncMode.WebConfig -> TablerIcons.Upload
+//    SyncMode.WebConfig -> TablerIcons.Upload
     else -> TablerIcons.QuestionMark
   }

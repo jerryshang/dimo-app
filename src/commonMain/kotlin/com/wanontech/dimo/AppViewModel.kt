@@ -14,6 +14,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
@@ -280,10 +281,46 @@ class AppViewModel(
 
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
-      prefsStream.mapLatest { it.experimental.enableMock }.collect { mock ->
-//        log("AppViewModel.init", "mock: ${it.enabled}")
-        if (mock) {
-          if (mockJobs.isEmpty()) {
+      prefsStream.mapLatest { it.experimental }.collect {
+        log("AppViewModel.init", "mock: ${it.enableMock}, type: ${it.mockModuleType}")
+        if (it.enableMock) {
+          when (it.mockModuleType) {
+            ModuleType.ALPHA -> {
+              log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]}")
+              if (mockJobs[MockType.MODULE_ALPHA] == null) {
+                mockJobs[MockType.MODULE_ALPHA] =
+                  launch {
+                    log("AppViewModel.init", "switched to alpha")
+                    mockModuleFlow(it.mockModuleType)
+                      .collect { module -> _moduleStream.emit(module) }
+                  }
+              }
+              if (mockJobs[MockType.MODULE_BETA] != null) {
+                mockJobs[MockType.MODULE_BETA]!!.cancel()
+                mockJobs.remove(MockType.MODULE_BETA)
+              }
+            }
+
+            ModuleType.BETA -> {
+              log("AppViewModel.init", "job beta: ${mockJobs[MockType.MODULE_BETA]}")
+              if (mockJobs[MockType.MODULE_BETA] == null) {
+                mockJobs[MockType.MODULE_BETA] =
+                  launch {
+                    log("AppViewModel.init", "switched to beta")
+                    mockModuleFlow(it.mockModuleType)
+                      .collect { module -> _moduleStream.emit(module) }
+                  }
+              }
+              if (mockJobs[MockType.MODULE_ALPHA] != null) {
+                mockJobs[MockType.MODULE_ALPHA]!!.cancel()
+                mockJobs.remove(MockType.MODULE_ALPHA)
+              }
+            }
+
+            else -> {}
+          }
+
+          if (mockJobs[MockType.VEHICLE] == null) {
             mockJobs[MockType.VEHICLE] =
               launch {
                 mockLocationFlow()
@@ -291,20 +328,23 @@ class AppViewModel(
                     _locationStream.emit(loc)
                   }
               }
-            mockJobs[MockType.MODULES] =
-              launch {
-                mockModuleFlow()
-                  .collect { module -> _moduleStream.emit(module) }
-              }
+          }
 
+          if (mockJobs[MockType.UE_DETECTION] == null) {
             mockJobs[MockType.UE_DETECTION] =
               launch {
                 runMockUeDetectionFlow(db, locationStream, missionStream)
               }
+          }
+
+          if (mockJobs[MockType.UE_CAPTURE] == null) {
             mockJobs[MockType.UE_CAPTURE] =
               launch {
                 runMockUeCaptureFlow(db, locationStream, missionStream)
               }
+          }
+
+          if (mockJobs[MockType.DEVICE] == null) {
             mockJobs[MockType.DEVICE] =
               launch {
                 mockDeviceFlow()

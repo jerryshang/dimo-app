@@ -12,8 +12,10 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_MOCK
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.helper.dummyUuidString
 import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +54,7 @@ class UserPreferencesRepository(
       }
       prefs.experimental.run {
         preferences[PREFS_ENABLE_MOCK] = enableMock
+        preferences[PREFS_MOCK_MODULE_TYPE] = mockModuleType.name
         preferences[PREFS_ENABLE_ESTIMATE] = enableEstimate
         preferences[PREFS_ENABLE_ENGINEERING] = enableEngineering
       }
@@ -82,6 +85,7 @@ class UserPreferencesRepository(
       experimental =
         UserPreferences.Experimental(
           enableMock = preferences[PREFS_ENABLE_MOCK] ?: false,
+          mockModuleType = ModuleType.mockOf(preferences[PREFS_MOCK_MODULE_TYPE]),
           enableEstimate = preferences[PREFS_ENABLE_ESTIMATE] ?: false,
           enableEngineering = preferences[PREFS_ENABLE_ENGINEERING] ?: false,
         ),

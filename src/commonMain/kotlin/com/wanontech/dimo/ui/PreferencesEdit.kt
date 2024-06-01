@@ -13,6 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.buildInfo
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.desc_prefs
 import com.wanontech.dimo.resources.label_prefs_build
@@ -284,6 +286,24 @@ fun PreferencesDialog(
         style = MaterialTheme.typography.labelSmall,
       )
     }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(Res.string.label_prefs_enable_mock),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      ModuleType.mockable.forEach {
+        RadioButton(
+          selected = it == prefs.experimental.mockModuleType,
+          onClick = {
+            updatePrefs(prefs.copy(experimental = prefs.experimental.copy(mockModuleType = it)))
+          },
+          enabled = prefs.experimental.enableMock,
+        )
+        Text(text = it.name)
+      }
+    }
+
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
         text = stringResource(Res.string.label_prefs_enable_estimate),
