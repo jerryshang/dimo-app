@@ -94,7 +94,7 @@ fun DevicePanel(
         showDialog.targetState = false
       },
       instantly = true,
-      modifier = modifier,
+      modifier = Modifier,
     ) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),

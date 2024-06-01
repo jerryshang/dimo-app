@@ -71,7 +71,6 @@
 
 -keep class com.wanontech.dimo.domain.** { *; }
 -keep class com.wanontech.dimo.module.** { *; }
--keep class com.wanontech.dimo.Localizer
 
 -keep class com.amap.api.maps.**{*;}
 -keep class com.autonavi.**{*;}

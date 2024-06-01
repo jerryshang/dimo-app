@@ -8,7 +8,6 @@ plugins {
   alias(libs.plugins.androidApplication)
   alias(libs.plugins.jetbrainsCompose)
   alias(libs.plugins.compose.compiler)
-//  alias(libs.plugins.mokoResources)
   alias(libs.plugins.kotlinSerialization)
 }
 
@@ -76,11 +75,10 @@ kotlin {
       implementation(libs.sqldelight.coroutines)
       implementation(libs.uuid)
       implementation(libs.ulid)
-//      implementation(libs.moko.resources)
-//      implementation(libs.moko.resources.compose)
       implementation(libs.androidx.datastore)
       implementation(libs.androidx.datastore.preferences)
       implementation(libs.kotlinx.serialization.json)
+      implementation(libs.androidx.lifecycle.viewmodel)
       implementation(libs.openlocationcode)
       implementation(libs.humanReadble)
       implementation(libs.qrose)
@@ -91,7 +89,6 @@ kotlin {
     commonTest.dependencies {
       implementation(kotlin("test"))
       implementation(libs.ktor.server.test.host)
-//      implementation(libs.moko.resources.test)
     }
 
     androidMain.dependencies {
@@ -167,6 +164,23 @@ android {
             "*/*/libmrtc_onvif.so",
             "*/*/libmrtc_rtmp.so",
             "*/*/libmrtc_rtsp.so",
+            "*/*/libAMapSDK_MAP_v10_0_600.so",
+            "*/*/libDJIOpus.so",
+            "*/*/libDJIProtobuf.so",
+            "*/*/libPPAL.so",
+            "*/*/libSdkHelper_sdk.so",
+            "*/*/libartcm_jni.so",
+            "*/*/libcloud_access_jni.so",
+            "*/*/libdatastore_shared_counter.so",
+            "*/*/libhash.so",
+            "*/*/libntp_client.so",
+            "*/*/libopus.so",
+            "*/*/libppal-jni.so",
+            "*/*/librtcm.so",
+            "*/*/libsqlcipher.so",
+            "*/*/libwpmz_jni.so",
+            "*/*/libxcrash.so",
+            "*/*/libxcrash_dumper.so",
           )
       }
     }
@@ -245,11 +259,3 @@ compose.desktop {
     }
   }
 }
-
-// multiplatformResources {
-//  multiplatformResourcesPackage = "com.wanontech.dimo"
-//  multiplatformResourcesClassName = "MR"
-//  multiplatformResourcesVisibility = dev.icerock.gradle.MRVisibility.Internal
-//  multiplatformResourcesSourceSet = "commonMain"
-//  iosBaseLocalizationRegion = "en"
-// }
