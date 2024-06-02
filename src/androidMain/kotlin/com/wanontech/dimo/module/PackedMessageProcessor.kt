@@ -144,6 +144,7 @@ class PackedMessageProcessor(
 
       DeviceInMessageType.DEVICE_LIC_UPDATE_RESULT -> {
         val result = (pm.content as DeviceLicenseUpdateResult).success
+        log("PackMessageProcessor.device_lic_update_result", "$msg")
         if (result) {
           em.post(Res.string.event_lic_update_successfully)
           outStream.emit(DeviceLicenseStateRequest())
