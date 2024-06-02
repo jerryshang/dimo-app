@@ -47,7 +47,7 @@ fun TargetsInvoker(
 
   AnimatedVisibility(showDialog) {
     TargetsFormDialog(
-      targets,
+      targets = targets,
       saveTarget = updateTarget,
       deleteTarget = deleteTarget,
       modalState = modalState,

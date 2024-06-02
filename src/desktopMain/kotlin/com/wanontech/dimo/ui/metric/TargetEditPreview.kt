@@ -7,5 +7,5 @@ import com.wanontech.dimo.domain.Target
 @Composable
 @Preview
 fun TargetEditPreview() {
-  TargetEdit(target = Target.dummy, {}, {})
+  TargetEdit(target = Target.dummy, {}, {}, true)
 }

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.wanontech.dimo.MAX_ACTIVE_TARGETS
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.resources.Res
@@ -55,6 +56,8 @@ fun TargetsFormDialog(
 
   val newTargets = remember { mutableStateListOf<Target>() }
 //  log("TargetsFormDialog.recomposition", "newTargets: $newTargets")
+
+  val maxExceeded = remember(targets) { targets.count { it.active } >= MAX_ACTIVE_TARGETS }
 
   Dialog(
     onDismissRequest = {
@@ -108,6 +111,7 @@ fun TargetsFormDialog(
               target = it,
               saveTarget = saveTarget,
               deleteTarget = deleteTarget,
+              maxExceeded = maxExceeded,
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -117,6 +121,7 @@ fun TargetsFormDialog(
                 target = Target.template().copy(ein = ein),
                 saveTarget = saveTarget,
                 deleteTarget = deleteTarget,
+                maxExceeded = maxExceeded,
                 modifier = Modifier.fillMaxWidth(),
               )
             }
@@ -131,6 +136,7 @@ fun TargetsFormDialog(
               deleteTarget = { toCreate ->
                 newTargets.remove(toCreate)
               },
+              maxExceeded = maxExceeded,
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -157,19 +163,22 @@ fun TargetsFormDialog(
               style = MaterialTheme.typography.labelLarge,
             )
           }
-          IconButton(
-            onClick = {},
-            modifier = Modifier.requiredSize(32.dp),
-            enabled = false,
-          ) {
-            Icon(imageVector = TablerIcons.CloudDownload, contentDescription = null)
-          }
-          IconButton(
-            onClick = {},
-            modifier = Modifier.requiredSize(32.dp),
-            enabled = false,
-          ) {
-            Icon(imageVector = TablerIcons.ClipboardList, contentDescription = null)
+          if (false) {
+            // hide unimplemented buttons for now
+            IconButton(
+              onClick = {},
+              modifier = Modifier.requiredSize(32.dp),
+              enabled = false,
+            ) {
+              Icon(imageVector = TablerIcons.CloudDownload, contentDescription = null)
+            }
+            IconButton(
+              onClick = {},
+              modifier = Modifier.requiredSize(32.dp),
+              enabled = false,
+            ) {
+              Icon(imageVector = TablerIcons.ClipboardList, contentDescription = null)
+            }
           }
           Spacer(Modifier.weight(1.0f))
         }

@@ -34,8 +34,10 @@ fun TargetEdit(
   target: Target,
   saveTarget: (Target) -> Unit,
   deleteTarget: (Target) -> Unit,
+  maxExceeded: Boolean,
   modifier: Modifier = Modifier,
 ) {
+  val pattern = remember { Regex("^\\d*\$") }
   var current by remember { mutableStateOf(target) }
   var dirty by remember { mutableStateOf(false) }
 
@@ -59,8 +61,10 @@ fun TargetEdit(
     SlimTextField(
       value = current.ein,
       onValueChange = {
-        current = current.copy(ein = it)
-        dirty = true
+        if (it.matches(pattern)) {
+          current = current.copy(ein = it)
+          dirty = true
+        }
       },
       modifier = Modifier.requiredWidth(240.dp),
       readOnly = current.source == Target.TargetSource.Managed,
@@ -82,6 +86,7 @@ fun TargetEdit(
         saveTarget(current)
       },
       modifier = Modifier.requiredSize(32.dp),
+      enabled = current.active || !maxExceeded,
     )
 
     IconButton(
