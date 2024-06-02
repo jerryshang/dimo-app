@@ -219,7 +219,7 @@ val surfaceContainerHighDarkHighContrast = Color(0xFF292932)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF33343D)
 
 val colorStateActive = Color(0xFF00F0A8)
-val colorMapLine = Color.DarkGray
+val colorMapLine = Color.LightGray
 val colorMapText = Color.White
 val colorMapTextBackground = Color.Transparent
 val colorMapTileBorder = Color.White.copy(alpha = 0.2f)

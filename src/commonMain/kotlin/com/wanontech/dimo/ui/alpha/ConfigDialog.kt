@@ -73,7 +73,7 @@ fun ConfigDialog(
         } else {
           MaterialTheme.colorScheme.outline
         },
-      style = MaterialTheme.typography.titleSmall,
+      style = MaterialTheme.typography.titleMedium,
       fontFamily = FontFamily.SansSerif,
     )
   }

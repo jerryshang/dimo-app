@@ -32,9 +32,16 @@ fun EventsPanel(
       listState.animateScrollToItem(events.size - 1)
     }
   }
-  LazyColumn(modifier = modifier, state = listState, verticalArrangement = Arrangement.Center) {
+  LazyColumn(
+    modifier = modifier,
+    state = listState,
+    verticalArrangement = Arrangement.Center,
+  ) {
     items(events) { event ->
-      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+      ) {
         Text(
           text = event.t.toLocalDateTime(TimeZone.currentSystemDefault()).time.fmt(),
           color = MaterialTheme.colorScheme.onPrimary,

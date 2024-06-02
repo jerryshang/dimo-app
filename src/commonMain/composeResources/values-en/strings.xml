@@ -68,6 +68,10 @@
   <string name="title_dialog_targets">Targets</string>
   <string name="label_imsi">IMSI</string>
 
+  <!-- vvv events targets vvv -->
+  <string name="event_targets_applied">Targets updated to module.</string>
+  <!-- ^^^ events targets ^^^ -->
+
   <!-- device -->
   <string name="title_device">Device</string>
   <string name="label_device_id">SN</string>

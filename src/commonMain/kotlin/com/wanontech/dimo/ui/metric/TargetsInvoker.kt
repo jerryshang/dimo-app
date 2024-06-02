@@ -17,8 +17,11 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.alpha.updateAlphaTargets
 import com.wanontech.dimo.module.beta.updateBetaTargets
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_targets_applied
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Users
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TargetsInvoker(
@@ -35,6 +38,7 @@ fun TargetsInvoker(
   val showDialog by remember(modalState) {
     mutableStateOf(modalState is ModalState.Targets || modalState is ModalState.TargetsAdd)
   }
+  val eventString = stringResource(Res.string.event_targets_applied)
 
   IconButton(onClick = { updateModalState(ModalState.Targets) }, modifier = modifier) {
     Icon(
@@ -57,19 +61,18 @@ fun TargetsInvoker(
 
         val activeTargets = targets.filter { it.active }
 
+        postEvent(eventString)
+
         when (module) {
           is Module.ModuleBeta -> {
-            postEvent("beta:: Update blacklist ${activeTargets.joinToString { it.ein }}")
             updateBetaTargets(activeTargets, enqueue)
           }
 
           is Module.ModuleAlpha -> {
-            postEvent("alpha:: Update blacklist ${activeTargets.joinToString { it.ein }}")
             updateAlphaTargets(activeTargets, module.funcPara, enqueue)
           }
 
           else -> {
-            postEvent("Target updated to ${activeTargets.joinToString { it.ein }}")
           }
         }
       },
