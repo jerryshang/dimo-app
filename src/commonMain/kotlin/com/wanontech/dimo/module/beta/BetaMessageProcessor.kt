@@ -1,6 +1,7 @@
 package com.wanontech.dimo.module.beta
 
 import com.google.openlocationcode.OpenLocationCode
+import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
@@ -56,6 +57,7 @@ import com.wanontech.dimo.resources.event_sent_set_admin_state
 import com.wanontech.dimo.resources.event_succ_cfg_arfcn
 import com.wanontech.dimo.resources.event_succ_cfg_meas
 import com.wanontech.dimo.resources.event_succ_cfg_sys_mode
+import com.wanontech.dimo.ui.beta.stringRes
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
@@ -133,7 +135,11 @@ class BetaMessageProcessor(
 
       // every reboot/power on of the cell
       is MessageStateInd -> {
-        em.post(Res.string.event_recv_cell_state, "${msg.enbState}")
+        em.post(
+          Res.string.event_recv_cell_state,
+          msg.enbState.stringRes(),
+          if (msg.enbState.isFailed) Event.Type.Failed else Event.Type.Info,
+        )
       }
 
       is MessageRemInfoRpt -> {

@@ -26,11 +26,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.buildInfo
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.desc_prefs
+import com.wanontech.dimo.resources.event_switch_mock_module
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_data
 import com.wanontech.dimo.resources.label_prefs_data_auto_mission
@@ -62,6 +64,7 @@ import java.util.concurrent.atomic.AtomicInteger
 fun PreferencesEdit(
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
+  postEvent: (String, Event.Type) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val showDialog = remember { MutableTransitionState(false) }
@@ -84,6 +87,7 @@ fun PreferencesEdit(
       hideDialog = { showDialog.targetState = false },
       prefs = prefs,
       updatePrefs = updatePrefs,
+      postEvent = postEvent,
     )
   }
 }
@@ -94,6 +98,7 @@ fun PreferencesDialog(
   hideDialog: () -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
+  postEvent: (String, Event.Type) -> Unit,
 ) {
   val threshold = 5
   val timeWindow = 2000L
@@ -293,9 +298,11 @@ fun PreferencesDialog(
         style = MaterialTheme.typography.titleSmall,
       )
       ModuleType.mockable.forEach {
+        val msg = stringResource(Res.string.event_switch_mock_module, it.name)
         RadioButton(
           selected = it == prefs.experimental.mockModuleType,
           onClick = {
+            postEvent(msg, Event.Type.Info)
             updatePrefs(prefs.copy(experimental = prefs.experimental.copy(mockModuleType = it)))
           },
           enabled = prefs.experimental.enableMock,

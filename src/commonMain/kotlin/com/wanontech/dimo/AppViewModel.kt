@@ -3,6 +3,7 @@ package com.wanontech.dimo
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.Event.Type
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.data.saveable
@@ -183,12 +184,16 @@ class AppViewModel(
 
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream
 
-  fun postString(msg: String) = em.post(msg)
+  fun postString(
+    msg: String,
+    type: Type = Type.Info,
+  ) = em.post(msg, type)
 
   fun postEvent(
     res: StringResource,
     vararg params: Any,
-  ) = em.post(res, params)
+    type: Type = Type.Info,
+  ) = em.post(res, params, type)
 
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 

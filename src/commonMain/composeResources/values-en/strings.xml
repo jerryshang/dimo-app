@@ -156,11 +156,33 @@
 
   <string name="event_device_connected">Device [%s] connected.</string>
   <string name="event_device_lic_requested">Checking device license…</string>
-  <string name="event_device_lic_unknown">Unknown device license state, please check gps clock of
-    the drone.
+  <string name="event_device_lic_unknown">
+    Unknown device license state, please check gps clock of the drone.
   </string>
   <string name="event_device_lic_invalid">Device license invalid.</string>
   <string name="event_device_lic_valid">Device license valid.</string>
   <string name="event_device_disconnected">Device offline.</string>
   <string name="event_message_received">Message received：%s</string>
+
+  <string name="event_switch_mock_module">Mock module switched to: %1$s.</string>
+
+  <!-- vvv beta enums vvv -->
+  <string name="enum_beta_air_sync_success">Air sync success</string>
+  <string name="enum_beta_air_sync_failed">Air sync failed</string>
+  <string name="enum_beta_gps_sync_success">Gps sync success</string>
+  <string name="enum_beta_gps_sync_failed">Gps sync failed</string>
+  <string name="enum_beta_scan_success">Scan sucess</string>
+  <string name="enum_beta_scan_failed">Scan failed</string>
+  <string name="enum_beta_activate_success">Activate success</string>
+  <string name="enum_beta_activate_failed">Activate failed</string>
+  <string name="enum_beta_deactivated">Deactivated</string>
+  <string name="enum_beta_air_syncing">Air syncing</string>
+  <string name="enum_beta_gps_syncing">Gps syncing</string>
+  <string name="enum_beta_scanning">Scanning</string>
+  <string name="enum_beta_activating">Activating</string>
+  <string name="enum_beta_deactivating">Deactivating</string>
+  <string name="enum_beta_justify_begin">Justify begin</string>
+  <string name="enum_beta_justifying">Justifying</string>
+  <string name="enum_beta_justify_done">Justify done</string>
+  <!-- ^^^ beta enums ^^^ -->
 </resources>

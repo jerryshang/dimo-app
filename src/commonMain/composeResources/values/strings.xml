@@ -67,6 +67,7 @@
   <!-- blacklist -->
   <string name="title_dialog_targets">黑名单</string>
   <string name="label_imsi">IMSI</string>
+
   <!-- vvv events targets vvv -->
   <string name="event_targets_applied">已更新目标到设备。</string>
   <!-- ^^^ events targets ^^^ -->
@@ -155,9 +156,33 @@
 
   <string name="event_device_connected">设备已连接。</string>
   <string name="event_device_lic_requested">获取设备授权…</string>
-  <string name="event_device_lic_unknown">设备授权状态未知，请确认无人机GPS授时正常</string>
+  <string name="event_device_lic_unknown">
+    设备授权状态未知，请确认无人机GPS授时正常
+  </string>
   <string name="event_device_lic_invalid">设备授权已过期</string>
   <string name="event_device_lic_valid">设备授权正常</string>
   <string name="event_device_disconnected">设备已离线</string>
   <string name="event_message_received">收到消息：%s</string>
+
+  <string name="event_switch_mock_module">模拟模块切换至：%1$s。</string>
+
+  <!-- vvv beta enums vvv -->
+  <string name="enum_beta_air_sync_success">空口同步成功</string>
+  <string name="enum_beta_air_sync_failed">空口同步失败</string>
+  <string name="enum_beta_gps_sync_success">GPS同步成功</string>
+  <string name="enum_beta_gps_sync_failed">GPS同步失败</string>
+  <string name="enum_beta_scan_success">扫频成功</string>
+  <string name="enum_beta_scan_failed">扫频失败</string>
+  <string name="enum_beta_activate_success">小区激活成功</string>
+  <string name="enum_beta_activate_failed">小区激活失败</string>
+  <string name="enum_beta_deactivated">小区去激活</string>
+  <string name="enum_beta_air_syncing">空口同步中</string>
+  <string name="enum_beta_gps_syncing">GPS同步中</string>
+  <string name="enum_beta_scanning">扫频中</string>
+  <string name="enum_beta_activating">小区激活中</string>
+  <string name="enum_beta_deactivating">小区去激活中</string>
+  <string name="enum_beta_justify_begin">频偏校准开始</string>
+  <string name="enum_beta_justifying">频偏校准进行中</string>
+  <string name="enum_beta_justify_done">频偏校准结束</string>
+  <!-- ^^^ beta enums ^^^ -->
 </resources>

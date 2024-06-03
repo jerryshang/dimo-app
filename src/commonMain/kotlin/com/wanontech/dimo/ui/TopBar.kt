@@ -33,7 +33,7 @@ fun TopBar(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   events: List<Event>,
-  postEvent: (String) -> Unit,
+  postString: (String, Event.Type) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
@@ -46,7 +46,7 @@ fun TopBar(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, modifier = Modifier)
+    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, postString, modifier = Modifier)
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(80.dp))
     EventsPanel(events = events, modifier = Modifier.weight(0.8f).padding(4.dp))
     if (prefs.experimental.enableMock && prefs.experimental.mockModuleType == ModuleType.Unspecified) {
@@ -60,7 +60,7 @@ fun TopBar(
         module = module,
         updateModule = updateModule,
         enqueue = enqueue,
-        postEvent = postEvent,
+        postEvent = { postString(it, Event.Type.Info) },
         prefs = prefs,
         updateModuleType = updateModuleType,
         modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
