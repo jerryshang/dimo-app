@@ -62,6 +62,7 @@
   <string name="event_cfg_ctrl_ue_list">黑名单设置：%1$s。</string>
   <string name="event_sent_rem_mode">同步参数设置成功。</string>
   <string name="event_fail_rem_mode">同步参数设置失败。</string>
+  <string name="event_meas_cfg">UE 测量配置：工作模式：%1$s，重定向子模式：%2$s，抓号周期：%3$d 分钟，定位IMSI：%4$s，定位上报周期：%5$d，定位最大功率发射开关：%6$s，定位发射最大功率：%7$d dBm，SchdUeUlFixedPrbSwitch：%8$s，吸附非定位终端：%9$s，定位终端建立SRS配置：%10$s，管控模式子模式：%11$s</string>
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
@@ -184,5 +185,14 @@
   <string name="enum_beta_justify_begin">频偏校准开始</string>
   <string name="enum_beta_justifying">频偏校准进行中</string>
   <string name="enum_beta_justify_done">频偏校准结束</string>
+
+  <string name="enum_lmt_meas_ue_cfg_query">UE 测量配置查询</string>
+
+  <string name="enum_beta_work_mode_repeatedly_capture">持续侦码模式</string>
+  <string name="enum_beta_work_mode_periodic_capture">周期侦码模式</string>
+  <string name="enum_beta_work_mode_tracking">定位模式</string>
+  <string name="enum_beta_work_mode_controlled">管控模式</string>
+  <string name="enum_beta_work_mode_redirect">重定向模式</string>
+  <string name="enum_beta_work_mode_shielding">屏蔽模式</string>
   <!-- ^^^ beta enums ^^^ -->
 </resources>

@@ -86,5 +86,12 @@ fun ModuleBeta(
     if (module.configurable) {
       CellConfigInvoker(module = module, enqueue = enqueue)
     }
+
+    if (prefs.experimental.enableEngineering) {
+      DebugMenu(
+        module = module,
+        enqueue = enqueue,
+      )
+    }
   }
 }

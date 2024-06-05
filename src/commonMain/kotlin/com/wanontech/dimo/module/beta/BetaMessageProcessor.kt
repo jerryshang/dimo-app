@@ -48,6 +48,7 @@ import com.wanontech.dimo.resources.event_fail_cfg_sys_mode
 import com.wanontech.dimo.resources.event_fail_reboot
 import com.wanontech.dimo.resources.event_fail_rem_mode
 import com.wanontech.dimo.resources.event_fail_set_admin_state
+import com.wanontech.dimo.resources.event_meas_cfg
 import com.wanontech.dimo.resources.event_recv_cell_info
 import com.wanontech.dimo.resources.event_recv_cell_state
 import com.wanontech.dimo.resources.event_sent_query_cell_info
@@ -269,10 +270,28 @@ class BetaMessageProcessor(
         }
       }
 
+      is MessageMeasUeCfgQueryAck -> {
+        val cfg = msg.measUeCfg
+        em.post(
+          type = Event.Type.Info,
+          res = Res.string.event_meas_cfg,
+          cfg.workMode.stringRes(),
+          cfg.redirectSubMode,
+          cfg.capturePeriod,
+          cfg.imsi,
+          cfg.measReportPeriod,
+          cfg.schdUeMaxPowerTxFlag,
+          cfg.schdUeMaxPowerValue,
+          cfg.schdUeU1FixedPrbSwitch,
+          cfg.campOnAllowedFlag,
+          cfg.srsSwitch,
+          cfg.controlSubMode,
+        )
+      }
+
       // ack for other query command
       is MessageBaseInfoQueryAck,
       is MessageCellStateInfoQueryAck,
-      is MessageMeasUeCfgQueryAck,
       -> {
         log("BetaMessageProcessor.process", "unprocessed: $msg")
       }

@@ -62,6 +62,7 @@
   <string name="event_cfg_ctrl_ue_list">Config blacklist：%1$s.</string>
   <string name="event_sent_rem_mode">Config sync mode successfully.</string>
   <string name="event_fail_rem_mode">Failed to config sync mode.</string>
+  <string name="event_meas_cfg">UE measure config: Work mode: %1$s, Redirect sub mode: %2$s, Capture period: %3$d min, IMSI:%4$s, Measure report period: %5$d, Scheduled ue max power tx flag: %6$s, Scheduled ue max power: %7$d dBm, SchdUeUlFixedPrbSwitch: %8$s, Capture on allowed %9$s, SRS: %10$s, Control sub mode: %11$s</string>
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
@@ -184,5 +185,14 @@
   <string name="enum_beta_justify_begin">Justify begin</string>
   <string name="enum_beta_justifying">Justifying</string>
   <string name="enum_beta_justify_done">Justify done</string>
+
+  <string name="enum_beta_work_mode_repeatedly_capture">Repeatedly Capture</string>
+  <string name="enum_beta_work_mode_periodic_capture">Periodic Capture</string>
+  <string name="enum_beta_work_mode_tracking">Tracking</string>
+  <string name="enum_beta_work_mode_controlled">Controlled</string>
+  <string name="enum_beta_work_mode_redirect">Redirect</string>
+  <string name="enum_beta_work_mode_shielding">Shielding</string>
+
+  <string name="enum_lmt_meas_ue_cfg_query">Query ue measure config</string>
   <!-- ^^^ beta enums ^^^ -->
 </resources>

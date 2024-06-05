@@ -48,7 +48,11 @@ fun DebugMessagesMenu(
       onClick = { expanded = true },
       enabled = module.active,
     ) {
-      Icon(Icons.Default.MoreVert, contentDescription = null)
+      Icon(
+        Icons.Default.MoreVert,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onPrimary,
+      )
     }
     AnimatedVisibility(expanded) {
       DropdownMenu(

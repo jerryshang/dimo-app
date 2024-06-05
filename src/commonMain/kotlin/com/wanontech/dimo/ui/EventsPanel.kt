@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.helper.fmt
-import com.wanontech.helper.log
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -31,7 +30,7 @@ fun EventsPanel(
   events: List<Event>,
   modifier: Modifier = Modifier,
 ) {
-  log("EventsPanel.recomposition", "events: $events")
+//  log("EventsPanel.recomposition", "events: $events")
   val listState = rememberLazyListState()
   LaunchedEffect(events) {
     if (events.isNotEmpty()) {
