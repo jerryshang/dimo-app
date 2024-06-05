@@ -8,6 +8,10 @@ import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.ClearType
 import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.Movement
 import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.UeProperty
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.min
 
 fun updateBetaTargets(
@@ -15,22 +19,25 @@ fun updateBetaTargets(
   enqueue: (MessageContent) -> Unit,
 ) {
 //  log("BetaMessageHelper..updateBetaTargets", "$activeTargets")
-  enqueue(
-    MessageControlUeListCfg(
-      controlMovement = if (activeTargets.isEmpty()) Movement.Delete else Movement.Add,
-      controlUeProperty = UeProperty.Blacklist,
-      controlUeIdentities = activeTargets.map(Target::ein),
-      clearType = ClearType.Blacklist,
-    ),
-  )
-  enqueue(
-    MessageMeasUeCfg(
-      MeasUeCfg(
-        imsi = if (activeTargets.isEmpty()) "" else activeTargets[0].ein,
-        workMode = if (activeTargets.isEmpty()) WorkMode.RepeatedlyCapture else WorkMode.Tracking,
+  CoroutineScope(Dispatchers.Default).launch {
+    enqueue(
+      MessageMeasUeCfg(
+        MeasUeCfg(
+          imsi = if (activeTargets.isEmpty()) "" else activeTargets[0].ein,
+          workMode = if (activeTargets.isEmpty()) WorkMode.RepeatedlyCapture else WorkMode.Tracking,
+        ),
       ),
-    ),
-  )
+    )
+    delay(50)
+    enqueue(
+      MessageControlUeListCfg(
+        controlMovement = if (activeTargets.isEmpty()) Movement.Delete else Movement.Add,
+        controlUeProperty = UeProperty.Blacklist,
+        controlUeIdentities = activeTargets.map(Target::ein),
+        clearType = ClearType.Blacklist,
+      ),
+    )
+  }
 }
 
 fun MessageMeasInfoRpt.calcSignal() =
