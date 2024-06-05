@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.theme.AppTheme
@@ -68,7 +69,7 @@ fun App(
 
       MainArea(
         enqueue = vm::enqueueOutStream,
-        postEvent = vm::postString,
+        postEvent = { vm.postString(Event.Type.Info, it) },
         metrics = metrics,
         capturingSummaries = capturingSummaries,
         detections = detections,

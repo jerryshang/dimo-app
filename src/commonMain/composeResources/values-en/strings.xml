@@ -24,18 +24,18 @@
   <string name="label_power_high">High</string>
   <string name="label_band">Band</string>
   <string name="label_earfcn">EARFCN</string>
-  <string name="text_earfcn">Range：%s，common：%s</string>
-  <string name="text_offset">Common offsets：%s</string>
+  <string name="text_earfcn">Range：%1$s，common：%2$s</string>
+  <string name="text_offset">Common offsets：%1$s</string>
 
   <!-- vvv events alpha vvv -->
   <string name="event_sent_init_queries">Para queries sent.</string>
   <string name="event_recv_func_para">Received functional config.</string>
-  <string name="event_recv_work_config">Fetched current work config. Sync mode: %s.</string>
-  <string name="event_recv_sniffer">Sniffer state: %s.</string>
+  <string name="event_recv_work_config">Fetched current work config. Sync mode: %1$s.</string>
+  <string name="event_recv_sniffer">Sniffer state: %1$s.</string>
   <string name="enum_sniffer_state_invalid">Not valid</string>
-  <string name="event_recv_sync_result">Sync mode：%s, %s.</string>
-  <string name="event_recv_warning">Module warning：%s.</string>
-  <string name="event_recv_confirm">Module received %s,result: %s.</string>
+  <string name="event_recv_sync_result">Sync mode：%1$s, %2$s.</string>
+  <string name="event_recv_warning">Module warning：%1$s.</string>
+  <string name="event_recv_confirm">Module received %1$s,result: %2$s.</string>
   <!-- ^^^ events alpha ^^^ -->
 
   <!-- beta -->
@@ -48,7 +48,7 @@
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">Fetching cell config...</string>
   <string name="event_recv_cell_info">Fetched cell config.</string>
-  <string name="event_recv_cell_state">Cell state: %s.</string>
+  <string name="event_recv_cell_state">Cell state: %1$s.</string>
   <string name="event_succ_cfg_sys_mode">Sysmode switched successfully, rebooting now.</string>
   <string name="event_fail_cfg_sys_mode">Failed to switch sysmode.</string>
   <string name="event_succ_cfg_arfcn">Config arfcn successfully.</string>
@@ -59,7 +59,7 @@
   <string name="event_fail_set_admin_state">Failed to activate/deactivate.</string>
   <string name="event_sent_reboot">Rebooting...</string>
   <string name="event_fail_reboot">Failed to reboot。</string>
-  <string name="event_cfg_ctrl_ue_list">Config blacklist：%s.</string>
+  <string name="event_cfg_ctrl_ue_list">Config blacklist：%1$s.</string>
   <string name="event_sent_rem_mode">Config sync mode successfully.</string>
   <string name="event_fail_rem_mode">Failed to config sync mode.</string>
   <!-- ^^^ events beta ^^^ -->
@@ -154,7 +154,7 @@
   <string name="enum_mountable_type_dummy">Dummy</string>
   <string name="enum_mountable_type_unknown">Unknown</string>
 
-  <string name="event_device_connected">Device [%s] connected.</string>
+  <string name="event_device_connected">Device [%1$s] connected.</string>
   <string name="event_device_lic_requested">Checking device license…</string>
   <string name="event_device_lic_unknown">
     Unknown device license state, please check gps clock of the drone.
@@ -162,7 +162,7 @@
   <string name="event_device_lic_invalid">Device license invalid.</string>
   <string name="event_device_lic_valid">Device license valid.</string>
   <string name="event_device_disconnected">Device offline.</string>
-  <string name="event_message_received">Message received：%s</string>
+  <string name="event_message_received">Message received：%1$s</string>
 
   <string name="event_switch_mock_module">Mock module switched to: %1$s.</string>
 

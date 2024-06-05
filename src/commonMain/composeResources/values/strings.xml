@@ -24,18 +24,18 @@
   <string name="label_power_high">高</string>
   <string name="label_band">频段</string>
   <string name="label_earfcn">频点</string>
-  <string name="text_earfcn">频点范围：%s，常用频点：%s</string>
-  <string name="text_offset">常用频偏：%s</string>
+  <string name="text_earfcn">频点范围：%1$s，常用频点：%2$s</string>
+  <string name="text_offset">常用频偏：%1$s</string>
 
   <!-- vvv events alpha vvv -->
   <string name="event_sent_init_queries">已发送参数查询请求。</string>
   <string name="event_recv_func_para">已获取功能参数。</string>
-  <string name="event_recv_work_config">已获取当前工作配置。同步模式：%s。</string>
-  <string name="event_recv_sniffer">Sniffer状态：%s。</string>
+  <string name="event_recv_work_config">已获取当前工作配置。同步模式：%1$s。</string>
+  <string name="event_recv_sniffer">Sniffer状态：%1$s。</string>
   <string name="enum_sniffer_state_invalid">未启用</string>
-  <string name="event_recv_sync_result">同步模式：%s，同步%s。</string>
-  <string name="event_recv_warning">模块告警：%s。</string>
-  <string name="event_recv_confirm">已下发模块指令%s，结果：%s。</string>
+  <string name="event_recv_sync_result">同步模式：%1$s，同步%2$s。</string>
+  <string name="event_recv_warning">模块告警：%1$s。</string>
+  <string name="event_recv_confirm">已下发模块指令%1$s，结果：%2$s。</string>
   <!-- ^^^ events alpha ^^^ -->
 
   <!-- beta -->
@@ -48,7 +48,7 @@
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">小区配置获取中……</string>
   <string name="event_recv_cell_info">已获取小区配置。</string>
-  <string name="event_recv_cell_state">小区状态：%s。</string>
+  <string name="event_recv_cell_state">小区状态：%1$s。</string>
   <string name="event_succ_cfg_sys_mode">系统模式切换成功，准备重启。</string>
   <string name="event_fail_cfg_sys_mode">系统模式切换失败。</string>
   <string name="event_succ_cfg_arfcn">频点参数设置成功。</string>
@@ -59,7 +59,7 @@
   <string name="event_fail_set_admin_state">小区激活/去激活失败。</string>
   <string name="event_sent_reboot">重启中……</string>
   <string name="event_fail_reboot">重启失败。</string>
-  <string name="event_cfg_ctrl_ue_list">黑名单设置：%s。</string>
+  <string name="event_cfg_ctrl_ue_list">黑名单设置：%1$s。</string>
   <string name="event_sent_rem_mode">同步参数设置成功。</string>
   <string name="event_fail_rem_mode">同步参数设置失败。</string>
   <!-- ^^^ events beta ^^^ -->
@@ -162,7 +162,7 @@
   <string name="event_device_lic_invalid">设备授权已过期</string>
   <string name="event_device_lic_valid">设备授权正常</string>
   <string name="event_device_disconnected">设备已离线</string>
-  <string name="event_message_received">收到消息：%s</string>
+  <string name="event_message_received">收到消息：%1$s</string>
 
   <string name="event_switch_mock_module">模拟模块切换至：%1$s。</string>
 

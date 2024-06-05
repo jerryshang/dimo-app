@@ -23,7 +23,7 @@ class DjiCallback(private val em: EventManager, private val ctx: Context) : SDKM
 
   override fun onRegisterSuccess() {
     log("onRegisterSuccess: ")
-    em.post(Res.string.event_dji_sdk_registered)
+    em.post(res = Res.string.event_dji_sdk_registered)
   }
 
   override fun onRegisterFailure(error: IDJIError?) {

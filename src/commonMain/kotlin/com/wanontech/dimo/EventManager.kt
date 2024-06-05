@@ -12,9 +12,9 @@ class EventManager {
   val eventsStream = MutableStateFlow(listOf<Event>())
 
   fun post(
+    type: Type = Type.Info,
     res: StringResource,
     vararg params: Any,
-    type: Type = Type.Info,
   ) = CoroutineScope(Dispatchers.Default).launch {
     val msg =
       getString(
@@ -31,8 +31,8 @@ class EventManager {
   }
 
   fun post(
-    msg: String,
     type: Type = Type.Info,
+    msg: String,
   ) {
     eventsStream.value += listOf(Event(msg, type = type))
   }
@@ -40,20 +40,20 @@ class EventManager {
   fun success(
     res: StringResource,
     vararg params: Any,
-  ) = post(res, params, Type.Success)
+  ) = post(Type.Success, res, params)
 
   fun info(
     res: StringResource,
     vararg params: Any,
-  ) = post(res, params, Type.Info)
+  ) = post(Type.Info, res, params)
 
   fun warning(
     res: StringResource,
     vararg params: Any,
-  ) = post(res, params, Type.Warning)
+  ) = post(Type.Warning, res, params)
 
   fun failed(
     res: StringResource,
     vararg params: Any,
-  ) = post(res, params, Type.Failed)
+  ) = post(Type.Failed, res, params)
 }

@@ -88,7 +88,7 @@ class BetaMessageProcessor(
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
         if (previous == Module.ModuleBeta.None && current.type == ModuleType.BETA && current != Module.ModuleBeta.None) {
           log("BetaMessageProcessor.init", "First connect, query cell info")
-          em.post(Res.string.event_sent_query_cell_info)
+          em.post(res = Res.string.event_sent_query_cell_info)
           outStream.emit(MessageGetArfcn())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
           delay(50)
@@ -136,9 +136,9 @@ class BetaMessageProcessor(
       // every reboot/power on of the cell
       is MessageStateInd -> {
         em.post(
-          Res.string.event_recv_cell_state,
+          type = if (msg.enbState.isFailed) Event.Type.Failed else Event.Type.Info,
+          res = Res.string.event_recv_cell_state,
           msg.enbState.stringRes(),
-          if (msg.enbState.isFailed) Event.Type.Failed else Event.Type.Info,
         )
       }
 
@@ -191,49 +191,49 @@ class BetaMessageProcessor(
       // ack for config command
       is MessageSysModeAck -> {
         if (msg.result == 0) {
-          em.post(Res.string.event_succ_cfg_sys_mode)
+          em.post(res = Res.string.event_succ_cfg_sys_mode)
           outStream.emit(MessageRebootCfg())
         } else {
-          em.post(Res.string.event_fail_cfg_sys_mode)
+          em.post(type = Event.Type.Failed, res = Res.string.event_fail_cfg_sys_mode)
         }
       }
 
       is MessageSysArfcnAck -> {
         if (msg.result == 0) {
-          em.post(Res.string.event_succ_cfg_arfcn)
+          em.post(res = Res.string.event_succ_cfg_arfcn)
         } else {
-          em.post(Res.string.event_fail_cfg_arfcn)
+          em.post(type = Event.Type.Failed, res = Res.string.event_fail_cfg_arfcn)
         }
       }
 
       is MessageMeasUeAck -> {
         if (msg.result == 0) {
-          em.post(Res.string.event_succ_cfg_meas)
+          em.post(res = Res.string.event_succ_cfg_meas)
         } else {
-          em.post(Res.string.event_fail_cfg_meas)
+          em.post(type = Event.Type.Failed, res = Res.string.event_fail_cfg_meas)
         }
       }
 
       is MessageSetAdminStateAck -> {
         if (msg.result == 0) {
-          em.post(Res.string.event_sent_set_admin_state)
+          em.post(res = Res.string.event_sent_set_admin_state)
         } else {
-          em.post(Res.string.event_fail_set_admin_state)
+          em.post(type = Event.Type.Failed, res = Res.string.event_fail_set_admin_state)
         }
       }
 
       is MessageRebootAck -> {
         if (msg.result == 0) {
-          em.post(Res.string.event_sent_reboot)
+          em.post(res = Res.string.event_sent_reboot)
           moduleStream.emit(Module.ModuleBeta.None)
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
         } else {
-          em.post(Res.string.event_fail_reboot)
+          em.post(type = Event.Type.Failed, res = Res.string.event_fail_reboot)
         }
       }
 
       is MessageControlUeListCfgAck -> {
-        em.post(Res.string.event_cfg_ctrl_ue_list, "${msg.result}")
+        em.post(type = Event.Type.Info, res = Res.string.event_cfg_ctrl_ue_list, "${msg.result}")
         log("BetaMessageProcessor.process", "MessageControlUeListCfgAck: $msg")
       }
 
@@ -241,7 +241,7 @@ class BetaMessageProcessor(
         val module = moduleStream.value as Module.ModuleBeta
         moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
         if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
-          em.post(Res.string.event_recv_cell_info)
+          em.post(type = Event.Type.Info, res = Res.string.event_recv_cell_info)
           // and apply blacklist, hope it works
           if (prefs.value.module.autoTargeting) {
             log("BetaMessageProcessor.init", "Apply settings from app")
@@ -263,9 +263,9 @@ class BetaMessageProcessor(
       is MessageRemModeCfgAck -> {
         val module = moduleStream.value as Module.ModuleBeta
         if (msg.result == 0) {
-          em.post(Res.string.event_sent_rem_mode)
+          em.post(res = Res.string.event_sent_rem_mode)
         } else {
-          em.post(Res.string.event_fail_rem_mode)
+          em.post(type = Event.Type.Failed, res = Res.string.event_fail_rem_mode)
         }
       }
 

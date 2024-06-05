@@ -64,7 +64,7 @@ import java.util.concurrent.atomic.AtomicInteger
 fun PreferencesEdit(
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
-  postEvent: (String, Event.Type) -> Unit,
+  postEvent: (Event.Type, String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val showDialog = remember { MutableTransitionState(false) }
@@ -98,7 +98,7 @@ fun PreferencesDialog(
   hideDialog: () -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
-  postEvent: (String, Event.Type) -> Unit,
+  postEvent: (Event.Type, String) -> Unit,
 ) {
   val threshold = 5
   val timeWindow = 2000L
@@ -302,7 +302,7 @@ fun PreferencesDialog(
         RadioButton(
           selected = it == prefs.experimental.mockModuleType,
           onClick = {
-            postEvent(msg, Event.Type.Info)
+            postEvent(Event.Type.Info, msg)
             updatePrefs(prefs.copy(experimental = prefs.experimental.copy(mockModuleType = it)))
           },
           enabled = prefs.experimental.enableMock,

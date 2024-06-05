@@ -185,15 +185,15 @@ class AppViewModel(
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream
 
   fun postString(
-    msg: String,
     type: Type = Type.Info,
-  ) = em.post(msg, type)
+    msg: String,
+  ) = em.post(type, msg)
 
   fun postEvent(
+    type: Type = Type.Info,
     res: StringResource,
     vararg params: Any,
-    type: Type = Type.Info,
-  ) = em.post(res, params, type)
+  ) = em.post(type, res, params)
 
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 
