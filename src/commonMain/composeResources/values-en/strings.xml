@@ -44,6 +44,11 @@
   <string name="title_sys_mode">Sys Mode</string>
   <string name="label_sys_mode">Sys mode</string>
   <string name="prompt_sys_mode">Attention: The device will reboot if the sys mode successful changed.  You might need to re-configure station work mode.</string>
+  <string name="label_arfcn">Arfcn</string>
+  <string name="label_arfcns">Arfcns</string>
+  <string name="label_dlearfcn">DownLink</string>
+  <string name="label_ulearfcn">UpLink</string>
+  <string name="label_rotation">Arfcn rotation</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">Fetching cell config...</string>
@@ -62,6 +67,7 @@
   <string name="event_cfg_ctrl_ue_list">Config blacklist：%1$s.</string>
   <string name="event_sent_rem_mode">Config sync mode successfully.</string>
   <string name="event_fail_rem_mode">Failed to config sync mode.</string>
+  <string name="event_result_sys_arfcn_mod">Modify sys arfcn: %1$s.</string>
   <string name="event_meas_cfg">UE measure config: Work mode: %1$s, Redirect sub mode: %2$s, Capture period: %3$d min, IMSI:%4$s, Measure report period: %5$d, Scheduled ue max power tx flag: %6$s, Scheduled ue max power: %7$d dBm, SchdUeUlFixedPrbSwitch: %8$s, Capture on allowed %9$s, SRS: %10$s, Control sub mode: %11$s</string>
   <!-- ^^^ events beta ^^^ -->
 

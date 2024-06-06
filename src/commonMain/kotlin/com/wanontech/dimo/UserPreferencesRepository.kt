@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_ARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_MISSION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_VACUUM
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
@@ -16,11 +17,14 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.helper.dummyUuidString
 import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.io.IOException
 
 class UserPreferencesRepository(
@@ -46,6 +50,7 @@ class UserPreferencesRepository(
       }
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
+        preferences[PREFS_ARFCNS] = Json.encodeToString(arfcns)
       }
       prefs.data.run {
         preferences[PREFS_DATA_AUTO_MISSION] = autoMission
@@ -74,6 +79,9 @@ class UserPreferencesRepository(
       module =
         UserPreferences.Module(
           autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: false,
+          arfcns =
+            Json.decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
+              .let { it + List(4 - it.size) { SysArfcn.None } },
         ),
       data =
         UserPreferences.Data(

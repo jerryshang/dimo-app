@@ -32,6 +32,9 @@ fun ModuleBeta(
   enqueue: (MessageContent) -> Unit = {},
   postEvent: (String) -> Unit,
   prefs: UserPreferences,
+  updatePrefs: (UserPreferences) -> Unit,
+  rotation: Boolean,
+  updateRotation: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(
@@ -84,7 +87,14 @@ fun ModuleBeta(
     }
 
     if (module.configurable) {
-      CellConfigInvoker(module = module, enqueue = enqueue)
+      CellConfigInvoker(
+        module = module,
+        enqueue = enqueue,
+        prefs = prefs,
+        updatePrefs = updatePrefs,
+        rotation = rotation,
+        updateRotation = updateRotation,
+      )
     }
 
     if (prefs.experimental.enableEngineering) {

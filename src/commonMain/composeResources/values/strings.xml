@@ -44,6 +44,11 @@
   <string name="title_sys_mode">系统模式</string>
   <string name="label_sys_mode">系统模式</string>
   <string name="prompt_sys_mode">注意：模式切换成功后，模块会自动重启。频点需要重新手动设置。</string>
+  <string name="label_arfcn">频点</string>
+  <string name="label_arfcns">轮询频点</string>
+  <string name="label_dlearfcn">下行</string>
+  <string name="label_ulearfcn">上行</string>
+  <string name="label_rotation">频点轮询</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">小区配置获取中……</string>
@@ -62,6 +67,7 @@
   <string name="event_cfg_ctrl_ue_list">黑名单设置：%1$s。</string>
   <string name="event_sent_rem_mode">同步参数设置成功。</string>
   <string name="event_fail_rem_mode">同步参数设置失败。</string>
+  <string name="event_result_sys_arfcn_mod">动态修改小区参数 %1$s。</string>
   <string name="event_meas_cfg">UE 测量配置：工作模式：%1$s，重定向子模式：%2$s，抓号周期：%3$d 分钟，定位IMSI：%4$s，定位上报周期：%5$d，定位最大功率发射开关：%6$s，定位发射最大功率：%7$d dBm，SchdUeUlFixedPrbSwitch：%8$s，吸附非定位终端：%9$s，定位终端建立SRS配置：%10$s，管控模式子模式：%11$s</string>
   <!-- ^^^ events beta ^^^ -->
 

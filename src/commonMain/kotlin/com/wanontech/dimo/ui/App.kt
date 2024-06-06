@@ -35,6 +35,7 @@ fun App(
   val detections by vm.detectionsStream.collectAsState(listOf())
   val activeSummaries by vm.activeSummariesStream.collectAsState(mapOf())
   val focusedEin by vm.focusedEinStream.collectAsState()
+  val rotation by vm.rotationStream.collectAsState()
 
   val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
   val terminalLocation by vm.terminalLocationStream.collectAsState()
@@ -61,6 +62,8 @@ fun App(
         postString = vm::postString,
         prefs = prefs,
         updatePrefs = vm::updateUserPrefs,
+        rotation = rotation,
+        updateRotation = vm::updateRotationStream,
         updateModuleType = updateModuleType,
         modifier =
           Modifier.requiredHeight(topBarDp)

@@ -36,6 +36,8 @@ fun TopBar(
   postString: (Event.Type, String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
+  rotation: Boolean,
+  updateRotation: (Boolean) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -62,6 +64,9 @@ fun TopBar(
         enqueue = enqueue,
         postEvent = { postString(Event.Type.Info, it) },
         prefs = prefs,
+        updatePrefs = updatePrefs,
+        rotation = rotation,
+        updateRotation = updateRotation,
         updateModuleType = updateModuleType,
         modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
       )

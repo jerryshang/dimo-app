@@ -32,6 +32,7 @@ import com.wanontech.dimo.module.beta.enb.MessageSetAdminStateAck
 import com.wanontech.dimo.module.beta.enb.MessageStateInd
 import com.wanontech.dimo.module.beta.enb.MessageSyncInfoQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageSysArfcnAck
+import com.wanontech.dimo.module.beta.enb.MessageSysArfcnModAck
 import com.wanontech.dimo.module.beta.enb.MessageSysInitSuccInd
 import com.wanontech.dimo.module.beta.enb.MessageSysModeAck
 import com.wanontech.dimo.module.beta.enb.MessageUeInfoRpt
@@ -41,6 +42,8 @@ import com.wanontech.dimo.module.beta.lmt.MessageRebootCfg
 import com.wanontech.dimo.module.beta.lmt.MessageSyncInfoQuery
 import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.enum_failed
+import com.wanontech.dimo.resources.enum_successful
 import com.wanontech.dimo.resources.event_cfg_ctrl_ue_list
 import com.wanontech.dimo.resources.event_fail_cfg_arfcn
 import com.wanontech.dimo.resources.event_fail_cfg_meas
@@ -51,6 +54,7 @@ import com.wanontech.dimo.resources.event_fail_set_admin_state
 import com.wanontech.dimo.resources.event_meas_cfg
 import com.wanontech.dimo.resources.event_recv_cell_info
 import com.wanontech.dimo.resources.event_recv_cell_state
+import com.wanontech.dimo.resources.event_result_sys_arfcn_mod
 import com.wanontech.dimo.resources.event_sent_query_cell_info
 import com.wanontech.dimo.resources.event_sent_reboot
 import com.wanontech.dimo.resources.event_sent_rem_mode
@@ -287,6 +291,14 @@ class BetaMessageProcessor(
           cfg.srsSwitch,
           cfg.controlSubMode,
         )
+      }
+
+      is MessageSysArfcnModAck -> {
+        if (msg.result == 0) {
+          em.post(type = Event.Type.Info, res = Res.string.event_result_sys_arfcn_mod, Res.string.enum_successful)
+        } else {
+          em.post(type = Event.Type.Failed, res = Res.string.event_result_sys_arfcn_mod, Res.string.enum_failed)
+        }
       }
 
       // ack for other query command

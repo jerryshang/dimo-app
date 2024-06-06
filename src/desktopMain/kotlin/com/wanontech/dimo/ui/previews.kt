@@ -3,6 +3,7 @@
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.ui.FormDialog
@@ -20,7 +21,14 @@ fun PreviewFormDialog() {
 @Composable
 @Preview
 fun PreviewServingCellCfgInfoDialog() {
-  CellConfigInvoker(Module.ModuleBeta(active = false, lastSeen = Clock.System.now()), {})
+  CellConfigInvoker(
+    module = Module.ModuleBeta(active = false, lastSeen = Clock.System.now()),
+    enqueue = {},
+    prefs = UserPreferences(),
+    updatePrefs = {},
+    rotation = true,
+    updateRotation = {},
+  )
 }
 
 @Composable

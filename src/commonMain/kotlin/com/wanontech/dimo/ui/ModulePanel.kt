@@ -19,6 +19,9 @@ fun ModulePanel(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   prefs: UserPreferences,
+  updatePrefs: (UserPreferences) -> Unit,
+  rotation: Boolean,
+  updateRotation: (Boolean) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -37,6 +40,9 @@ fun ModulePanel(
           enqueue = enqueue,
           postEvent = postEvent,
           prefs = prefs,
+          updatePrefs = updatePrefs,
+          rotation = rotation,
+          updateRotation = updateRotation,
         )
 
       is Module.ModuleAlpha ->

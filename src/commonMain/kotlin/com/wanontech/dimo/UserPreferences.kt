@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_theme_dark
 import com.wanontech.dimo.resources.enum_theme_light
@@ -19,6 +20,7 @@ data class UserPreferences(
 ) {
   data class Module(
     val autoTargeting: Boolean = true,
+    val arfcns: List<SysArfcn> = listOf(),
   )
 
   data class Data(
@@ -56,6 +58,7 @@ data class UserPreferences(
     val PREFS_MOCK_MODULE_TYPE = stringPreferencesKey("mock_module_type")
     val PREFS_ENABLE_ESTIMATE = booleanPreferencesKey("enable_estimate")
     val PREFS_ENABLE_ENGINEERING = booleanPreferencesKey("enable_engineering")
+    val PREFS_ARFCNS = stringPreferencesKey("arfcns")
   }
 
   enum class ThemeMode {

@@ -17,8 +17,11 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
+import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
+import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnMod
 import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
@@ -35,11 +38,13 @@ import com.wanontech.helper.tickerFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -73,6 +78,14 @@ class AppViewModel(
   fun updateFocusedEin(ein: String) =
     viewModelScope.launch {
       _focusedEinStream.emit(ein)
+    }
+
+  private val _rotationStream: MutableStateFlow<Boolean> = MutableStateFlow(false)
+  val rotationStream: StateFlow<Boolean> get() = _rotationStream
+
+  fun updateRotationStream(enable: Boolean) =
+    viewModelScope.launch {
+      _rotationStream.emit(enable)
     }
 
   fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updatePrefs(prefs) }
@@ -280,6 +293,33 @@ class AppViewModel(
       tickerFlow().collect {
         if (Clock.System.now() - _moduleStream.value.lastSeen > 5.seconds) {
           _moduleStream.emit(_moduleStream.value.deactivate())
+        }
+      }
+    }
+
+    var rotationJob: Job? = null
+    viewModelScope.launch(Dispatchers.Default) {
+      rotationStream.collectLatest { enabled ->
+        log("rotationStream", "$enabled")
+        if (enabled) {
+          val arfcns = prefsStream.value.module.arfcns.filter { it.band != Band.Unspecified }
+          var idxArfcn: Int = 0
+          rotationJob =
+            launch {
+              tickerFlow(ARFCN_DURATION_SECS.seconds).collect {
+                log("rotationJob", "arfcns: ${arfcns.size}")
+                if (arfcns.isNotEmpty()) {
+                  idxArfcn = (idxArfcn++) % arfcns.size
+                  enqueueOutStream(MessageSysArfcnMod(arfcns[idxArfcn]))
+                  log("rotationJob", "sent arfcn: ${arfcns[idxArfcn].ulEarfcn}")
+                  delay(50)
+                  enqueueOutStream(MessageGetArfcn())
+                }
+              }
+            }
+        } else {
+          log("rotationJob", "stop")
+          rotationJob?.cancel()
         }
       }
     }
