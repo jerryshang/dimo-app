@@ -46,13 +46,14 @@
   <string name="prompt_sys_mode">Attention: The device will reboot if the sys mode successful changed.  You might need to re-configure station work mode.</string>
   <string name="label_arfcn">Arfcn</string>
   <string name="label_arfcns">Arfcns</string>
-  <string name="label_dlearfcn">DownLink</string>
-  <string name="label_ulearfcn">UpLink</string>
-  <string name="label_rotation">Arfcn rotation</string>
+  <string name="label_dlearfcn">Downlink</string>
+  <string name="label_ulearfcn">Uplink</string>
+  <string name="prompt_rotation">Arfcns rotates every 3 seconds. Device will keep the last arfcn while arfcns disabled or app quited.</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">Fetching cell config...</string>
   <string name="event_recv_cell_info">Fetched cell config.</string>
+  <string name="event_recv_cell_cfg_info">Cell config: Arfcn: %1$s/%2$d, PLMN：%3$s.</string>
   <string name="event_recv_cell_state">Cell state: %1$s.</string>
   <string name="event_succ_cfg_sys_mode">Sysmode switched successfully, rebooting now.</string>
   <string name="event_fail_cfg_sys_mode">Failed to switch sysmode.</string>

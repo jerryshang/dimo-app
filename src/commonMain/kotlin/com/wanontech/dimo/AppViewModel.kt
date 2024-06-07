@@ -43,8 +43,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -299,29 +300,43 @@ class AppViewModel(
 
     var rotationJob: Job? = null
     viewModelScope.launch(Dispatchers.Default) {
-      rotationStream.collectLatest { enabled ->
-        log("rotationStream", "$enabled")
-        if (enabled) {
-          val arfcns = prefsStream.value.module.arfcns.filter { it.band != Band.Unspecified }
-          var idxArfcn: Int = 0
-          rotationJob =
-            launch {
-              tickerFlow(ARFCN_DURATION_SECS.seconds).collect {
-                log("rotationJob", "arfcns: ${arfcns.size}")
-                if (arfcns.isNotEmpty()) {
-                  idxArfcn = (idxArfcn++) % arfcns.size
-                  enqueueOutStream(MessageSysArfcnMod(arfcns[idxArfcn]))
-                  log("rotationJob", "sent arfcn: ${arfcns[idxArfcn].ulEarfcn}")
-                  delay(50)
-                  enqueueOutStream(MessageGetArfcn())
+      rotationStream.combine(prefsStream) { r, p -> Pair(r, p.module.arfcns) }
+        .distinctUntilChanged()
+        .collectLatest { (enabled, allArfcns) ->
+          if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
+          log("rotationStream", "$enabled")
+          val betaModule = moduleStream.value as Module.ModuleBeta
+          if (enabled) {
+            log("appViewModel.rotationJob", "${prefsStream.value}")
+            rotationJob?.cancel()
+
+            val arfcns =
+              allArfcns.filter { it.band != Band.Unspecified }
+                .map {
+                  it.copy(
+                    cellId = betaModule.cellCfg?.cellId ?: kotlin.random.Random.nextInt(65536),
+                    uePMax = betaModule.cellCfg?.uePMax ?: 23,
+                  )
+                }
+            var idxArfcn: Int = 0
+            rotationJob =
+              launch {
+                tickerFlow(ARFCN_DURATION_SECS.seconds).collect {
+                  log("rotationJob", "arfcns: ${arfcns.size}")
+                  if (arfcns.isNotEmpty()) {
+                    val idxNow = (idxArfcn++) % arfcns.size
+                    enqueueOutStream(MessageSysArfcnMod(arfcns[idxNow]))
+                    log("rotationJob", "sent arfcn: ${arfcns[idxNow].dlEarfcn}")
+                    delay(50)
+                    enqueueOutStream(MessageGetArfcn())
+                  }
                 }
               }
-            }
-        } else {
-          log("rotationJob", "stop")
-          rotationJob?.cancel()
+          } else {
+            log("rotationJob", "stop")
+            rotationJob?.cancel()
+          }
         }
-      }
     }
 
     // mocks

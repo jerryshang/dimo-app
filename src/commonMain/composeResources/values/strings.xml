@@ -45,14 +45,15 @@
   <string name="label_sys_mode">系统模式</string>
   <string name="prompt_sys_mode">注意：模式切换成功后，模块会自动重启。频点需要重新手动设置。</string>
   <string name="label_arfcn">频点</string>
-  <string name="label_arfcns">轮询频点</string>
+  <string name="label_arfcns">多频点</string>
   <string name="label_dlearfcn">下行</string>
   <string name="label_ulearfcn">上行</string>
-  <string name="label_rotation">频点轮询</string>
+  <string name="prompt_rotation">频点每3秒切换。功能停用或应用停止后，设备仅保留最后生效频点。</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">小区配置获取中……</string>
   <string name="event_recv_cell_info">已获取小区配置。</string>
+  <string name="event_recv_cell_cfg_info">小区配置：频点：%1$s/%2$d，PLMN：%3$s。</string>
   <string name="event_recv_cell_state">小区状态：%1$s。</string>
   <string name="event_succ_cfg_sys_mode">系统模式切换成功，准备重启。</string>
   <string name="event_fail_cfg_sys_mode">系统模式切换失败。</string>

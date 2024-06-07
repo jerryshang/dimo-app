@@ -52,7 +52,7 @@ import com.wanontech.dimo.resources.event_fail_reboot
 import com.wanontech.dimo.resources.event_fail_rem_mode
 import com.wanontech.dimo.resources.event_fail_set_admin_state
 import com.wanontech.dimo.resources.event_meas_cfg
-import com.wanontech.dimo.resources.event_recv_cell_info
+import com.wanontech.dimo.resources.event_recv_cell_cfg_info
 import com.wanontech.dimo.resources.event_recv_cell_state
 import com.wanontech.dimo.resources.event_result_sys_arfcn_mod
 import com.wanontech.dimo.resources.event_sent_query_cell_info
@@ -245,8 +245,14 @@ class BetaMessageProcessor(
       is MessageArfcnInd -> {
         val module = moduleStream.value as Module.ModuleBeta
         moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
+        em.post(
+          type = Event.Type.Info,
+          res = Res.string.event_recv_cell_cfg_info,
+          msg.cfgInfo.band.note,
+          msg.cfgInfo.dlEarfcn,
+          msg.cfgInfo.plmn,
+        )
         if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
-          em.post(type = Event.Type.Info, res = Res.string.event_recv_cell_info)
           // and apply blacklist, hope it works
           if (prefs.value.module.autoTargeting) {
             log("BetaMessageProcessor.init", "Apply settings from app")
@@ -295,9 +301,17 @@ class BetaMessageProcessor(
 
       is MessageSysArfcnModAck -> {
         if (msg.result == 0) {
-          em.post(type = Event.Type.Info, res = Res.string.event_result_sys_arfcn_mod, Res.string.enum_successful)
+          em.post(
+            type = Event.Type.Info,
+            res = Res.string.event_result_sys_arfcn_mod,
+            Res.string.enum_successful,
+          )
         } else {
-          em.post(type = Event.Type.Failed, res = Res.string.event_result_sys_arfcn_mod, Res.string.enum_failed)
+          em.post(
+            type = Event.Type.Failed,
+            res = Res.string.event_result_sys_arfcn_mod,
+            Res.string.enum_failed,
+          )
         }
       }
 

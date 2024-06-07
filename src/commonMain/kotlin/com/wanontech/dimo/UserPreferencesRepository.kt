@@ -40,6 +40,7 @@ class UserPreferencesRepository(
           throw exception
         }
       }.map {
+        log("userPrefsRepo.stream", "$it")
         mapUserPreferences(it)
       }
 

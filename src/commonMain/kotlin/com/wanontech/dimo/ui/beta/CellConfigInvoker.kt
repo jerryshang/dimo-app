@@ -44,10 +44,12 @@ import com.wanontech.dimo.resources.label_band
 import com.wanontech.dimo.resources.label_bandwidth
 import com.wanontech.dimo.resources.label_dlearfcn
 import com.wanontech.dimo.resources.label_plmn
-import com.wanontech.dimo.resources.label_rotation
 import com.wanontech.dimo.resources.label_ulearfcn
+import com.wanontech.dimo.resources.prompt_rotation
 import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.shared.InputField
+import com.wanontech.dimo.ui.shared.InputFields
 import com.wanontech.helper.log
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Adjustments
@@ -79,6 +81,46 @@ fun CellConfigInvoker(
   }
 
   var current by remember(module.cellCfg) { mutableStateOf(module.cellCfg ?: ServingCellCfgInfo()) }
+  var arfcnInputsList by remember(prefs.module.arfcns) {
+    mutableStateOf(
+      prefs.module.arfcns.map { arfcn ->
+        InputFields(
+          holder =
+            listOf(
+              InputField(
+                name = "band",
+                value = arfcn.band.note,
+                rule = { it != Band.Unspecified },
+                fromString = { Band.of(it) ?: Band.Unspecified },
+                toString = Band::note,
+              ),
+              InputField(
+                name = "ulearfcn",
+                value = arfcn.ulEarfcn.toString(),
+                rule = { true },
+                fromString = { it.filter(Char::isDigit).padStart(1, '0').toInt() },
+                toString = { it.toString() },
+              ),
+              InputField(
+                name = "dlearfcn",
+                value = arfcn.dlEarfcn.toString(),
+                rule = { true },
+                fromString = { it.filter(Char::isDigit).padStart(1, '0').toInt() },
+                toString = { it.toString() },
+              ),
+              InputField(
+                name = "plmn",
+                value = arfcn.plmn,
+                rule = { true },
+                fromString = { it },
+                toString = { it },
+              ),
+            ).associateBy { it.name },
+          rule = { true },
+        )
+      },
+    )
+  }
   var currentRotation by remember(rotation) { mutableStateOf(rotation) }
 
   AnimatedVisibility(showDialog) {
@@ -86,11 +128,27 @@ fun CellConfigInvoker(
       title = stringResource(Res.string.title_config),
       initial = current,
       action = {
+        showDialog.targetState = false
         log("CellConfigInvoker.action", "rotation: $currentRotation")
         if (prefs.experimental.enableEngineering && currentRotation) {
+          updatePrefs(
+            prefs.copy(
+              module =
+                prefs.module.copy(
+                  arfcns =
+                    arfcnInputsList.map {
+                      SysArfcn(
+                        ulEarfcn = it.holder["ulearfcn"]?.value() as Int,
+                        dlEarfcn = it.holder["dlearfcn"]?.value() as Int,
+                        plmn = it.holder["plmn"]?.value() as String,
+                        band = it.holder["band"]?.value() as Band,
+                      )
+                    },
+                ),
+            ),
+          )
           updateRotation(true)
         } else {
-          updateRotation(false)
           enqueue(
             MessageSysArfcnCfg(
               ServingCellCfgInfo().copy(
@@ -102,8 +160,8 @@ fun CellConfigInvoker(
               ),
             ),
           )
+          updateRotation(false)
         }
-        showDialog.targetState = false
       },
       cancel = {
         showDialog.targetState = false
@@ -135,7 +193,9 @@ fun CellConfigInvoker(
           style = MaterialTheme.typography.titleMedium,
         )
         BandSelect(
+          duplexMode = module.sysMode.mode,
           selected = current.band,
+          enabled = true,
           modifier = Modifier.requiredWidth(120.dp),
         ) {
           current = current.copy(band = it)
@@ -165,6 +225,7 @@ fun CellConfigInvoker(
           value = if (DuplexMode.FDD == module.sysMode.mode) current.ulEarfcn.toString() else "255",
           onValueChange = {},
           modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          readOnly = true,
           label = {
             Text(
               text = stringResource(Res.string.label_ulearfcn),
@@ -194,152 +255,159 @@ fun CellConfigInvoker(
       if (prefs.experimental.enableEngineering) {
         Row(
           modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-          verticalAlignment = Alignment.Top,
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
             text = stringResource(Res.string.label_arfcns),
             modifier = Modifier.requiredWidth(120.dp),
             style = MaterialTheme.typography.titleMedium,
           )
-          Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-              Switch(
-                checked = currentRotation,
-                onCheckedChange = { checked -> currentRotation = checked },
-                modifier = Modifier.padding(horizontal = 8.dp),
-              )
-              Text(
-                text = stringResource(Res.string.label_rotation),
-                style = MaterialTheme.typography.labelMedium,
-              )
-            }
-            prefs.module.arfcns.forEachIndexed { idx, arfcn ->
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                BandSelect(
-                  arfcn.band,
-                  modifier = Modifier.requiredWidth(120.dp),
-                ) {
-                  updatePrefs(
-                    prefs.copy(
-                      module =
-                        prefs.module.copy(
-                          arfcns =
-                            prefs.module.arfcns.mapIndexed { i, v ->
-                              if (i == idx) {
-                                v.copy(band = it)
-                              } else {
-                                v.copy()
-                              }
-                            },
-                        ),
-                    ),
-                  )
-                }
-                OutlinedTextField(
-                  value = arfcn.dlEarfcn.toString(),
-                  onValueChange = {
-                    if (it.isNotBlank()) {
-                      updatePrefs(
-                        prefs.copy(
-                          module =
-                            prefs.module.copy(
-                              arfcns =
-                                prefs.module.arfcns.mapIndexed { i, v ->
-                                  if (i == idx) {
-                                    v.copy(
-                                      dlEarfcn = it.toInt(),
-                                      ulEarfcn = if (DuplexMode.FDD == module.sysMode.mode) it.toInt() + 18_000 else 255,
-                                    )
-                                  } else {
-                                    v.copy()
-                                  }
-                                },
-                            ),
-                        ),
-                      )
-                    }
-                  },
-                  modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
-                  label = {
-                    Text(
-                      text = stringResource(Res.string.label_dlearfcn),
-                      style = MaterialTheme.typography.labelSmall,
-                    )
-                  },
-                  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                  singleLine = true,
-                )
-                OutlinedTextField(
-                  value = if (DuplexMode.FDD == module.sysMode.mode) arfcn.ulEarfcn.toString() else "255",
-                  onValueChange = {},
-                  modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
-                  label = {
-                    Text(
-                      text = stringResource(Res.string.label_ulearfcn),
-                      style = MaterialTheme.typography.labelSmall,
-                    )
-                  },
-                  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                  singleLine = true,
-                )
-                OutlinedTextField(
-                  value = arfcn.plmn,
-                  onValueChange = {
-                    updatePrefs(
-                      prefs.copy(
-                        module =
-                          prefs.module.copy(
-                            arfcns =
-                              prefs.module.arfcns.mapIndexed { i, v ->
-                                if (i == idx) {
-                                  v.copy(plmn = it)
-                                } else {
-                                  v.copy()
-                                }
-                              },
-                          ),
-                      ),
-                    )
-                  },
-                  modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
-                  label = {
-                    Text(
-                      text = stringResource(Res.string.label_plmn),
-                      style = MaterialTheme.typography.labelSmall,
-                    )
-                  },
-                  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                  singleLine = true,
-                )
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Switch(
+              checked = currentRotation,
+              onCheckedChange = { checked -> currentRotation = checked },
+              modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            Text(
+              text = stringResource(Res.string.prompt_rotation),
+              style = MaterialTheme.typography.labelMedium,
+            )
+          }
+        }
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+          verticalAlignment = Alignment.Top,
+        ) {
+          Text(
+            text = "",
+            modifier = Modifier.requiredWidth(120.dp),
+            style = MaterialTheme.typography.titleMedium,
+          )
 
-                IconButton({
-                  updatePrefs(
-                    prefs.copy(
-                      module =
-                        prefs.module.copy(
-                          arfcns =
-                            prefs.module.arfcns.mapIndexed { i, v ->
-                              if (i == idx) {
-                                SysArfcn.None
-                              } else {
-                                v.copy()
-                              }
-                            },
-                        ),
-                    ),
-                  )
-                }, modifier = Modifier) {
-                  Icon(
-                    imageVector = TablerIcons.Trash,
-                    "reset",
-                    modifier = Modifier.size(24.dp),
-                  )
-                }
+          Column {
+            arfcnInputsList.forEachIndexed { idx, fields ->
+              ArfcnInputs(
+                duplexMode = module.sysMode.mode,
+                fields = fields,
+                enabled = currentRotation,
+              ) { name, value ->
+                arfcnInputsList =
+                  arfcnInputsList.mapIndexed { index, arfcnInputs ->
+                    if (idx == index) {
+                      arfcnInputs.copy(
+                        holder =
+                          arfcnInputs.holder.mapValues { e ->
+                            if (e.key == name) {
+                              e.value.copy(value = value)
+                            } else {
+                              e.value
+                            }
+                          },
+                      )
+                    } else {
+                      arfcnInputs
+                    }
+                  }
               }
             }
           }
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun ArfcnInputs(
+  duplexMode: DuplexMode,
+  fields: InputFields,
+  enabled: Boolean,
+  updateField: (String, String) -> Unit,
+) {
+  val fieldBand = fields.holder["band"]!! as InputField<Band>
+  val fieldDlearfcn = fields.holder["dlearfcn"]!! as InputField<Int>
+  val fieldUlearfcn = fields.holder["ulearfcn"]!! as InputField<Int>
+  val fieldPlmn = fields.holder["plmn"]!! as InputField<String>
+
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    BandSelect(
+      duplexMode = duplexMode,
+      selected = fieldBand.fromString(fieldBand.value)!!,
+      enabled = enabled,
+      modifier = Modifier.requiredWidth(120.dp),
+    ) {
+      updateField("band", it.toString())
+    }
+
+    OutlinedTextField(
+      value = fieldDlearfcn.value,
+      onValueChange = {
+        updateField("dlearfcn", it)
+        updateField(
+          "ulearfcn",
+          (if (DuplexMode.FDD == duplexMode) it.toInt() + 18_000 else 255).toString(),
+        )
+      },
+      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+      enabled = enabled,
+      label = {
+        Text(
+          text = stringResource(Res.string.label_dlearfcn),
+          style = MaterialTheme.typography.labelSmall,
+        )
+      },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+      singleLine = true,
+    )
+
+    OutlinedTextField(
+      value = fieldUlearfcn.value,
+      onValueChange = {},
+      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+      label = {
+        Text(
+          text = stringResource(Res.string.label_ulearfcn),
+          style = MaterialTheme.typography.labelSmall,
+        )
+      },
+      enabled = enabled,
+      readOnly = true,
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+      singleLine = true,
+    )
+
+    OutlinedTextField(
+      value = fieldPlmn.value,
+      onValueChange = {
+        updateField("plmn", it)
+      },
+      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+      enabled = enabled,
+      label = {
+        Text(
+          text = stringResource(Res.string.label_plmn),
+          style = MaterialTheme.typography.labelSmall,
+        )
+      },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+      singleLine = true,
+    )
+
+    IconButton(
+      {
+        updateField("band", Band.Unspecified.name)
+        updateField("dlearfcn", "0")
+        updateField("ulearfcn", "0")
+        updateField("plmn", "")
+      },
+      modifier = Modifier,
+      enabled = enabled,
+    ) {
+      Icon(
+        imageVector = TablerIcons.Trash,
+        "reset",
+        modifier = Modifier.size(24.dp),
+      )
     }
   }
 }
@@ -392,7 +460,9 @@ fun BandwidthSelect(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BandSelect(
+  duplexMode: DuplexMode,
   selected: Band,
+  enabled: Boolean,
   modifier: Modifier = Modifier,
   onSelect: (Band) -> Unit,
 ) {
@@ -411,6 +481,7 @@ fun BandSelect(
         value = selected.note,
         onValueChange = {},
         modifier = Modifier.menuAnchor(),
+        enabled = enabled,
         readOnly = true,
         label = {
           Text(
@@ -425,7 +496,7 @@ fun BandSelect(
         expanded = expanded,
         onDismissRequest = { expanded = false },
       ) {
-        Band.selectable().forEach {
+        Band.selectable().filter { it.mode == duplexMode }.forEach {
           DropdownMenuItem(
             text = { Text(it.note) },
             onClick = {
