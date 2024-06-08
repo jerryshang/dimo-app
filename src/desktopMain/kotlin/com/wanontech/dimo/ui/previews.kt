@@ -5,7 +5,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.ui.FormDialog
 import com.wanontech.dimo.ui.beta.DuplexModeDialog
 import kotlinx.datetime.Clock
@@ -34,5 +33,5 @@ fun PreviewServingCellCfgInfoDialog() {
 @Composable
 @Preview
 fun PreviewDuplexModeDialog() {
-  DuplexModeDialog(mode = SysMode.TDD)
+  DuplexModeDialog(module = Module.ModuleBeta.None)
 }

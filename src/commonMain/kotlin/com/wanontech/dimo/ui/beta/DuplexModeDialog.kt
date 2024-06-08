@@ -2,6 +2,7 @@ package com.wanontech.dimo.ui.beta
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageSysModeCfg
@@ -33,12 +35,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DuplexModeDialog(
-  mode: SysMode,
+  module: Module.ModuleBeta,
   modifier: Modifier = Modifier,
   enqueue: (MessageBeta) -> Unit = {},
 ) {
   val sysMode: MessageSysModeCfg.SysMode =
-    when (mode) {
+    when (module.sysMode) {
       SysMode.TDD -> MessageSysModeCfg.SysMode.TDD
       SysMode.FDD -> MessageSysModeCfg.SysMode.FDD
       else -> MessageSysModeCfg.SysMode.HW
@@ -47,12 +49,14 @@ fun DuplexModeDialog(
   val showDialog = remember { MutableTransitionState(false) }
 
   TextButton({ showDialog.targetState = true }, modifier = modifier) {
-    Text(
-      text = stringResource(mode.stringRes()),
-      color = MaterialTheme.colorScheme.onPrimary,
-      style = MaterialTheme.typography.titleSmall,
-      fontFamily = FontFamily.SansSerif,
-    )
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(
+        text = stringResource(module.sysMode.stringRes()),
+        color = MaterialTheme.colorScheme.onPrimary,
+        style = MaterialTheme.typography.titleMedium,
+        fontFamily = FontFamily.SansSerif,
+      )
+    }
   }
 
   AnimatedVisibility(showDialog) {

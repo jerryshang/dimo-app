@@ -345,7 +345,7 @@ private fun ArfcnInputs(
         updateField("dlearfcn", it)
         updateField(
           "ulearfcn",
-          (if (DuplexMode.FDD == duplexMode) it.toInt() + 18_000 else 255).toString(),
+          (if (DuplexMode.FDD == duplexMode) ("0" + it.filter(Char::isDigit)).toInt() + 18_000 else 255).toString(),
         )
       },
       modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),

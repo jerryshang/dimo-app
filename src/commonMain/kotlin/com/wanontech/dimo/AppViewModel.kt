@@ -20,7 +20,6 @@ import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
-import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnMod
 import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
@@ -38,7 +37,6 @@ import com.wanontech.helper.tickerFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -326,9 +324,13 @@ class AppViewModel(
                   if (arfcns.isNotEmpty()) {
                     val idxNow = (idxArfcn++) % arfcns.size
                     enqueueOutStream(MessageSysArfcnMod(arfcns[idxNow]))
+                    em.post(
+                      Type.Info,
+                      "Try setting arfcn to ${arfcns[idxNow].band} ${arfcns[idxNow].dlEarfcn}",
+                    )
                     log("rotationJob", "sent arfcn: ${arfcns[idxNow].dlEarfcn}")
-                    delay(50)
-                    enqueueOutStream(MessageGetArfcn())
+//                    delay(100)
+//                    enqueueOutStream(MessageGetArfcn())
                   }
                 }
               }

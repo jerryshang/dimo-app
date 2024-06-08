@@ -52,7 +52,6 @@ import com.wanontech.dimo.resources.event_fail_reboot
 import com.wanontech.dimo.resources.event_fail_rem_mode
 import com.wanontech.dimo.resources.event_fail_set_admin_state
 import com.wanontech.dimo.resources.event_meas_cfg
-import com.wanontech.dimo.resources.event_recv_cell_cfg_info
 import com.wanontech.dimo.resources.event_recv_cell_state
 import com.wanontech.dimo.resources.event_result_sys_arfcn_mod
 import com.wanontech.dimo.resources.event_sent_query_cell_info
@@ -111,6 +110,20 @@ class BetaMessageProcessor(
     when (msg) {
       // periodic heartbeat
       is MessageSysInitSuccInd -> {
+//        em.post(
+//          type = Event.Type.Info,
+//          res = Res.string.event_recv_cell_runtime_info,
+//          msg.band,
+//          msg.dlEarfcn,
+//          msg.plmn,
+//        )
+        val arfcn =
+          SysArfcn(
+            ulEarfcn = msg.ulEarfcn,
+            dlEarfcn = msg.dlEarfcn,
+            plmn = msg.plmn,
+            band = msg.band,
+          )
         val lastModule = moduleStream.value
         if (lastModule is Module.ModuleBeta) {
           moduleStream.emit(
@@ -121,6 +134,7 @@ class BetaMessageProcessor(
               lastSeen = Clock.System.now(),
               syncMode = msg.syncMode,
               syncState = msg.syncState,
+              cellRtCfg = arfcn,
             ),
           )
         } else {
@@ -132,6 +146,7 @@ class BetaMessageProcessor(
               lastSeen = Clock.System.now(),
               syncMode = msg.syncMode,
               syncState = msg.syncState,
+              cellRtCfg = arfcn,
             ),
           )
         }
@@ -245,13 +260,11 @@ class BetaMessageProcessor(
       is MessageArfcnInd -> {
         val module = moduleStream.value as Module.ModuleBeta
         moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
-        em.post(
-          type = Event.Type.Info,
-          res = Res.string.event_recv_cell_cfg_info,
-          msg.cfgInfo.band.note,
-          msg.cfgInfo.dlEarfcn,
-          msg.cfgInfo.plmn,
-        )
+//        em.post(
+//          type = Event.Type.Info,
+//          res = Res.string.event_recv_cell_cfg_info,
+//          "${msg.cfgInfo.band.note} ${msg.cfgInfo.dlEarfcn} ${msg.cfgInfo.plmn}",
+//        )
         if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
           // and apply blacklist, hope it works
           if (prefs.value.module.autoTargeting) {
@@ -292,10 +305,10 @@ class BetaMessageProcessor(
           cfg.measReportPeriod,
           cfg.schdUeMaxPowerTxFlag,
           cfg.schdUeMaxPowerValue,
-          cfg.schdUeU1FixedPrbSwitch,
+//          cfg.schdUeU1FixedPrbSwitch,
           cfg.campOnAllowedFlag,
           cfg.srsSwitch,
-          cfg.controlSubMode,
+//          cfg.controlSubMode,
         )
       }
 

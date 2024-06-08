@@ -53,7 +53,8 @@
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">Fetching cell config...</string>
   <string name="event_recv_cell_info">Fetched cell config.</string>
-  <string name="event_recv_cell_cfg_info">Cell config: Arfcn: %1$s/%2$d, PLMN：%3$s.</string>
+  <string name="event_recv_cell_cfg_info">Cell config: %1$s.</string>
+  <string name="event_recv_cell_runtime_info">Cell info: %1$s %2$d %3$s.</string>
   <string name="event_recv_cell_state">Cell state: %1$s.</string>
   <string name="event_succ_cfg_sys_mode">Sysmode switched successfully, rebooting now.</string>
   <string name="event_fail_cfg_sys_mode">Failed to switch sysmode.</string>
@@ -69,7 +70,7 @@
   <string name="event_sent_rem_mode">Config sync mode successfully.</string>
   <string name="event_fail_rem_mode">Failed to config sync mode.</string>
   <string name="event_result_sys_arfcn_mod">Modify sys arfcn: %1$s.</string>
-  <string name="event_meas_cfg">UE measure config: Work mode: %1$s, Redirect sub mode: %2$s, Capture period: %3$d min, IMSI:%4$s, Measure report period: %5$d, Scheduled ue max power tx flag: %6$s, Scheduled ue max power: %7$d dBm, SchdUeUlFixedPrbSwitch: %8$s, Capture on allowed %9$s, SRS: %10$s, Control sub mode: %11$s</string>
+  <string name="event_meas_cfg">UE measure config: Work mode: %1$s, Redirect sub mode: %2$s, Capture period: %3$d min, IMSI:%4$s, Measure report period: %5$d, Scheduled ue max power tx flag: %6$s, Scheduled ue max power: %7$d dBm, Capture on allowed %8$s, SRS: %9$s</string>
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
