@@ -26,6 +26,7 @@
   <string name="label_earfcn">频点</string>
   <string name="text_earfcn">频点范围：%1$s，常用频点：%2$s</string>
   <string name="text_offset">常用频偏：%1$s</string>
+  <string name="label_gpsoffset">帧偏</string>
 
   <!-- vvv events alpha vvv -->
   <string name="event_sent_init_queries">已发送参数查询请求。</string>

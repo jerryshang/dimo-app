@@ -57,6 +57,7 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
 
   private val inStream = MutableSharedFlow<PackedMessage>()
   private val outStream = MutableSharedFlow<MessageContent>()
+  private val rawOutStream = MutableSharedFlow<ByteArray>()
   private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
   private val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
 
@@ -94,14 +95,15 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
       AppViewModel(
         db = database,
         em = eventManager,
-        moduleSettingStates = moduleSettingStates,
         _outStream = outStream,
+        rawOutStream = rawOutStream,
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
         _terminalLocationStream = terminalLocationStream,
+        moduleSettingStates = moduleSettingStates,
         missionStream = missionStream,
       )
 

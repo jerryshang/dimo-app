@@ -32,13 +32,12 @@ import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
-import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAlignGps
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPlmnPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand.Companion.TOTAL_INTER_BANDS
-import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
 import com.wanontech.dimo.module.alpha.duplexMode
 import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.queryAlphaParas
@@ -51,6 +50,10 @@ import com.wanontech.dimo.resources.label_power_high
 import com.wanontech.dimo.resources.label_power_low
 import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.FormDialog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,6 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ConfigDialog(
   module: Module.ModuleAlpha,
   enqueue: (MessageContent) -> Unit,
+  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val showDialog = remember { MutableTransitionState(false) }
@@ -73,12 +77,14 @@ fun ConfigDialog(
         } else {
           MaterialTheme.colorScheme.outline
         },
-      style = MaterialTheme.typography.titleMedium,
+      style = MaterialTheme.typography.titleLarge,
       fontFamily = FontFamily.SansSerif,
     )
   }
 
-  var currentOperator by remember(module.funcPara) { mutableStateOf(ChinaOperator.ofMnc(module.funcPara?.mnc)) }
+  var currentOperator by remember(module.funcPara) {
+    mutableStateOf(ChinaOperator.ofMnc(module.funcPara?.mnc))
+  }
 
   val currentBands =
     remember(module.rfPara, module.bandsPara, currentOperator) {
@@ -108,95 +114,121 @@ fun ConfigDialog(
       module.rfPara?.tx1PowerAttenuation?.toPowerLevel() ?: 10,
     )
   }
-  val currentRfPara by remember { mutableStateOf(module.rfPara) }
+  val currentRfPara by remember(module.rfPara) { mutableStateOf(module.rfPara) }
+  val currentFunPara by remember(module.funcPara) { mutableStateOf(module.funcPara) }
 
   AnimatedVisibility(showDialog) {
     FormDialog(
       stringResource(Res.string.title_config),
-      module.rfPara!!,
+      module.rfPara ?: MessageRecvRfPara.Default,
       action = {
         val main = currentBands[0]
 
-        // 0xb2 poll band
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvPollBand,
-            MessageRecvPollBand(
-              boolPoll = currentBands.count { it.band != Band.Unknown && it.band != Band.Unspecified } > 1,
-              interBandPollCfgs =
-                currentBands.filter { it.band != Band.Unknown && it.band != Band.Unspecified }.map {
-                  MessageRecvPollBand.InterBandPollCfg(
-                    band = it.band,
-                    dlEarfcns = listOf(it.earfcn),
-                    gpsOffset = it.gpsOffset ?: currentOperator.gpsOffset ?: 0,
-                  )
-                },
-            ),
-          ),
-        )
-
-        // 0x15 plmn
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvPlmnPara,
-            MessageRecvPlmnPara(
-              plmns =
-                currentOperator.mncs.map {
-                  MessageRecvPlmnPara.Plmn(
-                    currentOperator.mcc,
-                    it,
-                  )
-                },
-            ),
-          ),
-        )
-
-        // 0x11 func
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvFunctionPara,
-            MessageRecvFunctionPara(
-              mnc = currentOperator.mnc,
-              controlMode = MessageRecvFunctionPara.ControlMode.Repeatedly,
-            ),
-          ),
-        )
-
-        // 0xe0 gps
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvAlignGps,
-            MessageRecvAlignGps(offset = currentOperator.gpsOffset ?: 0),
-          ),
-        )
-
-        currentRfPara?.let {
-          // 0x07 rf
+        CoroutineScope(Job()).launch {
+          // 0x11 func
           enqueue(
             MessageAlpha(
-              RecvPktType.RecvRfPara,
-              it.copy(
-                eutraBand = main.band,
-                dlEarfcn = main.earfcn,
-                ulEarfcn = main.ulEarfcn,
-                frameStructureType = currentOperator.duplexMode.toFrameStructureType(),
-                tx1PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
-                tx2PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+              RecvPktType.RecvFunctionPara,
+              MessageRecvFunctionPara(
+                mnc = currentOperator.mnc,
+                controlRange =
+                  currentFunPara?.controlRange
+                    ?: MessageRecvFunctionPara.ControlRange.All,
+                controlMode =
+                  currentFunPara?.controlMode
+                    ?: MessageRecvFunctionPara.ControlMode.Repeatedly,
               ),
             ),
           )
+          postEvent("0x11 sent.")
+
+          // 0x15 plmn
+          enqueue(
+            MessageAlpha(
+              RecvPktType.RecvPlmnPara,
+              MessageRecvPlmnPara(
+                plmns =
+                  currentOperator.mncs.map {
+                    MessageRecvPlmnPara.Plmn(
+                      currentOperator.mcc,
+                      it,
+                    )
+                  },
+              ),
+            ),
+          )
+          postEvent("0x15 sent.")
+
+          // 0xb2 poll band
+          enqueue(
+            MessageAlpha(
+              RecvPktType.RecvPollBand,
+              MessageRecvPollBand(
+                boolPoll = currentBands.count { it.band != Band.Unknown && it.band != Band.Unspecified } > 1,
+                interBandPollCfgs =
+                  currentBands.filter { it.band != Band.Unknown && it.band != Band.Unspecified }.map {
+                    MessageRecvPollBand.InterBandPollCfg(
+                      band = it.band,
+                      dlEarfcns = listOf(it.earfcn ?: 0),
+                      gpsOffset = it.gpsOffset ?: it.band.defaultGpsOffset,
+                    )
+                  },
+              ),
+            ),
+          )
+          postEvent("0xb2 sent.")
+
+          // 0xe0 gps
+          enqueue(
+            MessageAlpha(
+              RecvPktType.RecvAlignGps,
+              MessageRecvAlignGps(offset = main.gpsOffset ?: main.band.defaultGpsOffset),
+            ),
+          )
+
+          currentRfPara?.let {
+            // 0x07 rf
+            enqueue(
+              MessageAlpha(
+                RecvPktType.RecvRfPara,
+                it.copy(
+                  eutraBand = main.band,
+                  dlEarfcn = main.earfcn ?: 0,
+                  ulEarfcn = main.ulEarfcn ?: 0,
+                  frameStructureType = currentOperator.duplexMode.toFrameStructureType(),
+                  tx1PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+                  tx2PowerAttenuation = powerLevels[currentPowerLevel] ?: 0,
+                ),
+              ),
+            )
+            postEvent("0x07 sent.")
+          }
+
+          delay(1000)
+
+          // 0xd4
+          // keep current sync mode
+//          enqueue(
+//            MessageAlpha(
+//              RecvPktType.RecvWorkModeConfig,
+//              module.workMode?.copy(syncMode = SyncMode.Gps)
+//                ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Gps),
+//            ),
+//          )
+//          postEvent("0xd4 sent.")
+
+          // 0x12
+          // keep current rf state
+//          enqueue(
+//            MessageAlpha(
+//              RecvPktType.RecvStartRf,
+//              MessageRecvStartRf(rfEnable = true),
+//            ),
+//          )
+//          postEvent("0x12 sent.")
+
+          queryAlphaParas(100, enqueue)
         }
-
-        // 0xd4
-        enqueue(
-          MessageAlpha(
-            RecvPktType.RecvWorkModeConfig,
-            module.workMode?.copy() ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Gps),
-          ),
-        )
-
-        queryAlphaParas(100, enqueue)
-
         showDialog.targetState = false
       },
       cancel = {
@@ -214,7 +246,10 @@ fun ConfigDialog(
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
-        Text(text = stringResource(Res.string.label_power_low), color = MaterialTheme.colorScheme.outline)
+        Text(
+          text = stringResource(Res.string.label_power_low),
+          color = MaterialTheme.colorScheme.outline,
+        )
         Slider(
           value = currentPowerLevel.toFloat(),
           onValueChange = { currentPowerLevel = it.toInt() },

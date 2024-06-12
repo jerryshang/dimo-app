@@ -32,10 +32,34 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvFactoryConfig
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
 
+val officialMessages: List<String> =
+  listOf(
+    // // when enable rf in offical app
+    // plmns
+    "ffff 1500 1800 0000 010000000200000003040600020000000304060002010500",
+    // poll band
+    @Suppress("ktlint:standard:max-line-length")
+    "ffff b200 6c00 0000 0003 0a000100000028012698000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    // rf para
+    "ffff 0700 1400 0000 0000 0001 2800 2698 2698 0002 0719 1908 0400 0400",
+    // now para: func para
+    "ffff0c00140000000000110000000000000000000000000000000000",
+    // now para: poll band
+    "ffff0c00140000000000b20000000000000000000000000000000000",
+    // now para: rf para
+    "ffff0c00140000000000070000000000000000000000000000000000",
+    // // delay 1s
+    // set workmode
+    "ffffd40012000000010101001510000000000000000000000000",
+    // start rf
+    "ffff1200080000000001000000000000",
+  )
+
 @Composable
 fun DebugMessagesMenu(
   module: Module,
   enqueue: (MessageContent) -> Unit,
+  enqueueRaw: (String) -> Unit,
   updateModule: (Module) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -60,6 +84,31 @@ fun DebugMessagesMenu(
         onDismissRequest = { expanded = false },
         modifier = Modifier,
       ) {
+        HorizontalDivider()
+        DropdownMenuItem(
+          text = { Text(text = "official message") },
+          onClick = {
+            expanded = false
+            officialMessages.forEach {
+              enqueueRaw(it)
+            }
+          },
+          leadingIcon = {
+            Text(
+              text = "0x??",
+              modifier =
+                Modifier.background(
+                  color = MaterialTheme.colorScheme.inverseSurface,
+                  shape = RectangleShape,
+                )
+                  .padding(2.dp),
+              color = MaterialTheme.colorScheme.inverseOnSurface,
+              style = MaterialTheme.typography.bodySmall,
+              fontFamily = FontFamily.Monospace,
+            )
+          },
+        )
+
         listOf(
           RecvPktType.RecvPollBand,
           RecvPktType.RecvRfPara,
@@ -72,7 +121,6 @@ fun DebugMessagesMenu(
         ).forEach {
           MessageNowParaMenuItem(it) { mc ->
             enqueue(mc)
-            updateModule(Module.ModuleDummy)
             expanded = false
           }
         }
@@ -85,6 +133,7 @@ fun DebugMessagesMenu(
         ).forEach {
           MessageMenuItem(it) { mc ->
             enqueue(mc)
+            updateModule(module.deactivate())
             expanded = false
           }
         }

@@ -2,7 +2,6 @@ package com.wanontech.dimo.ui.alpha
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
@@ -25,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.module.Band
@@ -33,7 +33,9 @@ import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_band
-import com.wanontech.dimo.resources.label_earfcn
+import com.wanontech.dimo.resources.label_dlearfcn
+import com.wanontech.dimo.resources.label_gpsoffset
+import com.wanontech.dimo.resources.label_ulearfcn
 import com.wanontech.dimo.resources.text_earfcn
 import com.wanontech.dimo.resources.text_offset
 import compose.icons.TablerIcons
@@ -73,7 +75,13 @@ fun BandConfigInput(
           onExpandedChange = { expanded = !expanded },
         ) {
           OutlinedTextField(
-            modifier = Modifier.menuAnchor().width(100.dp),
+            modifier = Modifier.menuAnchor().width(120.dp),
+            label = {
+              Text(
+                text = stringResource(Res.string.label_band),
+                style = MaterialTheme.typography.labelSmall,
+              )
+            },
             readOnly = true,
             value = if (cfg.band == Band.Unspecified || cfg.band == Band.Unknown) "" else cfg.band.note,
             onValueChange = { },
@@ -99,48 +107,61 @@ fun BandConfigInput(
           }
         }
 
-        Text(
-          stringResource(Res.string.label_earfcn),
-          modifier = Modifier.padding(horizontal = 8.dp),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-
         OutlinedTextField(
-          value = cfg.earfcn.toString(),
+          value = cfg.earfcn?.toString() ?: "",
           onValueChange = {
-            if (it.isNotBlank()) {
-              updateBandCfg(cfg.copy(earfcn = it.toInt()))
-            }
+            updateBandCfg(cfg.copy(earfcn = it.toIntOrNull()))
           },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
-          modifier = Modifier.requiredWidth(92.dp).padding(horizontal = 4.dp),
+          modifier =
+            Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp)
+              .onFocusChanged {
+                if (!it.isFocused) {
+                  updateBandCfg(cfg.copy(earfcn = cfg.earfcn ?: 0))
+                }
+              },
+          label = {
+            Text(
+              text = stringResource(Res.string.label_dlearfcn),
+              style = MaterialTheme.typography.labelSmall,
+            )
+          },
         )
 
         OutlinedTextField(
           readOnly = true,
-          value = cfg.ulEarfcn.toString(),
+          value = cfg.ulEarfcn?.toString() ?: "",
           onValueChange = {},
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
-          modifier = Modifier.requiredWidth(92.dp).padding(horizontal = 4.dp),
+          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          label = {
+            Text(
+              text = stringResource(Res.string.label_ulearfcn),
+              style = MaterialTheme.typography.labelSmall,
+            )
+          },
         )
 
-        if (cfg.gpsOffset != null) {
-          OutlinedTextField(
-            value = cfg.gpsOffset.toString(),
-            onValueChange = {
-              if (it.isNotBlank()) {
-                updateBandCfg(cfg.copy(gpsOffset = it.toInt()))
-              }
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.requiredWidth(92.dp).padding(horizontal = 4.dp),
-          )
-        } else {
-          Spacer(modifier = Modifier.requiredWidth(100.dp))
-        }
+        OutlinedTextField(
+          value = cfg.gpsOffset.toString(),
+          onValueChange = {
+            if (it.isNotBlank()) {
+              updateBandCfg(cfg.copy(gpsOffset = it.toInt()))
+            }
+          },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          singleLine = true,
+          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          enabled = cfg.gpsOffset != null,
+          label = {
+            Text(
+              text = stringResource(Res.string.label_gpsoffset),
+              style = MaterialTheme.typography.labelSmall,
+            )
+          },
+        )
 
         IconButton({
           updateBandCfg(

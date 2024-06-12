@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
@@ -33,10 +35,9 @@ fun ModuleAlpha(
   module: Module.ModuleAlpha,
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
+  enqueueRaw: (String) -> Unit,
   postEvent: (String) -> Unit,
   prefs: UserPreferences,
-//  debug: Boolean,
-//  disableDebug: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(
@@ -46,6 +47,13 @@ fun ModuleAlpha(
   ) {
     val rfOn by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
 
+    if (module.band != Band.Unspecified) {
+      Text(
+        text = "${module.band} ${module.dlEarfcn}",
+        color = MaterialTheme.colorScheme.onPrimary,
+        style = MaterialTheme.typography.labelLarge,
+      )
+    }
     IconToggleButton(
       enabled = module.active,
       checked = rfOn,
@@ -64,6 +72,7 @@ fun ModuleAlpha(
     ConfigDialog(
       module = module,
       enqueue = enqueue,
+      postEvent = postEvent,
       modifier = Modifier.padding(horizontal = 8.dp),
     )
 
@@ -79,6 +88,7 @@ fun ModuleAlpha(
       DebugMessagesMenu(
         module = module,
         enqueue = enqueue,
+        enqueueRaw = enqueueRaw,
         updateModule = updateModule,
       )
     }

@@ -55,6 +55,7 @@ fun main() =
 
     val inStream = MutableSharedFlow<MessageContent>()
     val outStream = MutableSharedFlow<MessageContent>()
+    val rawOutStream = MutableSharedFlow<ByteArray>()
     val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
     val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
     val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
@@ -68,6 +69,7 @@ fun main() =
         db = database,
         em = eventManager,
         _outStream = outStream,
+        rawOutStream = rawOutStream,
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
         prefsStream = prefsStream,
@@ -104,13 +106,15 @@ fun main() =
     applicationScope.launch {
       moduleConnectorStream.collect { type ->
         when (type) {
-          ModuleType.ALPHA ->
+          ModuleType.ALPHA, ModuleType.TDD, ModuleType.FDD -> {
             AlphaConnector(
               inStream = inStream,
               outStream = outStream,
               deviceStream = deviceStream,
               moduleStream = moduleStream,
+              rawOutStream = rawOutStream,
             )
+          }
 
           ModuleType.BETA ->
             BetaConnector(
@@ -144,8 +148,12 @@ fun main() =
       exitApplication()
     }, title = APP_TITLE) {
       App(
-        viewModel,
-        { applicationScope.launch { moduleConnectorStream.emit(it) } },
+        vm = viewModel,
+        updateModuleType = {
+          applicationScope.launch {
+            moduleConnectorStream.emit(it)
+          }
+        },
       )
     }
   }

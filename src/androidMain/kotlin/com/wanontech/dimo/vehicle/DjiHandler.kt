@@ -17,6 +17,7 @@ import dji.v5.common.error.IDJIError
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
+import fmtHex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import segment
 
 val djiDataCallback =
   object : CommonCallbacks.CompletionCallback {
@@ -62,7 +64,13 @@ class DjiHandler(
     }.map { it.slice(MAX_LEN__MSG_CONTENT) }.flatMapConcat { it.asFlow() }
       .collect { pm ->
 //        log("DjiHandler.send: pm ::", pm.toString())
-//        log("DjiHandler.send: hex::", pm.encode().fmtHex())
+        val bytes = pm.content.encode()
+        log(
+          "DjiHandler.send: hex::",
+          "type: ${bytes.segment(2, 2).fmtHex()}, " +
+            "size: ${bytes.size}, " +
+            "bytes: ${pm.content.encode().fmtHex()}",
+        )
 
         if (pm.content !is MessageDevice.MessageDeviceOut && pm.content !is MessageSysInitSuccRsp &&
           (pm.content is MessageAlpha && (pm.content as MessageAlpha).header.type != RecvPktType.RecvHeartBeatCnf)

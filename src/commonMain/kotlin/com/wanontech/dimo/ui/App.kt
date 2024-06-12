@@ -58,6 +58,7 @@ fun App(
         moduleStream = vm.moduleStream,
         updateModule = vm::updateModule,
         enqueue = vm::enqueueOutStream,
+        enqueueRaw = vm::enqueueRawOutStream,
         events = events,
         postString = vm::postString,
         prefs = prefs,

@@ -25,6 +25,7 @@ fun PreviewRfPara() {
         bandsPara = MessageRecvPollBand(interBandPollCfgs = listOf())
       },
     enqueue = {},
+    postEvent = {},
   )
 }
 

@@ -34,6 +34,8 @@ import com.wanontech.helper.mockModuleFlow
 import com.wanontech.helper.runMockUeCaptureFlow
 import com.wanontech.helper.runMockUeDetectionFlow
 import com.wanontech.helper.tickerFlow
+import fmtHex
+import hexToBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -61,6 +63,7 @@ class AppViewModel(
   private val db: Database,
   private val em: EventManager,
   private val _outStream: MutableSharedFlow<MessageContent>,
+  private val rawOutStream: MutableSharedFlow<ByteArray>,
   private val _deviceStream: MutableStateFlow<Device>,
   private val _moduleStream: MutableStateFlow<Module>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
@@ -89,9 +92,9 @@ class AppViewModel(
 
   fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updatePrefs(prefs) }
 
-  val locationStream: StateFlow<Location> get() = _locationStream
+  private val locationStream: StateFlow<Location> get() = _locationStream
 
-  fun updateLocation(location: Location) = viewModelScope.launch { _locationStream.emit(location) }
+  private fun updateLocation(location: Location) = viewModelScope.launch { _locationStream.emit(location) }
 
   val movementStream: Flow<Pair<Location, Location>> =
     locationStream.scan(Pair(Location.None, Location.None)) { prev, curr ->
@@ -229,6 +232,14 @@ class AppViewModel(
     viewModelScope.launch {
 //      log("AppViewModel.enqueue", "$msg")
       _outStream.emit(msg)
+    }
+
+  fun enqueueRawOutStream(msg: String) =
+    viewModelScope.launch {
+      val bytes = msg.hexToBytes()
+      log("AppViewModel.enqRaw", " msg: $msg")
+      log("AppViewModel.enqRaw", "bytes: ${bytes.fmtHex()}")
+      rawOutStream.emit(msg.hexToBytes())
     }
 
   val targetsStream: Flow<List<Target>> =

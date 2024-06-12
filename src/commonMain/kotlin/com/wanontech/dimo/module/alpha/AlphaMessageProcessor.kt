@@ -13,11 +13,11 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.ModuleType.Companion.isAlpha
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.alpha.ap.MessageRecvAdjustTime
 import com.wanontech.dimo.module.alpha.ap.MessageRecvAlignGps
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvHeartBeatCnf
@@ -79,7 +79,9 @@ class AlphaMessageProcessor(
     CoroutineScope(Dispatchers.Default).launch {
       log("AlphaMessageProcessor.init", "Handling module changing")
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-        if (previous == Module.ModuleDummy && current.type == ModuleType.ALPHA) {
+        if ((previous == Module.ModuleDummy || !previous.active) &&
+          (current.type.isAlpha() && current.active)
+        ) {
           log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
 
           em.post(res = Res.string.event_sent_init_queries)
@@ -100,7 +102,14 @@ class AlphaMessageProcessor(
       if (moduleStream.value is Module.ModuleDummy) {
         Module.ModuleAlpha.None
       } else {
-        (moduleStream.value as Module.ModuleAlpha).copy(type = pack.srcModuleType)
+        val moduleAlpha = moduleStream.value as Module.ModuleAlpha
+        if (moduleAlpha.type != ModuleType.ALPHA) {
+          // already set, for desktop mode
+          moduleAlpha
+        } else {
+          // update from agent
+          moduleAlpha.copy(type = pack.srcModuleType)
+        }
       }
 
     when (msg.header.type as SendPktType) {
@@ -124,6 +133,7 @@ class AlphaMessageProcessor(
       SendPktType.SendReqCnf -> {
         val msgBody = msg.body as MessageSendReqCnf
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
+          log("AlphaMessageProcess..SendReqCnf", "${msgBody.cnfType}, ${msgBody.cnfInd}")
           em.post(
             type = if (msgBody.cnfInd == 0) Event.Type.Info else Event.Type.Failed,
             res = Res.string.event_recv_confirm,
@@ -172,6 +182,14 @@ class AlphaMessageProcessor(
 
       SendPktType.SendSyncResult -> {
         val msgBody = msg.body as MessageSendSyncResult
+        moduleStream.emit(
+          currentModule.copy(
+            workMode =
+              currentModule.workMode?.copy(
+                syncMode = currentModule.workMode?.syncMode ?: SyncMode.Unknown,
+              ),
+          ),
+        )
         em.post(
           type = if (msgBody.syncResult) Event.Type.Info else Event.Type.Failed,
           res = Res.string.event_recv_sync_result,
@@ -184,13 +202,21 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
+            if (it.startsWith("10#")) {
+              if (currentModule.workMode?.syncMode == SyncMode.Gps) {
+                em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
+              }
+            } else {
+              em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
+            }
           }
         }
       }
 
       SendPktType.SendPollStatusReport -> {
         val msgBody = msg.body as MessageSendPollStatusReport
+//        em.post(Event.Type.Info, "poll: ${msgBody.band}, ${msgBody.dlEarfcn}")
+        moduleStream.emit(currentModule.copy(band = msgBody.band, dlEarfcn = msgBody.dlEarfcn))
       }
 
       SendPktType.SendGetPaLnaStatus -> {
@@ -237,6 +263,7 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvPollBand -> {
             val actualBody = msgBody.para as MessageRecvPollBand
+            log("bands", msgBody.raw?.fmtHex("") ?: "")
             moduleStream.emit(currentModule.copy(bandsPara = actualBody))
           }
 
@@ -287,7 +314,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendAdjustTime -> {
         val msgBody = msg.body as MessageSendAdjustTime
-        outStream.emit(MessageAlpha(RecvPktType.RecvAdjustTime, MessageRecvAdjustTime()))
+//        outStream.emit(MessageAlpha(RecvPktType.RecvAdjustTime, MessageRecvAdjustTime()))
       }
 
       SendPktType.SendBlackBoxMsg,

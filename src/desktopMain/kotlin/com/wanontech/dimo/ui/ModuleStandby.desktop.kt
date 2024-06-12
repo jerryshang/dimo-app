@@ -16,7 +16,7 @@ actual fun ModuleStandby(
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier,
 ) {
-  val types = setOf(ModuleType.ALPHA, ModuleType.BETA)
+  val types = setOf(ModuleType.TDD, ModuleType.FDD, ModuleType.BETA)
   SingleChoiceSegmentedButtonRow(modifier = modifier) {
     types.forEachIndexed { index, selected ->
       SegmentedButton(

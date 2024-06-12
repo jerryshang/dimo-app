@@ -17,6 +17,7 @@ fun ModulePanel(
   module: Module,
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
+  enqueueRaw: (String) -> Unit,
   postEvent: (String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
@@ -50,6 +51,7 @@ fun ModulePanel(
           module = module,
           updateModule = updateModule,
           enqueue = enqueue,
+          enqueueRaw = enqueueRaw,
           postEvent = postEvent,
           prefs = prefs,
         )

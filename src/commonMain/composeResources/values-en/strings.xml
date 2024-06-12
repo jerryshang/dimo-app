@@ -26,6 +26,7 @@
   <string name="label_earfcn">EARFCN</string>
   <string name="text_earfcn">Range：%1$s，common：%2$s</string>
   <string name="text_offset">Common offsets：%1$s</string>
+  <string name="label_gpsoffset">GPS offset</string>
 
   <!-- vvv events alpha vvv -->
   <string name="event_sent_init_queries">Para queries sent.</string>

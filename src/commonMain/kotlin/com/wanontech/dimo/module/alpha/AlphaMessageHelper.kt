@@ -60,7 +60,10 @@ fun queryAlphaParas(
 ) {
   CoroutineScope(Dispatchers.IO).launch {
     delay(delay)
-    initMessages.forEach { enqueue(it) }
+    initMessages.forEach {
+      delay(250)
+      enqueue(it)
+    }
   }
 }
 
