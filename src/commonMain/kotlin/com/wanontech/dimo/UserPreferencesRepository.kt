@@ -79,7 +79,7 @@ class UserPreferencesRepository(
         ),
       module =
         UserPreferences.Module(
-          autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: false,
+          autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: true,
           arfcns =
             Json.decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
               .let { it + List(4 - it.size) { SysArfcn.None } },

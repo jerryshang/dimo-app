@@ -18,6 +18,7 @@ import com.wanontech.dimo.module.beta.updateBetaTargets
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_function_mode_capture
 import com.wanontech.dimo.resources.enum_function_mode_detect
+import com.wanontech.dimo.resources.prompt_trigger_capturing
 import com.wanontech.helper.log
 import org.jetbrains.compose.resources.stringResource
 
@@ -33,6 +34,7 @@ fun FunctionModeSwitch(
   postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prompt = stringResource(Res.string.prompt_trigger_capturing)
   Switch(
     enabled = prefs.experimental.enableMock || module.type != ModuleType.DUMMY,
     checked = detecting,
@@ -55,7 +57,7 @@ fun FunctionModeSwitch(
           }
         }
         toggleDetecting(false)
-        postEvent("Switch to capturing mode")
+        postEvent(prompt)
       }
     },
     modifier = modifier.padding(horizontal = 4.dp),

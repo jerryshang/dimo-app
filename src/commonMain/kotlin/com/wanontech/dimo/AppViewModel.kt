@@ -304,6 +304,9 @@ class AppViewModel(
       tickerFlow().collect {
         if (Clock.System.now() - _moduleStream.value.lastSeen > 5.seconds) {
           _moduleStream.emit(_moduleStream.value.deactivate())
+          moduleSettingStates[ModuleSettingKey.BetaCellCfg]?.let {
+            moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Obsoleted
+          }
         }
       }
     }

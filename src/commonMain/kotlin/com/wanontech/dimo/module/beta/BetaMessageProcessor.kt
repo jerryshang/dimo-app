@@ -1,5 +1,6 @@
 package com.wanontech.dimo.module.beta
 
+import androidx.compose.ui.util.fastAny
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
@@ -61,6 +62,8 @@ import com.wanontech.dimo.resources.event_sent_set_admin_state
 import com.wanontech.dimo.resources.event_succ_cfg_arfcn
 import com.wanontech.dimo.resources.event_succ_cfg_meas
 import com.wanontech.dimo.resources.event_succ_cfg_sys_mode
+import com.wanontech.dimo.resources.prompt_trigger_capturing
+import com.wanontech.dimo.resources.prompt_trigger_detecting
 import com.wanontech.dimo.ui.beta.stringRes
 import com.wanontech.helper.id
 import com.wanontech.helper.log
@@ -169,6 +172,11 @@ class BetaMessageProcessor(
 
       // periodic report
       is MessageUeInfoRpt -> {
+        if (prefs.value.experimental.enableEngineering) {
+          if (targetsStream.value.fastAny { it.ein == msg.imsi }) {
+            em.post(Event.Type.Info, "beta,   ue: ${msg.imsi}")
+          }
+        }
         db.metricQueries.insert(
           Metric(
             id = id(),
@@ -189,6 +197,11 @@ class BetaMessageProcessor(
       }
 
       is MessageMeasInfoRpt -> {
+        if (prefs.value.experimental.enableEngineering) {
+          if (targetsStream.value.fastAny { it.ein == msg.imsi }) {
+            em.post(Event.Type.Info, "beta, meas: ${msg.imsi}, ${msg.measureValue}")
+          }
+        }
         val si = msg.calcSignal()
         db.metricQueries.insert(
           Metric(
@@ -262,19 +275,22 @@ class BetaMessageProcessor(
       is MessageArfcnInd -> {
         val module = moduleStream.value as Module.ModuleBeta
         moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
-//        em.post(
-//          type = Event.Type.Info,
-//          res = Res.string.event_recv_cell_cfg_info,
-//          "${msg.cfgInfo.band.note} ${msg.cfgInfo.dlEarfcn} ${msg.cfgInfo.plmn}",
-//        )
-        if (moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent) {
-          // and apply blacklist, hope it works
-          if (prefs.value.module.autoTargeting) {
-            log("BetaMessageProcessor.init", "Apply settings from app")
-            updateBetaTargets(targetsStream.value.filter { it.active }) {
-              CoroutineScope(Dispatchers.Default).launch {
-                outStream.emit(it)
-              }
+        if ((
+            moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent &&
+              prefs.value.module.autoTargeting
+          ) ||
+          moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.Obsoleted
+        ) {
+          log("BetaMessageProcessor.init", "Apply settings from app")
+          val activeTargets = targetsStream.value.filter { it.active }
+          if (activeTargets.isNotEmpty()) {
+            em.post(Event.Type.Info, Res.string.prompt_trigger_detecting)
+          } else {
+            em.post(Event.Type.Info, Res.string.prompt_trigger_capturing)
+          }
+          updateBetaTargets(activeTargets) {
+            CoroutineScope(Dispatchers.Default).launch {
+              outStream.emit(it)
             }
           }
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Ready

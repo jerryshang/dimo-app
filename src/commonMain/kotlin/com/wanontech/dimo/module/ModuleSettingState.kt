@@ -38,6 +38,11 @@ enum class ModuleSettingState {
   Ready,
 
   /**
+   *
+   */
+  Obsoleted,
+
+  /**
    * if timeout
    */
   Unknown,

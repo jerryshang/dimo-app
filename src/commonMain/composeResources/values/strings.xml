@@ -50,6 +50,8 @@
   <string name="label_dlearfcn">下行</string>
   <string name="label_ulearfcn">上行</string>
   <string name="prompt_rotation">频点每3秒切换。功能停用或应用停止后，设备仅保留最后生效频点。</string>
+  <string name="prompt_trigger_capturing">设置设备为采集模式。</string>
+  <string name="prompt_trigger_detecting">设置设备为强度模式。</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">小区配置获取中……</string>
