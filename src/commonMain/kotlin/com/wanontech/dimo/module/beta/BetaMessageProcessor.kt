@@ -26,6 +26,8 @@ import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.dimo.module.beta.enb.MessageMeasInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageMeasUeAck
 import com.wanontech.dimo.module.beta.enb.MessageMeasUeCfgQueryAck
+import com.wanontech.dimo.module.beta.enb.MessageMultiBandPowerDecreaseAck
+import com.wanontech.dimo.module.beta.enb.MessageMultiBandPowerDecreaseQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageRebootAck
 import com.wanontech.dimo.module.beta.enb.MessageRemInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageRemModeCfgAck
@@ -36,6 +38,7 @@ import com.wanontech.dimo.module.beta.enb.MessageSysArfcnAck
 import com.wanontech.dimo.module.beta.enb.MessageSysArfcnModAck
 import com.wanontech.dimo.module.beta.enb.MessageSysInitSuccInd
 import com.wanontech.dimo.module.beta.enb.MessageSysModeAck
+import com.wanontech.dimo.module.beta.enb.MessageSysPwr1DecreaseAck
 import com.wanontech.dimo.module.beta.enb.MessageUeInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageUnknown
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
@@ -54,6 +57,7 @@ import com.wanontech.dimo.resources.event_fail_rem_mode
 import com.wanontech.dimo.resources.event_fail_set_admin_state
 import com.wanontech.dimo.resources.event_meas_cfg
 import com.wanontech.dimo.resources.event_recv_cell_state
+import com.wanontech.dimo.resources.event_result_multi_band_power_decrease
 import com.wanontech.dimo.resources.event_result_sys_arfcn_mod
 import com.wanontech.dimo.resources.event_sent_query_cell_info
 import com.wanontech.dimo.resources.event_sent_reboot
@@ -346,9 +350,31 @@ class BetaMessageProcessor(
         }
       }
 
+      is MessageMultiBandPowerDecreaseQueryAck -> {
+        val module = moduleStream.value as Module.ModuleBeta
+        moduleStream.emit(module.copy(powerDecreases = msg.bandPowerDecreases))
+      }
+
+      is MessageMultiBandPowerDecreaseAck -> {
+        if (msg.result == 0) {
+          em.post(
+            type = Event.Type.Info,
+            res = Res.string.event_result_multi_band_power_decrease,
+            Res.string.enum_successful,
+          )
+        } else {
+          em.post(
+            type = Event.Type.Failed,
+            res = Res.string.event_result_multi_band_power_decrease,
+            Res.string.enum_failed,
+          )
+        }
+      }
+
       // ack for other query command
       is MessageBaseInfoQueryAck,
       is MessageCellStateInfoQueryAck,
+      is MessageSysPwr1DecreaseAck,
       -> {
         log("BetaMessageProcessor.process", "unprocessed: $msg")
       }

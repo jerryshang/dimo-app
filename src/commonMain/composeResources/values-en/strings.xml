@@ -49,7 +49,11 @@
   <string name="label_arfcns">Arfcns</string>
   <string name="label_dlearfcn">Downlink</string>
   <string name="label_ulearfcn">Uplink</string>
+  <string name="label_decrease">Power⌄</string>
   <string name="prompt_rotation">Arfcns rotates every 3 seconds. Device will keep the last arfcn while arfcns disabled or app quited.</string>
+  <string name="prompt_trigger_capturing">Switch to capturing mode.</string>
+  <string name="prompt_trigger_detecting">Switch to detecting mode.</string>
+  <string name="title_power">Power decrease for bands</string>
 
   <!-- vvv events beta vvv -->
   <string name="event_sent_query_cell_info">Fetching cell config...</string>
@@ -71,6 +75,7 @@
   <string name="event_sent_rem_mode">Config sync mode successfully.</string>
   <string name="event_fail_rem_mode">Failed to config sync mode.</string>
   <string name="event_result_sys_arfcn_mod">Modify sys arfcn: %1$s.</string>
+  <string name="event_result_multi_band_power_decrease">Config band-power decrease, %1$s。</string>
   <string name="event_meas_cfg">UE measure config: Work mode: %1$s, Redirect sub mode: %2$s, Capture period: %3$d min, IMSI:%4$s, Measure report period: %5$d, Scheduled ue max power tx flag: %6$s, Scheduled ue max power: %7$d dBm, Capture on allowed %8$s, SRS: %9$s</string>
   <!-- ^^^ events beta ^^^ -->
 

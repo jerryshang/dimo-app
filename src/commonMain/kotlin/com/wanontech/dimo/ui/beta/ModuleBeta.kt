@@ -1,5 +1,6 @@
 package com.wanontech.dimo.ui.beta
 
+import BandPowerInvoker
 import CellConfigInvoker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -105,6 +106,11 @@ fun ModuleBeta(
 
     if (prefs.experimental.enableEngineering) {
       DebugMenu(
+        module = module,
+        enqueue = enqueue,
+      )
+
+      BandPowerInvoker(
         module = module,
         enqueue = enqueue,
       )
