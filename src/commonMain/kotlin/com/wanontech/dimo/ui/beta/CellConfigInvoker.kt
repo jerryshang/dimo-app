@@ -71,7 +71,7 @@ fun CellConfigInvoker(
   IconButton({
     enqueue(MessageGetArfcn())
     showDialog.targetState = true
-  }) {
+  }, enabled = module.configurable) {
     Icon(
       imageVector = TablerIcons.Adjustments,
       "cell",

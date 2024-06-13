@@ -71,8 +71,8 @@ fun ModuleBeta(
       },
     ) {
       Icon(
-        imageVector = if (cellActivated) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (cellActivated) colorStateActive else MaterialTheme.colorScheme.outline,
+        imageVector = if (cellActivated && module.active) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
+        tint = if (cellActivated && module.active) colorStateActive else MaterialTheme.colorScheme.outline,
         contentDescription = null,
         modifier = Modifier.size(32.dp),
       )
@@ -82,30 +82,26 @@ fun ModuleBeta(
       Text(
         text = "${module.cellRtCfg.band} ${module.cellRtCfg.dlEarfcn}",
         color = MaterialTheme.colorScheme.outline,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelMedium,
       )
     }
 
     DuplexModeDialog(module = module, enqueue = enqueue)
 
-    if (module.configurable) {
-      SyncModeSwitcher(
-        module = module,
-        syncMode = module.syncMode,
-        enqueue = enqueue,
-      )
-    }
+    SyncModeSwitcher(
+      module = module,
+      syncMode = module.syncMode,
+      enqueue = enqueue,
+    )
 
-    if (module.configurable) {
-      CellConfigInvoker(
-        module = module,
-        enqueue = enqueue,
-        prefs = prefs,
-        updatePrefs = updatePrefs,
-        rotation = rotation,
-        updateRotation = updateRotation,
-      )
-    }
+    CellConfigInvoker(
+      module = module,
+      enqueue = enqueue,
+      prefs = prefs,
+      updatePrefs = updatePrefs,
+      rotation = rotation,
+      updateRotation = updateRotation,
+    )
 
     if (prefs.experimental.enableEngineering) {
       DebugMenu(

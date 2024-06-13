@@ -139,6 +139,7 @@ class AppViewModel(
           list.groupBy({ it.first }) { it.second }
         }
     }
+
   val detectionsStream: Flow<List<Metric>> =
     missionStream.flatMapLatest {
       db.metricQueries.lastActiveDetectionsByMission(it.id.toString())

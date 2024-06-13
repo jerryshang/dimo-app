@@ -48,14 +48,14 @@ fun SyncModeSwitcher(
   ) {
     IconButton(
       onClick = { showDropdown = true },
-      enabled = module.active,
+      enabled = module.configurable,
     ) {
       Box(modifier = Modifier.requiredSize(36.dp)) {
         Icon(
           current.icon(),
           contentDescription = null,
           modifier = Modifier.requiredSize(24.dp).align(alignment = Alignment.Center),
-          tint = MaterialTheme.colorScheme.onPrimary,
+          tint = if (module.configurable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
         )
         Box(
           modifier =

@@ -90,7 +90,9 @@ class BetaMessageProcessor(
     CoroutineScope(Dispatchers.Default).launch {
       log("BetaMessageProcessor.init", "Handling module changing")
       moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-        if (previous == Module.ModuleBeta.None && current.type == ModuleType.BETA && current != Module.ModuleBeta.None) {
+        if ((previous == Module.ModuleBeta.None || previous == Module.ModuleDummy || !previous.active) &&
+          (current.type == ModuleType.BETA && current.active)
+        ) {
           log("BetaMessageProcessor.init", "First connect, query cell info")
           em.post(res = Res.string.event_sent_query_cell_info)
           outStream.emit(MessageGetArfcn())

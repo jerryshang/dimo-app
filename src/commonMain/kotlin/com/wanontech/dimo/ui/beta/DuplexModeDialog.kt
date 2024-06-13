@@ -48,12 +48,16 @@ fun DuplexModeDialog(
   var current by remember(sysMode) { mutableStateOf(sysMode) }
   val showDialog = remember { MutableTransitionState(false) }
 
-  TextButton({ showDialog.targetState = true }, modifier = modifier) {
+  TextButton(
+    { showDialog.targetState = true },
+    modifier = modifier,
+    enabled = module.configurable,
+  ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(
         text = stringResource(module.sysMode.stringRes()),
-        color = MaterialTheme.colorScheme.onPrimary,
-        style = MaterialTheme.typography.titleMedium,
+        color = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        style = MaterialTheme.typography.titleLarge,
         fontFamily = FontFamily.SansSerif,
       )
     }
