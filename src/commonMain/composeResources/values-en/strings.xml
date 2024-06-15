@@ -200,13 +200,14 @@
   <string name="enum_beta_justifying">Justifying</string>
   <string name="enum_beta_justify_done">Justify done</string>
 
+  <string name="enum_lmt_meas_ue_cfg_query">Query ue measure config</string>
+  <string name="enum_lmt_self_cfg_arfcn_query">Query self config arfcn</string>
+
   <string name="enum_beta_work_mode_repeatedly_capture">Repeatedly Capture</string>
   <string name="enum_beta_work_mode_periodic_capture">Periodic Capture</string>
   <string name="enum_beta_work_mode_tracking">Tracking</string>
   <string name="enum_beta_work_mode_controlled">Controlled</string>
   <string name="enum_beta_work_mode_redirect">Redirect</string>
   <string name="enum_beta_work_mode_shielding">Shielding</string>
-
-  <string name="enum_lmt_meas_ue_cfg_query">Query ue measure config</string>
   <!-- ^^^ beta enums ^^^ -->
 </resources>

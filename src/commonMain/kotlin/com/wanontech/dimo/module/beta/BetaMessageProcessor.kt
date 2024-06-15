@@ -31,6 +31,7 @@ import com.wanontech.dimo.module.beta.enb.MessageMultiBandPowerDecreaseQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageRebootAck
 import com.wanontech.dimo.module.beta.enb.MessageRemInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageRemModeCfgAck
+import com.wanontech.dimo.module.beta.enb.MessageSelfCfgArfcnQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageSetAdminStateAck
 import com.wanontech.dimo.module.beta.enb.MessageStateInd
 import com.wanontech.dimo.module.beta.enb.MessageSyncInfoQueryAck
@@ -83,6 +84,9 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 
+const val LM_BETA_PROC_INIT = "bprc.    init"
+const val LM_BETA_PROC_PROCESS = "bprc. process"
+
 class BetaMessageProcessor(
   private val db: Database,
   private val em: EventManager,
@@ -95,20 +99,21 @@ class BetaMessageProcessor(
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
-      log("BetaMessageProcessor.init", "Handling module changing")
-      moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-        if ((previous == Module.ModuleBeta.None || previous == Module.ModuleDummy || !previous.active) &&
-          (current.type == ModuleType.BETA && current.active)
-        ) {
-          log("BetaMessageProcessor.init", "First connect, query cell info")
-          em.post(res = Res.string.event_sent_query_cell_info)
-          outStream.emit(MessageGetArfcn())
-          moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
-          delay(50)
-          outStream.emit(MessageSyncInfoQuery())
-        }
-        current
-      }.collect {}
+      log(LM_BETA_PROC_INIT, "Handling module changing")
+      moduleStream
+        .scan<Module, Module>(Module.ModuleDummy) { previous, current ->
+          if ((previous == Module.ModuleBeta.None || previous == Module.ModuleDummy || !previous.active) &&
+            (current.type == ModuleType.BETA && current.active)
+          ) {
+            log(LM_BETA_PROC_INIT, "First connect, query cell info")
+            em.post(res = Res.string.event_sent_query_cell_info)
+            outStream.emit(MessageGetArfcn())
+            moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
+            delay(50)
+            outStream.emit(MessageSyncInfoQuery())
+          }
+          current
+        }.collect {}
     }
   }
 
@@ -119,13 +124,6 @@ class BetaMessageProcessor(
     when (msg) {
       // periodic heartbeat
       is MessageSysInitSuccInd -> {
-//        em.post(
-//          type = Event.Type.Info,
-//          res = Res.string.event_recv_cell_runtime_info,
-//          msg.band,
-//          msg.dlEarfcn,
-//          msg.plmn,
-//        )
         val arfcn =
           SysArfcn(
             ulEarfcn = msg.ulEarfcn,
@@ -273,7 +271,7 @@ class BetaMessageProcessor(
 
       is MessageControlUeListCfgAck -> {
         em.post(type = Event.Type.Info, res = Res.string.event_cfg_ctrl_ue_list, "${msg.result}")
-        log("BetaMessageProcessor.process", "MessageControlUeListCfgAck: $msg")
+        log(LM_BETA_PROC_PROCESS, "MessageControlUeListCfgAck: $msg")
       }
 
       is MessageArfcnInd -> {
@@ -352,6 +350,7 @@ class BetaMessageProcessor(
 
       is MessageMultiBandPowerDecreaseQueryAck -> {
         val module = moduleStream.value as Module.ModuleBeta
+        em.post(Event.Type.Info, "Got multi band power decrease config.")
         moduleStream.emit(module.copy(powerDecreases = msg.bandPowerDecreases))
       }
 
@@ -371,20 +370,25 @@ class BetaMessageProcessor(
         }
       }
 
+      is MessageSelfCfgArfcnQueryAck -> {
+        log(LM_BETA_PROC_PROCESS, "$msg")
+      }
+
       // ack for other query command
       is MessageBaseInfoQueryAck,
       is MessageCellStateInfoQueryAck,
       is MessageSysPwr1DecreaseAck,
       -> {
-        log("BetaMessageProcessor.process", "unprocessed: $msg")
+        log(LM_BETA_PROC_PROCESS, "unprocessed: $msg")
       }
 
       is MessageCommonEnbAck -> {
-        log("BetaMessageProcessor.process", "common ack: $msg")
+        log(LM_BETA_PROC_PROCESS, "common ack: $msg")
       }
 
       is MessageUnknown ->
         log(
+          LM_BETA_PROC_PROCESS,
           "ignore beta message: ${msg.header.type}, bytes: ${msg.encode().fmtHex()}, " +
             "with pack: ${if (pack != MessagePack.Dummy) pack.encode().fmtHex() else ""}",
         )

@@ -27,6 +27,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.beta.MessageTypeLmt
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfgQuery
+import com.wanontech.dimo.module.beta.lmt.MessageSelfCfgArfcnQuery
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -58,6 +59,7 @@ fun DebugMenu(
       ) {
         mapOf(
           MessageTypeLmt.LmtToEnbMeasUeCfgQuery to MessageMeasUeCfgQuery(),
+          MessageTypeLmt.LmtToEnbSelfCfgArfcnQuery to MessageSelfCfgArfcnQuery(),
         ).forEach {
           MessageMenuItem(it.key) {
             enqueue(it.value)
@@ -82,11 +84,11 @@ fun MessageMenuItem(
       Text(
         text = "0x" + type.code().toHexString().takeLast(2),
         modifier =
-          Modifier.background(
-            color = MaterialTheme.colorScheme.inverseSurface,
-            shape = RectangleShape,
-          )
-            .padding(2.dp),
+          Modifier
+            .background(
+              color = MaterialTheme.colorScheme.inverseSurface,
+              shape = RectangleShape,
+            ).padding(2.dp),
         color = MaterialTheme.colorScheme.inverseOnSurface,
         style = MaterialTheme.typography.bodySmall,
         fontFamily = FontFamily.Monospace,

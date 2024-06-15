@@ -201,6 +201,7 @@
   <string name="enum_beta_justify_done">频偏校准结束</string>
 
   <string name="enum_lmt_meas_ue_cfg_query">UE 测量配置查询</string>
+  <string name="enum_lmt_self_cfg_arfcn_query">频点自配置后台频点列表查询</string>
 
   <string name="enum_beta_work_mode_repeatedly_capture">持续侦码模式</string>
   <string name="enum_beta_work_mode_periodic_capture">周期侦码模式</string>

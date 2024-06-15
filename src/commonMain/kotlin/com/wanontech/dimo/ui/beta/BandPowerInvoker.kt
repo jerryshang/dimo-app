@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -36,11 +39,13 @@ import org.jetbrains.compose.resources.stringResource
 fun BandPowerInvoker(
   module: Module.ModuleBeta,
   enqueue: (MessageBeta) -> Unit,
+  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val showDialog = remember { MutableTransitionState(false) }
 
   IconButton({
+    postEvent("Fetching band power decrease")
     enqueue(MessageMultiBandPowerDecreaseQuery())
     showDialog.targetState = true
   }, enabled = module.configurable) {
@@ -54,17 +59,20 @@ fun BandPowerInvoker(
 
   val defaultDecreases =
     remember {
-      Band.entries.filter { it.mode == DuplexMode.TDD || it.mode == DuplexMode.FDD }
-        .map { BandPowerDecrease(it, 0) }
+      Band.entries
+        .filter { it.mode == DuplexMode.TDD || it.mode == DuplexMode.FDD }
+        .map { BandPowerDecrease(it, 0, text = "0") }
     }
 
   var current by remember(module.powerDecreases) {
     mutableStateOf(
       defaultDecreases.map { d ->
+        val decrease =
+          module.powerDecreases.firstOrNull { it.band == d.band }?.powerDecrease
+            ?: 0
         d.copy(
-          powerDecrease =
-            module.powerDecreases.firstOrNull { it.band == d.band }?.powerDecrease
-              ?: 0,
+          powerDecrease = decrease,
+          text = decrease.toString(),
         )
       },
     )
@@ -106,20 +114,35 @@ fun BandPowerInvoker(
       ) {
         current.filter { it.band.mode == DuplexMode.TDD }.map { bp ->
           TextField(
-            value = bp.powerDecrease.toString(),
-            onValueChange = {
-              if (it.isNotEmpty()) {
-                current =
-                  current.map { item ->
-                    if ((item.band) == bp.band) {
-                      item.copy(powerDecrease = it.toInt())
-                    } else {
-                      item
-                    }
+            value = bp.text,
+            onValueChange = { s ->
+              current =
+                current.map { item ->
+                  if ((item.band) == bp.band) {
+                    item.copy(
+                      powerDecrease = s.toIntOrNull() ?: item.default,
+                      text = s,
+                    )
+                  } else {
+                    item
                   }
-              }
+                }
             },
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier =
+              Modifier.fillMaxWidth().weight(1f).onFocusEvent { fs ->
+                if (!fs.isFocused && bp.text != bp.powerDecrease.toString()) {
+                  current =
+                    current.map { item ->
+                      if ((item.band) == bp.band) {
+                        item.copy(text = bp.powerDecrease.toString())
+                      } else {
+                        item
+                      }
+                    }
+                }
+              },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           )
         }
       }
@@ -147,20 +170,35 @@ fun BandPowerInvoker(
       ) {
         current.filter { it.band.mode == DuplexMode.FDD }.map { bp ->
           TextField(
-            value = bp.powerDecrease.toString(),
-            onValueChange = {
-              if (it.isNotEmpty()) {
-                current =
-                  current.map { item ->
-                    if ((item.band) == bp.band) {
-                      item.copy(powerDecrease = it.toInt())
-                    } else {
-                      item
-                    }
+            value = bp.text,
+            onValueChange = { s ->
+              current =
+                current.map { item ->
+                  if ((item.band) == bp.band) {
+                    item.copy(
+                      powerDecrease = s.toIntOrNull() ?: item.default,
+                      text = s,
+                    )
+                  } else {
+                    item
                   }
-              }
+                }
             },
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier =
+              Modifier.fillMaxWidth().weight(1f).onFocusEvent { fs ->
+                if (!fs.isFocused && bp.text != bp.powerDecrease.toString()) {
+                  current =
+                    current.map { item ->
+                      if ((item.band) == bp.band) {
+                        item.copy(text = bp.powerDecrease.toString())
+                      } else {
+                        item
+                      }
+                    }
+                }
+              },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           )
         }
       }

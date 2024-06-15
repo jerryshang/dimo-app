@@ -65,6 +65,9 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+const val LM_ALPHA_PROC_INIT = "aprc.    init"
+const val LM_ALPHA_PROC_PROCESS = "aprc. process"
+
 class AlphaMessageProcessor(
   private val db: Database,
   private val em: EventManager,
@@ -77,20 +80,21 @@ class AlphaMessageProcessor(
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
-      log("AlphaMessageProcessor.init", "Handling module changing")
-      moduleStream.scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-        if ((previous == Module.ModuleDummy || !previous.active) &&
-          (current.type.isAlpha() && current.active)
-        ) {
-          log("AlphaMessageProcessor.init", "Send init messages when module changed to alpha")
+      log(LM_ALPHA_PROC_INIT, "Handling module changing")
+      moduleStream
+        .scan<Module, Module>(Module.ModuleDummy) { previous, current ->
+          if ((previous == Module.ModuleDummy || !previous.active) &&
+            (current.type.isAlpha() && current.active)
+          ) {
+            log(LM_ALPHA_PROC_INIT, "Send init messages when module changed to alpha")
 
-          em.post(res = Res.string.event_sent_init_queries)
-          queryAlphaParas { launch { outStream.emit(it) } }
+            em.post(res = Res.string.event_sent_init_queries)
+            queryAlphaParas { launch { outStream.emit(it) } }
 
-          moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
-        }
-        current
-      }.collect {}
+            moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
+          }
+          current
+        }.collect {}
     }
   }
 
@@ -244,7 +248,7 @@ class AlphaMessageProcessor(
               em.post(res = Res.string.event_recv_func_para)
               if (prefs.value.module.autoTargeting) {
                 log(
-                  "AlphaMessageProcessor.process",
+                  LM_ALPHA_PROC_PROCESS,
                   "Got first response of func para, apply settings from app",
                 )
                 updateAlphaTargets(targetsStream.value.filter { it.active }, para) {
@@ -282,7 +286,7 @@ class AlphaMessageProcessor(
           }
 
           else -> {
-            log("AlphaMessageProcessor.", "received unknown now para: $msgBody")
+            log(LM_ALPHA_PROC_PROCESS, "received unknown now para: $msgBody")
           }
         }
       }
@@ -332,5 +336,10 @@ class AlphaMessageProcessor(
     }
   }
 
-  private fun MessageSendUeInfo.calcSignal(height: Float = 0.0f): Int = ueUlPwr.slice(0 until ueUlPwrNo).average().div(2.55).toInt()
+  private fun MessageSendUeInfo.calcSignal(height: Float = 0.0f): Int =
+    ueUlPwr
+      .slice(0 until ueUlPwrNo)
+      .average()
+      .div(2.55)
+      .toInt()
 }

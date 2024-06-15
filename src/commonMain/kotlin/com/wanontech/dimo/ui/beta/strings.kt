@@ -33,6 +33,7 @@ import com.wanontech.dimo.resources.enum_beta_work_mode_shielding
 import com.wanontech.dimo.resources.enum_beta_work_mode_tracking
 import com.wanontech.dimo.resources.enum_fdd
 import com.wanontech.dimo.resources.enum_lmt_meas_ue_cfg_query
+import com.wanontech.dimo.resources.enum_lmt_self_cfg_arfcn_query
 import com.wanontech.dimo.resources.enum_sync_air
 import com.wanontech.dimo.resources.enum_sync_gps
 import com.wanontech.dimo.resources.enum_tdd
@@ -77,6 +78,7 @@ fun MessageStateInd.EnbState.stringRes() =
 fun MessageTypeLmt.stringRes() =
   when (this) {
     MessageTypeLmt.LmtToEnbMeasUeCfgQuery -> Res.string.enum_lmt_meas_ue_cfg_query
+    MessageTypeLmt.LmtToEnbSelfCfgArfcnQuery -> Res.string.enum_lmt_self_cfg_arfcn_query
     else -> Res.string.enum_unknown
   }
 

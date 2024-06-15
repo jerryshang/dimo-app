@@ -113,6 +113,7 @@ fun ModuleBeta(
       BandPowerInvoker(
         module = module,
         enqueue = enqueue,
+        postEvent = postEvent,
       )
     }
   }

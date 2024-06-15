@@ -54,14 +54,16 @@ class DjiHandler(
 ) : PayloadDataListener {
   @OptIn(ExperimentalCoroutinesApi::class)
   suspend fun send(): Unit =
-    outStream.map {
-      PackedMessage.pack(
-        it,
-        device = deviceStream.value,
-        srcModuleType = ModuleType.TERMINAL,
-        dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else moduleStream.value.type,
-      )
-    }.map { it.slice(MAX_LEN__MSG_CONTENT) }.flatMapConcat { it.asFlow() }
+    outStream
+      .map {
+        PackedMessage.pack(
+          it,
+          device = deviceStream.value,
+          srcModuleType = ModuleType.TERMINAL,
+          dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else moduleStream.value.type,
+        )
+      }.map { it.slice(MAX_LEN__MSG_CONTENT) }
+      .flatMapConcat { it.asFlow() }
       .collect { pm ->
 //        log("DjiHandler.send: pm ::", pm.toString())
         val bytes = pm.content.encode()
@@ -72,7 +74,8 @@ class DjiHandler(
             "bytes: ${pm.content.encode().fmtHex()}",
         )
 
-        if (pm.content !is MessageDevice.MessageDeviceOut && pm.content !is MessageSysInitSuccRsp &&
+        if (pm.content !is MessageDevice.MessageDeviceOut &&
+          pm.content !is MessageSysInitSuccRsp &&
           (pm.content is MessageAlpha && (pm.content as MessageAlpha).header.type != RecvPktType.RecvHeartBeatCnf)
         ) {
           log("DjiHandler.send", pm.toString())
@@ -92,8 +95,8 @@ class DjiHandler(
           pm.content !is MessageSysInitSuccInd &&
           pm.content !is MessageContent.Segment
         ) {
-//          log("DjiHandler.onDataFromPayload", "bytes: ${bytes.fmtHex()}")
-//          log("DjiHandler.onDataFromPayload", "decoded: $pm")
+          log("DjiHandler.onDataFromPayload", "bytes: ${bytes.fmtHex()}")
+          log("DjiHandler.onDataFromPayload", "decoded: $pm")
         }
         inStream.emit(pm)
       } catch (e: Exception) {
