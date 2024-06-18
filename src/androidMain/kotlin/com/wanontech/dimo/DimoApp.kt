@@ -41,7 +41,10 @@ import org.kodein.di.bind
 import org.kodein.di.singleton
 import kotlin.random.Random
 
-class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
+class DimoApp :
+  Application(),
+  DefaultLifecycleObserver,
+  DIAware {
   override val di by DI.lazy {
     bind<Random> { singleton { Random.Default } }
   }
@@ -70,7 +73,8 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
 
   override fun attachBaseContext(base: Context) {
     super.attachBaseContext(base)
-    com.secneo.sdk.Helper.install(this)
+    com.secneo.sdk.Helper
+      .install(this)
   }
 
   override fun onCreate() {
@@ -136,7 +140,16 @@ class DimoApp : Application(), DefaultLifecycleObserver, DIAware {
     eventManager.post(res = Res.string.event_dji_sdk_registering)
     SDKManager.getInstance().init(this, DjiCallback(eventManager, applicationContext))
 
-    val djiHandler = DjiHandler(inStream, outStream, deviceStream, moduleStream, applicationScope)
+    val djiHandler =
+      DjiHandler(
+        inStream,
+        outStream,
+        deviceStream,
+        moduleStream,
+        prefsStream,
+        eventManager,
+        applicationScope,
+      )
     applicationScope.launch {
       djiHandler.send()
     }

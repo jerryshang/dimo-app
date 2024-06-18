@@ -1,16 +1,20 @@
 package com.wanontech.dimo.vehicle
 
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.MAX_LEN__MSG_CONTENT
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.dimo.module.alpha.MessageAlpha
-import com.wanontech.dimo.module.alpha.RecvPktType
-import com.wanontech.dimo.module.beta.enb.MessageSysInitSuccInd
-import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
+import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_dji_payload_offline
+import com.wanontech.dimo.resources.event_dji_payload_send_error
+import com.wanontech.dimo.ui.device.stringRes
 import com.wanontech.helper.log
 import dji.v5.common.callback.CommonCallbacks
 import dji.v5.common.error.IDJIError
@@ -24,34 +28,44 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import segment
 
-val djiDataCallback =
-  object : CommonCallbacks.CompletionCallback {
-    override fun onSuccess() {
-    }
+const val LM_DJI_SEND = "djip.    send"
+const val LM_DJI_CALLBACK = "djip.callback"
 
-    override fun onFailure(error: IDJIError) {
-      log("payload error: " + "${error.errorCode()}, ${error.description() ?: ""}")
-    }
+fun PayloadPosition.djiPayloadIndexType() =
+  when (this) {
+    PayloadPosition.LEFT_OR_MAIN -> PayloadIndexType.LEFT_OR_MAIN
+    PayloadPosition.RIGHT -> PayloadIndexType.RIGHT
+    PayloadPosition.UP -> PayloadIndexType.UP
+    PayloadPosition.EXTERNAL -> PayloadIndexType.EXTERNAL
   }
-
-val payloads =
-  listOf(
-    PayloadCenter.getInstance().payloadManager[PayloadIndexType.LEFT_OR_MAIN],
-    PayloadCenter.getInstance().payloadManager[PayloadIndexType.UP],
-  )
 
 class DjiHandler(
   private val inStream: MutableSharedFlow<PackedMessage>,
   private val outStream: SharedFlow<MessageContent>,
   private val deviceStream: StateFlow<Device>,
   private val moduleStream: StateFlow<Module>,
+  private val prefsStream: StateFlow<UserPreferences>,
+  private val em: EventManager,
   private val scope: CoroutineScope,
 ) : PayloadDataListener {
+  class DjiDataCallback(
+    private val em: EventManager,
+    private val position: PayloadPosition,
+  ) : CommonCallbacks.CompletionCallback {
+    override fun onSuccess() {
+    }
+
+    override fun onFailure(error: IDJIError) {
+      em.post(Event.Type.Warning, Res.string.event_dji_payload_send_error, position.stringRes())
+      log("payload error: " + "${error.errorCode()}, ${error.description() ?: ""}")
+    }
+  }
+
   @OptIn(ExperimentalCoroutinesApi::class)
   suspend fun send(): Unit =
     outStream
@@ -64,40 +78,28 @@ class DjiHandler(
         )
       }.map { it.slice(MAX_LEN__MSG_CONTENT) }
       .flatMapConcat { it.asFlow() }
-      .collect { pm ->
-//        log("DjiHandler.send: pm ::", pm.toString())
-        val bytes = pm.content.encode()
-        log(
-          "DjiHandler.send: hex::",
-          "type: ${bytes.segment(2, 2).fmtHex()}, " +
-            "size: ${bytes.size}, " +
-            "bytes: ${pm.content.encode().fmtHex()}",
-        )
+      .combine(prefsStream) { pm, pp -> Pair(pm, pp.module.payloadPosition) }
+      .collect { (pm, pp) ->
+        val bytes = pm.encode()
+        log(LM_DJI_SEND, "bytes: ${bytes.fmtHex()}")
 
-        if (pm.content !is MessageDevice.MessageDeviceOut &&
-          pm.content !is MessageSysInitSuccRsp &&
-          (pm.content is MessageAlpha && (pm.content as MessageAlpha).header.type != RecvPktType.RecvHeartBeatCnf)
-        ) {
-          log("DjiHandler.send", pm.toString())
-        }
-
-        payloads.forEach {
-          it?.sendDataToPayload(pm.encode(), djiDataCallback)
-            ?: log("payload error: " + "payload not online")
-        }
+        val payload = PayloadCenter.getInstance().payloadManager[pp.djiPayloadIndexType()]
+        payload?.sendDataToPayload(bytes, DjiDataCallback(em, pp))
+          ?: let {
+            em.post(
+              type = Event.Type.Warning,
+              res = Res.string.event_dji_payload_offline,
+              pp.stringRes(),
+            )
+            log(LM_DJI_SEND, "payload error: payload $pp not online")
+          }
       }
 
   override fun onDataFromPayloadUpdate(bytes: ByteArray) {
     scope.launch {
       try {
+        log(LM_DJI_CALLBACK, "bytes: ${bytes.fmtHex()}")
         val pm = PackedMessage.decode(bytes)
-        if (pm.content !is MessageDevice.MessageDeviceIn &&
-          pm.content !is MessageSysInitSuccInd &&
-          pm.content !is MessageContent.Segment
-        ) {
-          log("DjiHandler.onDataFromPayload", "bytes: ${bytes.fmtHex()}")
-          log("DjiHandler.onDataFromPayload", "decoded: $pm")
-        }
         inStream.emit(pm)
       } catch (e: Exception) {
         e.printStackTrace()

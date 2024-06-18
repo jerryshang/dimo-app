@@ -15,8 +15,10 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_MOCK
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.helper.dummyUuidString
 import com.wanontech.helper.log
@@ -40,7 +42,6 @@ class UserPreferencesRepository(
           throw exception
         }
       }.map {
-//        log("userPrefsRepo.stream", "$it")
         mapUserPreferences(it)
       }
 
@@ -51,6 +52,7 @@ class UserPreferencesRepository(
       }
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
+        preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
         preferences[PREFS_ARFCNS] = Json.encodeToString(arfcns)
       }
       prefs.data.run {
@@ -80,8 +82,10 @@ class UserPreferencesRepository(
       module =
         UserPreferences.Module(
           autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: true,
+          payloadPosition = PayloadPosition.of(preferences[PREFS_PAYLOAD_POSITION]),
           arfcns =
-            Json.decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
+            Json
+              .decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
               .let { it + List(4 - it.size) { SysArfcn.None } },
         ),
       data =

@@ -30,6 +30,7 @@ import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.buildInfo
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.desc_prefs
 import com.wanontech.dimo.resources.event_switch_mock_module
@@ -44,6 +45,7 @@ import com.wanontech.dimo.resources.label_prefs_experimental
 import com.wanontech.dimo.resources.label_prefs_general
 import com.wanontech.dimo.resources.label_prefs_module
 import com.wanontech.dimo.resources.label_prefs_module_auto_tracking_targets
+import com.wanontech.dimo.resources.label_prefs_payload_position
 import com.wanontech.dimo.resources.label_prefs_theme
 import com.wanontech.dimo.resources.prompt_prefs_data_auto_mission
 import com.wanontech.dimo.resources.prompt_prefs_data_auto_vacuum
@@ -52,6 +54,7 @@ import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
 import com.wanontech.dimo.resources.prompt_prefs_enable_mock
 import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
 import com.wanontech.dimo.resources.title_dialog_prefs
+import com.wanontech.dimo.ui.device.stringRes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Settings
 import kotlinx.coroutines.Job
@@ -128,7 +131,8 @@ fun PreferencesDialog(
       Text(
         text = buildInfo(),
         modifier =
-          Modifier.padding(horizontal = 8.dp)
+          Modifier
+            .padding(horizontal = 8.dp)
             .clickable(enabled = !prefs.experimental.enableEngineering) {
               val count = clickCounter.incrementAndGet()
 
@@ -176,6 +180,29 @@ fun PreferencesDialog(
               SegmentedButtonDefaults.itemShape(
                 index = index,
                 count = UserPreferences.ThemeMode.entries.size,
+              ),
+          ) {
+            Text(text = stringResource(selected.stringRes()))
+          }
+        }
+      }
+    }
+
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(Res.string.label_prefs_payload_position),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+        PayloadPosition.entries.forEachIndexed { index, selected ->
+          SegmentedButton(
+            selected = prefs.module.payloadPosition == selected,
+            onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(payloadPosition = selected))) },
+            shape =
+              SegmentedButtonDefaults.itemShape(
+                index = index,
+                count = PayloadPosition.entries.size,
               ),
           ) {
             Text(text = stringResource(selected.stringRes()))

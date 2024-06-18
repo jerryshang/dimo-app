@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_theme_dark
@@ -20,6 +21,7 @@ data class UserPreferences(
 ) {
   data class Module(
     val autoTargeting: Boolean = true,
+    val payloadPosition: PayloadPosition = PayloadPosition.LEFT_OR_MAIN,
     val arfcns: List<SysArfcn> = listOf(),
   )
 
@@ -59,6 +61,7 @@ data class UserPreferences(
     val PREFS_ENABLE_ESTIMATE = booleanPreferencesKey("enable_estimate")
     val PREFS_ENABLE_ENGINEERING = booleanPreferencesKey("enable_engineering")
     val PREFS_ARFCNS = stringPreferencesKey("arfcns")
+    val PREFS_PAYLOAD_POSITION = stringPreferencesKey("payload_position")
   }
 
   enum class ThemeMode {

@@ -124,17 +124,19 @@ class AppViewModel(
 
   val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
     missionStream.flatMapLatest {
-      db.metricQueries.summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, si: Double? ->
-        Pair(
-          ein,
-          AreaSummary(
-            olc = olc ?: dummyOlcString10,
-            ein = ein,
-            si = si?.toInt() ?: -1,
-            cnt = -1,
-          ),
-        )
-      }.asFlow().mapToList(Dispatchers.IO)
+      db.metricQueries
+        .summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, si: Double? ->
+          Pair(
+            ein,
+            AreaSummary(
+              olc = olc ?: dummyOlcString10,
+              ein = ein,
+              si = si?.toInt() ?: -1,
+              cnt = -1,
+            ),
+          )
+        }.asFlow()
+        .mapToList(Dispatchers.IO)
         .map { list ->
           list.groupBy({ it.first }) { it.second }
         }
@@ -142,7 +144,8 @@ class AppViewModel(
 
   val detectionsStream: Flow<List<Metric>> =
     missionStream.flatMapLatest {
-      db.metricQueries.lastActiveDetectionsByMission(it.id.toString())
+      db.metricQueries
+        .lastActiveDetectionsByMission(it.id.toString())
         .asFlow()
         .mapToList(Dispatchers.IO)
         .map { list ->
@@ -168,7 +171,8 @@ class AppViewModel(
 
   val capturesStream: Flow<List<EinSummary>> =
     missionStream.flatMapLatest {
-      db.metricQueries.summarizeCapturesByMission(it.id.toString())
+      db.metricQueries
+        .summarizeCapturesByMission(it.id.toString())
         .asFlow()
         .mapToList(Dispatchers.IO)
         .map { list ->
@@ -220,7 +224,10 @@ class AppViewModel(
     }
 
   val metricsStream: Flow<List<Metric>> =
-    db.metricQueries.selectAll().asFlow().mapToList(Dispatchers.IO)
+    db.metricQueries
+      .selectAll()
+      .asFlow()
+      .mapToList(Dispatchers.IO)
       .map { it.map { r -> Metric.from(r) } }
 
   fun resetMetrics() =
@@ -244,7 +251,8 @@ class AppViewModel(
     }
 
   val targetsStream: Flow<List<Target>> =
-    db.targetQueries.selectAll()
+    db.targetQueries
+      .selectAll()
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { list ->
@@ -278,7 +286,11 @@ class AppViewModel(
 
   fun deleteMission(id: Uuid) = db.missionQueries.delete(id.toString())
 
-  fun missionMetrics(id: Uuid) = db.metricQueries.selectByMission(id.toString()).executeAsList().map(Metric::from)
+  fun missionMetrics(id: Uuid) =
+    db.metricQueries
+      .selectByMission(id.toString())
+      .executeAsList()
+      .map(Metric::from)
 
   init {
     // create or load mission
@@ -291,8 +303,10 @@ class AppViewModel(
           newMission()
         } else {
           val mission =
-            db.missionQueries.selectOne(dataPrefs.lastMissionId.toString())
-              .executeAsOneOrNull()?.let(Mission::from) ?: Mission(dummyUuid)
+            db.missionQueries
+              .selectOne(dataPrefs.lastMissionId.toString())
+              .executeAsOneOrNull()
+              ?.let(Mission::from) ?: Mission(dummyUuid)
 
           missionStream.emit(mission)
         }
@@ -313,7 +327,8 @@ class AppViewModel(
 
     var rotationJob: Job? = null
     viewModelScope.launch(Dispatchers.Default) {
-      rotationStream.combine(prefsStream) { r, p -> Pair(r, p.module.arfcns) }
+      rotationStream
+        .combine(prefsStream) { r, p -> Pair(r, p.module.arfcns) }
         .distinctUntilChanged()
         .collectLatest { (enabled, allArfcns) ->
           if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
@@ -324,7 +339,8 @@ class AppViewModel(
             rotationJob?.cancel()
 
             val arfcns =
-              allArfcns.filter { it.band != Band.Unspecified }
+              allArfcns
+                .filter { it.band != Band.Unspecified }
                 .map {
                   it.copy(
                     cellId = betaModule.cellCfg?.cellId ?: kotlin.random.Random.nextInt(65536),
@@ -358,81 +374,82 @@ class AppViewModel(
 
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
-      prefsStream.mapLatest { it.experimental }.collect {
-        log("AppViewModel.init", "mock: ${it.enableMock}, type: ${it.mockModuleType}")
-        if (it.enableMock) {
-          when (it.mockModuleType) {
-            ModuleType.ALPHA -> {
-              log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]}")
-              if (mockJobs[MockType.MODULE_ALPHA] == null) {
-                mockJobs[MockType.MODULE_ALPHA] =
-                  launch {
-                    log("AppViewModel.init", "switched to alpha")
-                    mockModuleFlow(it.mockModuleType)
-                      .collect { module -> _moduleStream.emit(module) }
-                  }
+      prefsStream
+        .mapLatest { it.experimental }
+        .collect {
+          if (it.enableMock) {
+            when (it.mockModuleType) {
+              ModuleType.ALPHA -> {
+                log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]}")
+                if (mockJobs[MockType.MODULE_ALPHA] == null) {
+                  mockJobs[MockType.MODULE_ALPHA] =
+                    launch {
+                      log("AppViewModel.init", "switched to alpha")
+                      mockModuleFlow(it.mockModuleType)
+                        .collect { module -> _moduleStream.emit(module) }
+                    }
+                }
+                if (mockJobs[MockType.MODULE_BETA] != null) {
+                  mockJobs[MockType.MODULE_BETA]!!.cancel()
+                  mockJobs.remove(MockType.MODULE_BETA)
+                }
               }
-              if (mockJobs[MockType.MODULE_BETA] != null) {
-                mockJobs[MockType.MODULE_BETA]!!.cancel()
-                mockJobs.remove(MockType.MODULE_BETA)
+
+              ModuleType.BETA -> {
+                log("AppViewModel.init", "job beta: ${mockJobs[MockType.MODULE_BETA]}")
+                if (mockJobs[MockType.MODULE_BETA] == null) {
+                  mockJobs[MockType.MODULE_BETA] =
+                    launch {
+                      log("AppViewModel.init", "switched to beta")
+                      mockModuleFlow(it.mockModuleType)
+                        .collect { module -> _moduleStream.emit(module) }
+                    }
+                }
+                if (mockJobs[MockType.MODULE_ALPHA] != null) {
+                  mockJobs[MockType.MODULE_ALPHA]!!.cancel()
+                  mockJobs.remove(MockType.MODULE_ALPHA)
+                }
               }
+
+              else -> {}
             }
 
-            ModuleType.BETA -> {
-              log("AppViewModel.init", "job beta: ${mockJobs[MockType.MODULE_BETA]}")
-              if (mockJobs[MockType.MODULE_BETA] == null) {
-                mockJobs[MockType.MODULE_BETA] =
-                  launch {
-                    log("AppViewModel.init", "switched to beta")
-                    mockModuleFlow(it.mockModuleType)
-                      .collect { module -> _moduleStream.emit(module) }
-                  }
-              }
-              if (mockJobs[MockType.MODULE_ALPHA] != null) {
-                mockJobs[MockType.MODULE_ALPHA]!!.cancel()
-                mockJobs.remove(MockType.MODULE_ALPHA)
-              }
+            if (mockJobs[MockType.VEHICLE] == null) {
+              mockJobs[MockType.VEHICLE] =
+                launch {
+                  mockLocationFlow()
+                    .collect { loc ->
+                      _locationStream.emit(loc)
+                    }
+                }
             }
 
-            else -> {}
-          }
+            if (mockJobs[MockType.UE_DETECTION] == null) {
+              mockJobs[MockType.UE_DETECTION] =
+                launch {
+                  runMockUeDetectionFlow(db, locationStream, missionStream)
+                }
+            }
 
-          if (mockJobs[MockType.VEHICLE] == null) {
-            mockJobs[MockType.VEHICLE] =
-              launch {
-                mockLocationFlow()
-                  .collect { loc ->
-                    _locationStream.emit(loc)
-                  }
-              }
-          }
+            if (mockJobs[MockType.UE_CAPTURE] == null) {
+              mockJobs[MockType.UE_CAPTURE] =
+                launch {
+                  runMockUeCaptureFlow(db, locationStream, missionStream)
+                }
+            }
 
-          if (mockJobs[MockType.UE_DETECTION] == null) {
-            mockJobs[MockType.UE_DETECTION] =
-              launch {
-                runMockUeDetectionFlow(db, locationStream, missionStream)
-              }
+            if (mockJobs[MockType.DEVICE] == null) {
+              mockJobs[MockType.DEVICE] =
+                launch {
+                  mockDeviceFlow()
+                    .collect { _deviceStream.emit(it) }
+                }
+            }
+          } else {
+            mockJobs.values.forEach(Job::cancel)
+            mockJobs.clear()
           }
-
-          if (mockJobs[MockType.UE_CAPTURE] == null) {
-            mockJobs[MockType.UE_CAPTURE] =
-              launch {
-                runMockUeCaptureFlow(db, locationStream, missionStream)
-              }
-          }
-
-          if (mockJobs[MockType.DEVICE] == null) {
-            mockJobs[MockType.DEVICE] =
-              launch {
-                mockDeviceFlow()
-                  .collect { _deviceStream.emit(it) }
-              }
-          }
-        } else {
-          mockJobs.values.forEach(Job::cancel)
-          mockJobs.clear()
         }
-      }
     }
   }
 }
