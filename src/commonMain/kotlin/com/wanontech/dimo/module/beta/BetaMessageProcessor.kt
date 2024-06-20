@@ -1,6 +1,5 @@
 package com.wanontech.dimo.module.beta
 
-import androidx.compose.ui.util.fastAny
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
@@ -8,6 +7,7 @@ import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
+import com.wanontech.dimo.domain.ArfcnState
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
@@ -15,8 +15,11 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.FunctionMode
+import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
+import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.enb.MessageArfcnInd
 import com.wanontech.dimo.module.beta.enb.MessageBaseInfoQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageCellStateInfoQueryAck
@@ -59,7 +62,6 @@ import com.wanontech.dimo.resources.event_fail_set_admin_state
 import com.wanontech.dimo.resources.event_meas_cfg
 import com.wanontech.dimo.resources.event_recv_cell_state
 import com.wanontech.dimo.resources.event_result_multi_band_power_decrease
-import com.wanontech.dimo.resources.event_result_sys_arfcn_mod
 import com.wanontech.dimo.resources.event_sent_query_cell_info
 import com.wanontech.dimo.resources.event_sent_reboot
 import com.wanontech.dimo.resources.event_sent_rem_mode
@@ -83,6 +85,8 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 const val LM_BETA_PROC_INIT = "bprc.    init"
 const val LM_BETA_PROC_PROCESS = "bprc. process"
@@ -96,6 +100,8 @@ class BetaMessageProcessor(
   private val moduleStream: MutableStateFlow<Module>,
   private val missionStream: StateFlow<Mission>,
   private val targetsStream: StateFlow<List<Target>>,
+  private val pollingStateStream: StateFlow<PollingState>,
+  private val updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -133,6 +139,7 @@ class BetaMessageProcessor(
           )
         val lastModule = moduleStream.value
         if (lastModule is Module.ModuleBeta) {
+          log(LM_BETA_PROC_PROCESS, "hb, earfcn: ${msg.dlEarfcn}")
           moduleStream.emit(
             lastModule.copy(
               sysMode = msg.header.mode,
@@ -142,6 +149,7 @@ class BetaMessageProcessor(
               syncMode = msg.syncMode,
               syncState = msg.syncState,
               cellRtCfg = arfcn,
+              arfcnState = lastModule.arfcnState.copy(current = msg.dlEarfcn),
             ),
           )
         } else {
@@ -154,6 +162,7 @@ class BetaMessageProcessor(
               syncMode = msg.syncMode,
               syncState = msg.syncState,
               cellRtCfg = arfcn,
+              arfcnState = ArfcnState(msg.dlEarfcn),
             ),
           )
         }
@@ -174,11 +183,18 @@ class BetaMessageProcessor(
 
       // periodic report
       is MessageUeInfoRpt -> {
-        if (prefs.value.experimental.enableEngineering) {
-          if (targetsStream.value.fastAny { it.ein == msg.imsi }) {
-            em.post(Event.Type.Info, "beta,   ue: ${msg.imsi}")
-          }
-        }
+        pausePolling(
+          FunctionMode.Capture,
+          msg.imsi,
+          moduleStream.value as Module.ModuleBeta,
+          pollingStateStream = pollingStateStream,
+          updatePollingState = updatePollingState,
+          targetsStream = targetsStream,
+          prefsStream = prefs,
+          enqueue = outStream::emit,
+          postEvent = em::post,
+        )
+
         db.metricQueries.insert(
           Metric(
             id = id(),
@@ -194,16 +210,25 @@ class BetaMessageProcessor(
                 OLC_DIGITS,
               ),
             ein = msg.imsi,
+            moduleExt = Json.encodeToString(ModuleExt(earfcn = moduleStream.value.arfcnState.current)),
           ).saveable(),
         )
       }
 
+      // 0xf008
       is MessageMeasInfoRpt -> {
-        if (prefs.value.experimental.enableEngineering) {
-          if (targetsStream.value.fastAny { it.ein == msg.imsi }) {
-            em.post(Event.Type.Info, "beta, meas: ${msg.imsi}, ${msg.measureValue}")
-          }
-        }
+        pausePolling(
+          FunctionMode.Detect,
+          msg.imsi,
+          moduleStream.value as Module.ModuleBeta,
+          pollingStateStream = pollingStateStream,
+          updatePollingState = updatePollingState,
+          targetsStream = targetsStream,
+          prefsStream = prefs,
+          enqueue = outStream::emit,
+          postEvent = em::post,
+        )
+
         val si = msg.calcSignal()
         db.metricQueries.insert(
           Metric(
@@ -221,8 +246,43 @@ class BetaMessageProcessor(
               ),
             ein = msg.imsi,
             si = si,
+            moduleExt = Json.encodeToString(ModuleExt(earfcn = moduleStream.value.arfcnState.current)),
           ).saveable(),
         )
+      }
+
+      is MessageSysArfcnModAck -> {
+        val module = moduleStream.value as Module.ModuleBeta
+        if (msg.result == 0) {
+//          em.post(
+//            type = Event.Type.Info,
+//            res = Res.string.event_result_sys_arfcn_mod,
+//            Res.string.enum_successful,
+//          )
+          if (module.arfcnState.next != null &&
+            ((module.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
+          ) {
+            moduleStream.emit(
+              module.copy(
+                arfcnState = ArfcnState(current = module.arfcnState.next!!),
+                lastSeen = Clock.System.now(),
+              ),
+            )
+            log(
+              LM_BETA_PROC_PROCESS,
+              "set arfcn: ${module.arfcnState.band}, ${module.arfcnState.next}, done",
+            )
+          } else {
+            moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+          }
+        } else {
+//          em.post(
+//            type = Event.Type.Failed,
+//            res = Res.string.event_result_sys_arfcn_mod,
+//            Res.string.enum_failed,
+//          )
+          moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+        }
       }
 
       // ack for config command
@@ -276,14 +336,14 @@ class BetaMessageProcessor(
 
       is MessageArfcnInd -> {
         val module = moduleStream.value as Module.ModuleBeta
-        moduleStream.emit(module.copy(cellCfg = msg.cfgInfo))
+        moduleStream.emit(module.copy(cellCfg = msg.cfgInfo, lastSeen = Clock.System.now()))
         if ((
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent &&
               prefs.value.module.autoTargeting
           ) ||
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.Obsoleted
         ) {
-          log("BetaMessageProcessor.init", "Apply settings from app")
+          log(LM_BETA_PROC_PROCESS, "Apply settings from app: workmode and targets.")
           val activeTargets = targetsStream.value.filter { it.active }
           if (activeTargets.isNotEmpty()) {
             em.post(Event.Type.Info, Res.string.prompt_trigger_detecting)
@@ -332,24 +392,9 @@ class BetaMessageProcessor(
         )
       }
 
-      is MessageSysArfcnModAck -> {
-        if (msg.result == 0) {
-          em.post(
-            type = Event.Type.Info,
-            res = Res.string.event_result_sys_arfcn_mod,
-            Res.string.enum_successful,
-          )
-        } else {
-          em.post(
-            type = Event.Type.Failed,
-            res = Res.string.event_result_sys_arfcn_mod,
-            Res.string.enum_failed,
-          )
-        }
-      }
-
       is MessageMultiBandPowerDecreaseQueryAck -> {
         val module = moduleStream.value as Module.ModuleBeta
+        log(LM_BETA_PROC_PROCESS, "power query: ${msg.bandPowerDecreases}")
         em.post(Event.Type.Info, "Got multi band power decrease config.")
         moduleStream.emit(module.copy(powerDecreases = msg.bandPowerDecreases))
       }

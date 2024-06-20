@@ -9,6 +9,7 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.ui.alpha.ModuleAlpha
 import com.wanontech.dimo.ui.beta.ModuleBeta
 
@@ -21,8 +22,8 @@ fun ModulePanel(
   postEvent: (String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
-  rotation: Boolean,
-  updateRotation: (Boolean) -> Unit,
+  pollingState: PollingState,
+  updatePollingState: (PollingState.PollingStatus) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -42,8 +43,8 @@ fun ModulePanel(
           postEvent = postEvent,
           prefs = prefs,
           updatePrefs = updatePrefs,
-          rotation = rotation,
-          updateRotation = updateRotation,
+          pollingState = pollingState,
+          updatePollingState = updatePollingState,
         )
 
       is Module.ModuleAlpha ->

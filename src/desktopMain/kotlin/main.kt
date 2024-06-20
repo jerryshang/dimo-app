@@ -98,6 +98,8 @@ fun main() =
         moduleStream = moduleStream,
         missionStream = missionStream,
         targetsStream = targetsStream,
+        pollingStateStream = viewModel.pollingStateStream,
+        updatePollingState = viewModel::updatePollingState,
       )
     CoroutineScope(Dispatchers.IO).launch {
       messageProcessor.start()
@@ -130,11 +132,10 @@ fun main() =
                 log("main", "dummy connector")
               }
             }
+        }.run {
+          moduleStream.emit(Module.dummyOf(type))
+          start()
         }
-          .run {
-            moduleStream.emit(Module.dummyOf(type))
-            start()
-          }
       }
     }
 

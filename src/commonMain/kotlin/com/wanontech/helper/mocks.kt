@@ -9,7 +9,7 @@ import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.module.alpha.ModuleExt
+import com.wanontech.dimo.module.ModuleExt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow

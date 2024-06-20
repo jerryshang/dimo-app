@@ -32,6 +32,7 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.Bandwidth
 import com.wanontech.dimo.module.DuplexMode
+import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
 import com.wanontech.dimo.module.beta.SysArfcn
@@ -62,8 +63,8 @@ fun CellConfigInvoker(
   enqueue: (MessageBeta) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
-  rotation: Boolean,
-  updateRotation: (Boolean) -> Unit,
+  pollingState: PollingState,
+  updatePollingState: (PollingState.PollingStatus) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val showDialog = remember { MutableTransitionState(false) }
@@ -121,7 +122,7 @@ fun CellConfigInvoker(
       },
     )
   }
-  var currentRotation by remember(rotation) { mutableStateOf(rotation) }
+  var currentPollingStatus by remember(pollingState) { mutableStateOf(pollingState.status) }
 
   AnimatedVisibility(showDialog) {
     FormDialog(
@@ -129,8 +130,8 @@ fun CellConfigInvoker(
       initial = current,
       action = {
         showDialog.targetState = false
-        log("CellConfigInvoker.action", "rotation: $currentRotation")
-        if (prefs.experimental.enableEngineering && currentRotation) {
+        log("CellConfigInvoker.action", "polling: $currentPollingStatus")
+        if (prefs.experimental.enableEngineering && currentPollingStatus == PollingState.PollingStatus.On) {
           updatePrefs(
             prefs.copy(
               module =
@@ -147,7 +148,7 @@ fun CellConfigInvoker(
                 ),
             ),
           )
-          updateRotation(true)
+          updatePollingState(PollingState.PollingStatus.On)
         } else {
           enqueue(
             MessageSysArfcnCfg(
@@ -160,7 +161,7 @@ fun CellConfigInvoker(
               ),
             ),
           )
-          updateRotation(false)
+          updatePollingState(PollingState.PollingStatus.Off)
         }
       },
       cancel = {
@@ -264,8 +265,8 @@ fun CellConfigInvoker(
           )
           Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(
-              checked = currentRotation,
-              onCheckedChange = { checked -> currentRotation = checked },
+              checked = currentPollingStatus.active(),
+              onCheckedChange = { checked -> currentPollingStatus = PollingState.PollingStatus.On },
               modifier = Modifier.padding(horizontal = 8.dp),
             )
             Text(
@@ -289,7 +290,7 @@ fun CellConfigInvoker(
               ArfcnInputs(
                 duplexMode = module.sysMode.mode,
                 fields = fields,
-                enabled = currentRotation,
+                enabled = currentPollingStatus.active(),
               ) { name, value ->
                 arfcnInputsList =
                   arfcnInputsList.mapIndexed { index, arfcnInputs ->

@@ -130,7 +130,8 @@ class DimoApp :
         missionStream = missionStream,
         locationStream = locationStream,
         targetsStream = targetsStream,
-        ctx = applicationContext,
+        pollingStateStream = viewModel.pollingStateStream,
+        updatePollingState = viewModel::updatePollingState,
       )
     applicationScope.launch {
       messageProcessor.start()

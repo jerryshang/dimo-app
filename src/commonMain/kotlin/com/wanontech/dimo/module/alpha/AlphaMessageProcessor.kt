@@ -7,6 +7,7 @@ import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
+import com.wanontech.dimo.domain.ArfcnState
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
@@ -15,6 +16,7 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.ModuleType.Companion.isAlpha
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.RfStatus
@@ -220,7 +222,7 @@ class AlphaMessageProcessor(
       SendPktType.SendPollStatusReport -> {
         val msgBody = msg.body as MessageSendPollStatusReport
 //        em.post(Event.Type.Info, "poll: ${msgBody.band}, ${msgBody.dlEarfcn}")
-        moduleStream.emit(currentModule.copy(band = msgBody.band, dlEarfcn = msgBody.dlEarfcn))
+        moduleStream.emit(currentModule.copy(arfcnState = ArfcnState(current = msgBody.dlEarfcn)))
       }
 
       SendPktType.SendGetPaLnaStatus -> {

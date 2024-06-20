@@ -67,7 +67,7 @@ fun SyncModeSwitcher(
             TablerIcons.ArrowsUpDown,
             contentDescription = null,
             modifier = Modifier.requiredSize(12.dp).align(alignment = Alignment.Center),
-            tint = MaterialTheme.colorScheme.onPrimary,
+            tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
           )
         }
       }

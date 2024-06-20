@@ -143,9 +143,9 @@
   <string name="event_dji_payload_offline">%1$s位置负载未在线。</string>
   <string name="event_dji_payload_send_error">%1$s位置负载消息发送失败。</string>
 
-  <string name="enum_position_left_main">左弦（主）</string>
-  <string name="enum_position_right">右弦</string>
-  <string name="enum_position_up">上方</string>
+  <string name="enum_position_left_main">主</string>
+  <string name="enum_position_right">右</string>
+  <string name="enum_position_up">上</string>
   <string name="enum_position_external">扩展</string>
   <!-- ^^^ dji ^^^ -->
 

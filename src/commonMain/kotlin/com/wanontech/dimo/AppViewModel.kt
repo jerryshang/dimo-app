@@ -17,10 +17,11 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Target
-import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
-import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnMod
+import com.wanontech.dimo.module.PollingState
+import com.wanontech.dimo.module.beta.handlePolling
+import com.wanontech.dimo.module.beta.next
 import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
@@ -43,9 +44,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -82,12 +80,15 @@ class AppViewModel(
       _focusedEinStream.emit(ein)
     }
 
-  private val _rotationStream: MutableStateFlow<Boolean> = MutableStateFlow(false)
-  val rotationStream: StateFlow<Boolean> get() = _rotationStream
+  private val _pollingStateStream: MutableStateFlow<PollingState> =
+    MutableStateFlow(PollingState.None)
+  val pollingStateStream: StateFlow<PollingState> get() = _pollingStateStream
 
-  fun updateRotationStream(enable: Boolean) =
+  fun updatePollingState(status: PollingState.PollingStatus) =
     viewModelScope.launch {
-      _rotationStream.emit(enable)
+      _pollingStateStream.value.let {
+        _pollingStateStream.emit(it.next(status))
+      }
     }
 
   fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updatePrefs(prefs) }
@@ -149,7 +150,6 @@ class AppViewModel(
         .asFlow()
         .mapToList(Dispatchers.IO)
         .map { list ->
-//        log("vm.detectionsStream", "$list")
           list.map { r ->
             Metric(
               id = r.id?.let { UUID.fromString(it) } ?: dummyUuid,
@@ -316,7 +316,7 @@ class AppViewModel(
     // module timeout checker
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
-        if (Clock.System.now() - _moduleStream.value.lastSeen > 5.seconds) {
+        if (Clock.System.now() - _moduleStream.value.lastSeen > 7.seconds) {
           _moduleStream.emit(_moduleStream.value.deactivate())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg]?.let {
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Obsoleted
@@ -325,51 +325,16 @@ class AppViewModel(
       }
     }
 
-    var rotationJob: Job? = null
-    viewModelScope.launch(Dispatchers.Default) {
-      rotationStream
-        .combine(prefsStream) { r, p -> Pair(r, p.module.arfcns) }
-        .distinctUntilChanged()
-        .collectLatest { (enabled, allArfcns) ->
-          if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
-          log("rotationStream", "$enabled")
-          val betaModule = moduleStream.value as Module.ModuleBeta
-          if (enabled) {
-            log("appViewModel.rotationJob", "${prefsStream.value}")
-            rotationJob?.cancel()
-
-            val arfcns =
-              allArfcns
-                .filter { it.band != Band.Unspecified }
-                .map {
-                  it.copy(
-                    cellId = betaModule.cellCfg?.cellId ?: kotlin.random.Random.nextInt(65536),
-                    uePMax = betaModule.cellCfg?.uePMax ?: 23,
-                  )
-                }
-            var idxArfcn: Int = 0
-            rotationJob =
-              launch {
-                tickerFlow(ARFCN_DURATION_SECS.seconds).collect {
-                  log("rotationJob", "arfcns: ${arfcns.size}")
-                  if (arfcns.isNotEmpty()) {
-                    val idxNow = (idxArfcn++) % arfcns.size
-                    enqueueOutStream(MessageSysArfcnMod(arfcns[idxNow]))
-                    em.post(
-                      Type.Info,
-                      "Try setting arfcn to ${arfcns[idxNow].band} ${arfcns[idxNow].dlEarfcn}",
-                    )
-                    log("rotationJob", "sent arfcn: ${arfcns[idxNow].dlEarfcn}")
-//                    delay(100)
-//                    enqueueOutStream(MessageGetArfcn())
-                  }
-                }
-              }
-          } else {
-            log("rotationJob", "stop")
-            rotationJob?.cancel()
-          }
-        }
+    viewModelScope.launch {
+      handlePolling(
+        pollingStateStream = pollingStateStream,
+        updatePollingState = ::updatePollingState,
+        prefsStream = prefsStream,
+        moduleStream = moduleStream,
+        updateModule = ::updateModule,
+        enqueue = ::enqueueOutStream,
+        postEvent = em::post,
+      )
     }
 
     // mocks

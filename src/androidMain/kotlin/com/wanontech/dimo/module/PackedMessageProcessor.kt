@@ -1,6 +1,5 @@
 package com.wanontech.dimo.module
 
-import android.content.Context
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
@@ -57,7 +56,8 @@ class PackedMessageProcessor(
   private val missionStream: StateFlow<Mission>,
   private val locationStream: MutableStateFlow<Location>,
   targetsStream: StateFlow<List<Target>>,
-  private val ctx: Context,
+  pollingStateStream: StateFlow<PollingState>,
+  updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
   private val inStream: Flow<PackedMessage> = rawInStream.join()
 
@@ -71,6 +71,8 @@ class PackedMessageProcessor(
       moduleStream = moduleStream,
       missionStream = missionStream,
       targetsStream = targetsStream,
+      pollingStateStream = pollingStateStream,
+      updatePollingState = updatePollingState,
     )
 
   private val alphaProcessor =
@@ -89,6 +91,13 @@ class PackedMessageProcessor(
     coroutineScope {
       log("PackedMessageProcessor.start", "Initializing packed message processor")
       inStream.collect { pm ->
+        log(
+          "packmp, in",
+          "pm: ${pm.pack.srcModuleType}, " +
+            "device: ${pm.content is MessageDevice.MessageDeviceIn}, " +
+            "alpha: ${pm.content is MessageAlpha}, " +
+            "beta: ${pm.content is MessageEnb}, ",
+        )
         when (pm.content) {
           is MessageDevice.MessageDeviceIn -> processDeviceMessage(pm)
           is MessageEnb -> betaProcessor.processBetaMessage(pm.content as MessageEnb, pm.pack)

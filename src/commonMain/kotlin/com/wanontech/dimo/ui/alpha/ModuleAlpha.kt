@@ -47,9 +47,9 @@ fun ModuleAlpha(
   ) {
     val rfOn by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
 
-    if (module.band != Band.Unspecified) {
+    if (module.arfcnState.band != Band.Unspecified) {
       Text(
-        text = "${module.band} ${module.dlEarfcn}",
+        text = "${module.arfcnState.band} ${module.arfcnState.current}",
         color = MaterialTheme.colorScheme.onPrimary,
         style = MaterialTheme.typography.labelLarge,
       )

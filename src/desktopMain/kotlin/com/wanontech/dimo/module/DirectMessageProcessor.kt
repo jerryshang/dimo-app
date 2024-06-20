@@ -28,6 +28,8 @@ class DirectMessageProcessor(
   moduleStream: MutableStateFlow<Module>,
   missionStream: StateFlow<Mission>,
   targetsStream: StateFlow<List<Target>>,
+  pollingStateStream: StateFlow<PollingState>,
+  updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
   private val betaProcessor =
     BetaMessageProcessor(
@@ -39,6 +41,8 @@ class DirectMessageProcessor(
       moduleStream = moduleStream,
       missionStream = missionStream,
       targetsStream = targetsStream,
+      pollingStateStream = pollingStateStream,
+      updatePollingState = updatePollingState,
     )
 
   private val alphaProcessor =

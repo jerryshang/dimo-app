@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.CellState
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageSetAdminStateCfg
@@ -36,8 +36,8 @@ fun ModuleBeta(
   postEvent: (String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
-  rotation: Boolean,
-  updateRotation: (Boolean) -> Unit,
+  pollingState: PollingState,
+  updatePollingState: (PollingState.PollingStatus) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(
@@ -78,14 +78,21 @@ fun ModuleBeta(
         modifier = Modifier.size(32.dp),
       )
     }
-
-    if (module.cellRtCfg.band != Band.Unspecified) {
+    if (module.arfcnState.band.isActive()) {
       Text(
-        text = "${module.cellRtCfg.band} ${module.cellRtCfg.dlEarfcn}",
-        color = MaterialTheme.colorScheme.outline,
+        text = "${module.arfcnState.band} ${module.arfcnState.current}",
+        color = MaterialTheme.colorScheme.onPrimary,
         style = MaterialTheme.typography.labelMedium,
       )
     }
+
+//    if (module.cellRtCfg.band != Band.Unspecified && module.cellRtCfg.band != Band.Unknown) {
+//      Text(
+//        text = "${module.cellRtCfg.band} ${module.cellRtCfg.dlEarfcn}",
+//        color = MaterialTheme.colorScheme.onPrimary,
+//        style = MaterialTheme.typography.labelMedium,
+//      )
+//    }
 
     DuplexModeDialog(module = module, enqueue = enqueue)
 
@@ -100,20 +107,20 @@ fun ModuleBeta(
       enqueue = enqueue,
       prefs = prefs,
       updatePrefs = updatePrefs,
-      rotation = rotation,
-      updateRotation = updateRotation,
+      pollingState = pollingState,
+      updatePollingState = updatePollingState,
     )
 
     if (prefs.experimental.enableEngineering) {
-      DebugMenu(
-        module = module,
-        enqueue = enqueue,
-      )
-
       BandPowerInvoker(
         module = module,
         enqueue = enqueue,
         postEvent = postEvent,
+      )
+
+      DebugMenu(
+        module = module,
+        enqueue = enqueue,
       )
     }
   }

@@ -143,7 +143,7 @@
   <string name="event_dji_payload_offline">Payload %1$s is offline.</string>
   <string name="event_dji_payload_send_error">Error sending to payload %1$s.</string>
 
-  <string name="enum_position_left_main">Left or Main</string>
+  <string name="enum_position_left_main">Main</string>
   <string name="enum_position_right">Right</string>
   <string name="enum_position_up">Up</string>
   <string name="enum_position_external">External</string>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,7 +28,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.module.Band
-import com.wanontech.dimo.module.alpha.ModuleExt
+import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.ui.toAlpha
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Qrcode
@@ -60,7 +61,7 @@ fun DetectionMetricItem(
     Column(modifier = Modifier.weight(1.0f).clickable { onClick() }) {
       Text(
         text = metric.ein,
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleMedium,
         fontFamily = FontFamily.SansSerif,
         color = MaterialTheme.colorScheme.onSurface,
       )
@@ -69,6 +70,14 @@ fun DetectionMetricItem(
         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = metric.si.toAlpha()),
         modifier =
           Modifier.height(16.dp),
+      )
+    }
+    Column(modifier = Modifier.requiredWidth(24.dp)) {
+      Text(
+        text = if (metric.si > 0) metric.si.toString() else "",
+        style = MaterialTheme.typography.labelMedium,
+        fontFamily = FontFamily.SansSerif,
+        color = MaterialTheme.colorScheme.onSurface,
       )
     }
     IconButton(

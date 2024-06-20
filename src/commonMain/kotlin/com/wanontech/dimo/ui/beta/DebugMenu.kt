@@ -48,7 +48,7 @@ fun DebugMenu(
       Icon(
         Icons.Default.MoreVert,
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onPrimary,
+        tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
       )
     }
     AnimatedVisibility(expanded) {

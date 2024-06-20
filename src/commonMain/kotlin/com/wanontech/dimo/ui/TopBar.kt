@@ -21,6 +21,7 @@ import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_module_mock
 import kotlinx.coroutines.flow.StateFlow
@@ -37,8 +38,8 @@ fun TopBar(
   postString: (Event.Type, String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
-  rotation: Boolean,
-  updateRotation: (Boolean) -> Unit,
+  pollingState: PollingState,
+  updatePollingState: (PollingState.PollingStatus) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -67,8 +68,8 @@ fun TopBar(
         postEvent = { postString(Event.Type.Info, it) },
         prefs = prefs,
         updatePrefs = updatePrefs,
-        rotation = rotation,
-        updateRotation = updateRotation,
+        pollingState = pollingState,
+        updatePollingState = updatePollingState,
         updateModuleType = updateModuleType,
         modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
       )
