@@ -69,6 +69,7 @@ kotlin {
       implementation(projects.shared)
       implementation(libs.ktor.server.core)
       implementation(libs.ktor.server.cio)
+      implementation(libs.bundles.ktor.client)
       implementation(libs.composeIcons.fontAwesome)
       implementation(libs.composeIcons.tablerIcons)
       implementation(libs.kotlinx.datetime)
@@ -112,7 +113,10 @@ android {
   val suffix: String by rootProject.extra
 
   namespace = "com.wanontech.dimo"
-  compileSdk = libs.versions.android.compileSdk.get().toInt()
+  compileSdk =
+    libs.versions.android.compileSdk
+      .get()
+      .toInt()
 
   sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
   sourceSets["main"].res.srcDirs("src/androidMain/res")
@@ -120,8 +124,14 @@ android {
 
   defaultConfig {
     applicationId = "com.wanontech.dimo"
-    minSdk = libs.versions.android.minSdk.get().toInt()
-    targetSdk = libs.versions.android.targetSdk.get().toInt()
+    minSdk =
+      libs.versions.android.minSdk
+        .get()
+        .toInt()
+    targetSdk =
+      libs.versions.android.targetSdk
+        .get()
+        .toInt()
     versionCode = 1
     versionName = suffix
     ndk {

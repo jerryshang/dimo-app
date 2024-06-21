@@ -3,6 +3,7 @@ package com.wanontech.dimo
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.cloud.publicCloudApi
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.beta.SysArfcn
@@ -30,6 +31,9 @@ data class UserPreferences(
     val lastMissionId: Uuid = dummyUuid,
     val autoVacuum: Boolean = false,
     val encryption: Boolean = true,
+    val cloudEnabled: Boolean = false,
+    val cloudApi: String = publicCloudApi,
+    val cloudToken: String = "",
   )
 
   data class General(
@@ -54,6 +58,9 @@ data class UserPreferences(
     val PREFS_DATA_LAST_MISSION_ID = stringPreferencesKey("data_last_mission_id")
     val PREFS_DATA_AUTO_VACUUM = booleanPreferencesKey("data_auto_vacuum")
     val PREFS_DATA_ENCRYPTION = booleanPreferencesKey("data_encryption")
+    val PREFS_DATA_CLOUD_ENABLED = booleanPreferencesKey("data_cloud_enabled")
+    val PREFS_DATA_CLOUD_API = stringPreferencesKey("data_cloud_api")
+    val PREFS_DATA_CLOUD_TOKEN = stringPreferencesKey("data_cloud_token")
 
     val PREFS_THEME_MODE = stringPreferencesKey("theme_mode")
     val PREFS_ENABLE_MOCK = booleanPreferencesKey("enable_mock")

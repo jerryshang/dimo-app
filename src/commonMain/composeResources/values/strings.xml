@@ -130,6 +130,10 @@
   <string name="prompt_prefs_data_auto_vacuum">应用关闭时，自动清理采集数据</string>
   <string name="label_prefs_data_encryption">数据加密</string>
   <string name="prompt_prefs_data_encryption">对用户标识做不可逆加密处理</string>
+  <string name="label_prefs_data_cloud">云端存储</string>
+  <string name="prompt_prefs_data_cloud">上传数据到服务器。</string>
+  <string name="label_prefs_data_cloud_api">服务地址</string>
+  <string name="label_prefs_data_cloud_token">安全令牌</string>
   <!-- ^^^ prefs ^^^ -->
 
   <string name="event_location_waiting">等待遥控器位置信息……</string>

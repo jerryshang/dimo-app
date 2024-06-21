@@ -130,6 +130,11 @@
   <string name="prompt_prefs_data_auto_vacuum">Vacuum data when closing.</string>
   <string name="label_prefs_data_encryption">Encryption</string>
   <string name="prompt_prefs_data_encryption">Save hash value of imsi.</string>
+  <string name="label_prefs_data_cloud">Cloud service</string>
+  <string name="prompt_prefs_data_cloud">Upload data to cloud.</string>
+  <string name="label_prefs_data_cloud_api">Service url</string>
+  <string name="label_prefs_data_cloud_token">Access token</string>
+
   <!-- ^^^ prefs ^^^ -->
 
   <string name="event_location_waiting">Waiting location from gps provider...</string>

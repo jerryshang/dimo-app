@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.Event.Type
+import com.wanontech.dimo.cloud.handleUpload
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.data.saveable
@@ -335,6 +336,10 @@ class AppViewModel(
         enqueue = ::enqueueOutStream,
         postEvent = em::post,
       )
+    }
+
+    viewModelScope.launch {
+      handleUpload(prefsStream = prefsStream, db = db, postEvent = em::post)
     }
 
     // mocks

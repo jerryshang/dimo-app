@@ -8,6 +8,9 @@ import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_MISSION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_VACUUM
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_CLOUD_API
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_CLOUD_ENABLED
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_CLOUD_TOKEN
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
@@ -59,6 +62,9 @@ class UserPreferencesRepository(
         preferences[PREFS_DATA_AUTO_MISSION] = autoMission
         preferences[PREFS_DATA_AUTO_VACUUM] = autoVacuum
         preferences[PREFS_DATA_ENCRYPTION] = encryption
+        preferences[PREFS_DATA_CLOUD_ENABLED] = cloudEnabled
+        preferences[PREFS_DATA_CLOUD_API] = cloudApi
+        preferences[PREFS_DATA_CLOUD_TOKEN] = cloudToken
       }
       prefs.experimental.run {
         preferences[PREFS_ENABLE_MOCK] = enableMock
@@ -94,6 +100,9 @@ class UserPreferencesRepository(
           lastMissionId = Uuid.fromString(preferences[PREFS_DATA_LAST_MISSION_ID] ?: dummyUuidString),
           autoVacuum = preferences[PREFS_DATA_AUTO_VACUUM] ?: false,
           encryption = preferences[PREFS_DATA_ENCRYPTION] ?: false,
+          cloudEnabled = preferences[PREFS_DATA_CLOUD_ENABLED] ?: false,
+          cloudApi = preferences[PREFS_DATA_CLOUD_API] ?: "",
+          cloudToken = preferences[PREFS_DATA_CLOUD_TOKEN] ?: "",
         ),
       experimental =
         UserPreferences.Experimental(

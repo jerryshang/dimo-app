@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,11 +21,14 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
@@ -38,6 +42,9 @@ import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_data
 import com.wanontech.dimo.resources.label_prefs_data_auto_mission
 import com.wanontech.dimo.resources.label_prefs_data_auto_vacuum
+import com.wanontech.dimo.resources.label_prefs_data_cloud
+import com.wanontech.dimo.resources.label_prefs_data_cloud_api
+import com.wanontech.dimo.resources.label_prefs_data_cloud_token
 import com.wanontech.dimo.resources.label_prefs_enable_engineering
 import com.wanontech.dimo.resources.label_prefs_enable_estimate
 import com.wanontech.dimo.resources.label_prefs_enable_mock
@@ -49,13 +56,16 @@ import com.wanontech.dimo.resources.label_prefs_payload_position
 import com.wanontech.dimo.resources.label_prefs_theme
 import com.wanontech.dimo.resources.prompt_prefs_data_auto_mission
 import com.wanontech.dimo.resources.prompt_prefs_data_auto_vacuum
+import com.wanontech.dimo.resources.prompt_prefs_data_cloud
 import com.wanontech.dimo.resources.prompt_prefs_enable_engineering
 import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
 import com.wanontech.dimo.resources.prompt_prefs_enable_mock
 import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
 import com.wanontech.dimo.resources.title_dialog_prefs
+import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.device.stringRes
 import compose.icons.TablerIcons
+import compose.icons.tablericons.Checks
 import compose.icons.tablericons.Settings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -72,9 +82,7 @@ fun PreferencesEdit(
 ) {
   val showDialog = remember { MutableTransitionState(false) }
   IconButton(
-    {
-      showDialog.targetState = true
-    },
+    onClick = { showDialog.targetState = true },
     modifier = modifier,
   ) {
     Icon(
@@ -109,11 +117,16 @@ fun PreferencesDialog(
   val coroutineScope = rememberCoroutineScope()
   val job = remember { mutableStateOf<Job?>(null) }
 
+  val (cloudApi, setCloudApi) = remember(prefs.data.cloudApi) { mutableStateOf(prefs.data.cloudApi) }
+
   FormDialog(
     title = stringResource(Res.string.title_dialog_prefs),
     initial = prefs,
     action = {},
-    cancel = hideDialog,
+    cancel = {
+      hideDialog()
+      setCloudApi(prefs.data.cloudApi)
+    },
     modifier = Modifier,
     instantly = true,
   ) {
@@ -289,6 +302,29 @@ fun PreferencesDialog(
       )
     }
 
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(Res.string.label_prefs_data_cloud),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Switch(
+        checked = prefs.data.cloudEnabled,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(data = prefs.data.copy(cloudEnabled = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+      Text(
+        text = stringResource(Res.string.prompt_prefs_data_cloud),
+        style = MaterialTheme.typography.labelSmall,
+      )
+    }
+
+    PrefCloudApi(cloudApi, setCloudApi, prefs, updatePrefs)
+
+    PrefCloudToken(prefs, updatePrefs)
+
     // experimental
     Row(
       modifier = Modifier.fillMaxWidth(),
@@ -375,6 +411,78 @@ fun PreferencesDialog(
           style = MaterialTheme.typography.labelSmall,
         )
       }
+    }
+  }
+}
+
+@Composable
+fun PrefCloudApi(
+  cloudApi: String,
+  setCloudApi: (String) -> Unit,
+  prefs: UserPreferences,
+  updatePrefs: (UserPreferences) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Text(
+      text = stringResource(Res.string.label_prefs_data_cloud_api),
+      modifier = Modifier.requiredWidth(120.dp),
+      style = MaterialTheme.typography.titleSmall,
+    )
+    SlimTextField(
+      value = cloudApi,
+      onValueChange = { setCloudApi(it) },
+      modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
+    )
+    IconButton(
+      onClick = {
+        updatePrefs(prefs.copy(data = prefs.data.copy(cloudApi = cloudApi)))
+      },
+      modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+      enabled = cloudApi.isNotBlank(),
+    ) {
+      Icon(
+        imageVector = TablerIcons.Checks,
+        contentDescription = null,
+        modifier = Modifier.size(24.dp),
+        tint = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+}
+
+@Composable
+fun PrefCloudToken(
+  prefs: UserPreferences,
+  updatePrefs: (UserPreferences) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var cloudToken by remember(prefs.data.cloudToken) { mutableStateOf(prefs.data.cloudToken) }
+  Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Text(
+      text = stringResource(Res.string.label_prefs_data_cloud_token),
+      modifier = Modifier.requiredWidth(120.dp),
+      style = MaterialTheme.typography.titleSmall,
+    )
+    SlimTextField(
+      value = cloudToken,
+      onValueChange = { cloudToken = it },
+      modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
+      visualTransformation = PasswordVisualTransformation(),
+    )
+    IconButton(
+      onClick = {
+        updatePrefs(prefs.copy(data = prefs.data.copy(cloudToken = cloudToken)))
+      },
+      modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+      enabled = cloudToken.isNotBlank(),
+    ) {
+      Icon(
+        imageVector = TablerIcons.Checks,
+        contentDescription = null,
+        modifier = Modifier.size(24.dp),
+        tint = MaterialTheme.colorScheme.onSurface,
+      )
     }
   }
 }

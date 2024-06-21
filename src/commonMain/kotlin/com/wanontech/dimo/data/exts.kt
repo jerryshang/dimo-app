@@ -3,6 +3,7 @@
 package com.wanontech.dimo.data
 
 import com.benasher44.uuid.uuidFrom
+import com.wanontech.dimo.domain.SyncLog
 import com.wanontech.dimo.domain.Target
 import com.wanontech.helper.id
 import kotlinx.datetime.Instant
@@ -92,6 +93,24 @@ fun MissionDomain.Companion.from(r: MissionRecord) =
 
 fun MissionDomain.saveable() =
   MissionRecord(
-    id = this.id.toString(),
+    id = id.toString(),
+    t = t.toEpochMilliseconds(),
+  )
+
+fun SyncLog.Companion.from(r: Sync_log) =
+  SyncLog(
+    id = uuidFrom(r.id),
+    metricId = uuidFrom(r.metric_id),
+    dest = r.dest,
+    state = SyncLog.SyncState.valueOf(r.state),
+    t = Instant.fromEpochMilliseconds(r.t),
+  )
+
+fun SyncLog.saveable() =
+  Sync_log(
+    id = id.toString(),
+    metric_id = metricId.toString(),
+    dest = dest,
+    state = state.name,
     t = t.toEpochMilliseconds(),
   )

@@ -23,6 +23,7 @@ fun SlimTextField(
   enabled: Boolean = true,
   readOnly: Boolean = false,
   keyboardOptions: KeyboardOptions = KeyboardOptions(),
+  visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
   BasicTextField(
@@ -37,7 +38,7 @@ fun SlimTextField(
   ) { innerTextField ->
     OutlinedTextFieldDefaults.DecorationBox(
       value = value?.toString() ?: "",
-      visualTransformation = VisualTransformation.None,
+      visualTransformation = visualTransformation,
       innerTextField = innerTextField,
       singleLine = false,
       enabled = enabled,

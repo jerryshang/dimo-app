@@ -5,9 +5,14 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyUuid
 import kotlinx.datetime.Instant
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Metric(
+  @Contextual
   val id: Uuid,
+  @Contextual
   val missionId: Uuid = dummyUuid,
   val t: Instant,
   val latitude: Float = Float.NaN,
