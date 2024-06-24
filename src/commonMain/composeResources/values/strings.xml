@@ -136,6 +136,9 @@
   <string name="label_prefs_data_cloud_token">安全令牌</string>
   <!-- ^^^ prefs ^^^ -->
 
+  <string name="aria_history">历史</string>
+  <string name="aria_back">返回</string>
+
   <string name="event_location_waiting">等待遥控器位置信息……</string>
   <string name="event_location_failed">未能获取遥控器位置，将使用默认位置显示。</string>
   <string name="event_location_permission_not_granted">应用位置信息未授权，将使用默认位置初始化地图。</string>

@@ -7,6 +7,7 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PackedMessage
@@ -47,6 +48,7 @@ fun PayloadPosition.djiPayloadIndexType() =
 class DjiHandler(
   private val inStream: MutableSharedFlow<PackedMessage>,
   private val outStream: SharedFlow<MessageContent>,
+  private val rawOutStream: MutableSharedFlow<ByteArray>,
   private val deviceStream: StateFlow<Device>,
   private val moduleStream: StateFlow<Module>,
   private val prefsStream: StateFlow<UserPreferences>,
@@ -75,6 +77,38 @@ class DjiHandler(
           device = deviceStream.value,
           srcModuleType = ModuleType.TERMINAL,
           dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else moduleStream.value.type,
+        )
+      }.map { it.slice(MAX_LEN__MSG_CONTENT) }
+      .flatMapConcat { it.asFlow() }
+      .combine(prefsStream) { pm, pp -> Pair(pm, pp.module.payloadPosition) }
+      .collect { (pm, pp) ->
+        val bytes = pm.encode()
+        log(LM_DJI_SEND, "bytes: ${bytes.fmtHex()}")
+
+        val payload = PayloadCenter.getInstance().payloadManager[pp.djiPayloadIndexType()]
+        payload?.sendDataToPayload(bytes, DjiDataCallback(em, pp))
+          ?: let {
+            em.post(
+              type = Event.Type.Warning,
+              res = Res.string.event_dji_payload_offline,
+              pp.stringRes(),
+            )
+            log(LM_DJI_SEND, "payload error: payload $pp not online")
+          }
+      }
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  suspend fun sendRaw(): Unit =
+    rawOutStream
+      .map {
+        PackedMessage.pack(
+          pack =
+            MessagePack(
+              deviceId = deviceStream.value.id,
+              srcModuleType = ModuleType.TERMINAL,
+              dstModuleType = moduleStream.value.type,
+            ),
+          bodyBytes = it,
         )
       }.map { it.slice(MAX_LEN__MSG_CONTENT) }
       .flatMapConcat { it.asFlow() }

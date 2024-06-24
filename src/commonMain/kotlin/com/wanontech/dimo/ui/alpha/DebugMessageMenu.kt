@@ -28,8 +28,8 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
-import com.wanontech.dimo.module.alpha.ap.MessageRecvFactoryConfig
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
+import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
 
 val officialMessages: List<String> =
@@ -97,11 +97,11 @@ fun DebugMessagesMenu(
             Text(
               text = "0x??",
               modifier =
-                Modifier.background(
-                  color = MaterialTheme.colorScheme.inverseSurface,
-                  shape = RectangleShape,
-                )
-                  .padding(2.dp),
+                Modifier
+                  .background(
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    shape = RectangleShape,
+                  ).padding(2.dp),
               color = MaterialTheme.colorScheme.inverseOnSurface,
               style = MaterialTheme.typography.bodySmall,
               fontFamily = FontFamily.Monospace,
@@ -128,8 +128,17 @@ fun DebugMessagesMenu(
         HorizontalDivider()
 
         listOf(
+          MessageAlpha(RecvPktType.RecvQueryVer, MessageRecvQueryVer()),
+        ).forEach {
+          MessageMenuItem(it) { mc ->
+            enqueue(mc)
+            expanded = false
+          }
+        }
+
+        listOf(
           MessageAlpha(RecvPktType.RecvRebootEnb, MessageRecvRebootEnb()),
-          MessageAlpha(RecvPktType.RecvFactoryConfig, MessageRecvFactoryConfig()),
+//          MessageAlpha(RecvPktType.RecvFactoryConfig, MessageRecvFactoryConfig()),
         ).forEach {
           MessageMenuItem(it) { mc ->
             enqueue(mc)
@@ -162,11 +171,11 @@ fun MessageNowParaMenuItem(
       Text(
         text = "0x" + type.code().toHexString().takeLast(2),
         modifier =
-          Modifier.background(
-            color = MaterialTheme.colorScheme.inverseSurface,
-            shape = RectangleShape,
-          )
-            .padding(2.dp),
+          Modifier
+            .background(
+              color = MaterialTheme.colorScheme.inverseSurface,
+              shape = RectangleShape,
+            ).padding(2.dp),
         color = MaterialTheme.colorScheme.inverseOnSurface,
         style = MaterialTheme.typography.bodySmall,
         fontFamily = FontFamily.Monospace,
@@ -189,11 +198,11 @@ fun MessageMenuItem(
       Text(
         text = "0x" + type.code().toHexString().takeLast(2),
         modifier =
-          Modifier.background(
-            color = MaterialTheme.colorScheme.inverseSurface,
-            shape = RectangleShape,
-          )
-            .padding(2.dp),
+          Modifier
+            .background(
+              color = MaterialTheme.colorScheme.inverseSurface,
+              shape = RectangleShape,
+            ).padding(2.dp),
         color = MaterialTheme.colorScheme.inverseOnSurface,
         style = MaterialTheme.typography.bodySmall,
         fontFamily = FontFamily.Monospace,

@@ -145,6 +145,7 @@ class DimoApp :
       DjiHandler(
         inStream,
         outStream,
+        rawOutStream,
         deviceStream,
         moduleStream,
         prefsStream,
@@ -152,6 +153,9 @@ class DimoApp :
         applicationScope,
       )
     applicationScope.launch {
+      launch {
+        djiHandler.sendRaw()
+      }
       djiHandler.send()
     }
 

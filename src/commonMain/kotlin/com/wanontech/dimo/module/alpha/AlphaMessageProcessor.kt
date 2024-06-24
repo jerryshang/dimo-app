@@ -151,6 +151,8 @@ class AlphaMessageProcessor(
 
       SendPktType.SendDevVersion -> {
         val msgBody = msg.body as MessageSendDevVersion
+        em.post(Event.Type.Info, msgBody.toString())
+        log(LM_ALPHA_PROC_PROCESS, "DevVersion: $msgBody")
       }
 
       SendPktType.SendDeviceType -> {
@@ -237,7 +239,13 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendNowPara
         when (msgBody.nowType) {
           RecvPktType.RecvRfPara -> {
-            moduleStream.emit(currentModule.copy(rfPara = msgBody.para as MessageRecvRfPara))
+            val rfPara = msgBody.para as MessageRecvRfPara
+            moduleStream.emit(
+              currentModule.copy(
+                rfPara = rfPara,
+                arfcnState = ArfcnState(current = rfPara.dlEarfcn),
+              ),
+            )
             log("NowPara[rf]", "${msgBody.para}")
           }
 
@@ -269,7 +277,12 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvPollBand -> {
             val actualBody = msgBody.para as MessageRecvPollBand
-            log("bands", msgBody.raw?.fmtHex("") ?: "")
+            log(
+              "bands",
+              "enabled: ${actualBody.boolPoll}, bands: ${actualBody.interBandPollCfgs.joinToString {
+                it.dlEarfcns.joinToString { it.toString() }
+              }}",
+            )
             moduleStream.emit(currentModule.copy(bandsPara = actualBody))
           }
 

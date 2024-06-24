@@ -105,6 +105,7 @@ kotlin {
     desktopMain.dependencies {
       implementation(compose.desktop.currentOs)
       implementation(libs.logback)
+      implementation(libs.kotlinx.coroutines.swing)
     }
   }
 }

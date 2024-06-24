@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +26,10 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.aria_history
 import com.wanontech.dimo.resources.prompt_module_mock
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Stack
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,6 +47,7 @@ fun TopBar(
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
+  navigate: (ScreenState) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val device by deviceStream.collectAsState()
@@ -51,6 +58,18 @@ fun TopBar(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, postString, modifier = Modifier)
+
+    IconButton(
+      onClick = { navigate(ScreenState.History) },
+    ) {
+      Icon(
+        imageVector = TablerIcons.Stack,
+        contentDescription = stringResource(Res.string.aria_history),
+        modifier = Modifier.size(24.dp),
+        tint = MaterialTheme.colorScheme.onPrimary,
+      )
+    }
+
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(80.dp))
     EventsPanel(events = events, modifier = Modifier.weight(0.6f).padding(4.dp))
     if (prefs.experimental.enableMock && prefs.experimental.mockModuleType == ModuleType.Unspecified) {

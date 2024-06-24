@@ -134,8 +134,10 @@
   <string name="prompt_prefs_data_cloud">Upload data to cloud.</string>
   <string name="label_prefs_data_cloud_api">Service url</string>
   <string name="label_prefs_data_cloud_token">Access token</string>
-
   <!-- ^^^ prefs ^^^ -->
+
+  <string name="aria_history">History</string>
+  <string name="aria_back">Back</string>
 
   <string name="event_location_waiting">Waiting location from gps provider...</string>
   <string name="event_location_failed">Cannot get location from gps, init map with default location instead.</string>
