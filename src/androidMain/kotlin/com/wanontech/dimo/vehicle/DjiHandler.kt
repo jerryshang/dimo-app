@@ -1,5 +1,6 @@
 package com.wanontech.dimo.vehicle
 
+import com.wanontech.dimo.DJI_MESSAGE_INTERVAL
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.MAX_LEN__MSG_CONTENT
@@ -25,6 +26,7 @@ import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
 import fmtHex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 const val LM_DJI_SEND = "djip.    send"
 const val LM_DJI_CALLBACK = "djip.callback"
@@ -95,6 +98,7 @@ class DjiHandler(
             )
             log(LM_DJI_SEND, "payload error: payload $pp not online")
           }
+        delay(DJI_MESSAGE_INTERVAL.milliseconds)
       }
 
   @OptIn(ExperimentalCoroutinesApi::class)
