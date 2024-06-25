@@ -267,8 +267,14 @@ fun CellConfigInvoker(
             Switch(
               checked = currentPollingStatus.active(),
               onCheckedChange = { checked ->
-                updatePrefs(prefs.copy())
-                currentPollingStatus = PollingState.PollingStatus.On
+                if (!checked) {
+                  updatePrefs(prefs.copy())
+                  currentPollingStatus = PollingState.PollingStatus.Off
+                } else {
+                  if (!currentPollingStatus.active()) {
+                    currentPollingStatus = PollingState.PollingStatus.On
+                  }
+                }
               },
               modifier = Modifier.padding(horizontal = 8.dp),
             )

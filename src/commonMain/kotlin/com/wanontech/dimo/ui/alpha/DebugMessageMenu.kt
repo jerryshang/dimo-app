@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -31,8 +33,11 @@ import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
+import hexToBytes
+import segment
+import toInt
 
-val officialMessages: List<String> =
+val tddMessages: List<String> =
   listOf(
     // // when enable rf in offical app
     // plmns
@@ -55,6 +60,17 @@ val officialMessages: List<String> =
     "ffff1200080000000001000000000000",
   )
 
+val fddMessages: List<String> =
+  listOf(
+    "ffffd000380000000100010004000000046000781028943101000000046011502650602301000000046011040517077501000000046011503551231101000000",
+    "ffffb2006c00000001030a00040000000101640000000000000000000000000000000000030172060000000000000000000000000000000001014b000000000000000000000000000000000003013a07000000000000000000000000000000000000000000000000000000000000000000000000",
+    "ffff150018000000010000000200000003040600020001000304060002010100",
+    "ffff11002c0000000104060001010000f40100000000000000000000010600010000000000000000000000000000000000000000",
+    "ffffe0002800000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "ffff0700140000000000000101006400b44601020719190800000000",
+    "ffffd40012000000010101001510000000000000000000000000",
+  )
+
 @Composable
 fun DebugMessagesMenu(
   module: Module,
@@ -63,6 +79,7 @@ fun DebugMessagesMenu(
   updateModule: (Module) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val eventsHolder = LocalEventsHolder.current
   var expanded by remember { mutableStateOf(false) }
 
   Box(
@@ -86,11 +103,43 @@ fun DebugMessagesMenu(
       ) {
         HorizontalDivider()
         DropdownMenuItem(
-          text = { Text(text = "official message") },
+          text = { Text(text = "tdd") },
           onClick = {
             expanded = false
-            officialMessages.forEach {
+            tddMessages.forEach {
               enqueueRaw(it)
+
+              eventsHolder.post(
+                Event.Type.Info,
+                "sent tdd raw: ${RecvPktType.of(it.hexToBytes().segment(2, 2).toInt()).name}, bytes: ${it.hexToBytes().size}",
+              )
+            }
+          },
+          leadingIcon = {
+            Text(
+              text = "0x??",
+              modifier =
+                Modifier
+                  .background(
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    shape = RectangleShape,
+                  ).padding(2.dp),
+              color = MaterialTheme.colorScheme.inverseOnSurface,
+              style = MaterialTheme.typography.bodySmall,
+              fontFamily = FontFamily.Monospace,
+            )
+          },
+        )
+        DropdownMenuItem(
+          text = { Text(text = "fdd") },
+          onClick = {
+            expanded = false
+            fddMessages.forEach {
+              enqueueRaw(it)
+              eventsHolder.post(
+                Event.Type.Info,
+                "sent fdd raw: ${RecvPktType.of(it.hexToBytes().segment(2, 2).toInt()).name}, bytes: ${it.hexToBytes().size}",
+              )
             }
           },
           leadingIcon = {
