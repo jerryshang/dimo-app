@@ -20,15 +20,16 @@ class EventManager {
       getString(
         res,
         *(
-          params.map {
-            val para =
-              when (it) {
-                is String -> it
-                is StringResource -> getString(it)
-                else -> it.toString()
-              }
-            para
-          }.toTypedArray()
+          params
+            .map {
+              val para =
+                when (it) {
+                  is String -> it
+                  is StringResource -> getString(it)
+                  else -> it.toString()
+                }
+              para
+            }.toTypedArray()
         ),
       )
     eventsStream.value += listOf(Event(msg, type = type))
@@ -60,4 +61,8 @@ class EventManager {
     res: StringResource,
     vararg params: Any,
   ) = post(Type.Failed, res, params)
+
+  fun reset() {
+    eventsStream.value = listOf()
+  }
 }

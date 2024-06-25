@@ -60,7 +60,7 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(
   private val db: Database,
-  private val em: EventManager,
+  val em: EventManager,
   private val _outStream: MutableSharedFlow<MessageContent>,
   private val rawOutStream: MutableSharedFlow<ByteArray>,
   private val _deviceStream: MutableStateFlow<Device>,
@@ -215,6 +215,8 @@ class AppViewModel(
     res: StringResource,
     vararg params: Any,
   ) = em.post(type, res, params)
+
+  fun resetEvents() = run { _eventsStream.value = listOf() }
 
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 

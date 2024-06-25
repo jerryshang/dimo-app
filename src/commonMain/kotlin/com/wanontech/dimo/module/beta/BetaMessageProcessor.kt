@@ -62,6 +62,7 @@ import com.wanontech.dimo.resources.event_fail_set_admin_state
 import com.wanontech.dimo.resources.event_meas_cfg
 import com.wanontech.dimo.resources.event_recv_cell_state
 import com.wanontech.dimo.resources.event_result_multi_band_power_decrease
+import com.wanontech.dimo.resources.event_result_sys_arfcn_mod
 import com.wanontech.dimo.resources.event_sent_query_cell_info
 import com.wanontech.dimo.resources.event_sent_reboot
 import com.wanontech.dimo.resources.event_sent_rem_mode
@@ -254,11 +255,49 @@ class BetaMessageProcessor(
       is MessageSysArfcnModAck -> {
         val module = moduleStream.value as Module.ModuleBeta
         if (msg.result == 0) {
-//          em.post(
-//            type = Event.Type.Info,
-//            res = Res.string.event_result_sys_arfcn_mod,
-//            Res.string.enum_successful,
-//          )
+          em.post(
+            type = Event.Type.Info,
+            res = Res.string.event_result_sys_arfcn_mod,
+            module.arfcnState.next ?: -1,
+            Res.string.enum_successful,
+          )
+          if (module.arfcnState.next != null &&
+            ((module.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
+          ) {
+            moduleStream.emit(
+              module.copy(
+                arfcnState = ArfcnState(current = module.arfcnState.next!!),
+                lastSeen = Clock.System.now(),
+              ),
+            )
+//            em.post(
+//              type = Event.Type.Info,
+//              "set current arfcn: ${module.arfcnState.band}, ${module.arfcnState.next}",
+//            )
+            log(
+              LM_BETA_PROC_PROCESS,
+              "set arfcn: ${module.arfcnState.band}, ${module.arfcnState.next}, done",
+            )
+          } else {
+            moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+          }
+        } else {
+          em.post(
+            type = Event.Type.Failed,
+            res = Res.string.event_result_sys_arfcn_mod,
+            module.arfcnState.next ?: -1,
+            Res.string.enum_failed,
+          )
+          moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+        }
+      }
+
+      // 0xf004
+      // ack for 0xf003
+      is MessageSysArfcnAck -> {
+        val module = moduleStream.value as Module.ModuleBeta
+        if (msg.result == 0) {
+          em.post(res = Res.string.event_succ_cfg_arfcn)
           if (module.arfcnState.next != null &&
             ((module.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
           ) {
@@ -276,11 +315,7 @@ class BetaMessageProcessor(
             moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
           }
         } else {
-//          em.post(
-//            type = Event.Type.Failed,
-//            res = Res.string.event_result_sys_arfcn_mod,
-//            Res.string.enum_failed,
-//          )
+          em.post(type = Event.Type.Failed, res = Res.string.event_fail_cfg_arfcn)
           moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
         }
       }
@@ -292,14 +327,6 @@ class BetaMessageProcessor(
           outStream.emit(MessageRebootCfg())
         } else {
           em.post(type = Event.Type.Failed, res = Res.string.event_fail_cfg_sys_mode)
-        }
-      }
-
-      is MessageSysArfcnAck -> {
-        if (msg.result == 0) {
-          em.post(res = Res.string.event_succ_cfg_arfcn)
-        } else {
-          em.post(type = Event.Type.Failed, res = Res.string.event_fail_cfg_arfcn)
         }
       }
 

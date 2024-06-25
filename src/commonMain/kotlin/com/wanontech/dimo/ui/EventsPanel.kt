@@ -77,7 +77,11 @@ fun EventsPanel(
         }
 
         Text(
-          text = event.t.toLocalDateTime(TimeZone.currentSystemDefault()).time.fmt(),
+          text =
+            event.t
+              .toLocalDateTime(TimeZone.currentSystemDefault())
+              .time
+              .fmt(),
           color = textColor.value,
           style = MaterialTheme.typography.bodySmall,
           fontFamily = FontFamily.SansSerif,
@@ -93,12 +97,3 @@ fun EventsPanel(
     }
   }
 }
-
-@Composable
-fun Event.Type.color() =
-  when (this) {
-    Event.Type.Success -> MaterialTheme.colorScheme.tertiary
-    Event.Type.Info -> MaterialTheme.colorScheme.onPrimary
-    Event.Type.Warning -> MaterialTheme.colorScheme.onErrorContainer
-    Event.Type.Failed -> MaterialTheme.colorScheme.onError
-  }

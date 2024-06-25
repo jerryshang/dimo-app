@@ -4,7 +4,14 @@ package com.wanontech.dimo.ui
 
 import androidx.compose.ui.unit.dp
 
-val topBarDp = 48.dp
+// remote dp
+// dji pm430 (pro enterprise): 768 * 432
+//
+
+val topBarHeight = 48.dp
+val targetIndicatorMaxHeight = 200.dp
+val eventsPaneWidth = 280.dp
+val targetIndicatorWidth = 280.dp
 
 fun Int.toAlpha(): Float =
   when (this) {

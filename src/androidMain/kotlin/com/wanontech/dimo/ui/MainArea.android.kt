@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
@@ -26,6 +28,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.ui.events.EventsPane
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.metric.MetricsContainer
 
@@ -59,7 +62,7 @@ actual fun MainArea(
   BoxWithConstraints(
     modifier = Modifier.fillMaxSize(),
   ) {
-    val screenHeight = constraints.maxHeight.dp
+    val areaHeight = with(LocalDensity.current) { constraints.maxHeight.toDp() }
 
     MapBoard(
       movement = movement,
@@ -69,6 +72,20 @@ actual fun MainArea(
       prefs = prefs,
       modifier = Modifier.fillMaxSize(),
       savedState?.let { it as Bundle } ?: Bundle(),
+    )
+
+    EventsPane(
+      modifier =
+        Modifier
+          .heightIn(max = (areaHeight - targetIndicatorMaxHeight))
+          .padding(8.dp)
+          .align(Alignment.TopStart)
+          .offset(x = 0.dp, y = 0.dp)
+          .requiredWidth(eventsPaneWidth)
+          .background(
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            RectangleShape,
+          ).padding(8.dp),
     )
 
     MetricsContainer(
@@ -90,13 +107,15 @@ actual fun MainArea(
       missionActions = missionActions,
       modifier =
         Modifier
-          .heightIn(max = (screenHeight - topBarDp))
+          .heightIn(max = targetIndicatorMaxHeight)
           .padding(8.dp)
           .align(Alignment.BottomStart)
           .offset(x = 0.dp, y = (-0).dp)
-          .requiredWidth(280.dp)
-          .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f), MaterialTheme.shapes.extraSmall)
-          .padding(8.dp),
+          .requiredWidth(targetIndicatorWidth)
+          .background(
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            RectangleShape,
+          ).padding(8.dp),
     )
   }
 }

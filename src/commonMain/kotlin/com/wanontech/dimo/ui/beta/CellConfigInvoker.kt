@@ -266,7 +266,10 @@ fun CellConfigInvoker(
           Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(
               checked = currentPollingStatus.active(),
-              onCheckedChange = { checked -> currentPollingStatus = PollingState.PollingStatus.On },
+              onCheckedChange = { checked ->
+                updatePrefs(prefs.copy())
+                currentPollingStatus = PollingState.PollingStatus.On
+              },
               modifier = Modifier.padding(horizontal = 8.dp),
             )
             Text(

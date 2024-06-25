@@ -1,8 +1,6 @@
 package com.wanontech.dimo.module.beta
 
 import androidx.compose.ui.util.fastAny
-import com.wanontech.dimo.ARFCN_DURATION_SECS
-import com.wanontech.dimo.Event
 import com.wanontech.dimo.Event.Type
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
@@ -36,9 +34,13 @@ import kotlinx.datetime.Instant
 import kotlin.math.min
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
-const val POLLING_TIMEOUT_MS = 1024
+const val LOSS_TIMEOUT = 5000
+const val TIMEOUT_CHECK_INTERVAL = 130
+const val POLLING_INTERVAL = 8000
+const val ACK_TIMEOUT = 100
+const val SEND_DELAY = 50
+
 const val LM_BETA_HELPER_POLLING = "bhlp. polling"
 
 fun PollingState.next(status: PollingStatus) =
@@ -47,7 +49,7 @@ fun PollingState.next(status: PollingStatus) =
     timeout =
       when (status) {
         PollingStatus.Off, PollingStatus.On -> Instant.DISTANT_FUTURE
-        PollingStatus.Paused -> Clock.System.now().plus(POLLING_TIMEOUT_MS.milliseconds)
+        PollingStatus.Paused -> Clock.System.now().plus(LOSS_TIMEOUT.milliseconds)
       },
   )
 
@@ -66,7 +68,7 @@ fun updateBetaTargets(
         ),
       ),
     )
-    delay(50)
+    delay(SEND_DELAY.milliseconds)
     enqueue(
       MessageControlUeListCfg(
         controlMovement = if (activeTargets.isEmpty()) Movement.Delete else Movement.Add,
@@ -83,7 +85,7 @@ fun pausePolling(
   imsi: String,
   betaModule: Module.ModuleBeta,
   pollingStateStream: StateFlow<PollingState>,
-  updatePollingState: (PollingState.PollingStatus) -> Unit,
+  updatePollingState: (PollingStatus) -> Unit,
   targetsStream: StateFlow<List<Target>>,
   prefsStream: StateFlow<UserPreferences>,
   enqueue: suspend (MessageContent) -> Unit,
@@ -94,27 +96,27 @@ fun pausePolling(
     "targets: ${targetsStream.value.filter { it.active }.joinToString { it.ein }}",
   )
   log(LM_BETA_PROC_PROCESS, "imsi: $imsi, mode: $mode")
-  if (targetsStream.value.fastAny { it.active && it.ein == imsi } &&
-    pollingStateStream.value.status == PollingState.PollingStatus.On
+  if (targetsStream.value.fastAny { it.active && it.ein == imsi }
+//    pollingStateStream.value.status == PollingStatus.On
   ) {
     log(LM_BETA_PROC_PROCESS, "target matched, stop polling")
-    updatePollingState(PollingState.PollingStatus.Paused)
+    updatePollingState(PollingStatus.Paused)
 
     // make sure the current arfcn is not changed by stopping job
     CoroutineScope(Dispatchers.Default).launch {
-      delay(100)
-      enqueue(MessageSysArfcnMod(betaModule.cellRtCfg))
+      delay(SEND_DELAY.milliseconds)
+//      enqueue(MessageSysArfcnMod(betaModule.cellRtCfg))
       log(LM_BETA_PROC_PROCESS, "target matched, ensure cfg")
     }
     if (prefsStream.value.experimental.enableEngineering) {
-      postEvent(Event.Type.Info, "beta, $mode,  $imsi")
+      postEvent(Type.Info, "beta, $mode,  $imsi")
     }
   }
 }
 
 suspend fun handlePolling(
   pollingStateStream: StateFlow<PollingState>,
-  updatePollingState: (PollingState.PollingStatus) -> Unit,
+  updatePollingState: (PollingStatus) -> Unit,
   prefsStream: StateFlow<UserPreferences>,
   moduleStream: StateFlow<Module>,
   updateModule: (Module) -> Unit,
@@ -122,12 +124,12 @@ suspend fun handlePolling(
   postEvent: (Type, String) -> Unit,
 ) = coroutineScope {
   launch {
-    tickerFlow(130.milliseconds).collect {
+    tickerFlow(TIMEOUT_CHECK_INTERVAL.milliseconds).collect {
       pollingStateStream.value.let {
-        if (it.status == PollingState.PollingStatus.Paused && Clock.System.now() > it.timeout) {
+        if (it.status == PollingStatus.Paused && Clock.System.now() > it.timeout) {
           log(LM_BETA_HELPER_POLLING, "now: ${Clock.System.now()}, timeout: ${it.timeout}")
           log(LM_BETA_HELPER_POLLING, "timeout, resume polling")
-          updatePollingState(PollingState.PollingStatus.On)
+          updatePollingState(PollingStatus.On)
         }
       }
     }
@@ -141,7 +143,7 @@ suspend fun handlePolling(
       if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
       log(LM_BETA_HELPER_POLLING, "polling: ${polling.status.name}")
       when (polling.status) {
-        PollingState.PollingStatus.On -> {
+        PollingStatus.On -> {
           pollingJob?.cancel()
 
           val arfcns = allArfcns.filter { it.band != Band.Unspecified }
@@ -149,10 +151,11 @@ suspend fun handlePolling(
           var idxArfcn: Int = 0
           pollingJob =
             launch {
-              tickerFlow(ARFCN_DURATION_SECS.seconds).collect {
+              tickerFlow(POLLING_INTERVAL.milliseconds).collect {
                 if (arfcns.isNotEmpty()) {
                   val betaModule = moduleStream.value as Module.ModuleBeta
                   val idxNow = (idxArfcn++) % arfcns.size
+                  val arfcn = arfcns[idxNow]
                   enqueue(
                     MessageSysArfcnMod(
                       arfcns[idxNow].copy(
@@ -162,6 +165,13 @@ suspend fun handlePolling(
                         uePMax = betaModule.cellCfg?.uePMax ?: 23,
                       ),
                     ),
+//                    MessageSysArfcnCfg(
+//                      betaModule.cellCfg!!.copy(
+//                        dlEarfcn = arfcn.dlEarfcn,
+//                        ulEarfcn = arfcn.ulEarfcn,
+//                        band = arfcn.band,
+//                      ),
+//                    ),
                   )
 //                  postEvent(
 //                    Type.Info,
@@ -174,7 +184,7 @@ suspend fun handlePolling(
                       arfcnState =
                         betaModule.arfcnState.copy(
                           next = arfcns[idxNow].dlEarfcn,
-                          timeout = Clock.System.now().plus(100.milliseconds),
+                          timeout = Clock.System.now().plus(ACK_TIMEOUT.milliseconds),
                         ),
                     ),
                   )
@@ -183,7 +193,7 @@ suspend fun handlePolling(
             }
         }
 
-        PollingState.PollingStatus.Off, PollingState.PollingStatus.Paused -> {
+        PollingStatus.Off, PollingStatus.Paused -> {
           pollingJob?.cancel()
         }
       }

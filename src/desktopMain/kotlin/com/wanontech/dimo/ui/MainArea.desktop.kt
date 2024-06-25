@@ -1,11 +1,18 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
@@ -17,6 +24,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.ui.events.EventsPane
 import com.wanontech.dimo.ui.metric.MetricsContainer
 
 @Composable
@@ -44,26 +52,53 @@ actual fun MainArea(
   modifier: Modifier,
   savedState: Any?,
 ) {
-  MetricsContainer(
-    enqueue = enqueue,
-    postEvent = postEvent,
-    captures = capturingSummaries,
-    detections = detections,
-    prefs = prefs,
-    module = module,
-    targets = targets,
-    saveTarget = saveTarget,
-    deleteTarget = deleteTarget,
-    deactivateTargets = deactivateTargets,
-    modalState = modalState,
-    updateModalState = updateModalState,
-    focusedEin = focusedEin,
-    updateFocusedEin = updateFocusedEin,
-    mission = mission,
-    missionActions = missionActions,
-    modifier =
-      Modifier
-        .background(MaterialTheme.colorScheme.surface)
-        .fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
-  )
+  BoxWithConstraints(
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    val areaHeight = with(LocalDensity.current) { constraints.maxHeight.toDp() }
+
+    EventsPane(
+      modifier =
+        Modifier
+          .requiredHeight(areaHeight - targetIndicatorMaxHeight)
+          .padding(8.dp)
+          .align(Alignment.TopStart)
+          .offset(x = 0.dp, y = 0.dp)
+          .fillMaxWidth()
+          .background(
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            RectangleShape,
+          ).padding(8.dp),
+    )
+
+    MetricsContainer(
+      enqueue = enqueue,
+      postEvent = postEvent,
+      captures = capturingSummaries,
+      detections = detections,
+      prefs = prefs,
+      module = module,
+      targets = targets,
+      saveTarget = saveTarget,
+      deleteTarget = deleteTarget,
+      deactivateTargets = deactivateTargets,
+      modalState = modalState,
+      updateModalState = updateModalState,
+      focusedEin = focusedEin,
+      updateFocusedEin = updateFocusedEin,
+      mission = mission,
+      missionActions = missionActions,
+      modifier =
+        Modifier
+          .requiredHeight(targetIndicatorMaxHeight)
+          .padding(8.dp)
+          .align(Alignment.BottomStart)
+          .offset(x = 0.dp, y = (-0).dp)
+          .fillMaxWidth()
+          .background(
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            RectangleShape,
+          ).padding(8.dp),
+    )
+  }
 }

@@ -50,42 +50,6 @@ fun ModuleBeta(
       module.cellState,
     ) { mutableStateOf(module.cellState == CellState.Activated) }
 
-    IconToggleButton(
-      enabled = module.active,
-      checked = cellActivated,
-      onCheckedChange = {
-        cellActivated = !cellActivated
-        enqueue(
-          MessageSetAdminStateCfg(
-            workAdminState =
-              if (it) {
-                if (module.sysMode == SysMode.TDD) {
-                  MessageSetAdminStateCfg.WorkAdminState.ActivationAndSync
-                } else {
-                  MessageSetAdminStateCfg.WorkAdminState.Activation
-                }
-              } else {
-                MessageSetAdminStateCfg.WorkAdminState.Deactivation
-              },
-          ),
-        )
-      },
-    ) {
-      Icon(
-        imageVector = if (cellActivated && module.active) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (cellActivated && module.active) colorStateActive else MaterialTheme.colorScheme.outline,
-        contentDescription = null,
-        modifier = Modifier.size(32.dp),
-      )
-    }
-    if (module.arfcnState.band.isActive()) {
-      Text(
-        text = "${module.arfcnState.band} ${module.arfcnState.current}",
-        color = MaterialTheme.colorScheme.onPrimary,
-        style = MaterialTheme.typography.labelMedium,
-      )
-    }
-
 //    if (module.cellRtCfg.band != Band.Unspecified && module.cellRtCfg.band != Band.Unknown) {
 //      Text(
 //        text = "${module.cellRtCfg.band} ${module.cellRtCfg.dlEarfcn}",
@@ -121,6 +85,43 @@ fun ModuleBeta(
       DebugMenu(
         module = module,
         enqueue = enqueue,
+      )
+    }
+
+    if (module.arfcnState.band.isActive()) {
+      Text(
+        text = "${module.arfcnState.band} ${module.arfcnState.current}",
+        color = if (cellActivated && module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        style = MaterialTheme.typography.labelMedium,
+      )
+    }
+
+    IconToggleButton(
+      enabled = module.active,
+      checked = cellActivated,
+      onCheckedChange = {
+        cellActivated = !cellActivated
+        enqueue(
+          MessageSetAdminStateCfg(
+            workAdminState =
+              if (it) {
+                if (module.sysMode == SysMode.TDD) {
+                  MessageSetAdminStateCfg.WorkAdminState.ActivationAndSync
+                } else {
+                  MessageSetAdminStateCfg.WorkAdminState.Activation
+                }
+              } else {
+                MessageSetAdminStateCfg.WorkAdminState.Deactivation
+              },
+          ),
+        )
+      },
+    ) {
+      Icon(
+        imageVector = if (cellActivated && module.active) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
+        tint = if (cellActivated && module.active) colorStateActive else MaterialTheme.colorScheme.outline,
+        contentDescription = null,
+        modifier = Modifier.size(32.dp),
       )
     }
   }

@@ -74,7 +74,7 @@
   <string name="event_cfg_ctrl_ue_list">Config blacklist：%1$s.</string>
   <string name="event_sent_rem_mode">Config sync mode successfully.</string>
   <string name="event_fail_rem_mode">Failed to config sync mode.</string>
-  <string name="event_result_sys_arfcn_mod">Modify sys arfcn: %1$s.</string>
+  <string name="event_result_sys_arfcn_mod">Modify arfcn to %1$d: %2$s.</string>
   <string name="event_result_multi_band_power_decrease">Config band-power decrease, %1$s。</string>
   <string name="event_meas_cfg">UE measure config: Work mode: %1$s, Redirect sub mode: %2$s, Capture period: %3$d min, IMSI:%4$s, Measure report period: %5$d, Scheduled ue max power tx flag: %6$s, Scheduled ue max power: %7$d dBm, Capture on allowed %8$s, SRS: %9$s</string>
   <!-- ^^^ events beta ^^^ -->
