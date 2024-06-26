@@ -47,6 +47,17 @@ fun ModuleAlpha(
   ) {
     val rfOn by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
 
+    // engineering
+    if (prefs.experimental.enableEngineering) {
+      DebugMessagesMenu(
+        module = module,
+        enqueue = enqueue,
+        enqueueRaw = enqueueRaw,
+        updateModule = updateModule,
+      )
+    }
+
+    // current band/arfcn
     if (module.arfcnState.band != Band.Unspecified) {
       Text(
         text = "${module.arfcnState.band} ${module.arfcnState.current}",
@@ -54,6 +65,26 @@ fun ModuleAlpha(
         style = MaterialTheme.typography.labelLarge,
       )
     }
+
+    // duplex mode
+    // arfcn/workmode
+    ConfigDialog(
+      module = module,
+      enqueue = enqueue,
+      postEvent = postEvent,
+      modifier = Modifier.padding(horizontal = 8.dp),
+    )
+
+    // sync mode
+    if (module.active) {
+      SyncModeSwitcher(
+        module = module,
+        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
+        enqueue = enqueue,
+      )
+    }
+
+    // rf
     IconToggleButton(
       enabled = module.active,
       checked = rfOn,
@@ -66,30 +97,6 @@ fun ModuleAlpha(
         tint = if (rfOn) colorStateActive else MaterialTheme.colorScheme.outline,
         contentDescription = null,
         modifier = Modifier.size(32.dp),
-      )
-    }
-
-    ConfigDialog(
-      module = module,
-      enqueue = enqueue,
-      postEvent = postEvent,
-      modifier = Modifier.padding(horizontal = 8.dp),
-    )
-
-    if (module.active) {
-      SyncModeSwitcher(
-        module = module,
-        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
-        enqueue = enqueue,
-      )
-    }
-
-    if (prefs.experimental.enableEngineering) {
-      DebugMessagesMenu(
-        module = module,
-        enqueue = enqueue,
-        enqueueRaw = enqueueRaw,
-        updateModule = updateModule,
       )
     }
   }

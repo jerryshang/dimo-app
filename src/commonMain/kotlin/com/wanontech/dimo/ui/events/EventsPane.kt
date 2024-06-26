@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanontech.dimo.LocalEvents
@@ -95,14 +96,18 @@ fun EventsPane(modifier: Modifier = Modifier) {
                 .fmt(),
             color = targetColor,
             style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Start,
             lineHeight = 12.sp,
-            fontFamily = FontFamily.SansSerif,
+            letterSpacing = 0.sp,
+            fontFamily = FontFamily.Monospace,
+            modifier = Modifier.requiredWidth(84.dp),
           )
           Spacer(Modifier.requiredWidth(4.dp))
           Text(
             text = event.message,
             color = targetColor,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
+            lineHeight = 12.sp,
             fontFamily = FontFamily.SansSerif,
           )
         }

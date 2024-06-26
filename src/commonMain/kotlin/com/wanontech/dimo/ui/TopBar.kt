@@ -59,19 +59,20 @@ fun TopBar(
   ) {
     PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, postString, modifier = Modifier)
 
-    IconButton(
-      onClick = { navigate(ScreenState.History) },
-    ) {
-      Icon(
-        imageVector = TablerIcons.Stack,
-        contentDescription = stringResource(Res.string.aria_history),
-        modifier = Modifier.size(24.dp),
-        tint = MaterialTheme.colorScheme.onPrimary,
-      )
+    if (false) {
+      IconButton(
+        onClick = { navigate(ScreenState.History) },
+      ) {
+        Icon(
+          imageVector = TablerIcons.Stack,
+          contentDescription = stringResource(Res.string.aria_history),
+          modifier = Modifier.size(24.dp),
+          tint = MaterialTheme.colorScheme.onPrimary,
+        )
+      }
     }
 
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(80.dp))
-//    EventsPanel(events = events, modifier = Modifier.weight(0.6f).padding(4.dp))
     if (prefs.experimental.enableMock && prefs.experimental.mockModuleType == ModuleType.Unspecified) {
       Text(
         text = stringResource(Res.string.prompt_module_mock),

@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui.beta
 
-import BandPowerInvoker
 import CellConfigInvoker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -58,14 +57,34 @@ fun ModuleBeta(
 //      )
 //    }
 
+    // engineering
+    if (prefs.experimental.enableEngineering) {
+      DebugMenu(
+        module = module,
+        enqueue = enqueue,
+      )
+    }
+
+    // current band/arfcn
+    if (module.arfcnState.band.isActive()) {
+      Text(
+        text = "${module.arfcnState.band} ${module.arfcnState.current}",
+        color = if (cellActivated && module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        style = MaterialTheme.typography.labelMedium,
+      )
+    }
+
+    // duplex mode
     DuplexModeDialog(module = module, enqueue = enqueue)
 
+    // sync mode
     SyncModeSwitcher(
       module = module,
       syncMode = module.syncMode,
       enqueue = enqueue,
     )
 
+    // arfcn/workmode
     CellConfigInvoker(
       module = module,
       enqueue = enqueue,
@@ -75,27 +94,7 @@ fun ModuleBeta(
       updatePollingState = updatePollingState,
     )
 
-    if (prefs.experimental.enableEngineering) {
-      BandPowerInvoker(
-        module = module,
-        enqueue = enqueue,
-        postEvent = postEvent,
-      )
-
-      DebugMenu(
-        module = module,
-        enqueue = enqueue,
-      )
-    }
-
-    if (module.arfcnState.band.isActive()) {
-      Text(
-        text = "${module.arfcnState.band} ${module.arfcnState.current}",
-        color = if (cellActivated && module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
-        style = MaterialTheme.typography.labelMedium,
-      )
-    }
-
+    // rf
     IconToggleButton(
       enabled = module.active,
       checked = cellActivated,
