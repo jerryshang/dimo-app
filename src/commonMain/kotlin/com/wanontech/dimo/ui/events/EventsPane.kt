@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wanontech.dimo.LocalEvents
 import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.resources.Res
@@ -93,7 +94,8 @@ fun EventsPane(modifier: Modifier = Modifier) {
                 .time
                 .fmt(),
             color = targetColor,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
+            lineHeight = 12.sp,
             fontFamily = FontFamily.SansSerif,
           )
           Spacer(Modifier.requiredWidth(4.dp))
