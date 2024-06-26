@@ -71,7 +71,7 @@ fun TopBar(
     }
 
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(80.dp))
-    EventsPanel(events = events, modifier = Modifier.weight(0.6f).padding(4.dp))
+//    EventsPanel(events = events, modifier = Modifier.weight(0.6f).padding(4.dp))
     if (prefs.experimental.enableMock && prefs.experimental.mockModuleType == ModuleType.Unspecified) {
       Text(
         text = stringResource(Res.string.prompt_module_mock),

@@ -1,8 +1,7 @@
 package com.wanontech.dimo.ui.events
 
-import androidx.compose.animation.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,13 +18,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.Event
 import com.wanontech.dimo.LocalEvents
 import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.resources.Res
@@ -42,9 +43,11 @@ fun EventsPane(modifier: Modifier = Modifier) {
   val events = LocalEvents.current
   val eventsHolder = LocalEventsHolder.current
 
+  var isAutoScrolling by remember { mutableStateOf(true) }
   val listState = rememberLazyListState()
-  LaunchedEffect(events) {
-    if (events.isNotEmpty()) {
+
+  LaunchedEffect(events, isAutoScrolling) {
+    if (isAutoScrolling && events.isNotEmpty()) {
       listState.animateScrollToItem(events.size - 1)
     }
   }
@@ -56,6 +59,7 @@ fun EventsPane(modifier: Modifier = Modifier) {
     ) {
       Text(text = "Events", style = MaterialTheme.typography.titleMedium)
       Spacer(Modifier.weight(1.0f))
+      CopyInvoker(events = events)
       Icon(
         imageVector = TablerIcons.Trash,
         contentDescription = stringResource(Res.string.aria_history),
@@ -66,6 +70,15 @@ fun EventsPane(modifier: Modifier = Modifier) {
     LazyColumn(
       state = listState,
       verticalArrangement = Arrangement.Center,
+      modifier =
+        Modifier
+          .pointerInput(Unit) {
+            detectTapGestures(
+              onDoubleTap = {
+                isAutoScrolling = !isAutoScrolling
+              },
+            )
+          },
     ) {
       items(events) { event ->
         Row(
@@ -73,43 +86,20 @@ fun EventsPane(modifier: Modifier = Modifier) {
           verticalAlignment = Alignment.Top,
         ) {
           val targetColor = event.type.color()
-
-          val textColor = remember { Animatable(Color.Transparent) }
-
-          LaunchedEffect(Unit) {
-            val blinkDuration = 200
-            if (event.type != Event.Type.Info) {
-              repeat(3) {
-                textColor.animateTo(
-                  targetColor,
-                  animationSpec = tween(blinkDuration),
-                )
-                textColor.animateTo(
-                  Color.Transparent,
-                  animationSpec = tween(blinkDuration),
-                )
-              }
-            }
-            textColor.animateTo(
-              targetColor,
-              animationSpec = tween(durationMillis = blinkDuration),
-            )
-          }
-
           Text(
             text =
               event.t
                 .toLocalDateTime(TimeZone.currentSystemDefault())
                 .time
                 .fmt(),
-            color = textColor.value,
+            color = targetColor,
             style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.SansSerif,
           )
           Spacer(Modifier.requiredWidth(4.dp))
           Text(
             text = event.message,
-            color = textColor.value,
+            color = targetColor,
             style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.SansSerif,
           )

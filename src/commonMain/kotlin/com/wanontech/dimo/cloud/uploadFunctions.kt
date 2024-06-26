@@ -78,6 +78,7 @@ suspend fun handleUpload(
                       }
                     } else {
                       log("handleUpload", "some thing wrong: ${resp.status}")
+                      postEvent(Type.Failed, "upload to cloud error: ${resp.status}")
                       db.sync_logQueries.transaction {
                         metrics.forEach {
                           db.sync_logQueries
@@ -93,6 +94,7 @@ suspend fun handleUpload(
                     }
                   } catch (e: Exception) {
                     log("handleUpload", "caught exception: $e")
+                    postEvent(Type.Failed, "upload to cloud error: ${e.message}")
                     db.sync_logQueries.transaction {
                       metrics.forEach {
                         db.sync_logQueries
