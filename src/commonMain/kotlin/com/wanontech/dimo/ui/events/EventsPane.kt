@@ -33,6 +33,7 @@ import com.wanontech.dimo.LocalEvents
 import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
+import com.wanontech.dimo.resources.title_events
 import com.wanontech.helper.fmt
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Trash
@@ -59,7 +60,10 @@ fun EventsPane(modifier: Modifier = Modifier) {
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.padding(bottom = 4.dp),
     ) {
-      Text(text = "Events", style = MaterialTheme.typography.titleMedium)
+      Text(
+        text = stringResource(Res.string.title_events),
+        style = MaterialTheme.typography.titleMedium,
+      )
       Spacer(Modifier.weight(1.0f))
       CopyInvoker(events = events)
       Icon(

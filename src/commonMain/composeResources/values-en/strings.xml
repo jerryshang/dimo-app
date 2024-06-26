@@ -15,6 +15,7 @@
   <string name="prompt_module_mock">MOCK</string>
   <string name="prompt_no_data">No data</string>
   <string name="prompt_no_active_targets">No active targets</string>
+  <string name="title_events">Events</string>
 
   <!-- alpha -->
   <string name="title_config">Config</string>

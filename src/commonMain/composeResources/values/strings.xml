@@ -15,6 +15,7 @@
   <string name="prompt_module_mock">等待模块</string>
   <string name="prompt_no_data">暂无数据</string>
   <string name="prompt_no_active_targets">未指定目标</string>
+  <string name="title_events">应用日志</string>
 
   <!-- alpha -->
   <string name="title_config">配置</string>
