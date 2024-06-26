@@ -1,6 +1,5 @@
 package com.wanontech.dimo.vehicle
 
-import com.wanontech.dimo.DJI_MESSAGE_INTERVAL
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.MAX_LEN__MSG_CONTENT
@@ -26,7 +25,6 @@ import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
 import fmtHex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +33,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 const val LM_DJI_SEND = "djip.    send"
 const val LM_DJI_CALLBACK = "djip.callback"
@@ -75,18 +72,28 @@ class DjiHandler(
   suspend fun send(): Unit =
     outStream
       .map {
-        PackedMessage.pack(
-          it,
-          device = deviceStream.value,
-          srcModuleType = ModuleType.TERMINAL,
-          dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else moduleStream.value.type,
-        )
-      }.map { it.slice(MAX_LEN__MSG_CONTENT) }
-      .flatMapConcat { it.asFlow() }
-      .combine(prefsStream) { pm, pp -> Pair(pm, pp.module.payloadPosition) }
+        PackedMessage
+          .pack(
+            it,
+            device = deviceStream.value,
+            srcModuleType = ModuleType.TERMINAL,
+            dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else moduleStream.value.type,
+          ).also {
+            log(LM_DJI_SEND, "  full bytes: ${it.encode().fmtHex()}")
+          }
+      }.map {
+        it.slice(MAX_LEN__MSG_CONTENT).also { slices ->
+          slices.forEach { log(LM_DJI_SEND, "sliced bytes: ${it.encode().fmtHex()}") }
+        }
+      }.flatMapConcat { it.asFlow() }
+      .map {
+        // FIXME if no this map, some value will lose
+        log(LM_DJI_SEND, "asflow bytes: ${it.encode().fmtHex()}")
+        it
+      }.combine(prefsStream) { pm, pp -> Pair(pm, pp.module.payloadPosition) }
       .collect { (pm, pp) ->
         val bytes = pm.encode()
-        log(LM_DJI_SEND, "bytes: ${bytes.fmtHex()}")
+        log(LM_DJI_SEND, "  sent bytes: ${bytes.fmtHex()}")
 
         val payload = PayloadCenter.getInstance().payloadManager[pp.djiPayloadIndexType()]
         payload?.sendDataToPayload(bytes, DjiDataCallback(em, pp))
@@ -98,7 +105,7 @@ class DjiHandler(
             )
             log(LM_DJI_SEND, "payload error: payload $pp not online")
           }
-        delay(DJI_MESSAGE_INTERVAL.milliseconds)
+//        delay(DJI_MESSAGE_INTERVAL.milliseconds)
       }
 
   @OptIn(ExperimentalCoroutinesApi::class)
