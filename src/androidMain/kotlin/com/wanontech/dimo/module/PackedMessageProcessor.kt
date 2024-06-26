@@ -21,7 +21,6 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Target
-import com.wanontech.dimo.join
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.BetaMessageProcessor
@@ -33,7 +32,6 @@ import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -49,7 +47,7 @@ class PackedMessageProcessor(
   private val em: EventManager,
   moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   prefs: StateFlow<UserPreferences>,
-  rawInStream: SharedFlow<PackedMessage>,
+  private val inStream: SharedFlow<PackedMessage>,
   private val outStream: MutableSharedFlow<MessageContent>,
   moduleStream: MutableStateFlow<Module>,
   private val deviceStream: MutableStateFlow<Device>,
@@ -59,7 +57,7 @@ class PackedMessageProcessor(
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
-  private val inStream: Flow<PackedMessage> = rawInStream.join()
+//  private val inStream: Flow<PackedMessage> = rawInStream.recombine()
 
   private val betaProcessor =
     BetaMessageProcessor(

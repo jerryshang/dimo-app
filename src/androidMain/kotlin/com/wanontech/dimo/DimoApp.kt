@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.kodein.di.DI
@@ -117,13 +118,19 @@ class DimoApp :
         started = SharingStarted.Eagerly,
         initialValue = listOf(),
       )
+
+    val combinedInStream =
+      inStream
+        .recombine(applicationScope)
+        .shareIn(applicationScope, started = SharingStarted.Lazily, replay = 0)
+
     messageProcessor =
       PackedMessageProcessor(
         db = database,
         em = eventManager,
         moduleSettingStates = moduleSettingStates,
         prefs = prefsStream,
-        rawInStream = inStream,
+        inStream = combinedInStream,
         outStream = outStream,
         deviceStream = deviceStream,
         moduleStream = moduleStream,
