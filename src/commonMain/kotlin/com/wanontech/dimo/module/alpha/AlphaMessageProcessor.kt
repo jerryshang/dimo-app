@@ -46,11 +46,13 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_failed
 import com.wanontech.dimo.resources.enum_sniffer_state_invalid
 import com.wanontech.dimo.resources.enum_successful
-import com.wanontech.dimo.resources.event_recv_confirm
+import com.wanontech.dimo.resources.event_recv_0x03_send_req_cnf
+import com.wanontech.dimo.resources.event_recv_0x07_send_dev_version
+import com.wanontech.dimo.resources.event_recv_0x0a_send_dl_sniff
+import com.wanontech.dimo.resources.event_recv_0xd4_send_work_config
+import com.wanontech.dimo.resources.event_recv_0xd5_send_sync_result
+import com.wanontech.dimo.resources.event_recv_0xe0_send_warning
 import com.wanontech.dimo.resources.event_recv_func_para
-import com.wanontech.dimo.resources.event_recv_sync_result
-import com.wanontech.dimo.resources.event_recv_warning
-import com.wanontech.dimo.resources.event_recv_work_config
 import com.wanontech.dimo.resources.event_sent_init_queries
 import com.wanontech.helper.id
 import com.wanontech.helper.log
@@ -119,7 +121,7 @@ class AlphaMessageProcessor(
       }
 
     when (msg.header.type as SendPktType) {
-      // periodic heartbeat
+      // 0x01
       SendPktType.SendHeartBeat -> {
         val msgBody = msg.body as MessageSendHeartBeat
 
@@ -136,91 +138,95 @@ class AlphaMessageProcessor(
         outStream.emit(MessageAlpha(RecvPktType.RecvHeartBeatCnf, MessageRecvHeartBeatCnf()))
       }
 
+      // 0x03
       SendPktType.SendReqCnf -> {
         val msgBody = msg.body as MessageSendReqCnf
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
-          log("AlphaMessageProcess..SendReqCnf", "${msgBody.cnfType}, ${msgBody.cnfInd}")
+          log(LM_ALPHA_PROC_PROCESS, "${msgBody.cnfType}, ${msgBody.success}")
           em.post(
-            type = if (msgBody.cnfInd == 0) Event.Type.Info else Event.Type.Failed,
-            res = Res.string.event_recv_confirm,
+            type = if (msgBody.success) Event.Type.Info else Event.Type.Failed,
+            res = Res.string.event_recv_0x03_send_req_cnf,
             "${msgBody.cnfType}",
-            if (msgBody.cnfInd == 0) Res.string.enum_successful else Res.string.enum_failed,
+            if (msgBody.success) Res.string.enum_successful else Res.string.enum_failed,
           )
         }
       }
 
+      // 0x07
       SendPktType.SendDevVersion -> {
         val msgBody = msg.body as MessageSendDevVersion
-        em.post(Event.Type.Info, msgBody.toString())
+        em.post(Event.Type.Info, Res.string.event_recv_0x07_send_dev_version, msgBody.toString())
         log(LM_ALPHA_PROC_PROCESS, "DevVersion: $msgBody")
       }
 
+      // 0x0b
       SendPktType.SendDeviceType -> {
         val msgBody = msg.body as MessageSendDeviceType
       }
 
+      // 0x09
       SendPktType.SendDevState -> {
         val msgBody = msg.body as MessageSendDevState
         moduleStream.emit(currentModule.copy(temperature = msgBody.temperature))
       }
 
+      // 0xd6
       SendPktType.SendMatchMasterSlave -> {
         val msgBody = msg.body as MessageSendMatchMasterSlave
       }
 
+      // 0xd4
       SendPktType.SendWorkModeConfig -> {
         val msgBody = msg.body as MessageSendWorkModeConfig
         moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
         em.post(
           type = Event.Type.Info,
-          res = Res.string.event_recv_work_config,
-          "${msgBody.syncMode}",
+          res = Res.string.event_recv_0xd4_send_work_config,
+          msgBody.syncMode.stringRes(),
         )
       }
 
+      // 0x0a
       SendPktType.SendDlSniffer -> {
         val msgBody = msg.body as MessageSendDlSniffer
 
         em.post(
           type = if (msgBody.valid) Event.Type.Info else Event.Type.Failed,
-          res = Res.string.event_recv_work_config,
+          res = Res.string.event_recv_0x0a_send_dl_sniff,
           if (msgBody.valid) msgBody.syncStatus.note else Res.string.enum_sniffer_state_invalid,
         )
       }
 
+      // 0xd5
       SendPktType.SendSyncResult -> {
         val msgBody = msg.body as MessageSendSyncResult
-        moduleStream.emit(
-          currentModule.copy(
-            workMode =
-              currentModule.workMode?.copy(
-                syncMode = currentModule.workMode?.syncMode ?: SyncMode.Unknown,
-              ),
-          ),
-        )
+        moduleStream.emit(currentModule.copy(workMode = currentModule.workMode?.copy(syncMode = msgBody.syncMode)))
         em.post(
           type = if (msgBody.syncResult) Event.Type.Info else Event.Type.Failed,
-          res = Res.string.event_recv_sync_result,
-          "${msgBody.syncMode}",
+          res = Res.string.event_recv_0xd5_send_sync_result,
+          msgBody.syncMode.stringRes(),
           if (msgBody.syncResult) Res.string.enum_successful else Res.string.enum_failed,
         )
       }
 
+      // 0xe0
       SendPktType.SendWarning -> {
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            if (it.startsWith("10#")) {
-              if (currentModule.workMode?.syncMode == SyncMode.Gps) {
-                em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
-              }
-            } else {
-              em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
-            }
+            em.post(type = Event.Type.Warning, res = Res.string.event_recv_0xe0_send_warning, it)
+//            if (it.startsWith("10#")) {
+//              if (currentModule.workMode?.syncMode == SyncMode.Gps) {
+//                em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
+//              }
+//            } else {
+//              em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
+//            }
           }
         }
       }
 
+      // 0x0e
       SendPktType.SendPollStatusReport -> {
         val msgBody = msg.body as MessageSendPollStatusReport
 //        em.post(Event.Type.Info, "poll: ${msgBody.band}, ${msgBody.dlEarfcn}")
@@ -246,13 +252,13 @@ class AlphaMessageProcessor(
                 arfcnState = ArfcnState(current = rfPara.dlEarfcn),
               ),
             )
-            log("NowPara[rf]", "${msgBody.para}")
+            log(LM_ALPHA_PROC_PROCESS, "NowPara[rf]: ${msgBody.para}")
           }
 
           RecvPktType.RecvFunctionPara -> {
             val para = msgBody.para as MessageRecvFunctionPara
             moduleStream.emit(currentModule.copy(funcPara = para))
-            log("NowPara[function]", "${msgBody.para}")
+            log(LM_ALPHA_PROC_PROCESS, "NowPara[function]: ${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
               em.post(res = Res.string.event_recv_func_para)
@@ -271,6 +277,7 @@ class AlphaMessageProcessor(
             moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.Ready
           }
 
+          // module will NEVER ack 0xD4
           RecvPktType.RecvWorkModeConfig -> {
             val actualBody = msgBody.para as MessageSendWorkModeConfig
           }
@@ -278,14 +285,17 @@ class AlphaMessageProcessor(
           RecvPktType.RecvPollBand -> {
             val actualBody = msgBody.para as MessageRecvPollBand
             log(
-              "bands",
-              "enabled: ${actualBody.boolPoll}, bands: ${actualBody.interBandPollCfgs.joinToString {
-                it.dlEarfcns.joinToString { it.toString() }
-              }}",
+              LM_ALPHA_PROC_PROCESS,
+              "polling: ${actualBody.boolPoll}, bands: ${
+                actualBody.interBandPollCfgs.joinToString {
+                  it.dlEarfcns.joinToString { it.toString() }
+                }
+              }",
             )
             moduleStream.emit(currentModule.copy(bandsPara = actualBody))
           }
 
+          // we do NOT use this
           RecvPktType.RecvPollEarfcn -> {
             val actualBody = msgBody.para as MessageRecvPollEarfcn
           }
@@ -308,7 +318,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendUeInfo -> {
         val msgBody = msg.body as MessageSendUeInfo
-        log("AlphaMessageProcessor", "got ueinfo: $msgBody")
+        log(LM_ALPHA_PROC_PROCESS, "ue: $msgBody")
         val si = msgBody.calcSignal(pack.altitude)
         db.metricQueries.insert(
           Metric(
@@ -342,12 +352,15 @@ class AlphaMessageProcessor(
       -> {
       }
 
-      else ->
+      else -> {
         log(
+          LM_ALPHA_PROC_PROCESS,
           "ignore message: ${msg.header.type}, bytes: ${msg.encode().fmtHex()}, \n" +
             "${msg.body}\n" +
             "with ${if (pack != MessagePack.Dummy) pack.encode().fmtHex() else "no pack"}",
         )
+        em.post(Event.Type.Warning, "Unknown message: ${msg.encode().fmtHex()}")
+      }
     }
   }
 

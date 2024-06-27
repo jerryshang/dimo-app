@@ -30,14 +30,14 @@
   <string name="label_gpsoffset">帧偏</string>
 
   <!-- vvv events alpha vvv -->
-  <string name="event_sent_init_queries">已发送参数查询请求。</string>
-  <string name="event_recv_func_para">已获取功能参数。</string>
-  <string name="event_recv_work_config">已获取当前工作配置。同步模式：%1$s。</string>
-  <string name="event_recv_sniffer">Sniffer状态：%1$s。</string>
-  <string name="enum_sniffer_state_invalid">未启用</string>
-  <string name="event_recv_sync_result">同步模式：%1$s，同步%2$s。</string>
-  <string name="event_recv_warning">模块告警：%1$s。</string>
-  <string name="event_recv_confirm">已下发模块指令%1$s，结果：%2$s。</string>
+  <string name="event_sent_init_queries">请求 | 已发送参数查询指令。</string>
+  <string name="event_recv_func_para">响应 | 已返回功能参数。</string>
+  <string name="event_recv_0xd4_send_work_config">上报 | 当前工作配置，同步模式：%1$s。</string>
+  <string name="event_recv_0x0a_send_dl_sniff">上报 | 当前Sniffer状态：%1$s。</string>
+  <string name="event_recv_0xd5_send_sync_result">上报 | 同步模式：%1$s，同步%2$s。</string>
+  <string name="event_recv_0xe0_send_warning">上报 | 模块告警：%1$s。</string>
+  <string name="event_recv_0x03_send_req_cnf">响应 | 指令[%1$s] 确认%2$s。</string>
+  <string name="event_recv_0x07_send_dev_version">响应 | 版本信息：%1$s 。</string>
   <!-- ^^^ events alpha ^^^ -->
 
   <!-- beta -->
@@ -191,15 +191,23 @@
 
   <string name="event_device_connected">设备已连接。</string>
   <string name="event_device_lic_requested">获取设备授权…</string>
-  <string name="event_device_lic_unknown">
-    设备授权状态未知，请确认无人机GPS授时正常
-  </string>
+  <string name="event_device_lic_unknown">设备授权状态未知，请确认无人机GPS授时正常。</string>
   <string name="event_device_lic_invalid">设备授权已过期</string>
   <string name="event_device_lic_valid">设备授权正常</string>
   <string name="event_device_disconnected">设备已离线</string>
   <string name="event_message_received">收到消息：%1$s</string>
 
   <string name="event_switch_mock_module">模拟模块切换至：%1$s。</string>
+
+  <!-- vvv alpha enums vvv -->
+  <string name="enum_sniffer_state_initial_sync_failed">初始同步失败，没搜到小区</string>
+  <string name="enum_sniffer_state_initial_sync_success">初始同步成功，搜到小区调帧头初始同步</string>
+  <string name="enum_sniffer_state_pre_periodic_sync_failed">预周期同步失败</string>
+  <string name="enum_sniffer_state_pre_periodic_sync_success">预周期同步成功</string>
+  <string name="enum_sniffer_state_periodic_sync_failed">周期同步失败</string>
+  <string name="enum_sniffer_state_periodic_sync_success">周期同步成功</string>
+  <string name="enum_sniffer_state_invalid">未启用</string>
+  <!-- ^^^ beta enums ^^^ -->
 
   <!-- vvv beta enums vvv -->
   <string name="enum_beta_air_sync_success">空口同步成功</string>

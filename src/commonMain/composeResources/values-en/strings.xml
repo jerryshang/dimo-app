@@ -32,12 +32,12 @@
   <!-- vvv events alpha vvv -->
   <string name="event_sent_init_queries">Para queries sent.</string>
   <string name="event_recv_func_para">Received functional config.</string>
-  <string name="event_recv_work_config">Fetched current work config. Sync mode: %1$s.</string>
-  <string name="event_recv_sniffer">Sniffer state: %1$s.</string>
-  <string name="enum_sniffer_state_invalid">Not valid</string>
-  <string name="event_recv_sync_result">Sync mode：%1$s, %2$s.</string>
-  <string name="event_recv_warning">Module warning：%1$s.</string>
-  <string name="event_recv_confirm">Module received %1$s,result: %2$s.</string>
+  <string name="event_recv_0xd4_send_work_config">Fetched current work config. %1$s.</string>
+  <string name="event_recv_0x0a_send_dl_sniff">Sniffer state: %1$s.</string>
+  <string name="event_recv_0xd5_send_sync_result">Sync mode：%1$s, %2$s.</string>
+  <string name="event_recv_0xe0_send_warning">Module warning：%1$s.</string>
+  <string name="event_recv_0x03_send_req_cnf">Module received %1$s, result: %2$s.</string>
+  <string name="event_recv_0x07_send_dev_version">Ack | Versions: %1$s.</string>
   <!-- ^^^ events alpha ^^^ -->
 
   <!-- beta -->
@@ -191,15 +191,23 @@
 
   <string name="event_device_connected">Device [%1$s] connected.</string>
   <string name="event_device_lic_requested">Checking device license…</string>
-  <string name="event_device_lic_unknown">
-    Unknown device license state, please check gps clock of the drone.
-  </string>
+  <string name="event_device_lic_unknown">Unknown device license state, please check gps clock of the drone.</string>
   <string name="event_device_lic_invalid">Device license invalid.</string>
   <string name="event_device_lic_valid">Device license valid.</string>
   <string name="event_device_disconnected">Device offline.</string>
   <string name="event_message_received">Message received：%1$s</string>
 
   <string name="event_switch_mock_module">Mock module switched to: %1$s.</string>
+
+  <!-- vvv alpha enums vvv -->
+  <string name="enum_sniffer_state_initial_sync_failed">InitialSyncFailed</string>
+  <string name="enum_sniffer_state_initial_sync_success">InitialSyncSuccess</string>
+  <string name="enum_sniffer_state_pre_periodic_sync_failed">PrePeriodicSyncFailed</string>
+  <string name="enum_sniffer_state_pre_periodic_sync_success">PrePeriodicSyncSuccess</string>
+  <string name="enum_sniffer_state_periodic_sync_failed">PeriodicSyncFailed</string>
+  <string name="enum_sniffer_state_periodic_sync_success">PeriodicSyncSuccess</string>
+  <string name="enum_sniffer_state_invalid">Not valid</string>
+  <!-- ^^^ beta enums ^^^ -->
 
   <!-- vvv beta enums vvv -->
   <string name="enum_beta_air_sync_success">Air sync success</string>
