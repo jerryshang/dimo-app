@@ -28,6 +28,10 @@
   <string name="text_earfcn">Range：%1$s，common：%2$s</string>
   <string name="text_offset">Common offsets：%1$s</string>
   <string name="label_gpsoffset">GPS offset</string>
+  <string name="title_gps_sync_failed">Gps sync failed</string>
+  <string name="prompt_gps_sync_failed">Should you keep trying sync with gps, or switch to free run mode?</string>
+  <string name="label_sync_gps">GPS</string>
+  <string name="label_sync_freerun">Free run</string>
 
   <!-- vvv events alpha vvv -->
   <string name="event_sent_init_queries">Para queries sent.</string>

@@ -200,7 +200,12 @@ class AlphaMessageProcessor(
       // 0xd5
       SendPktType.SendSyncResult -> {
         val msgBody = msg.body as MessageSendSyncResult
-        moduleStream.emit(currentModule.copy(workMode = currentModule.workMode?.copy(syncMode = msgBody.syncMode)))
+        moduleStream.emit(
+          currentModule.copy(
+            workMode = currentModule.workMode?.copy(syncMode = msgBody.syncMode),
+            gpsSyncState = if (msgBody.syncResult) GpsSyncState.Success else GpsSyncState.Failed,
+          ),
+        )
         em.post(
           type = if (msgBody.syncResult) Event.Type.Info else Event.Type.Failed,
           res = Res.string.event_recv_0xd5_send_sync_result,

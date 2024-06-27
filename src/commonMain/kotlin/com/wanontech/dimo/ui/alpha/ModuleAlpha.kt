@@ -22,9 +22,7 @@ import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
-import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
-import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.ui.theme.colorStateActive
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AccessPoint
@@ -58,10 +56,10 @@ fun ModuleAlpha(
     }
 
     // current band/arfcn
-    if (module.arfcnState.band != Band.Unspecified) {
+    if (module.arfcnState.band != Band.Unspecified && module.arfcnState.band != Band.Unknown) {
       Text(
         text = "${module.arfcnState.band} ${module.arfcnState.current}",
-        color = MaterialTheme.colorScheme.onPrimary,
+        color = if (rfOn) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
         style = MaterialTheme.typography.labelLarge,
       )
     }
@@ -76,13 +74,15 @@ fun ModuleAlpha(
     )
 
     // sync mode
-    if (module.active) {
-      SyncModeSwitcher(
-        module = module,
-        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
-        enqueue = enqueue,
-      )
-    }
+//    if (module.active) {
+    SyncModeSwitcher(
+      module = module,
+//        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
+      updateModule = updateModule,
+      enqueue = enqueue,
+      modifier = Modifier,
+    )
+//    }
 
     // rf
     IconToggleButton(

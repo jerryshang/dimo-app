@@ -92,7 +92,7 @@ fun DebugMessagesMenu(
       Icon(
         Icons.Default.MoreVert,
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onPrimary,
+        tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
       )
     }
     AnimatedVisibility(expanded) {
@@ -111,7 +111,11 @@ fun DebugMessagesMenu(
 
               eventsHolder.post(
                 Event.Type.Info,
-                "sent tdd raw: ${RecvPktType.of(it.hexToBytes().segment(2, 2).toInt()).name}, bytes: ${it.hexToBytes().size}",
+                "sent tdd raw: ${
+                  RecvPktType.of(
+                    it.hexToBytes().segment(2, 2).toInt(),
+                  ).name
+                }, bytes: ${it.hexToBytes().size}",
               )
             }
           },
@@ -138,7 +142,11 @@ fun DebugMessagesMenu(
               enqueueRaw(it)
               eventsHolder.post(
                 Event.Type.Info,
-                "sent fdd raw: ${RecvPktType.of(it.hexToBytes().segment(2, 2).toInt()).name}, bytes: ${it.hexToBytes().size}",
+                "sent fdd raw: ${
+                  RecvPktType.of(
+                    it.hexToBytes().segment(2, 2).toInt(),
+                  ).name
+                }, bytes: ${it.hexToBytes().size}",
               )
             }
           },

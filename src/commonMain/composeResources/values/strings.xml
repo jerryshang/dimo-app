@@ -28,6 +28,10 @@
   <string name="text_earfcn">频点范围：%1$s，常用频点：%2$s</string>
   <string name="text_offset">常用频偏：%1$s</string>
   <string name="label_gpsoffset">帧偏</string>
+  <string name="title_gps_sync_failed">GPS同步失败</string>
+  <string name="prompt_gps_sync_failed">继续尝试GPS同步，或者切换为自由跑模式？</string>
+  <string name="label_sync_gps">GPS</string>
+  <string name="label_sync_freerun">自由跑</string>
 
   <!-- vvv events alpha vvv -->
   <string name="event_sent_init_queries">请求 | 已发送参数查询指令。</string>
