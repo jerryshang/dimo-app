@@ -42,6 +42,7 @@
   <string name="event_recv_0xe0_send_warning">上报 | 模块告警：%1$s。</string>
   <string name="event_recv_0x03_send_req_cnf">响应 | 指令[%1$s] 确认%2$s。</string>
   <string name="event_recv_0x07_send_dev_version">响应 | 版本信息：%1$s 。</string>
+  <string name="event_recv_0x09_send_dev_state_high_temp">注意：设备当前温度 %1$d °c。</string>
   <!-- ^^^ events alpha ^^^ -->
 
   <!-- beta -->

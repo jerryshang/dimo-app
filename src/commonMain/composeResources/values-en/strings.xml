@@ -42,6 +42,7 @@
   <string name="event_recv_0xe0_send_warning">Module warning：%1$s.</string>
   <string name="event_recv_0x03_send_req_cnf">Module received %1$s, result: %2$s.</string>
   <string name="event_recv_0x07_send_dev_version">Ack | Versions: %1$s.</string>
+  <string name="event_recv_0x09_send_dev_state_high_temp">Attention: Device temperature: %1$d °c.</string>
   <!-- ^^^ events alpha ^^^ -->
 
   <!-- beta -->

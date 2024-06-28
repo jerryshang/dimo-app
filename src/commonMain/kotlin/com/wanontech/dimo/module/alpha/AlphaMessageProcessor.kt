@@ -48,6 +48,7 @@ import com.wanontech.dimo.resources.enum_sniffer_state_invalid
 import com.wanontech.dimo.resources.enum_successful
 import com.wanontech.dimo.resources.event_recv_0x03_send_req_cnf
 import com.wanontech.dimo.resources.event_recv_0x07_send_dev_version
+import com.wanontech.dimo.resources.event_recv_0x09_send_dev_state_high_temp
 import com.wanontech.dimo.resources.event_recv_0x0a_send_dl_sniff
 import com.wanontech.dimo.resources.event_recv_0xd4_send_work_config
 import com.wanontech.dimo.resources.event_recv_0xd5_send_sync_result
@@ -168,6 +169,9 @@ class AlphaMessageProcessor(
       SendPktType.SendDevState -> {
         val msgBody = msg.body as MessageSendDevState
         moduleStream.emit(currentModule.copy(temperature = msgBody.temperature))
+        if (msgBody.temperature > temperatureThreshold) {
+          em.post(Event.Type.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp, msgBody.temperature)
+        }
       }
 
       // 0xd6
