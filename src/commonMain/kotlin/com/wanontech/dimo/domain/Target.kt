@@ -6,13 +6,18 @@ import com.benasher44.uuid.Uuid
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Target(
+  @Contextual
   val id: Uuid,
   val ein: String,
   val note: String?,
   val active: Boolean,
   val source: TargetSource,
+  val lastMetric: Metric = Metric.None,
 ) {
   enum class TargetSource {
     /**
@@ -33,15 +38,15 @@ data class Target(
     ;
 
     companion object {
-      fun of(code: String) =
-        entries.firstOrNull { it.name.toUpperCase(Locale.current) == code.toUpperCase(Locale.current) }
+      fun of(code: String?) =
+        entries.firstOrNull { it.name.toUpperCase(Locale.current) == code?.toUpperCase(Locale.current) }
           ?: Unknown
     }
   }
 
   companion object {
-    val dummy = Target(dummyUuid, dummyEin, "dummy", true, TargetSource.Local)
+    val dummy = Target(dummyUuid, dummyEin, "dummy", false, TargetSource.Local)
 
-    fun template() = Target(id(), "", "", true, TargetSource.Local)
+    fun template() = Target(id(), "", "", false, TargetSource.Local)
   }
 }

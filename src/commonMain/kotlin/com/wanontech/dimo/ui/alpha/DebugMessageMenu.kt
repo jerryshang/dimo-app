@@ -92,7 +92,12 @@ fun DebugMessagesMenu(
       Icon(
         Icons.Default.MoreVert,
         contentDescription = null,
-        tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        tint =
+          if (module.active) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+          } else {
+            MaterialTheme.colorScheme.outline
+          },
       )
     }
     AnimatedVisibility(expanded) {

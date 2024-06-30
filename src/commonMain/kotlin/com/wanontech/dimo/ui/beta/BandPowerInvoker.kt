@@ -30,7 +30,7 @@ import com.wanontech.dimo.module.beta.lmt.MessageMultiBandPowerDecreaseCfg
 import com.wanontech.dimo.module.beta.lmt.MessageMultiBandPowerDecreaseQuery
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.title_power
-import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.components.FormDialog
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Bolt
 import org.jetbrains.compose.resources.stringResource
@@ -53,7 +53,12 @@ fun BandPowerInvoker(
       imageVector = TablerIcons.Bolt,
       "power",
       modifier = Modifier.size(24.dp),
-      tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+      tint =
+        if (module.active) {
+          MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+          MaterialTheme.colorScheme.outline
+        },
     )
   }
 

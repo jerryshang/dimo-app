@@ -42,6 +42,7 @@ data class UserPreferences(
   )
 
   data class Experimental(
+    val enableNewUi: Boolean = true,
     val enableMock: Boolean = false,
     val mockModuleType: ModuleType = ModuleType.Unspecified,
     val enableEstimate: Boolean = false,
@@ -63,6 +64,7 @@ data class UserPreferences(
     val PREFS_DATA_CLOUD_TOKEN = stringPreferencesKey("data_cloud_token")
 
     val PREFS_THEME_MODE = stringPreferencesKey("theme_mode")
+    val PREFS_ENABLE_NEW_UI = booleanPreferencesKey("enable_new_ui")
     val PREFS_ENABLE_MOCK = booleanPreferencesKey("enable_mock")
     val PREFS_MOCK_MODULE_TYPE = stringPreferencesKey("mock_module_type")
     val PREFS_ENABLE_ESTIMATE = booleanPreferencesKey("enable_estimate")

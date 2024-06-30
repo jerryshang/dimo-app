@@ -9,6 +9,8 @@
   <string name="action_clear">Clear</string>
   <string name="action_apply">Apply</string>
   <string name="action_save">Save</string>
+  <string name="action_delete">Delete</string>
+  <string name="action_new">New</string>
 
   <!-- home -->
   <string name="prompt_no_module">Waiting for module</string>
@@ -16,6 +18,8 @@
   <string name="prompt_no_data">No data</string>
   <string name="prompt_no_active_targets">No active targets</string>
   <string name="title_events">Events</string>
+  <string name="label_mode_capture">Cpt.</string>
+  <string name="label_mode_detect">Det.</string>
 
   <!-- alpha -->
   <string name="title_config">Config</string>
@@ -42,7 +46,8 @@
   <string name="event_recv_0xe0_send_warning">Module warning：%1$s.</string>
   <string name="event_recv_0x03_send_req_cnf">Module received %1$s, result: %2$s.</string>
   <string name="event_recv_0x07_send_dev_version">Ack | Versions: %1$s.</string>
-  <string name="event_recv_0x09_send_dev_state_high_temp">Attention: Device temperature: %1$d °c.</string>
+  <string name="event_recv_0x09_send_dev_state_high_temp">Attention: Device temperature too high.</string>
+  <string name="event_recv_0xxx_unknown_message">Unsupported message: %1$s.</string>
   <!-- ^^^ events alpha ^^^ -->
 
   <!-- beta -->
@@ -91,9 +96,20 @@
   <!-- blacklist -->
   <string name="title_dialog_targets">Targets</string>
   <string name="label_imsi">IMSI</string>
+  <string name="label_target_ein">IMSI</string>
+  <string name="label_target_note">Note</string>
+
+  <!-- history -->
+  <string name="title_history">History</string>
+  <string name="title_targets">Targets</string>
+  <string name="title_captures">Captured Items</string>
+  <string name="title_delete_target">Delete target</string>
+  <string name="title_edit_target">Target</string>
+  <string name="prompt_delete_target">Will you delete this target? Metrics related to it will be kept. </string>
 
   <!-- vvv events targets vvv -->
-  <string name="event_targets_applied">Targets updated to module.</string>
+  <string name="event_pushed_targets">Targets updated to module.</string>
+  <string name="event_cleared_targets">Targets cleared from module, switched back to capturing mode.</string>
   <!-- ^^^ events targets ^^^ -->
 
   <!-- device -->
@@ -116,6 +132,7 @@
   <string name="label_prefs_payload_position">Payload Position</string>
 
   <string name="label_prefs_experimental">Experimental Features</string>
+  <string name="label_prefs_enable_new_ui">New UI</string>
   <string name="label_prefs_enable_mock">Mock data</string>
   <string name="prompt_prefs_enable_mock">Mock flying data and ue info.</string>
   <string name="label_prefs_enable_estimate">Prediction mode</string>

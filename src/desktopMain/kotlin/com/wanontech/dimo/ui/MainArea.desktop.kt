@@ -25,6 +25,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.ui.events.EventsPane
+import com.wanontech.dimo.ui.home.MeasurePanel
 import com.wanontech.dimo.ui.metric.MetricsContainer
 
 @Composable
@@ -33,7 +34,7 @@ actual fun MainArea(
   postEvent: (String) -> Unit,
   metrics: List<Metric>,
   capturingSummaries: List<EinSummary>,
-  detections: List<Metric>,
+  detections: List<Target>,
   activeSummaries: Map<String, List<AreaSummary>>,
   prefs: UserPreferences,
   module: Module,
@@ -48,7 +49,7 @@ actual fun MainArea(
   movement: Pair<Location, Location>,
   terminalLocation: Location,
   mission: Mission,
-  missionActions: MissionActions,
+  actions: Actions,
   modifier: Modifier,
   savedState: Any?,
 ) {
@@ -66,39 +67,58 @@ actual fun MainArea(
           .offset(x = 0.dp, y = 0.dp)
           .fillMaxWidth()
           .background(
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-            RectangleShape,
+            MaterialTheme.colorScheme.surfaceContainerLow,
+            MaterialTheme.shapes.extraSmall,
           ).padding(8.dp),
     )
 
-    MetricsContainer(
-      enqueue = enqueue,
-      postEvent = postEvent,
-      captures = capturingSummaries,
-      detections = detections,
-      prefs = prefs,
-      module = module,
-      targets = targets,
-      saveTarget = saveTarget,
-      deleteTarget = deleteTarget,
-      deactivateTargets = deactivateTargets,
-      modalState = modalState,
-      updateModalState = updateModalState,
-      focusedEin = focusedEin,
-      updateFocusedEin = updateFocusedEin,
-      mission = mission,
-      missionActions = missionActions,
-      modifier =
-        Modifier
-          .requiredHeight(targetIndicatorMaxHeight)
-          .padding(8.dp)
-          .align(Alignment.BottomStart)
-          .offset(x = 0.dp, y = (-0).dp)
-          .fillMaxWidth()
-          .background(
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-            RectangleShape,
-          ).padding(8.dp),
-    )
+    if (prefs.experimental.enableNewUi) {
+      MeasurePanel(
+        activeTargets = detections,
+        captures = capturingSummaries,
+        actions = actions,
+        modifier =
+          Modifier
+            .padding(8.dp)
+            .align(Alignment.BottomStart)
+            .offset(x = 0.dp, y = (-0).dp)
+            .fillMaxWidth()
+            .background(
+              MaterialTheme.colorScheme.surfaceContainerLow,
+              MaterialTheme.shapes.extraSmall,
+            ),
+//            .padding(8.dp),
+      )
+    } else {
+      MetricsContainer(
+        enqueue = enqueue,
+        postEvent = postEvent,
+        captures = capturingSummaries,
+        detections = detections,
+        prefs = prefs,
+        module = module,
+        targets = targets,
+        saveTarget = saveTarget,
+        deleteTarget = deleteTarget,
+        deactivateTargets = deactivateTargets,
+        modalState = modalState,
+        updateModalState = updateModalState,
+        focusedEin = focusedEin,
+        updateFocusedEin = updateFocusedEin,
+        mission = mission,
+        actions = actions,
+        modifier =
+          Modifier
+            .requiredHeight(targetIndicatorMaxHeight)
+            .padding(8.dp)
+            .align(Alignment.BottomStart)
+            .offset(x = 0.dp, y = (-0).dp)
+            .fillMaxWidth()
+            .background(
+              MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+              RectangleShape,
+            ).padding(8.dp),
+      )
+    }
   }
 }

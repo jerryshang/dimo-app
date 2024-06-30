@@ -11,7 +11,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
-import com.wanontech.dimo.ui.MissionActions
+import com.wanontech.dimo.ui.Actions
 
 @Composable
 fun MetricsActionBar(
@@ -28,7 +28,7 @@ fun MetricsActionBar(
   deleteTarget: (Target) -> Unit,
   deactivateTargets: () -> Unit,
   mission: Mission,
-  missionActions: MissionActions,
+  actions: Actions,
   modifier: Modifier = Modifier,
 ) {
   Row(

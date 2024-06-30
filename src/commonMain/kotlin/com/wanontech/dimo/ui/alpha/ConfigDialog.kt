@@ -49,7 +49,7 @@ import com.wanontech.dimo.resources.label_power
 import com.wanontech.dimo.resources.label_power_high
 import com.wanontech.dimo.resources.label_power_low
 import com.wanontech.dimo.resources.title_config
-import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.components.FormDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -73,7 +73,7 @@ fun ConfigDialog(
       text = module.type.name,
       color =
         if (module.active) {
-          MaterialTheme.colorScheme.onPrimary
+          MaterialTheme.colorScheme.onPrimaryContainer
         } else {
           MaterialTheme.colorScheme.outline
         },
@@ -90,15 +90,16 @@ fun ConfigDialog(
     remember(module.rfPara, module.bandsPara, currentOperator) {
       mutableStateListOf<BandConfig>().apply {
         if (module.bandsPara?.boolPoll == true) {
-          module.bandsPara!!.interBandPollCfgs.filter { it.dlEarfcns.isNotEmpty() }
+          module.bandsPara!!
+            .interBandPollCfgs
+            .filter { it.dlEarfcns.isNotEmpty() }
             .map { cfg ->
               BandConfig(
                 cfg.band,
                 cfg.dlEarfcns[0],
                 currentOperator.gpsOffset?.let { cfg.gpsOffset },
               )
-            }
-            .forEach { add(it) }
+            }.forEach { add(it) }
         } else {
           module.rfPara?.let {
             add(BandConfig(it.eutraBand, it.dlEarfcn, currentOperator.gpsOffset))
@@ -274,7 +275,8 @@ fun ConfigDialog(
           style = MaterialTheme.typography.titleMedium,
         )
         val options =
-          ChinaOperator.entries.filterNot { it == ChinaOperator.Unknown }
+          ChinaOperator.entries
+            .filterNot { it == ChinaOperator.Unknown }
             .filter { it.duplexMode == module.duplexMode() }
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
           options.forEachIndexed { index, selected ->

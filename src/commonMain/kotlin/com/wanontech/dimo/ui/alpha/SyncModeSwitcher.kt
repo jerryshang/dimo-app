@@ -186,7 +186,12 @@ fun SyncModeSwitcher(
           imageVector = currentSyncMode.icon(),
           contentDescription = null,
           modifier = Modifier.requiredSize(24.dp).align(alignment = Alignment.Center),
-          tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+          tint =
+            if (module.active) {
+              MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+              MaterialTheme.colorScheme.outline
+            },
         )
         if (module.workMode?.syncMode == SyncMode.Gps) {
           Box(
@@ -196,7 +201,12 @@ fun SyncModeSwitcher(
               imageVector = module.gpsSyncState.icon(),
               contentDescription = null,
               modifier = Modifier.requiredSize(12.dp).align(alignment = Alignment.Center),
-              tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+              tint =
+                if (module.active) {
+                  MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                  MaterialTheme.colorScheme.outline
+                },
             )
           }
         }

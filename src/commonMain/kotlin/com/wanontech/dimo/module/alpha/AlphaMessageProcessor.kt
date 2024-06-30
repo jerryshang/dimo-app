@@ -53,6 +53,7 @@ import com.wanontech.dimo.resources.event_recv_0x0a_send_dl_sniff
 import com.wanontech.dimo.resources.event_recv_0xd4_send_work_config
 import com.wanontech.dimo.resources.event_recv_0xd5_send_sync_result
 import com.wanontech.dimo.resources.event_recv_0xe0_send_warning
+import com.wanontech.dimo.resources.event_recv_0xxx_unknown_message
 import com.wanontech.dimo.resources.event_recv_func_para
 import com.wanontech.dimo.resources.event_sent_init_queries
 import com.wanontech.helper.id
@@ -170,7 +171,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendDevState
         moduleStream.emit(currentModule.copy(temperature = msgBody.temperature))
         if (msgBody.temperature > temperatureThreshold) {
-          em.post(Event.Type.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp, msgBody.temperature)
+          em.post(Event.Type.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp)
         }
       }
 
@@ -326,9 +327,9 @@ class AlphaMessageProcessor(
       }
 
       SendPktType.SendUeInfo -> {
-        val msgBody = msg.body as MessageSendUeInfo
-        log(LM_ALPHA_PROC_PROCESS, "ue: $msgBody")
-        val si = msgBody.calcSignal(pack.altitude)
+        val ueInfo = msg.body as MessageSendUeInfo
+        log(LM_ALPHA_PROC_PROCESS, "ue: $ueInfo")
+        val si = ueInfo.calcSignal(pack.altitude)
         db.metricQueries.insert(
           Metric(
             id = id(),
@@ -343,9 +344,15 @@ class AlphaMessageProcessor(
                 pack.longitude.toDouble(),
                 OLC_DIGITS,
               ),
-            ein = msgBody.ueImsi,
+            ein = ueInfo.ueImsi,
             si = si,
-            moduleExt = Json.encodeToString(ModuleExt(earfcn = msgBody.earfcn)),
+            moduleExt =
+              Json.encodeToString(
+                ModuleExt(
+                  earfcn = ueInfo.earfcn,
+                  signalStrength = ueInfo.signalStrength(),
+                ),
+              ),
           ).saveable(),
         )
       }
@@ -368,7 +375,11 @@ class AlphaMessageProcessor(
             "${msg.body}\n" +
             "with ${if (pack != MessagePack.Dummy) pack.encode().fmtHex() else "no pack"}",
         )
-        em.post(Event.Type.Warning, "Unknown message: ${msg.encode().fmtHex()}")
+        em.post(
+          Event.Type.Warning,
+          res = Res.string.event_recv_0xxx_unknown_message,
+          msg.encode().fmtHex(),
+        )
       }
     }
   }
@@ -378,5 +389,11 @@ class AlphaMessageProcessor(
       .slice(0 until ueUlPwrNo)
       .average()
       .div(2.55)
+      .toInt()
+
+  private fun MessageSendUeInfo.signalStrength(): Int =
+    ueUlPwr
+      .slice(0 until ueUlPwrNo)
+      .average()
       .toInt()
 }

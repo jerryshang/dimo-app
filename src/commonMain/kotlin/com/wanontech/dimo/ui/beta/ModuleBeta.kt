@@ -32,7 +32,6 @@ import compose.icons.tablericons.AccessPointOff
 fun ModuleBeta(
   module: Module.ModuleBeta,
   enqueue: (MessageContent) -> Unit = {},
-  postEvent: (String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
@@ -49,14 +48,6 @@ fun ModuleBeta(
       module.cellState,
     ) { mutableStateOf(module.cellState == CellState.Activated) }
 
-//    if (module.cellRtCfg.band != Band.Unspecified && module.cellRtCfg.band != Band.Unknown) {
-//      Text(
-//        text = "${module.cellRtCfg.band} ${module.cellRtCfg.dlEarfcn}",
-//        color = MaterialTheme.colorScheme.onPrimary,
-//        style = MaterialTheme.typography.labelMedium,
-//      )
-//    }
-
     // engineering
     if (prefs.experimental.enableEngineering) {
       DebugMenu(
@@ -69,7 +60,7 @@ fun ModuleBeta(
     if (module.arfcnState.band.isActive()) {
       Text(
         text = "${module.arfcnState.band} ${module.arfcnState.current}",
-        color = if (cellActivated && module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        color = if (cellActivated && module.active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.outline,
         style = MaterialTheme.typography.labelMedium,
       )
     }

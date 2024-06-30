@@ -40,7 +40,6 @@ fun ModulePanel(
         ModuleBeta(
           module = module,
           enqueue = enqueue,
-          postEvent = postEvent,
           prefs = prefs,
           updatePrefs = updatePrefs,
           pollingState = pollingState,

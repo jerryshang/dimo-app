@@ -35,7 +35,7 @@ actual fun ModuleStandby(
           ),
         border = SegmentedButtonDefaults.borderStroke(color = MaterialTheme.colorScheme.outline),
       ) {
-        Text(text = selected.name, color = MaterialTheme.colorScheme.onPrimary)
+        Text(text = selected.name, color = MaterialTheme.colorScheme.onPrimaryContainer)
       }
     }
   }

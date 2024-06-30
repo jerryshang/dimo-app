@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,7 +66,8 @@ fun <T> FormDialog(
         // dialog title
         Row(
           modifier =
-            Modifier.fillMaxWidth()
+            Modifier
+              .fillMaxWidth()
               .requiredHeight(48.dp)
               .padding(vertical = 8.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -80,7 +81,8 @@ fun <T> FormDialog(
         // form
         Column(
           modifier =
-            Modifier.verticalScroll(rememberScrollState())
+            Modifier
+              .verticalScroll(rememberScrollState())
               .weight(1.0f),
         ) {
           content(current)
@@ -89,7 +91,8 @@ fun <T> FormDialog(
           // action buttons
           Row(
             modifier =
-              Modifier.fillMaxWidth()
+              Modifier
+                .fillMaxWidth()
                 .requiredHeight(60.dp)
                 .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.End,

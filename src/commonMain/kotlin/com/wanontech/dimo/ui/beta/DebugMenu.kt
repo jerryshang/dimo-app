@@ -46,7 +46,7 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_sent_query_power_defs
 import com.wanontech.dimo.resources.label_power_defs
 import com.wanontech.dimo.resources.title_power
-import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.components.FormDialog
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -69,7 +69,12 @@ fun DebugMenu(
       Icon(
         Icons.Default.MoreVert,
         contentDescription = null,
-        tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        tint =
+          if (module.active) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+          } else {
+            MaterialTheme.colorScheme.outline
+          },
       )
     }
     AnimatedVisibility(expanded) {

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_no_active_targets
 import com.wanontech.helper.dummyEin
@@ -20,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DetectionsPanel(
-  detections: List<Metric>,
+  detections: List<Target>,
   focusedEin: String,
   onItemClicked: (String) -> Unit,
   modifier: Modifier = Modifier,
@@ -39,7 +40,7 @@ fun DetectionsPanel(
         modifier = Modifier,
       )
     } else {
-      detections.forEach { metric ->
+      detections.map { it.lastMetric ?: Metric.None.copy(ein = it.ein) }.forEach { metric ->
         DetectionMetricItem(
           metric = metric,
           onClick = {

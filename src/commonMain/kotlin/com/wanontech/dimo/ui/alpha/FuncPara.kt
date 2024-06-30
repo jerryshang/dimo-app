@@ -32,7 +32,7 @@ import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
-import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.components.FormDialog
 import compose.icons.TablerIcons
 import compose.icons.tablericons.DeviceMobile
 

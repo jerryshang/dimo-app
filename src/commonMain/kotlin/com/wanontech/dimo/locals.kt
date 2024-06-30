@@ -3,7 +3,20 @@
 package com.wanontech.dimo
 
 import androidx.compose.runtime.compositionLocalOf
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.ui.Actions
+import com.wanontech.dimo.ui.ScreenState
 
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
-// val LocalEventsHolder = compositionLocalOf<(List<Event>) -> Unit> { error("") }
+
+val LocalSwitchScreen = compositionLocalOf<(ScreenState) -> Unit> { error("") }
+
+val LocalFocusedEin = compositionLocalOf<String> { error("") }
+val LocalFocusOnEin = compositionLocalOf<(String) -> Unit> { error("") }
+
+val LocalPrefs = compositionLocalOf<UserPreferences> { error("") }
+val LocalModule = compositionLocalOf<Module> { error("") }
+val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
+val LocalActions = compositionLocalOf<Actions> { error("") }

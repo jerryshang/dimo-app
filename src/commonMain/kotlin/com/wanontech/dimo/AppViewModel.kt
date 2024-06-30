@@ -21,11 +21,17 @@ import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PollingState
+import com.wanontech.dimo.module.alpha.updateAlphaTargets
 import com.wanontech.dimo.module.beta.handlePolling
 import com.wanontech.dimo.module.beta.next
+import com.wanontech.dimo.module.beta.updateBetaTargets
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_cleared_targets
+import com.wanontech.dimo.resources.event_pushed_targets
 import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
+import com.wanontech.helper.dummySignalLevel
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
 import com.wanontech.helper.log
@@ -59,7 +65,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(
-  private val db: Database,
+  val db: Database,
   val em: EventManager,
   private val _outStream: MutableSharedFlow<MessageContent>,
   private val rawOutStream: MutableSharedFlow<ByteArray>,
@@ -170,6 +176,40 @@ class AppViewModel(
         }
     }
 
+  val activeDetectionsStream: Flow<List<Target>> =
+    missionStream.flatMapLatest { mission ->
+      db.targetQueries
+        .lastActiveDetectionsByMission(mission.id.toString())
+        .asFlow()
+        .mapToList(Dispatchers.IO)
+        .map { list ->
+          list.map { r ->
+            Target(
+              id = Uuid.fromString(r.t_id),
+              ein = r.t_ein,
+              note = r.t_note,
+              active = r.t_active != 0L,
+              source = Target.TargetSource.of(r.t_source),
+              lastMetric =
+                Metric(
+                  id = r.id?.let { UUID.fromString(it) } ?: dummyUuid,
+                  missionId = r.mission_id?.let { UUID.fromString(it) } ?: dummyUuid,
+                  t = r.t?.let { Instant.fromEpochMilliseconds(it) } ?: Instant.DISTANT_PAST,
+                  latitude = r.latitude?.toFloat() ?: Float.NaN,
+                  longitude = r.longitude?.toFloat() ?: Float.NaN,
+                  altitude = r.altitude?.toFloat() ?: Float.NaN,
+                  olc = r.olc ?: dummyOlcString10,
+                  ein = r.ein ?: r.t_ein,
+                  si = r.si?.toInt() ?: dummySignalLevel,
+                  vehicleExt = r.vehicle_ext,
+                  deviceExt = r.device_ext,
+                  moduleExt = r.module_ext,
+                ),
+            )
+          }
+        }
+    }
+
   val capturesStream: Flow<List<EinSummary>> =
     missionStream.flatMapLatest {
       db.metricQueries
@@ -191,7 +231,9 @@ class AppViewModel(
               total = it.total.toInt(),
             )
           }
-        }.scan(listOf()) { p, c ->
+        }
+        // 🤔 looks like not needed anymore!!! summarized already in the sql statement.
+        .scan(listOf()) { p, c ->
           val result = p.filter { o -> c.any { n -> o.ein == n.ein } }.toMutableList()
           result.indices.forEach { i ->
             c.firstOrNull { it.ein == result[i].ein }?.let { result[i] = it }
@@ -300,8 +342,6 @@ class AppViewModel(
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream.firstOrNull { !it.dummy }?.let {
         val dataPrefs = it.data
-        log("AppViewModel.init", "autoMission: $dataPrefs.autoMission}")
-        log("AppViewModel.init", "lastMissionId: ${dataPrefs.lastMissionId}")
         if (dataPrefs.autoMission) {
           newMission()
         } else {
@@ -424,4 +464,29 @@ class AppViewModel(
         }
     }
   }
+
+  fun deliverTargets(targets: List<Target> = listOf()) =
+    viewModelScope.launch {
+      val module = _moduleStream.value
+      if (module.active) {
+        when (module) {
+          is Module.ModuleBeta -> {
+            updateBetaTargets(targets, ::enqueueOutStream)
+          }
+
+          is Module.ModuleAlpha -> {
+            updateAlphaTargets(targets, module.funcPara, ::enqueueOutStream)
+          }
+
+          else -> {
+          }
+        }
+
+        if (targets.isEmpty()) {
+          em.post(Type.Info, Res.string.event_cleared_targets)
+        } else {
+          em.post(Type.Info, Res.string.event_pushed_targets)
+        }
+      }
+    }
 }

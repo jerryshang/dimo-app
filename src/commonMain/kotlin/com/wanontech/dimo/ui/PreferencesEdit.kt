@@ -48,6 +48,7 @@ import com.wanontech.dimo.resources.label_prefs_data_cloud_token
 import com.wanontech.dimo.resources.label_prefs_enable_engineering
 import com.wanontech.dimo.resources.label_prefs_enable_estimate
 import com.wanontech.dimo.resources.label_prefs_enable_mock
+import com.wanontech.dimo.resources.label_prefs_enable_new_ui
 import com.wanontech.dimo.resources.label_prefs_experimental
 import com.wanontech.dimo.resources.label_prefs_general
 import com.wanontech.dimo.resources.label_prefs_module
@@ -62,6 +63,7 @@ import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
 import com.wanontech.dimo.resources.prompt_prefs_enable_mock
 import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
 import com.wanontech.dimo.resources.title_dialog_prefs
+import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.device.stringRes
 import compose.icons.TablerIcons
@@ -89,7 +91,7 @@ fun PreferencesEdit(
       imageVector = TablerIcons.Settings,
       contentDescription = stringResource(Res.string.desc_prefs),
       modifier = Modifier.size(24.dp),
-      tint = MaterialTheme.colorScheme.onPrimary,
+      tint = MaterialTheme.colorScheme.onPrimaryContainer,
     )
   }
 
@@ -334,6 +336,20 @@ fun PreferencesDialog(
       Text(
         text = stringResource(Res.string.label_prefs_experimental),
         style = MaterialTheme.typography.titleMedium,
+      )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(Res.string.label_prefs_enable_new_ui),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Switch(
+        checked = prefs.experimental.enableNewUi,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableNewUi = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

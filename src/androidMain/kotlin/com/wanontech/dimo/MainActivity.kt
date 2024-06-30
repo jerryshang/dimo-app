@@ -52,7 +52,8 @@ class MainActivity : ComponentActivity() {
                 0.0f,
                 object : LocationListenerCompat {
                   override fun onLocationChanged(location: android.location.Location) {
-                    if (!located.get() && Clock.System.now() - start <
+                    if (!located.get() &&
+                      Clock.System.now() - start <
                       LOCATION_WAIT_SECS.toDuration(DurationUnit.SECONDS)
                     ) {
                       app.viewModel.updateTerminalLocation(
@@ -108,7 +109,7 @@ class MainActivity : ComponentActivity() {
     )
 
     setContent {
-      App((application as DimoApp).viewModel, {}, savedInstanceState)
+      App((application as DimoApp).viewModel, {})
     }
   }
 }

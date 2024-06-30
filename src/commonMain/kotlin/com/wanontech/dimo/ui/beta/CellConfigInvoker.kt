@@ -48,7 +48,7 @@ import com.wanontech.dimo.resources.label_plmn
 import com.wanontech.dimo.resources.label_ulearfcn
 import com.wanontech.dimo.resources.prompt_rotation
 import com.wanontech.dimo.resources.title_config
-import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.shared.InputField
 import com.wanontech.dimo.ui.shared.InputFields
 import com.wanontech.helper.log
@@ -77,7 +77,12 @@ fun CellConfigInvoker(
       imageVector = TablerIcons.Adjustments,
       "cell",
       modifier = Modifier.size(24.dp),
-      tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+      tint =
+        if (module.active) {
+          MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+          MaterialTheme.colorScheme.outline
+        },
     )
   }
 
@@ -122,7 +127,8 @@ fun CellConfigInvoker(
       },
     )
   }
-  var currentPollingStatus by remember(pollingState) { mutableStateOf(pollingState.status) }
+
+  var currentPollingStatus by remember(pollingState.status.active()) { mutableStateOf(pollingState.status) }
 
   AnimatedVisibility(showDialog) {
     FormDialog(
@@ -131,7 +137,7 @@ fun CellConfigInvoker(
       action = {
         showDialog.targetState = false
         log("CellConfigInvoker.action", "polling: $currentPollingStatus")
-        if (prefs.experimental.enableEngineering && currentPollingStatus == PollingState.PollingStatus.On) {
+        if (prefs.experimental.enableEngineering && currentPollingStatus.active()) {
           updatePrefs(
             prefs.copy(
               module =
@@ -268,7 +274,7 @@ fun CellConfigInvoker(
               checked = currentPollingStatus.active(),
               onCheckedChange = { checked ->
                 if (!checked) {
-                  updatePrefs(prefs.copy())
+//                  updatePrefs(prefs.copy())
                   currentPollingStatus = PollingState.PollingStatus.Off
                 } else {
                   if (!currentPollingStatus.active()) {

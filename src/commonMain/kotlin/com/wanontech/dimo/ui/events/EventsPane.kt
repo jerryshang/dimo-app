@@ -55,7 +55,7 @@ fun EventsPane(modifier: Modifier = Modifier) {
     }
   }
 
-  Column(verticalArrangement = Arrangement.Top, modifier = modifier) {
+  Column(verticalArrangement = Arrangement.Top, modifier = modifier.padding(4.dp)) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.padding(bottom = 4.dp),
@@ -63,12 +63,14 @@ fun EventsPane(modifier: Modifier = Modifier) {
       Text(
         text = stringResource(Res.string.title_events),
         style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
       )
       Spacer(Modifier.weight(1.0f))
       CopyInvoker(events = events)
       Icon(
         imageVector = TablerIcons.Trash,
         contentDescription = stringResource(Res.string.aria_history),
+        tint = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.size(24.dp).clickable { eventsHolder.reset() }.padding(2.dp),
       )
     }

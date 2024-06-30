@@ -24,6 +24,7 @@ data class Metric(
   val vehicleExt: String? = null,
   val deviceExt: String? = null,
   val moduleExt: String? = null,
+  val target: Target? = null,
 ) {
   companion object {
     val None = Metric(id = dummyUuid, t = Instant.DISTANT_PAST)

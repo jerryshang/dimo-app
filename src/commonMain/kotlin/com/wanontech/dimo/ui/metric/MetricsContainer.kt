@@ -19,19 +19,18 @@ import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.FunctionMode
-import com.wanontech.dimo.ui.MissionActions
+import com.wanontech.dimo.ui.Actions
 
 @Composable
 fun MetricsContainer(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   captures: List<EinSummary>,
-  detections: List<Metric>,
+  detections: List<Target>,
   prefs: UserPreferences,
   module: Module,
   targets: List<Target>,
@@ -43,7 +42,7 @@ fun MetricsContainer(
   focusedEin: String,
   updateFocusedEin: (String) -> Unit,
   mission: Mission,
-  missionActions: MissionActions,
+  actions: Actions,
   modifier: Modifier = Modifier,
 ) {
   var showCaptureDetails by remember { mutableStateOf(false) }
@@ -53,8 +52,6 @@ fun MetricsContainer(
         (detections.isNotEmpty()),
     )
   }
-
-//  log("MetricsContainer.recomposition", "detections: $detections")
 
   Column(
     verticalArrangement = Arrangement.Bottom,
@@ -66,7 +63,8 @@ fun MetricsContainer(
         focusedEin = focusedEin,
         onItemClicked = updateFocusedEin,
         modifier =
-          Modifier.fillMaxWidth()
+          Modifier
+            .fillMaxWidth()
             .weight(1f, fill = true)
             .heightIn(min = 60.dp, max = 180.dp),
       )
@@ -79,9 +77,10 @@ fun MetricsContainer(
       updateShowDetails = { showCaptureDetails = it },
       updateModalState = updateModalState,
       mission = mission,
-      missionActions = missionActions,
+      actions = actions,
       modifier =
-        Modifier.fillMaxWidth()
+        Modifier
+          .fillMaxWidth()
           .weight(0.8f, fill = false)
           .heightIn(min = 32.dp, max = 120.dp),
     )
@@ -101,7 +100,7 @@ fun MetricsContainer(
       deleteTarget = deleteTarget,
       deactivateTargets = deactivateTargets,
       mission = mission,
-      missionActions = missionActions,
+      actions = actions,
       modifier = Modifier.fillMaxWidth().requiredHeight(48.dp),
     )
   }

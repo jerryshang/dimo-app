@@ -34,7 +34,7 @@ import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_no_data
-import com.wanontech.dimo.ui.MissionActions
+import com.wanontech.dimo.ui.Actions
 import compose.icons.TablerIcons
 import compose.icons.tablericons.CaretRight
 import compose.icons.tablericons.CaretUp
@@ -48,7 +48,7 @@ fun CapturesPanel(
   updateShowDetails: (Boolean) -> Unit,
   updateModalState: (ModalState) -> Unit,
   mission: Mission,
-  missionActions: MissionActions,
+  actions: Actions,
   modifier: Modifier = Modifier,
 ) {
   val listState = rememberLazyListState()
@@ -71,7 +71,8 @@ fun CapturesPanel(
         LazyColumn(
           state = listState,
           modifier =
-            Modifier.fillMaxWidth()
+            Modifier
+              .fillMaxWidth()
               .verticalScroll(rememberScrollState())
               .weight(1.0f, fill = false)
               .heightIn(min = 0.dp, max = 88.dp),
@@ -128,7 +129,7 @@ fun CapturesPanel(
 
       // start a new mission
       IconButton(
-        onClick = { missionActions.newMission() },
+        onClick = { actions.newMission() },
         modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
       ) {
         Icon(
@@ -140,7 +141,7 @@ fun CapturesPanel(
       }
 
       ExportInvoker({
-        missionActions.metrics(mission.id)
+        actions.fetchMissionMetrics(mission.id)
       })
     }
   }

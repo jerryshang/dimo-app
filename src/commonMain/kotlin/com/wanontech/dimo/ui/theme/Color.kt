@@ -218,11 +218,17 @@ val surfaceContainerDarkHighContrast = Color(0xFF1E1F27)
 val surfaceContainerHighDarkHighContrast = Color(0xFF292932)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF33343D)
 
+// mode
+val colorCaptureMode = Color(0xFF5BC0DE)
+val colorDetectMode = Color(0xFFFF5733)
+
+// device state
 val colorStateActive = Color(0xFF00F0A8)
+
+// map elements
 val colorMapLine = Color.LightGray
 val colorMapText = Color.White
 val colorMapTextBackground = Color.Transparent
 val colorMapTileBorder = Color.White.copy(alpha = 0.2f)
 val colorMapTileBackground = Color(0x00F04A00)
-
 val colorMapIconBackground = Color.LightGray.copy(alpha = 0.6f)

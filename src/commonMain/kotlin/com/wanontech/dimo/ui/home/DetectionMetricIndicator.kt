@@ -1,0 +1,104 @@
+package com.wanontech.dimo.ui.home
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.LocalFocusOnEin
+import com.wanontech.dimo.LocalFocusedEin
+import com.wanontech.dimo.LocalPrefs
+import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.module.ModuleExt
+import com.wanontech.dimo.ui.gtZeroOrEmpty
+import com.wanontech.dimo.ui.theme.colorDetectMode
+import com.wanontech.dimo.ui.toAlpha
+import kotlinx.serialization.json.Json
+
+@Composable
+fun TargetMetricItem(
+  target: Target,
+  modifier: Modifier = Modifier,
+) {
+  val progress = target.lastMetric.si.toFloat()
+
+  val ext =
+    target.lastMetric.moduleExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
+
+  val focusedEin = LocalFocusedEin.current
+  val focusOnEin = LocalFocusOnEin.current
+  val prefs = LocalPrefs.current
+
+  val focused = focusedEin == target.ein
+
+  Row(
+    modifier =
+      modifier
+        .clickable {
+          focusOnEin(target.ein)
+        }.padding(4.dp),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1.0f)) {
+      Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom,
+      ) {
+        Text(
+          text = if (target.note.isNullOrBlank()) "${target.ein.take(4)}...${target.ein.takeLast(4)}" else target.note,
+          style = MaterialTheme.typography.labelLarge,
+          fontFamily = FontFamily.SansSerif,
+          fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+          text = target.lastMetric.si.gtZeroOrEmpty(),
+          style = MaterialTheme.typography.labelMedium,
+          fontFamily = FontFamily.SansSerif,
+          fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+      LinearProgressIndicator(
+        progress = { progress / 100.0f },
+        color = colorDetectMode.copy(alpha = target.lastMetric.si.toAlpha()),
+        modifier = Modifier.fillMaxWidth().requiredHeight(16.dp),
+      )
+    }
+    if (prefs.experimental.enableEngineering) {
+      Column(
+        modifier = Modifier.requiredWidth(48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+      ) {
+        Text(
+          text = ext.earfcn.gtZeroOrEmpty(),
+          style = MaterialTheme.typography.labelSmall,
+          fontFamily = FontFamily.SansSerif,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = ext.signalStrength.gtZeroOrEmpty(),
+          style = MaterialTheme.typography.labelSmall,
+          fontFamily = FontFamily.SansSerif,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+    }
+  }
+}

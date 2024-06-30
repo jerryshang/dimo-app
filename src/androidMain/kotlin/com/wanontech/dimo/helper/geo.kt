@@ -4,15 +4,12 @@ package com.wanontech.dimo.helper
 
 import com.amap.api.maps.model.LatLng
 import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.module.SignalHelper
-import com.wanontech.dimo.module.SignalStrength
 import org.locationtech.jts.geom.Coordinate
 import org.locationtech.jts.geom.GeometryFactory
 import org.locationtech.jts.geom.Polygon
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.tan
 
 /**
  * if no vehicle height defined
@@ -25,17 +22,6 @@ const val DEF_HEIGHT = 50.0
 const val DEF_COVERAGE_ANGLE = 60.0
 
 fun Metric.latLng(): LatLng = LatLng(latitude.toDouble(), longitude.toDouble())
-
-fun Metric.polygon(): List<LatLng> =
-  regularPolygon(
-    latLng(),
-    radius(altitude.toDouble(), SignalHelper.normalizeBeta(si)),
-  ).map {
-    LatLng(
-      it.latitude,
-      it.longitude,
-    )
-  }
 
 fun regularPolygon(
   /**
@@ -62,16 +48,6 @@ fun regularPolygon(
     )
   }
 
-/**
- * coverage radius from vehicle height
- *
- * 60: coverage angle of the device
- */
-fun radius(
-  height: Double,
-  strength: SignalStrength,
-) = height * tan(DEF_COVERAGE_ANGLE * PI / 180.0) * (strength.measure / 100.0)
-
 val factory = GeometryFactory()
 
 fun List<LatLng>.intersectionWith(other: List<LatLng>): List<LatLng> =
@@ -81,11 +57,12 @@ fun List<LatLng>.intersectionWith(other: List<LatLng>): List<LatLng> =
 fun List<LatLng>.jtsPolygon(): Polygon =
   factory.createPolygon(
     factory.createLinearRing(
-      (this + listOf(this.first())).map {
-        Coordinate(
-          it.longitude,
-          it.latitude,
-        )
-      }.toTypedArray<Coordinate>(),
+      (this + listOf(this.first()))
+        .map {
+          Coordinate(
+            it.longitude,
+            it.latitude,
+          )
+        }.toTypedArray<Coordinate>(),
     ),
   )

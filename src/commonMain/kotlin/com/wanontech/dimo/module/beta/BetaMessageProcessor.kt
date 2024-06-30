@@ -247,7 +247,13 @@ class BetaMessageProcessor(
               ),
             ein = msg.imsi,
             si = si,
-            moduleExt = Json.encodeToString(ModuleExt(earfcn = moduleStream.value.arfcnState.current)),
+            moduleExt =
+              Json.encodeToString(
+                ModuleExt(
+                  earfcn = moduleStream.value.arfcnState.current,
+                  signalStrength = msg.measureValue,
+                ),
+              ),
           ).saveable(),
         )
       }

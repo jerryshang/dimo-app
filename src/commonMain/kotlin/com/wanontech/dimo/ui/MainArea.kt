@@ -19,7 +19,7 @@ expect fun MainArea(
   postEvent: (String) -> Unit,
   metrics: List<Metric>,
   capturingSummaries: List<EinSummary>,
-  detections: List<Metric>,
+  detections: List<Target>,
   activeSummaries: Map<String, List<AreaSummary>>,
   prefs: UserPreferences,
   module: Module,
@@ -34,7 +34,7 @@ expect fun MainArea(
   movement: Pair<Location, Location>,
   terminalLocation: Location,
   mission: Mission,
-  missionActions: MissionActions,
+  actions: Actions,
   modifier: Modifier = Modifier,
   savedState: Any? = null,
 )

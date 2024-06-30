@@ -40,7 +40,6 @@ fun TopBar(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
-  events: List<Event>,
   postString: (Event.Type, String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
@@ -59,15 +58,15 @@ fun TopBar(
   ) {
     PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, postString, modifier = Modifier)
 
-    if (false) {
+    if (prefs.experimental.enableNewUi) {
       IconButton(
-        onClick = { navigate(ScreenState.History) },
+        onClick = { navigate(ScreenState.History(true)) },
       ) {
         Icon(
           imageVector = TablerIcons.Stack,
           contentDescription = stringResource(Res.string.aria_history),
           modifier = Modifier.size(24.dp),
-          tint = MaterialTheme.colorScheme.onPrimary,
+          tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
       }
     }
@@ -77,7 +76,7 @@ fun TopBar(
       Text(
         text = stringResource(Res.string.prompt_module_mock),
         modifier = Modifier.width(120.dp),
-        color = MaterialTheme.colorScheme.onPrimary,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
       )
     } else {
       ModulePanel(

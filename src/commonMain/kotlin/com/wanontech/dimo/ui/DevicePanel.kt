@@ -33,7 +33,7 @@ import com.wanontech.dimo.resources.label_license
 import com.wanontech.dimo.resources.label_update_license
 import com.wanontech.dimo.resources.title_app
 import com.wanontech.dimo.resources.title_device
-import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.device.stringRes
 import compose.icons.TablerIcons
@@ -55,8 +55,7 @@ fun DevicePanel(
         .clickable(enabled = device.state == Device.DeviceState.Active) {
           enqueue(DeviceLicenseStateRequest())
           showDialog.targetState = true
-        }
-        .padding(horizontal = 4.dp, vertical = 4.dp),
+        }.padding(horizontal = 4.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
@@ -66,7 +65,7 @@ fun DevicePanel(
       fontFamily = FontFamily.SansSerif,
       color =
         if (device.state == Device.DeviceState.Active) {
-          MaterialTheme.colorScheme.onPrimary
+          MaterialTheme.colorScheme.onPrimaryContainer
         } else {
           MaterialTheme.colorScheme.outlineVariant
         },

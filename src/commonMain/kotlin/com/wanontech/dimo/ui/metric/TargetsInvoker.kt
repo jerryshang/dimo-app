@@ -18,7 +18,7 @@ import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.alpha.updateAlphaTargets
 import com.wanontech.dimo.module.beta.updateBetaTargets
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.event_targets_applied
+import com.wanontech.dimo.resources.event_pushed_targets
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Users
 import org.jetbrains.compose.resources.stringResource
@@ -38,7 +38,7 @@ fun TargetsInvoker(
   val showDialog by remember(modalState) {
     mutableStateOf(modalState is ModalState.Targets || modalState is ModalState.TargetsAdd)
   }
-  val eventString = stringResource(Res.string.event_targets_applied)
+  val eventString = stringResource(Res.string.event_pushed_targets)
 
   IconButton(onClick = { updateModalState(ModalState.Targets) }, modifier = modifier) {
     Icon(

@@ -30,7 +30,7 @@ import com.wanontech.dimo.resources.enum_tdd
 import com.wanontech.dimo.resources.label_sys_mode
 import com.wanontech.dimo.resources.prompt_sys_mode
 import com.wanontech.dimo.resources.title_sys_mode
-import com.wanontech.dimo.ui.FormDialog
+import com.wanontech.dimo.ui.components.FormDialog
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -56,7 +56,12 @@ fun DuplexModeDialog(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(
         text = stringResource(module.sysMode.stringRes()),
-        color = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        color =
+          if (module.active) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+          } else {
+            MaterialTheme.colorScheme.outline
+          },
         style = MaterialTheme.typography.titleLarge,
         fontFamily = FontFamily.SansSerif,
       )

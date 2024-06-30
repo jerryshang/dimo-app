@@ -55,7 +55,12 @@ fun SyncModeSwitcher(
           current.icon(),
           contentDescription = null,
           modifier = Modifier.requiredSize(24.dp).align(alignment = Alignment.Center),
-          tint = if (module.configurable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+          tint =
+            if (module.configurable) {
+              MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+              MaterialTheme.colorScheme.outline
+            },
         )
         Box(
           modifier =
@@ -67,7 +72,12 @@ fun SyncModeSwitcher(
             TablerIcons.ArrowsUpDown,
             contentDescription = null,
             modifier = Modifier.requiredSize(12.dp).align(alignment = Alignment.Center),
-            tint = if (module.active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+            tint =
+              if (module.active) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+              } else {
+                MaterialTheme.colorScheme.outline
+              },
           )
         }
       }

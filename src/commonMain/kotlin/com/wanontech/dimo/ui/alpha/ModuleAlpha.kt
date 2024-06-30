@@ -59,7 +59,12 @@ fun ModuleAlpha(
     if (module.arfcnState.band != Band.Unspecified && module.arfcnState.band != Band.Unknown) {
       Text(
         text = "${module.arfcnState.band} ${module.arfcnState.current}",
-        color = if (rfOn) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+        color =
+          if (rfOn) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+          } else {
+            MaterialTheme.colorScheme.outline
+          },
         style = MaterialTheme.typography.labelLarge,
       )
     }

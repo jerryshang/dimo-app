@@ -10,7 +10,7 @@ import com.wanontech.dimo.Event
 fun Event.Type.color() =
   when (this) {
     Event.Type.Success -> MaterialTheme.colorScheme.primary
-    Event.Type.Info -> MaterialTheme.colorScheme.primary
+    Event.Type.Info -> MaterialTheme.colorScheme.onSurfaceVariant
     Event.Type.Warning -> MaterialTheme.colorScheme.error
     Event.Type.Failed -> MaterialTheme.colorScheme.error
   }
