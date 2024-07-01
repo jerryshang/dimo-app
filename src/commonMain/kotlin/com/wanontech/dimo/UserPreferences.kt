@@ -6,6 +6,7 @@ import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.cloud.publicCloudApi
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_theme_dark
@@ -18,12 +19,19 @@ data class UserPreferences(
   val general: General = General(),
   val module: Module = Module(),
   val data: Data = Data(),
+  val internal: Internal = Internal(),
   val experimental: Experimental = Experimental(),
 ) {
+  data class General(
+    val themeMode: ThemeMode = ThemeMode.System,
+    val language: Language = Language.System,
+  )
+
   data class Module(
     val autoTargeting: Boolean = true,
     val payloadPosition: PayloadPosition = PayloadPosition.LEFT_OR_MAIN,
     val arfcns: List<SysArfcn> = listOf(),
+    val earfcns: Map<DuplexMode, List<SysArfcn>> = mapOf(),
   )
 
   data class Data(
@@ -36,17 +44,15 @@ data class UserPreferences(
     val cloudToken: String = "",
   )
 
-  data class General(
-    val themeMode: ThemeMode = ThemeMode.System,
-    val language: Language = Language.System,
-  )
-
   data class Experimental(
-    val enableNewUi: Boolean = true,
-    val enableMock: Boolean = false,
-    val mockModuleType: ModuleType = ModuleType.Unspecified,
     val enableEstimate: Boolean = false,
     val enableEngineering: Boolean = false,
+    val enableNewUi: Boolean = true,
+  )
+
+  data class Internal(
+    val enableInternalMode: Boolean = false,
+    val mockModuleType: ModuleType = ModuleType.Unspecified,
   )
 
   companion object {
@@ -54,7 +60,12 @@ data class UserPreferences(
   }
 
   object Keys {
+    // module
     val PREFS_MODULE_AUTO_TARGETING = booleanPreferencesKey("module_auto_targeting")
+    val PREFS_PAYLOAD_POSITION = stringPreferencesKey("payload_position")
+    val PREFS_ARFCNS = stringPreferencesKey("arfcns")
+    val PREFS_MODULE_EARFCNS = stringPreferencesKey("earfcns")
+
     val PREFS_DATA_AUTO_MISSION = booleanPreferencesKey("data_auto_mission")
     val PREFS_DATA_LAST_MISSION_ID = stringPreferencesKey("data_last_mission_id")
     val PREFS_DATA_AUTO_VACUUM = booleanPreferencesKey("data_auto_vacuum")
@@ -69,8 +80,6 @@ data class UserPreferences(
     val PREFS_MOCK_MODULE_TYPE = stringPreferencesKey("mock_module_type")
     val PREFS_ENABLE_ESTIMATE = booleanPreferencesKey("enable_estimate")
     val PREFS_ENABLE_ENGINEERING = booleanPreferencesKey("enable_engineering")
-    val PREFS_ARFCNS = stringPreferencesKey("arfcns")
-    val PREFS_PAYLOAD_POSITION = stringPreferencesKey("payload_position")
   }
 
   enum class ThemeMode {

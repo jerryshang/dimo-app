@@ -36,7 +36,7 @@ fun FunctionModeSwitch(
 ) {
   val prompt = stringResource(Res.string.prompt_trigger_capturing)
   Switch(
-    enabled = prefs.experimental.enableMock || module.type != ModuleType.DUMMY,
+    enabled = prefs.internal.mockModuleType != ModuleType.Unspecified || module.type != ModuleType.DUMMY,
     checked = detecting,
     onCheckedChange = {
       if (it) {

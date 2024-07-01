@@ -28,6 +28,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
@@ -60,7 +62,6 @@ import com.wanontech.dimo.resources.prompt_prefs_data_auto_vacuum
 import com.wanontech.dimo.resources.prompt_prefs_data_cloud
 import com.wanontech.dimo.resources.prompt_prefs_enable_engineering
 import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
-import com.wanontech.dimo.resources.prompt_prefs_enable_mock
 import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
 import com.wanontech.dimo.resources.title_dialog_prefs
 import com.wanontech.dimo.ui.components.FormDialog
@@ -171,7 +172,11 @@ fun PreferencesDialog(
 
     // general
     Row(
-      modifier = Modifier.fillMaxWidth(),
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .padding(vertical = 16.dp)
+          .semantics { contentDescription = "general settings" },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Start,
     ) {
@@ -228,7 +233,11 @@ fun PreferencesDialog(
 
     // module function
     Row(
-      modifier = Modifier.fillMaxWidth(),
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .padding(vertical = 16.dp)
+          .semantics { contentDescription = "module config" },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Start,
     ) {
@@ -258,7 +267,11 @@ fun PreferencesDialog(
 
     // data
     Row(
-      modifier = Modifier.fillMaxWidth(),
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 8.dp)
+          .semantics { contentDescription = "data settings" },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Start,
     ) {
@@ -329,7 +342,11 @@ fun PreferencesDialog(
 
     // experimental
     Row(
-      modifier = Modifier.fillMaxWidth(),
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .padding(vertical = 8.dp)
+          .semantics { contentDescription = "internal function" },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Start,
     ) {
@@ -338,59 +355,30 @@ fun PreferencesDialog(
         style = MaterialTheme.typography.titleMedium,
       )
     }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_enable_new_ui),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Switch(
-        checked = prefs.experimental.enableNewUi,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableNewUi = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-    }
+
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       Text(
         text = stringResource(Res.string.label_prefs_enable_mock),
         modifier = Modifier.requiredWidth(120.dp),
         style = MaterialTheme.typography.titleSmall,
       )
-      Switch(
-        checked = prefs.experimental.enableMock,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableMock = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-      Text(
-        text = stringResource(Res.string.prompt_prefs_enable_mock),
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_enable_mock),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      ModuleType.mockable.forEach {
+      ModuleType.selectableForMock.forEach {
         val msg = stringResource(Res.string.event_switch_mock_module, it.name)
         RadioButton(
-          selected = it == prefs.experimental.mockModuleType,
+          selected = it == prefs.internal.mockModuleType,
           onClick = {
             postEvent(Event.Type.Info, msg)
-            updatePrefs(prefs.copy(experimental = prefs.experimental.copy(mockModuleType = it)))
+            updatePrefs(prefs.copy(internal = prefs.internal.copy(mockModuleType = it)))
           },
-          enabled = prefs.experimental.enableMock,
         )
         Text(text = it.name)
       }
     }
 
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
       Text(
         text = stringResource(Res.string.label_prefs_enable_estimate),
         modifier = Modifier.requiredWidth(120.dp),
@@ -425,6 +413,21 @@ fun PreferencesDialog(
         Text(
           text = stringResource(Res.string.prompt_prefs_enable_engineering),
           style = MaterialTheme.typography.labelSmall,
+        )
+      }
+
+      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = stringResource(Res.string.label_prefs_enable_new_ui),
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleSmall,
+        )
+        Switch(
+          checked = prefs.experimental.enableNewUi,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableNewUi = it)))
+          },
+          modifier = Modifier.padding(horizontal = 8.dp),
         )
       }
     }

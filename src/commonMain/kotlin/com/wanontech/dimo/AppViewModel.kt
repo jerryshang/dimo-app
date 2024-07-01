@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -209,6 +210,8 @@ class AppViewModel(
           }
         }
     }
+
+  val newDetectionStream: MutableSharedFlow<Boolean> = MutableSharedFlow()
 
   val capturesStream: Flow<List<EinSummary>> =
     missionStream.flatMapLatest {
@@ -369,6 +372,21 @@ class AppViewModel(
     }
 
     viewModelScope.launch {
+      activeDetectionsStream
+        .scan(listOf<Target>()) { prev, curr ->
+          newDetectionStream.emit(
+            curr.none { new ->
+              prev.any { old ->
+                old.ein == new.ein &&
+                  old.lastMetric.id == new.lastMetric.id
+              }
+            },
+          )
+          curr
+        }.collect {}
+    }
+
+    viewModelScope.launch {
       handlePolling(
         pollingStateStream = pollingStateStream,
         updatePollingState = ::updatePollingState,
@@ -387,17 +405,21 @@ class AppViewModel(
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream
-        .mapLatest { it.experimental }
+        .mapLatest { it.internal.mockModuleType }
         .collect {
-          if (it.enableMock) {
-            when (it.mockModuleType) {
+          if (it == ModuleType.Unspecified) {
+            mockJobs.values.forEach(Job::cancel)
+            mockJobs.clear()
+            _moduleStream.emit(Module.ModuleDummy)
+          } else {
+            when (it) {
               ModuleType.ALPHA -> {
                 log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]}")
                 if (mockJobs[MockType.MODULE_ALPHA] == null) {
                   mockJobs[MockType.MODULE_ALPHA] =
                     launch {
                       log("AppViewModel.init", "switched to alpha")
-                      mockModuleFlow(it.mockModuleType)
+                      mockModuleFlow(it)
                         .collect { module -> _moduleStream.emit(module) }
                     }
                 }
@@ -413,7 +435,7 @@ class AppViewModel(
                   mockJobs[MockType.MODULE_BETA] =
                     launch {
                       log("AppViewModel.init", "switched to beta")
-                      mockModuleFlow(it.mockModuleType)
+                      mockModuleFlow(it)
                         .collect { module -> _moduleStream.emit(module) }
                     }
                 }
@@ -423,7 +445,8 @@ class AppViewModel(
                 }
               }
 
-              else -> {}
+              else -> {
+              }
             }
 
             if (mockJobs[MockType.VEHICLE] == null) {
@@ -457,9 +480,6 @@ class AppViewModel(
                     .collect { _deviceStream.emit(it) }
                 }
             }
-          } else {
-            mockJobs.values.forEach(Job::cancel)
-            mockJobs.clear()
           }
         }
     }

@@ -72,7 +72,7 @@ fun App(
                   missionStream = vm.missionStream,
                 )
               },
-            back = { currentScreen = ScreenState.Home },
+            onBack = { currentScreen = ScreenState.Home },
             actions = actions,
           )
         }

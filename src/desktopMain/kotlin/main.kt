@@ -1,7 +1,9 @@
 @file:Suppress("ktlint:standard:filename")
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import com.wanontech.dimo.APP_TITLE
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
@@ -139,15 +141,19 @@ fun main() =
       }
     }
 
-    Window(onCloseRequest = {
-      if (prefsStream.value.data.autoVacuum) {
-        database.functionalQueries.vacuumData()
-        applicationScope.launch {
-          prefsRepo.updateLastMissionId(dummyUuid)
+    Window(
+      onCloseRequest = {
+        if (prefsStream.value.data.autoVacuum) {
+          database.functionalQueries.vacuumData()
+          applicationScope.launch {
+            prefsRepo.updateLastMissionId(dummyUuid)
+          }
         }
-      }
-      exitApplication()
-    }, title = APP_TITLE) {
+        exitApplication()
+      },
+      state = rememberWindowState(width = 768.dp, height = 432.dp),
+      title = APP_TITLE,
+    ) {
       App(
         vm = viewModel,
         updateModuleType = {

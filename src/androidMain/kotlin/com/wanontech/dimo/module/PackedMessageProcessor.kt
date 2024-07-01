@@ -57,8 +57,6 @@ class PackedMessageProcessor(
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
-//  private val inStream: Flow<PackedMessage> = rawInStream.recombine()
-
   private val betaProcessor =
     BetaMessageProcessor(
       db = db,

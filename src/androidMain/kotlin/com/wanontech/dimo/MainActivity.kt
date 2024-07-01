@@ -2,8 +2,14 @@ package com.wanontech.dimo
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.location.LocationManager
+import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.VibrationEffect.DEFAULT_AMPLITUDE
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +23,7 @@ import com.wanontech.dimo.resources.event_location_permission_not_granted
 import com.wanontech.dimo.resources.event_location_waiting
 import com.wanontech.dimo.ui.App
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import java.util.concurrent.atomic.AtomicBoolean
@@ -27,6 +34,13 @@ class MainActivity : ComponentActivity() {
   @SuppressLint("MissingPermission")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+
+    val vibrator =
+      if (Build.VERSION.SDK_INT >= 31) {
+        (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+      } else {
+        getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+      }
 
     // amap
     MapsInitializer.updatePrivacyShow(applicationContext, true, true)
@@ -107,6 +121,16 @@ class MainActivity : ComponentActivity() {
         Manifest.permission.ACCESS_COARSE_LOCATION,
       ),
     )
+
+    lifecycleScope.launch {
+      app.viewModel.newDetectionStream.collectLatest {
+        if (Build.VERSION.SDK_INT >= 26) {
+          vibrator.vibrate(VibrationEffect.createOneShot(vibrateMillis, DEFAULT_AMPLITUDE))
+        } else {
+          vibrator.vibrate(vibrateMillis)
+        }
+      }
+    }
 
     setContent {
       App((application as DimoApp).viewModel, {})

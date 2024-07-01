@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,7 +26,6 @@ import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
-import com.wanontech.dimo.resources.prompt_module_mock
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Stack
 import kotlinx.coroutines.flow.StateFlow
@@ -75,26 +72,18 @@ fun TopBar(
 
     Spacer(Modifier.weight(1f))
 
-    if (prefs.experimental.enableMock && prefs.experimental.mockModuleType == ModuleType.Unspecified) {
-      Text(
-        text = stringResource(Res.string.prompt_module_mock),
-        modifier = Modifier.width(120.dp),
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-      )
-    } else {
-      ModulePanel(
-        module = module,
-        updateModule = updateModule,
-        enqueue = enqueue,
-        enqueueRaw = enqueueRaw,
-        postEvent = { postString(Event.Type.Info, it) },
-        prefs = prefs,
-        updatePrefs = updatePrefs,
-        pollingState = pollingState,
-        updatePollingState = updatePollingState,
-        updateModuleType = updateModuleType,
-        modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
-      )
-    }
+    ModulePanel(
+      module = module,
+      updateModule = updateModule,
+      enqueue = enqueue,
+      enqueueRaw = enqueueRaw,
+      postEvent = { postString(Event.Type.Info, it) },
+      prefs = prefs,
+      updatePrefs = updatePrefs,
+      pollingState = pollingState,
+      updatePollingState = updatePollingState,
+      updateModuleType = updateModuleType,
+      modifier = Modifier.padding(horizontal = 8.dp),
+    )
   }
 }

@@ -26,6 +26,7 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_back
 import com.wanontech.dimo.resources.title_history
 import com.wanontech.dimo.ui.Actions
+import com.wanontech.dimo.ui.shared.BackpressHandler
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ChevronLeft
 import compose.icons.tablericons.Rocket
@@ -35,10 +36,11 @@ import org.jetbrains.compose.resources.stringResource
 fun HistoryScreen(
   currentOnly: Boolean,
   vm: HistoryViewModel,
-  back: () -> Unit,
+  onBack: () -> Unit,
   actions: Actions,
   modifier: Modifier = Modifier,
 ) {
+  BackpressHandler(onBack)
   val prefs = LocalPrefs.current
   val currentEin by vm.currentEinStream.collectAsState()
   val currentMission by vm.missionStream.collectAsState()
@@ -64,7 +66,7 @@ fun HistoryScreen(
       IconButton(
         onClick = {
           actions.deliverTargets(currentTargetSummaries.map { it.target }.filter { it.active })
-          back()
+          onBack()
         },
       ) {
         Icon(

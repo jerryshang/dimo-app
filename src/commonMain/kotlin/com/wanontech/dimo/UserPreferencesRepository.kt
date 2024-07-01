@@ -15,7 +15,6 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_MOCK
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_NEW_UI
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
@@ -67,10 +66,11 @@ class UserPreferencesRepository(
         preferences[PREFS_DATA_CLOUD_API] = cloudApi
         preferences[PREFS_DATA_CLOUD_TOKEN] = cloudToken
       }
+      prefs.internal.run {
+        preferences[PREFS_MOCK_MODULE_TYPE] = mockModuleType.name
+      }
       prefs.experimental.run {
         preferences[PREFS_ENABLE_NEW_UI] = enableNewUi
-        preferences[PREFS_ENABLE_MOCK] = enableMock
-        preferences[PREFS_MOCK_MODULE_TYPE] = mockModuleType.name
         preferences[PREFS_ENABLE_ESTIMATE] = enableEstimate
         preferences[PREFS_ENABLE_ENGINEERING] = enableEngineering
       }
@@ -106,11 +106,13 @@ class UserPreferencesRepository(
           cloudApi = preferences[PREFS_DATA_CLOUD_API] ?: "",
           cloudToken = preferences[PREFS_DATA_CLOUD_TOKEN] ?: "",
         ),
+      internal =
+        UserPreferences.Internal(
+          mockModuleType = ModuleType.mockOf(preferences[PREFS_MOCK_MODULE_TYPE]),
+        ),
       experimental =
         UserPreferences.Experimental(
           enableNewUi = preferences[PREFS_ENABLE_NEW_UI] ?: true,
-          enableMock = preferences[PREFS_ENABLE_MOCK] ?: false,
-          mockModuleType = ModuleType.mockOf(preferences[PREFS_MOCK_MODULE_TYPE]),
           enableEstimate = preferences[PREFS_ENABLE_ESTIMATE] ?: false,
           enableEngineering = preferences[PREFS_ENABLE_ENGINEERING] ?: false,
         ),
