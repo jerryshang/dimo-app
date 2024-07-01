@@ -1,3 +1,4 @@
 <resources>
   <string name="app_name_dimo">DIMO</string>
+  <string name="label_vehicle_height">Height: %1$s m</string>
 </resources>

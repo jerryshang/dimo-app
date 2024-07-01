@@ -33,6 +33,7 @@ import com.amap.api.maps.AMap.MAP_TYPE_SATELLITE
 import com.amap.api.maps.AMapOptions
 import com.amap.api.maps.CameraUpdateFactory
 import com.amap.api.maps.MapView
+import com.amap.api.maps.model.BitmapDescriptorFactory
 import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.MarkerOptions
@@ -46,6 +47,7 @@ import com.wanontech.dimo.R
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.module.VehicleExt
 import com.wanontech.dimo.ui.predictions
 import com.wanontech.dimo.ui.theme.colorMapIconBackground
 import com.wanontech.dimo.ui.theme.colorMapLine
@@ -218,10 +220,12 @@ fun MapBoard(
     } else {
       amap?.run {
         val prev =
-          (previousSummaries[previousEin] ?: listOf()).associateBy { Pair(it.olc, it.ein) }
+          (previousSummaries[previousEin] ?: listOf())
+            .associateBy { Pair(it.olc, it.ein) }
             .filterNot { it.key.first.startsWith(dummyOlcString8) }
         val curr =
-          (currentSummaries[currentEin] ?: listOf()).associateBy { Pair(it.olc, it.ein) }
+          (currentSummaries[currentEin] ?: listOf())
+            .associateBy { Pair(it.olc, it.ein) }
             .filterNot { it.key.first.startsWith(dummyOlcString8) }
 
         val updatedIds = prev.keys intersect curr.keys
@@ -237,11 +241,11 @@ fun MapBoard(
                   .strokeWidth(2.0f)
                   .strokeColor(colorMapTileBorder.toArgb())
                   .fillColor(
-                    colorMapTileBackground.copy(
-                      alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
-                    ).toArgb(),
-                  )
-                  .addAll(it.olc.toLatLngs().map(LatLng::asGcj02)),
+                    colorMapTileBackground
+                      .copy(
+                        alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
+                      ).toArgb(),
+                  ).addAll(it.olc.toLatLngs().map(LatLng::asGcj02)),
               )
             summaryTexts[Pair(it.olc, it.ein)] =
               addText(
@@ -260,9 +264,10 @@ fun MapBoard(
           curr[olc]?.let {
             summaryPolygons[Pair(it.olc, it.ein)]?.run {
               fillColor =
-                colorMapTileBackground.copy(
-                  alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
-                ).toArgb()
+                colorMapTileBackground
+                  .copy(
+                    alpha = (if (viewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
+                  ).toArgb()
             }
             summaryTexts[Pair(it.olc, it.ein)]?.run {
               text =
@@ -292,13 +297,26 @@ fun MapBoard(
           vehicleMarker =
             addMarker(
               MarkerOptions()
-                .icon(R.drawable.tabler_drone.toBitmapDescriptor(ctx))
-                .position(movement.second.toLatLng().asGcj02()),
+                .icon(
+                  BitmapDescriptorFactory.fromView(
+                    VehicleView(
+                      ctx,
+                      VehicleExt(height = movement.second.altitude),
+                    ),
+                  ),
+                ).position(movement.second.toLatLng().asGcj02()),
             )
         } else {
           vehicleMarker!!.setMarkerOptions(
             MarkerOptions()
-              .position(movement.second.toLatLng().asGcj02()),
+              .icon(
+                BitmapDescriptorFactory.fromView(
+                  VehicleView(
+                    ctx,
+                    VehicleExt(height = movement.second.altitude),
+                  ),
+                ),
+              ).position(movement.second.toLatLng().asGcj02()),
           )
         }
         if (movement.first != Location.None) {

@@ -3,6 +3,7 @@ package com.wanontech.dimo.ui
 import DevicePanel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
@@ -70,8 +71,10 @@ fun TopBar(
         )
       }
     }
-
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(80.dp))
+
+    Spacer(Modifier.weight(1f))
+
     if (prefs.experimental.enableMock && prefs.experimental.mockModuleType == ModuleType.Unspecified) {
       Text(
         text = stringResource(Res.string.prompt_module_mock),

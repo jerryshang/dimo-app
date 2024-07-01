@@ -1,3 +1,4 @@
 <resources>
   <string name="app_name_dimo">云鞍·凌察</string>
+  <string name="label_vehicle_height">高度：%1$s米</string>
 </resources>
