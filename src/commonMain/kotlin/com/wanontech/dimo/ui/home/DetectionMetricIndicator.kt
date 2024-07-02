@@ -1,5 +1,6 @@
 package com.wanontech.dimo.ui.home
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,6 +28,7 @@ import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.ui.gtZeroOrEmpty
 import com.wanontech.dimo.ui.theme.colorDetectMode
 import com.wanontech.dimo.ui.toAlpha
+import com.wanontech.helper.dummyEin
 import kotlinx.serialization.json.Json
 
 @Composable
@@ -48,8 +51,16 @@ fun TargetMetricItem(
     modifier =
       modifier
         .clickable {
-          focusOnEin(target.ein)
-        }.padding(4.dp),
+          if (focusedEin != target.ein) {
+            focusOnEin(target.ein)
+          } else {
+            focusOnEin(dummyEin)
+          }
+        }.border(
+          1.dp,
+          if (focused) colorDetectMode else Color.Unspecified,
+          MaterialTheme.shapes.extraSmall,
+        ).padding(4.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {

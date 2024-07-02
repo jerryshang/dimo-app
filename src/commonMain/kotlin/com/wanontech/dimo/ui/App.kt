@@ -20,11 +20,13 @@ import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.history.HistoryScreen
 import com.wanontech.dimo.ui.history.HistoryViewModel
 import com.wanontech.dimo.ui.home.HomeScreen
+import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
 
 @Composable
 fun App(
   vm: AppViewModel,
+  mapViewModel: MapViewModel,
   updateModuleType: (ModuleType) -> Unit,
 ) {
   var currentScreen by remember { mutableStateOf<ScreenState>(ScreenState.Home) }
@@ -54,6 +56,7 @@ fun App(
         ScreenState.Home -> {
           HomeScreen(
             vm = vm,
+            mapViewModel = mapViewModel,
             prefs = prefs,
             updateModuleType = updateModuleType,
             actions = actions,

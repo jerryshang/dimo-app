@@ -16,6 +16,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_NEW_UI
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_VIBRATION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
@@ -52,6 +53,7 @@ class UserPreferencesRepository(
     dataStore.edit { preferences ->
       prefs.general.run {
         preferences[PREFS_THEME_MODE] = themeMode.name
+        preferences[PREFS_ENABLE_VIBRATION] = enableVibration
       }
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
@@ -86,6 +88,7 @@ class UserPreferencesRepository(
       general =
         UserPreferences.General(
           themeMode = UserPreferences.ThemeMode.of(preferences[PREFS_THEME_MODE]),
+          enableVibration = preferences[PREFS_ENABLE_VIBRATION] ?: true,
         ),
       module =
         UserPreferences.Module(

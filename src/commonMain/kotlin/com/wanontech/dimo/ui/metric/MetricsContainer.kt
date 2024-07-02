@@ -39,8 +39,6 @@ fun MetricsContainer(
   deactivateTargets: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
-  focusedEin: String,
-  updateFocusedEin: (String) -> Unit,
   mission: Mission,
   actions: Actions,
   modifier: Modifier = Modifier,
@@ -60,8 +58,6 @@ fun MetricsContainer(
     AnimatedVisibility(detecting) {
       DetectionsPanel(
         detections = detections,
-        focusedEin = focusedEin,
-        onItemClicked = updateFocusedEin,
         modifier =
           Modifier
             .fillMaxWidth()

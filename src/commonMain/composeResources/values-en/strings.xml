@@ -129,6 +129,8 @@
   <string name="label_prefs_build">Version</string>
   <string name="label_prefs_general">General</string>
   <string name="label_prefs_theme">Theme</string>
+  <string name="label_prefs_vibration">Vibration</string>
+  <string name="prompt_prefs_vibration">Vibrate when target detected.</string>
   <string name="label_prefs_payload_position">Payload Position</string>
 
   <string name="label_prefs_experimental">Experimental Features</string>

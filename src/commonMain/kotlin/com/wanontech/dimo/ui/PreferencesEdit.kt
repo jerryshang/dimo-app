@@ -5,8 +5,10 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -57,12 +59,14 @@ import com.wanontech.dimo.resources.label_prefs_module
 import com.wanontech.dimo.resources.label_prefs_module_auto_tracking_targets
 import com.wanontech.dimo.resources.label_prefs_payload_position
 import com.wanontech.dimo.resources.label_prefs_theme
+import com.wanontech.dimo.resources.label_prefs_vibration
 import com.wanontech.dimo.resources.prompt_prefs_data_auto_mission
 import com.wanontech.dimo.resources.prompt_prefs_data_auto_vacuum
 import com.wanontech.dimo.resources.prompt_prefs_data_cloud
 import com.wanontech.dimo.resources.prompt_prefs_enable_engineering
 import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
 import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
+import com.wanontech.dimo.resources.prompt_prefs_vibration
 import com.wanontech.dimo.resources.title_dialog_prefs
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
@@ -231,6 +235,31 @@ fun PreferencesDialog(
       }
     }
 
+    Row(
+      modifier =
+        Modifier.fillMaxWidth().semantics {
+          contentDescription = "vibration"
+        },
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = stringResource(Res.string.label_prefs_vibration),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Switch(
+        checked = prefs.general.enableVibration,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(general = prefs.general.copy(enableVibration = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+      Text(
+        text = stringResource(Res.string.prompt_prefs_vibration),
+        style = MaterialTheme.typography.labelSmall,
+      )
+    }
+
     // module function
     Row(
       modifier =
@@ -270,7 +299,7 @@ fun PreferencesDialog(
       modifier =
         Modifier
           .fillMaxWidth()
-          .padding(horizontal = 8.dp)
+          .padding(vertical = 8.dp)
           .semantics { contentDescription = "data settings" },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Start,
@@ -432,6 +461,7 @@ fun PreferencesDialog(
       }
     }
   }
+  Spacer(Modifier.requiredHeight(16.dp))
 }
 
 @Composable

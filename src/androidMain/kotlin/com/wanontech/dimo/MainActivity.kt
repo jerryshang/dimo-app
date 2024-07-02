@@ -22,8 +22,10 @@ import com.wanontech.dimo.resources.event_location_failed
 import com.wanontech.dimo.resources.event_location_permission_not_granted
 import com.wanontech.dimo.resources.event_location_waiting
 import com.wanontech.dimo.ui.App
+import com.wanontech.dimo.ui.home.MapViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import java.util.concurrent.atomic.AtomicBoolean
@@ -123,17 +125,32 @@ class MainActivity : ComponentActivity() {
     )
 
     lifecycleScope.launch {
-      app.viewModel.newDetectionStream.collectLatest {
-        if (Build.VERSION.SDK_INT >= 26) {
-          vibrator.vibrate(VibrationEffect.createOneShot(vibrateMillis, DEFAULT_AMPLITUDE))
-        } else {
-          vibrator.vibrate(vibrateMillis)
-        }
-      }
+      app.viewModel.prefsStream
+        .map {
+          it.general.enableVibration
+        }.combine(app.viewModel.newDetectionStream) { enabled, _ ->
+          if (enabled) {
+            if (Build.VERSION.SDK_INT >= 26) {
+              vibrator.vibrate(VibrationEffect.createOneShot(vibrateMillis, DEFAULT_AMPLITUDE))
+            } else {
+              vibrator.vibrate(vibrateMillis)
+            }
+          }
+        }.collect { }
     }
 
     setContent {
-      App((application as DimoApp).viewModel, {})
+      App(
+        vm = app.viewModel,
+        mapViewModel =
+          MapViewModel(
+            db = app.viewModel.db,
+            missionStream = app.viewModel.missionStream,
+            focusedEinStream = app.viewModel.focusedEinStream,
+            locationStream = app.viewModel.locationStream,
+          ),
+        updateModuleType = {},
+      )
     }
   }
 }

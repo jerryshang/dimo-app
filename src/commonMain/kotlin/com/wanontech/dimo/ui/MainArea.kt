@@ -12,6 +12,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.ui.home.MapViewModel
 
 @Composable
 expect fun MainArea(
@@ -29,12 +30,10 @@ expect fun MainArea(
   deactivateTargets: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
-  focusedEin: String,
-  updateFocusedEin: (String) -> Unit,
-  movement: Pair<Location, Location>,
   terminalLocation: Location,
   mission: Mission,
   actions: Actions,
   modifier: Modifier = Modifier,
   savedState: Any? = null,
+  mapViewModel: MapViewModel,
 )

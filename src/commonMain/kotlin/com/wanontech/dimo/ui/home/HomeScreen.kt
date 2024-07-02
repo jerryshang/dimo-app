@@ -19,7 +19,6 @@ import com.wanontech.dimo.LocalFocusOnEin
 import com.wanontech.dimo.LocalFocusedEin
 import com.wanontech.dimo.LocalModule
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.MainArea
@@ -30,6 +29,7 @@ import com.wanontech.dimo.ui.topBarHeight
 @Composable
 fun HomeScreen(
   vm: AppViewModel,
+  mapViewModel: MapViewModel,
   prefs: UserPreferences,
   actions: Actions,
   updateModuleType: (ModuleType) -> Unit,
@@ -47,7 +47,6 @@ fun HomeScreen(
   val activeSummaries by vm.activeSummariesStream.collectAsState(mapOf())
   val pollingState by vm.pollingStateStream.collectAsState()
 
-  val movement by vm.movementStream.collectAsState(Pair(Location.None, Location.None))
   val terminalLocation by vm.terminalLocationStream.collectAsState()
 
   val mission by vm.missionStream.collectAsState()
@@ -99,14 +98,12 @@ fun HomeScreen(
         deactivateTargets = vm::deactivateTargets,
         modalState = modalState,
         updateModalState = vm::updateModalState,
-        focusedEin = focusedEin,
-        updateFocusedEin = vm::updateFocusedEin,
-        movement = movement,
         terminalLocation = terminalLocation,
         mission = mission,
         actions = actions,
         modifier = Modifier.weight(1f).fillMaxWidth(),
         savedState = savedState,
+        mapViewModel = mapViewModel,
       )
     }
   }

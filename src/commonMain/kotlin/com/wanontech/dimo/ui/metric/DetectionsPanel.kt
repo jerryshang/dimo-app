@@ -8,10 +8,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.LocalFocusOnEin
+import com.wanontech.dimo.LocalFocusedEin
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.resources.Res
@@ -22,11 +23,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DetectionsPanel(
   detections: List<Target>,
-  focusedEin: String,
-  onItemClicked: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val currentDetections = remember(detections) { mutableListOf(detections) }
+  val localFocusedEin = LocalFocusedEin.current
+  val localFocusOnEin = LocalFocusOnEin.current
 
   Column(
     modifier = modifier.verticalScroll(rememberScrollState()),
@@ -44,16 +44,16 @@ fun DetectionsPanel(
         DetectionMetricItem(
           metric = metric,
           onClick = {
-            if (metric.ein == focusedEin) {
-              onItemClicked(dummyEin)
+            if (metric.ein == localFocusedEin) {
+              localFocusOnEin(dummyEin)
             } else {
-              onItemClicked(
+              localFocusOnEin(
                 metric.ein,
               )
             }
           },
           modifier =
-            if (metric.ein == focusedEin) {
+            if (metric.ein == localFocusedEin) {
               Modifier.border(
                 1.dp,
                 MaterialTheme.colorScheme.primary,

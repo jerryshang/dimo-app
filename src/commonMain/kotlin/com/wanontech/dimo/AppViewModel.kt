@@ -101,17 +101,9 @@ class AppViewModel(
 
   fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updatePrefs(prefs) }
 
-  private val locationStream: StateFlow<Location> get() = _locationStream
+  val locationStream: StateFlow<Location> get() = _locationStream
 
   private fun updateLocation(location: Location) = viewModelScope.launch { _locationStream.emit(location) }
-
-  val movementStream: Flow<Pair<Location, Location>> =
-    locationStream.scan(Pair(Location.None, Location.None)) { prev, curr ->
-      Pair(
-        prev.second,
-        curr,
-      )
-    }
 
   val terminalLocationStream: StateFlow<Location> get() = _terminalLocationStream
 
@@ -148,32 +140,6 @@ class AppViewModel(
         .mapToList(Dispatchers.IO)
         .map { list ->
           list.groupBy({ it.first }) { it.second }
-        }
-    }
-
-  val detectionsStream: Flow<List<Metric>> =
-    missionStream.flatMapLatest {
-      db.metricQueries
-        .lastActiveDetectionsByMission(it.id.toString())
-        .asFlow()
-        .mapToList(Dispatchers.IO)
-        .map { list ->
-          list.map { r ->
-            Metric(
-              id = r.id?.let { UUID.fromString(it) } ?: dummyUuid,
-              missionId = r.mission_id?.let { UUID.fromString(it) } ?: dummyUuid,
-              t = r.t?.let { Instant.fromEpochMilliseconds(it) } ?: Instant.DISTANT_PAST,
-              latitude = r.latitude?.toFloat() ?: Float.NaN,
-              longitude = r.longitude?.toFloat() ?: Float.NaN,
-              altitude = r.altitude?.toFloat() ?: Float.NaN,
-              olc = r.olc ?: dummyOlcString10,
-              ein = r.t_ein,
-              si = r.si?.toInt() ?: -1,
-              vehicleExt = r.vehicle_ext,
-              deviceExt = r.device_ext,
-              moduleExt = r.module_ext,
-            )
-          }
         }
     }
 
@@ -261,8 +227,6 @@ class AppViewModel(
     vararg params: Any,
   ) = em.post(type, res, params)
 
-  fun resetEvents() = run { _eventsStream.value = listOf() }
-
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 
   fun updateModalState(state: ModalState) =
@@ -286,7 +250,6 @@ class AppViewModel(
 
   fun enqueueOutStream(msg: MessageContent) =
     viewModelScope.launch {
-//      log("AppViewModel.enqueue", "$msg")
       _outStream.emit(msg)
     }
 
@@ -304,13 +267,11 @@ class AppViewModel(
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { list ->
-//        log("vm.targetsStream", "$list")
         list.map { Target.from(it) }
       }
 
   fun saveTarget(target: Target) =
     viewModelScope.launch {
-//      log("vm.saveTarget", "$target")
       db.targetQueries.upsert(
         id = target.id.toString(),
         ein = target.ein,

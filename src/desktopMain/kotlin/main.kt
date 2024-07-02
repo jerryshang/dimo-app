@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wanontech.dimo.APP_TITLE
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
@@ -26,6 +27,7 @@ import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
+import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.log
 import kotlinx.coroutines.CoroutineScope
@@ -156,6 +158,15 @@ fun main() =
     ) {
       App(
         vm = viewModel,
+        mapViewModel =
+          viewModel {
+            MapViewModel(
+              db = database,
+              missionStream = viewModel.missionStream,
+              focusedEinStream = viewModel.focusedEinStream,
+              locationStream = viewModel.locationStream,
+            )
+          },
         updateModuleType = {
           applicationScope.launch {
             moduleConnectorStream.emit(it)

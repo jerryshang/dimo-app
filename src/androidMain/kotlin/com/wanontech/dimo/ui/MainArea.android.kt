@@ -29,6 +29,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.ui.events.EventsPane
+import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.metric.MetricsContainer
@@ -49,14 +50,12 @@ actual fun MainArea(
   deactivateTargets: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
-  focusedEin: String,
-  updateFocusedEin: (String) -> Unit,
-  movement: Pair<Location, Location>,
   terminalLocation: Location,
   mission: Mission,
   actions: Actions,
   modifier: Modifier,
   savedState: Any?,
+  mapViewModel: MapViewModel,
 ) {
   val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
 
@@ -66,13 +65,11 @@ actual fun MainArea(
     val areaHeight = with(LocalDensity.current) { constraints.maxHeight.toDp() }
 
     MapBoard(
-      movement = movement,
       terminalLocation = center,
-      activeSummaries = activeSummaries,
-      focusedEin = focusedEin,
       prefs = prefs,
       modifier = Modifier.fillMaxSize(),
-      savedState?.let { it as Bundle } ?: Bundle(),
+      savedState = savedState?.let { it as Bundle } ?: Bundle(),
+      vm = mapViewModel,
     )
 
     EventsPane(
@@ -87,7 +84,6 @@ actual fun MainArea(
             MaterialTheme.colorScheme.surfaceContainerLow,
             MaterialTheme.shapes.extraSmall,
           ),
-//          .padding(8.dp),
     )
 
     if (prefs.experimental.enableNewUi) {
@@ -106,7 +102,6 @@ actual fun MainArea(
               MaterialTheme.colorScheme.surfaceContainerLow,
               MaterialTheme.shapes.extraSmall,
             ),
-//            .padding(8.dp),
       )
     } else {
       MetricsContainer(
@@ -122,8 +117,6 @@ actual fun MainArea(
         deactivateTargets = deactivateTargets,
         modalState = modalState,
         updateModalState = updateModalState,
-        focusedEin = focusedEin,
-        updateFocusedEin = updateFocusedEin,
         mission = mission,
         actions = actions,
         modifier =
