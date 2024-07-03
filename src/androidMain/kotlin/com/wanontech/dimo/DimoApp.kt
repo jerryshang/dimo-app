@@ -8,6 +8,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
+import com.wanontech.dimo.di.appModule
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
@@ -36,20 +37,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.kodein.di.DI
-import org.kodein.di.DIAware
-import org.kodein.di.bind
-import org.kodein.di.singleton
-import kotlin.random.Random
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.startKoin
 
 class DimoApp :
   Application(),
-  DefaultLifecycleObserver,
-  DIAware {
-  override val di by DI.lazy {
-    bind<Random> { singleton { Random.Default } }
-  }
-
+  DefaultLifecycleObserver {
   private val applicationScope = CoroutineScope(SupervisorJob())
 
   private lateinit var database: Database
@@ -80,6 +74,12 @@ class DimoApp :
 
   override fun onCreate() {
     super<Application>.onCreate()
+
+    startKoin {
+      androidLogger()
+      androidContext(this@DimoApp)
+      modules(appModule())
+    }
 
     ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 

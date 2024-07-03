@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.Platform
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.TargetRepository
 import com.wanontech.dimo.domain.Metric
@@ -24,12 +25,18 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 class HistoryViewModel(
   private val db: Database,
   private val targetRepo: TargetRepository,
   val missionStream: MutableStateFlow<Mission>,
-) : ViewModel() {
+) : ViewModel(),
+  KoinComponent {
+  private val platform: Platform by inject()
+  val platformName = platform.name
+
   // should empty when leave, and init with mission when enter
   private val _dataFilterStream = MutableStateFlow(HistoryDataFilter(listOf()))
   val dataFilterStream: StateFlow<HistoryDataFilter> = _dataFilterStream.asStateFlow()

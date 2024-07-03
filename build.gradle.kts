@@ -84,7 +84,8 @@ kotlin {
       implementation(libs.humanReadble)
       implementation(libs.qrose)
 
-      implementation(libs.kodein)
+      implementation(project.dependencies.platform(libs.koin.bom))
+      implementation(libs.koin.core)
     }
 
     commonTest.dependencies {
@@ -95,10 +96,7 @@ kotlin {
     androidMain.dependencies {
       implementation(libs.compose.ui.tooling.preview)
       implementation(libs.androidx.activity.compose)
-      implementation(libs.kodein.android.core)
-//      implementation(libs.kodein.android.support)
-      implementation(libs.kodein.androidx)
-//      implementation(libs.kodein.androidx.viewmodel)
+      implementation(libs.koin.android)
     }
 
     val desktopMain by getting

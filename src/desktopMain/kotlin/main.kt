@@ -13,6 +13,7 @@ import com.wanontech.dimo.UserPreferencesRepository
 import com.wanontech.dimo.createDataStore
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
+import com.wanontech.dimo.di.appModule
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.koin.core.context.startKoin
 
 fun main() =
   application {
@@ -141,6 +143,10 @@ fun main() =
           start()
         }
       }
+    }
+
+    startKoin {
+      modules(appModule())
     }
 
     Window(
