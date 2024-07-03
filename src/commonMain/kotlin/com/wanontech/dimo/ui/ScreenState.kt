@@ -6,7 +6,7 @@ sealed class ScreenState {
   data object Home : ScreenState()
 
   data class History(
-    val currentOnly: Boolean = true,
+    val currentOnly: Boolean,
     // as popup when switch to detect mode
     val popup: Boolean = false,
   ) : ScreenState()

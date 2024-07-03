@@ -19,12 +19,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.MetricWithTargetSummary
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.resources.Res
@@ -38,9 +38,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MetricsPane(
+  currentOnly: Boolean,
+  metrics: List<Metric>,
   metricSummaries: List<MetricWithTargetSummary>,
   addToTarget: (String) -> Unit,
-  onItemSelect: (String) -> Unit,
+  onMetricSelect: (String) -> Unit,
   currentEin: String,
   currentMission: Mission,
   actions: Actions,
@@ -70,21 +72,23 @@ fun MetricsPane(
 
       Spacer(Modifier.weight(1.0f))
 
-      IconButton(
-        onClick = { actions.newMission() },
-        modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
-      ) {
-        Icon(
-          imageVector = TablerIcons.RotateRectangle,
-          contentDescription = null,
-          modifier = Modifier.size(36.dp),
-          tint = MaterialTheme.colorScheme.onSurface,
-        )
+      if (currentOnly) {
+        IconButton(
+          onClick = { actions.newMission() },
+          modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+        ) {
+          Icon(
+            imageVector = TablerIcons.RotateRectangle,
+            contentDescription = null,
+            modifier = Modifier.size(36.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+          )
+        }
+      } else {
+        ExportInvoker({
+          metrics
+        })
       }
-
-      ExportInvoker({
-        actions.fetchMissionMetrics(currentMission.id)
-      })
     }
 
     Spacer(
@@ -108,7 +112,7 @@ fun MetricsPane(
           MetricSummaryItem(
             summary = summary,
             saveAsTarget = addToTarget,
-            onSelect = onItemSelect,
+            onSelect = onMetricSelect,
             modifier =
               Modifier
                 .fillMaxWidth()

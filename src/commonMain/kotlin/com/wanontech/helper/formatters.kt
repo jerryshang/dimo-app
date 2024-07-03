@@ -2,7 +2,6 @@
 
 package com.wanontech.helper
 
-import kotlinx.datetime.LocalTime
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -35,16 +34,17 @@ fun Float.fmtToDMS(): String {
   return "${if (neg) "-" else ""}$degrees°$minutes'$seconds\""
 }
 
-fun Float.fmtGps(fmt: CoordinateFormat = CoordinateFormat.DD): String {
-  return when (fmt) {
+fun Float.fmtGps(fmt: CoordinateFormat = CoordinateFormat.DD): String =
+  when (fmt) {
     CoordinateFormat.DD -> "%.6f".format(this)
     CoordinateFormat.DDM -> fmtToDDM()
     CoordinateFormat.DMS -> fmtToDMS()
   }
-}
 
 // ref: https://www.pgc.umn.edu/apps/convert/
-enum class CoordinateFormat(val fmt: String) {
+enum class CoordinateFormat(
+  val fmt: String,
+) {
   /**
    * Decimal Degrees
    */
@@ -60,14 +60,5 @@ enum class CoordinateFormat(val fmt: String) {
    */
   DMS("DD°MM'SS.SSS"),
 }
-
-fun LocalTime.fmt(): String =
-  hour.toString().padStart(2, '0') +
-    ":" +
-    minute.toString().padStart(2, '0') +
-    ":" +
-    second.toString().padStart(2, '0') +
-    "." +
-    (nanosecond / 1_000_000).toString().padEnd(3, '0')
 
 fun String.fmtImsi() = if (length != 15) this else "${substring(0..4)} ${substring(5..9)} ${substring(10..14)}"

@@ -58,7 +58,7 @@ fun TopBar(
 
     if (prefs.experimental.enableNewUi) {
       IconButton(
-        onClick = { navigate(ScreenState.History(true)) },
+        onClick = { navigate(ScreenState.History(false)) },
       ) {
         Icon(
           imageVector = TablerIcons.Stack,

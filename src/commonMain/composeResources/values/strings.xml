@@ -106,6 +106,9 @@
   <string name="title_delete_target">删除目标</string>
   <string name="title_edit_target">目标</string>
   <string name="prompt_delete_target">删除目标不会影响已采集记录。确认删除？</string>
+  <string name="title_history_criteria">筛选历史数据</string>
+  <string name="title_purge_metrics">清空数据</string>
+  <string name="prompt_purge_metrics">将清空全部采集数据，确定？</string>
 
   <!-- vvv events targets vvv -->
   <string name="event_pushed_targets">已更新目标到设备。</string>

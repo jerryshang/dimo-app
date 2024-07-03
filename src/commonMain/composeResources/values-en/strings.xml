@@ -106,6 +106,9 @@
   <string name="title_delete_target">Delete target</string>
   <string name="title_edit_target">Target</string>
   <string name="prompt_delete_target">Will you delete this target? Metrics related to it will be kept. </string>
+  <string name="title_history_criteria">Filter history</string>
+  <string name="title_purge_metrics">Purge data</string>
+  <string name="prompt_purge_metrics">All collected data will be purged, are you sure?</string>
 
   <!-- vvv events targets vvv -->
   <string name="event_pushed_targets">Targets updated to module.</string>

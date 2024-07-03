@@ -34,11 +34,9 @@ import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
 import com.wanontech.dimo.resources.title_events
-import com.wanontech.helper.fmt
+import com.wanontech.helper.ts
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Trash
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -95,11 +93,7 @@ fun EventsPane(modifier: Modifier = Modifier) {
         ) {
           val targetColor = event.type.color()
           Text(
-            text =
-              event.t
-                .toLocalDateTime(TimeZone.currentSystemDefault())
-                .time
-                .fmt(),
+            text = event.t.ts,
             color = targetColor,
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Start,

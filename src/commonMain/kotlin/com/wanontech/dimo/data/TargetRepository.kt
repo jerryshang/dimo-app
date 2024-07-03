@@ -12,7 +12,7 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyUuid
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Instant
@@ -34,13 +34,13 @@ class TargetRepository(
   fun removeTargetByEin(ein: String) = db.targetQueries.deleteByEin(ein)
 
   fun summaryTargetWithMissions(
-    missionIds: List<String>,
+    missionIds: List<Uuid>,
     coroutineScope: CoroutineScope,
   ): Flow<List<TargetSummary>> =
     db.targetQueries
-      .summarizeTargetsByMissions(missionIds)
+      .summarizeTargetsByMissions(missionIds.map { it.toString() })
       .asFlow()
-      .mapToList(coroutineScope.coroutineContext)
+      .mapToList(Dispatchers.IO)
       .map { rows ->
         rows
           .map { r ->

@@ -54,7 +54,7 @@ suspend fun handleUpload(
                 db.metricQueries
                   .selectNewMetrics(lastId)
                   .asFlow()
-                  .mapToList(coroutineContext)
+                  .mapToList(Dispatchers.IO)
                   .map { list -> list.map(Metric::from) }
               }.filter { it.isNotEmpty() }
               .collect { metrics ->

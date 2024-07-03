@@ -1,5 +1,7 @@
 package com.wanontech.dimo.ui.history
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,28 +9,51 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.LocalPrefs
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.action_abort
+import com.wanontech.dimo.resources.action_apply
+import com.wanontech.dimo.resources.action_confirm
 import com.wanontech.dimo.resources.aria_back
+import com.wanontech.dimo.resources.prompt_purge_metrics
 import com.wanontech.dimo.resources.title_history
+import com.wanontech.dimo.resources.title_history_criteria
+import com.wanontech.dimo.resources.title_purge_metrics
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.shared.BackpressHandler
+import com.wanontech.helper.time
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ChevronLeft
+import compose.icons.tablericons.Filter
 import compose.icons.tablericons.Rocket
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,6 +70,8 @@ fun HistoryScreen(
   val currentEin by vm.currentEinStream.collectAsState()
   val currentMission by vm.missionStream.collectAsState()
 
+  val metrics by vm.allMetrics.collectAsState(listOf())
+
   val currentSummaries by vm.metricSummariesStreamByCurrent.collectAsState(listOf())
   val selectedSummaries by vm.metricSummariesStreamByFilter.collectAsState(listOf())
   val summaries = if (currentOnly) currentSummaries else selectedSummaries
@@ -53,15 +80,128 @@ fun HistoryScreen(
   val selectedTargetSummaries by vm.targetSummariesStreamByFilter.collectAsState(listOf())
   val targetSummaries = if (currentOnly) currentTargetSummaries else selectedTargetSummaries
 
+  var snapshotMissions by remember { mutableStateOf(listOf<MissionSummary>()) }
+
+  val showDialog = remember { MutableTransitionState(false) }
+
+  val criteria by vm.criteriaStream.collectAsState(MetricCriteria())
+  var snapshotCriteria by remember { mutableStateOf(criteria) }
+
+  LaunchedEffect(criteria) {
+    snapshotCriteria = criteria
+  }
+
+  AnimatedVisibility(showDialog) {
+    Dialog(
+      onDismissRequest = { showDialog.targetState = false },
+      properties =
+        DialogProperties(
+          dismissOnBackPress = false,
+          dismissOnClickOutside = false,
+          usePlatformDefaultWidth = true,
+        ),
+    ) {
+      Surface(
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+      ) {
+        Column(
+          modifier = Modifier.padding(horizontal = 16.dp),
+          verticalArrangement = Arrangement.SpaceBetween,
+          horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+          Row(
+            modifier =
+              Modifier
+                .fillMaxWidth()
+                .requiredHeight(48.dp)
+                .padding(vertical = 8.dp)
+                .semantics {
+                  contentDescription = "criteria"
+                },
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = stringResource(Res.string.title_history_criteria),
+              style = MaterialTheme.typography.titleLarge,
+            )
+          }
+
+          LazyColumn(
+            state = rememberLazyListState(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
+          ) {
+            items(snapshotMissions) { mission ->
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+              ) {
+                Checkbox(
+                  checked = mission.id in criteria.missionIds,
+                  onCheckedChange = {
+                    vm.updateCriteria(
+                      if (it) {
+                        criteria.copy(missionIds = criteria.missionIds + mission.id)
+                      } else {
+                        criteria.copy(missionIds = criteria.missionIds - mission.id)
+                      },
+                    )
+                  },
+                )
+                Text(text = mission.tMin.time)
+                Text(text = mission.tMax.time)
+                Text(text = mission.total.toString())
+              }
+            }
+          }
+
+          Row(
+            modifier =
+              Modifier
+                .fillMaxWidth()
+                .requiredHeight(60.dp)
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Spacer(modifier = Modifier.weight(1.0f))
+            TextButton(
+              onClick = {
+                showDialog.targetState = false
+              },
+              shape = MaterialTheme.shapes.extraSmall,
+            ) {
+              Text(text = stringResource(Res.string.action_abort))
+            }
+            TextButton(
+              onClick = {
+                showDialog.targetState = false
+                vm.updateCriteria(criteria)
+              },
+              shape = MaterialTheme.shapes.extraSmall,
+            ) {
+              Text(text = stringResource(Res.string.action_apply))
+            }
+          }
+        }
+      }
+    }
+  }
+
   Column(modifier = modifier.fillMaxSize()) {
     // header
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier =
-        Modifier.requiredHeight(48.dp).background(
-          color = MaterialTheme.colorScheme.primaryContainer,
-          shape = RectangleShape,
-        ),
+        Modifier
+          .requiredHeight(48.dp)
+          .background(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shape = RectangleShape,
+          ).semantics {
+            contentDescription = "history title bar"
+          },
     ) {
       IconButton(
         onClick = {
@@ -84,10 +224,106 @@ fun HistoryScreen(
 
       Spacer(Modifier.weight(1.0f))
 
-      if (prefs.experimental.enableEngineering) {
+      if (!currentOnly) {
         IconButton(
           onClick = {
-            vm.vacuum()
+            snapshotMissions = vm.missionSummariesStream.value
+            showDialog.targetState = true
+          },
+        ) {
+          Icon(
+            imageVector = TablerIcons.Filter,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(24.dp),
+          )
+        }
+      }
+      if (prefs.experimental.enableEngineering) {
+        val showConfirm = remember { MutableTransitionState(false) }
+        AnimatedVisibility(showConfirm) {
+          Dialog(
+            onDismissRequest = {
+              showConfirm.targetState = false
+            },
+            properties =
+              DialogProperties(
+                dismissOnBackPress = true,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = true,
+              ),
+          ) {
+            Surface(
+              shape = MaterialTheme.shapes.extraSmall,
+              color = MaterialTheme.colorScheme.surfaceContainer,
+            ) {
+              Column(
+                modifier = Modifier,
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally,
+              ) {
+                Row(
+                  modifier =
+                    Modifier
+                      .fillMaxWidth()
+                      .requiredHeight(48.dp)
+                      .padding(horizontal = 16.dp)
+                      .padding(vertical = 8.dp)
+                      .semantics {
+                        contentDescription = "confirm"
+                      },
+                  horizontalArrangement = Arrangement.Start,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Text(
+                    text = stringResource(Res.string.title_purge_metrics),
+                    style = MaterialTheme.typography.titleLarge,
+                  )
+                }
+
+                Text(
+                  text = stringResource(Res.string.prompt_purge_metrics),
+                  style = MaterialTheme.typography.labelLarge,
+                  modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                )
+
+                Row(
+                  modifier =
+                    Modifier
+                      .fillMaxWidth()
+                      .requiredHeight(60.dp)
+                      .padding(horizontal = 16.dp)
+                      .padding(vertical = 8.dp),
+                  horizontalArrangement = Arrangement.End,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Spacer(modifier = Modifier.weight(1.0f))
+                  TextButton(
+                    onClick = {
+                      showConfirm.targetState = false
+                    },
+                    shape = MaterialTheme.shapes.extraSmall,
+                  ) {
+                    Text(text = stringResource(Res.string.action_abort))
+                  }
+                  TextButton(
+                    onClick = {
+                      showConfirm.targetState = false
+                      vm.vacuum()
+                    },
+                    shape = MaterialTheme.shapes.extraSmall,
+                  ) {
+                    Text(text = stringResource(Res.string.action_confirm))
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        IconButton(
+          onClick = {
+            showConfirm.targetState = true
           },
         ) {
           Icon(
@@ -122,9 +358,11 @@ fun HistoryScreen(
       )
 
       MetricsPane(
+        currentOnly = currentOnly,
+        metrics = metrics,
         metricSummaries = summaries,
         addToTarget = vm::saveTarget,
-        onItemSelect = vm::updateCurrentEin,
+        onMetricSelect = vm::updateCurrentEin,
         currentEin = currentEin,
         currentMission = currentMission,
         actions = actions,

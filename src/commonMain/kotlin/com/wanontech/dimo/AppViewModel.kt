@@ -56,11 +56,12 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.scan
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import org.jetbrains.compose.resources.StringResource
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
@@ -79,7 +80,11 @@ class AppViewModel(
   private val _terminalLocationStream: MutableStateFlow<Location>,
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   val missionStream: MutableStateFlow<Mission>,
-) : ViewModel() {
+) : ViewModel(),
+  KoinComponent {
+  private val platform: Platform by inject()
+  val platformName = platform.name
+
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
 
