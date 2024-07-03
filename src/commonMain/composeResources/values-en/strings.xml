@@ -61,7 +61,9 @@
   <string name="label_dlearfcn">Downlink</string>
   <string name="label_ulearfcn">Uplink</string>
   <string name="label_decrease">Power⌄</string>
-  <string name="prompt_rotation">Arfcns rotates every 3 seconds. Device will keep the last arfcn while arfcns disabled or app quited.</string>
+  <string name="prompt_bands_polling">Arfcn polls every %1$d seconds. Module will run on the main arfcn after polling stopped.</string>
+  <string name="event_polling_started">Start arfcn polling.</string>
+  <string name="event_polling_stopped">Set arfcn back to %1$s. Module will re-activate.</string>
   <string name="prompt_trigger_capturing">Switch to capturing mode.</string>
   <string name="prompt_trigger_detecting">Switch to detecting mode.</string>
   <string name="title_power">Power decrease for bands</string>

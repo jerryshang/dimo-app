@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui.beta
 
-import CellConfigInvoker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size

@@ -385,7 +385,10 @@ fun PreferencesDialog(
       )
     }
 
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
       Text(
         text = stringResource(Res.string.label_prefs_enable_mock),
         modifier = Modifier.requiredWidth(120.dp),
@@ -405,7 +408,7 @@ fun PreferencesDialog(
     }
 
     Row(
-      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
+      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "estimate mode" },
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(

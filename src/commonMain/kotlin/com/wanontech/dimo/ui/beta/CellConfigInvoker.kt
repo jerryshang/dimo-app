@@ -1,4 +1,7 @@
+package com.wanontech.dimo.ui.beta
+
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -34,11 +39,14 @@ import com.wanontech.dimo.module.Bandwidth
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.MessageBeta
+import com.wanontech.dimo.module.beta.POLLING_INTERVAL_SECS
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_polling_started
+import com.wanontech.dimo.resources.event_polling_stopped
 import com.wanontech.dimo.resources.label_arfcn
 import com.wanontech.dimo.resources.label_arfcns
 import com.wanontech.dimo.resources.label_band
@@ -46,12 +54,11 @@ import com.wanontech.dimo.resources.label_bandwidth
 import com.wanontech.dimo.resources.label_dlearfcn
 import com.wanontech.dimo.resources.label_plmn
 import com.wanontech.dimo.resources.label_ulearfcn
-import com.wanontech.dimo.resources.prompt_rotation
+import com.wanontech.dimo.resources.prompt_bands_polling
 import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.shared.InputField
 import com.wanontech.dimo.ui.shared.InputFields
-import com.wanontech.helper.log
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Adjustments
 import compose.icons.tablericons.Trash
@@ -67,6 +74,8 @@ fun CellConfigInvoker(
   updatePollingState: (PollingState.PollingStatus) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val eventsHolder = LocalEventsHolder.current
+
   val showDialog = remember { MutableTransitionState(false) }
 
   IconButton({
@@ -75,7 +84,7 @@ fun CellConfigInvoker(
   }, enabled = module.configurable) {
     Icon(
       imageVector = TablerIcons.Adjustments,
-      "cell",
+      contentDescription = "cell",
       modifier = Modifier.size(24.dp),
       tint =
         if (module.active) {
@@ -86,10 +95,15 @@ fun CellConfigInvoker(
     )
   }
 
-  var current by remember(module.cellCfg) { mutableStateOf(module.cellCfg ?: ServingCellCfgInfo()) }
-  var arfcnInputsList by remember(prefs.module.arfcns) {
+  var snapshotConfig by remember(module.cellCfg) {
     mutableStateOf(
-      prefs.module.arfcns.map { arfcn ->
+      module.cellCfg ?: ServingCellCfgInfo(),
+    )
+  }
+
+  var arfcnInputsList by remember(module.sysMode, prefs.module.earfcns) {
+    mutableStateOf(
+      (prefs.module.earfcns[module.sysMode.mode] ?: listOf()).map { arfcn ->
         InputFields(
           holder =
             listOf(
@@ -128,46 +142,59 @@ fun CellConfigInvoker(
     )
   }
 
-  var currentPollingStatus by remember(pollingState.status.active()) { mutableStateOf(pollingState.status) }
+  // status on -> pause does not trigger changes
+  var snapshotPollingStatus by remember(pollingState.status.active()) { mutableStateOf(pollingState.status) }
 
-  AnimatedVisibility(showDialog) {
+  AnimatedVisibility(showDialog, exit = ExitTransition.None) {
     FormDialog(
       title = stringResource(Res.string.title_config),
-      initial = current,
+      initial = snapshotConfig,
       action = {
         showDialog.targetState = false
-        log("CellConfigInvoker.action", "polling: $currentPollingStatus")
-        if (prefs.experimental.enableEngineering && currentPollingStatus.active()) {
-          updatePrefs(
-            prefs.copy(
-              module =
-                prefs.module.copy(
-                  arfcns =
-                    arfcnInputsList.map {
-                      SysArfcn(
-                        ulEarfcn = it.holder["ulearfcn"]?.value() as Int,
-                        dlEarfcn = it.holder["dlearfcn"]?.value() as Int,
-                        plmn = it.holder["plmn"]?.value() as String,
-                        band = it.holder["band"]?.value() as Band,
-                      )
-                    },
-                ),
-            ),
+        val arfcns =
+          arfcnInputsList
+            .map {
+              SysArfcn(
+                ulEarfcn = it.holder["ulearfcn"]?.value() as Int,
+                dlEarfcn = it.holder["dlearfcn"]?.value() as Int,
+                plmn = it.holder["plmn"]?.value() as String,
+                band = it.holder["band"]?.value() as Band,
+              )
+            }.filterNot { it.band == Band.Unspecified }
+        updatePrefs(
+          prefs.copy(
+            module =
+              prefs.module.copy(
+                earfcns = prefs.module.earfcns + (module.sysMode.mode to arfcns),
+              ),
+          ),
+        )
+        if (snapshotPollingStatus.active() && arfcns.isNotEmpty()) {
+          eventsHolder.post(
+            Event.Type.Info,
+            Res.string.event_polling_started,
           )
           updatePollingState(PollingState.PollingStatus.On)
         } else {
+          eventsHolder.post(
+            Event.Type.Info,
+            Res.string.event_polling_stopped,
+            snapshotConfig.dlEarfcn,
+          )
+          // force set the arfcn back
           enqueue(
             MessageSysArfcnCfg(
               ServingCellCfgInfo().copy(
-                ulEarfcn = current.ulEarfcn,
-                dlEarfcn = current.dlEarfcn,
-                band = current.band,
-                bandwidth = current.bandwidth,
-                plmn = current.plmn,
+                ulEarfcn = snapshotConfig.ulEarfcn,
+                dlEarfcn = snapshotConfig.dlEarfcn,
+                band = snapshotConfig.band,
+                bandwidth = snapshotConfig.bandwidth,
+                plmn = snapshotConfig.plmn,
               ),
             ),
           )
           updatePollingState(PollingState.PollingStatus.Off)
+          snapshotPollingStatus = PollingState.PollingStatus.Off
         }
       },
       cancel = {
@@ -185,8 +212,8 @@ fun CellConfigInvoker(
           modifier = Modifier.requiredWidth(120.dp),
           style = MaterialTheme.typography.titleMedium,
         )
-        BandwidthSelect(current.bandwidth) {
-          current = current.copy(bandwidth = it)
+        BandwidthSelect(snapshotConfig.bandwidth) {
+          snapshotConfig = snapshotConfig.copy(bandwidth = it)
         }
       }
       // arfcn
@@ -200,19 +227,20 @@ fun CellConfigInvoker(
           style = MaterialTheme.typography.titleMedium,
         )
         BandSelect(
+          enabled = !snapshotPollingStatus.active(),
           duplexMode = module.sysMode.mode,
-          selected = current.band,
-          enabled = true,
+          selected = snapshotConfig.band,
           modifier = Modifier.requiredWidth(120.dp),
         ) {
-          current = current.copy(band = it)
+          snapshotConfig = snapshotConfig.copy(band = it)
         }
         OutlinedTextField(
-          value = current.dlEarfcn.toString(),
+          enabled = !snapshotPollingStatus.active(),
+          value = snapshotConfig.dlEarfcn.toString(),
           onValueChange = {
             if (it.isNotBlank()) {
-              current =
-                current.copy(
+              snapshotConfig =
+                snapshotConfig.copy(
                   dlEarfcn = it.toInt(),
                   ulEarfcn = if (DuplexMode.FDD == module.sysMode.mode) it.toInt() + 18_000 else 255,
                 )
@@ -229,7 +257,8 @@ fun CellConfigInvoker(
           singleLine = true,
         )
         OutlinedTextField(
-          value = if (DuplexMode.FDD == module.sysMode.mode) current.ulEarfcn.toString() else "255",
+          enabled = !snapshotPollingStatus.active(),
+          value = if (DuplexMode.FDD == module.sysMode.mode) snapshotConfig.ulEarfcn.toString() else "255",
           onValueChange = {},
           modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
           readOnly = true,
@@ -243,9 +272,10 @@ fun CellConfigInvoker(
           singleLine = true,
         )
         OutlinedTextField(
-          value = current.plmn,
+          enabled = !snapshotPollingStatus.active(),
+          value = snapshotConfig.plmn,
           onValueChange = {
-            current = current.copy(plmn = it)
+            snapshotConfig = snapshotConfig.copy(plmn = it)
           },
           modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
           label = {
@@ -259,72 +289,70 @@ fun CellConfigInvoker(
         )
       }
 
-      if (prefs.experimental.enableEngineering) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-            text = stringResource(Res.string.label_arfcns),
-            modifier = Modifier.requiredWidth(120.dp),
-            style = MaterialTheme.typography.titleMedium,
+      // polling bands
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = stringResource(Res.string.label_arfcns),
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Switch(
+            checked = snapshotPollingStatus.active(),
+            onCheckedChange = { checked ->
+              if (!checked) {
+                snapshotPollingStatus = PollingState.PollingStatus.Off
+              } else {
+                if (!snapshotPollingStatus.active()) {
+                  snapshotPollingStatus = PollingState.PollingStatus.On
+                }
+              }
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
           )
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(
-              checked = currentPollingStatus.active(),
-              onCheckedChange = { checked ->
-                if (!checked) {
-//                  updatePrefs(prefs.copy())
-                  currentPollingStatus = PollingState.PollingStatus.Off
-                } else {
-                  if (!currentPollingStatus.active()) {
-                    currentPollingStatus = PollingState.PollingStatus.On
+          Text(
+            text = stringResource(Res.string.prompt_bands_polling, POLLING_INTERVAL_SECS),
+            style = MaterialTheme.typography.labelMedium,
+          )
+        }
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.Top,
+      ) {
+        Text(
+          text = "",
+          modifier = Modifier.requiredWidth(120.dp),
+          style = MaterialTheme.typography.titleMedium,
+        )
+
+        Column {
+          arfcnInputsList.forEachIndexed { idx, fields ->
+            ArfcnInputs(
+              duplexMode = module.sysMode.mode,
+              fields = fields,
+              enabled = snapshotPollingStatus.active(),
+            ) { name, value ->
+              arfcnInputsList =
+                arfcnInputsList.mapIndexed { index, arfcnInputs ->
+                  if (idx == index) {
+                    arfcnInputs.copy(
+                      holder =
+                        arfcnInputs.holder.mapValues { e ->
+                          if (e.key == name) {
+                            e.value.copy(value = value)
+                          } else {
+                            e.value
+                          }
+                        },
+                    )
+                  } else {
+                    arfcnInputs
                   }
                 }
-              },
-              modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            Text(
-              text = stringResource(Res.string.prompt_rotation),
-              style = MaterialTheme.typography.labelMedium,
-            )
-          }
-        }
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-          verticalAlignment = Alignment.Top,
-        ) {
-          Text(
-            text = "",
-            modifier = Modifier.requiredWidth(120.dp),
-            style = MaterialTheme.typography.titleMedium,
-          )
-
-          Column {
-            arfcnInputsList.forEachIndexed { idx, fields ->
-              ArfcnInputs(
-                duplexMode = module.sysMode.mode,
-                fields = fields,
-                enabled = currentPollingStatus.active(),
-              ) { name, value ->
-                arfcnInputsList =
-                  arfcnInputsList.mapIndexed { index, arfcnInputs ->
-                    if (idx == index) {
-                      arfcnInputs.copy(
-                        holder =
-                          arfcnInputs.holder.mapValues { e ->
-                            if (e.key == name) {
-                              e.value.copy(value = value)
-                            } else {
-                              e.value
-                            }
-                          },
-                      )
-                    } else {
-                      arfcnInputs
-                    }
-                  }
-              }
             }
           }
         }
@@ -333,6 +361,9 @@ fun CellConfigInvoker(
   }
 }
 
+@Suppress("UNCHECKED_CAST")
+inline fun <reified T> Map<String, InputField<out Any>>.getTyped(key: String): InputField<T> = this[key] as InputField<T>
+
 @Composable
 private fun ArfcnInputs(
   duplexMode: DuplexMode,
@@ -340,10 +371,10 @@ private fun ArfcnInputs(
   enabled: Boolean,
   updateField: (String, String) -> Unit,
 ) {
-  val fieldBand = fields.holder["band"]!! as InputField<Band>
-  val fieldDlearfcn = fields.holder["dlearfcn"]!! as InputField<Int>
-  val fieldUlearfcn = fields.holder["ulearfcn"]!! as InputField<Int>
-  val fieldPlmn = fields.holder["plmn"]!! as InputField<String>
+  val fieldBand: InputField<Band> = fields.holder.getTyped("band")
+  val fieldDlearfcn: InputField<Int> = fields.holder.getTyped("dlearfcn")
+  val fieldUlearfcn: InputField<Int> = fields.holder.getTyped("ulearfcn")
+  val fieldPlmn: InputField<String> = fields.holder.getTyped("plmn")
 
   Row(verticalAlignment = Alignment.CenterVertically) {
     BandSelect(
@@ -361,7 +392,13 @@ private fun ArfcnInputs(
         updateField("dlearfcn", it)
         updateField(
           "ulearfcn",
-          (if (DuplexMode.FDD == duplexMode) ("0" + it.filter(Char::isDigit)).toInt() + 18_000 else 255).toString(),
+          (
+            if (DuplexMode.FDD == duplexMode) {
+              ("0" + it.filter(Char::isDigit)).toInt() + 18_000
+            } else {
+              255
+            }
+          ).toString(),
         )
       },
       modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),

@@ -44,6 +44,10 @@ import org.koin.core.context.startKoin
 
 fun main() =
   application {
+    startKoin {
+      modules(appModule())
+    }
+
     val applicationScope = CoroutineScope(SupervisorJob())
 
     val database = createDatabase(DriverFactory())
@@ -143,10 +147,6 @@ fun main() =
           start()
         }
       }
-    }
-
-    startKoin {
-      modules(appModule())
     }
 
     Window(

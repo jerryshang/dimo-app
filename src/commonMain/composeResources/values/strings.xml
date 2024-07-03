@@ -61,7 +61,9 @@
   <string name="label_dlearfcn">下行</string>
   <string name="label_ulearfcn">上行</string>
   <string name="label_decrease">降功</string>
-  <string name="prompt_rotation">频点每3秒切换。功能停用或应用停止后，设备仅保留最后生效频点。</string>
+  <string name="prompt_bands_polling">频点每 %1$d 秒切换。功能停用或应用停止后，设备仅保留最后生效频点。</string>
+  <string name="event_polling_started">开始频点轮询。</string>
+  <string name="event_polling_stopped">恢复主频点 %1$s。设备将重新执行激活。</string>
   <string name="prompt_trigger_capturing">设置设备为采集模式。</string>
   <string name="prompt_trigger_detecting">设置设备为强度模式。</string>
   <string name="title_power">频段功率衰减配置</string>
@@ -138,7 +140,7 @@
 
   <string name="label_prefs_experimental">试验特性</string>
   <string name="label_prefs_enable_new_ui">新界面</string>
-  <string name="label_prefs_enable_mock">开启数据模拟</string>
+  <string name="label_prefs_enable_mock">数据模拟</string>
   <string name="prompt_prefs_enable_mock">模拟飞行轨迹及采集数据。</string>
   <string name="label_prefs_enable_estimate">推算模式</string>
   <string name="prompt_prefs_enable_estimate">在地图中显示可能性网格。</string>

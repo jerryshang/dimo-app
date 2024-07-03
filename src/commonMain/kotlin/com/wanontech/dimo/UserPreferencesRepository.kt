@@ -19,10 +19,13 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_NEW_UI
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_VIBRATION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_EARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.helper.dummyUuidString
 import com.wanontech.helper.log
@@ -59,6 +62,8 @@ class UserPreferencesRepository(
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
         preferences[PREFS_ARFCNS] = Json.encodeToString(arfcns)
+        preferences[PREFS_MODULE_EARFCNS] =
+          Json.encodeToString(earfcns.mapValues { (_, v) -> v.filterNot { it.band == Band.Unspecified } })
       }
       prefs.data.run {
         preferences[PREFS_DATA_AUTO_MISSION] = autoMission
@@ -98,6 +103,25 @@ class UserPreferencesRepository(
             Json
               .decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
               .let { it + List(4 - it.size) { SysArfcn.None } },
+          earfcns =
+            Json
+              .decodeFromString<Map<DuplexMode, List<SysArfcn>>>(
+                preferences[PREFS_MODULE_EARFCNS] ?: "{}",
+              ).let { dict ->
+                dict +
+                  (
+                    DuplexMode.TDD to
+                      (dict[DuplexMode.TDD] ?: listOf()).let {
+                        it + List(4 - it.size) { SysArfcn.None }
+                      }
+                  ) +
+                  (
+                    DuplexMode.FDD to
+                      (dict[DuplexMode.FDD] ?: listOf()).let {
+                        it + List(4 - it.size) { SysArfcn.None }
+                      }
+                  )
+              },
         ),
       data =
         UserPreferences.Data(

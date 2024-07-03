@@ -40,7 +40,6 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyOlcString8
 import com.wanontech.helper.dummySignalLevel
-import com.wanontech.helper.log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -176,10 +175,10 @@ actual class MapViewModel actual constructor(
 
         val currentViewMode = current.third
 
-        log(
-          "combined viz",
-          "viewMode: ${mapViewModeStream.value}, currentViewMode: $currentViewMode",
-        )
+//        log(
+//          "combined viz",
+//          "viewMode: ${mapViewModeStream.value}, currentViewMode: $currentViewMode",
+//        )
 
         amap.value?.run {
           val prev =

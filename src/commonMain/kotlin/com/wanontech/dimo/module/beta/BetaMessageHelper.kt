@@ -7,6 +7,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.PollingState.PollingStatus
@@ -34,10 +35,11 @@ import kotlinx.datetime.Instant
 import kotlin.math.min
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 const val LOSS_TIMEOUT = 5000
 const val TIMEOUT_CHECK_INTERVAL = 130
-const val POLLING_INTERVAL = 8000
+const val POLLING_INTERVAL_SECS = 8
 const val ACK_TIMEOUT = 100
 const val SEND_DELAY = 50
 
@@ -57,7 +59,6 @@ fun updateBetaTargets(
   activeTargets: List<Target>,
   enqueue: (MessageContent) -> Unit,
 ) {
-//  log("BetaMessageHelper..updateBetaTargets", "$activeTargets")
   CoroutineScope(Dispatchers.Default).launch {
     enqueue(
       MessageMeasUeCfg(
@@ -137,25 +138,26 @@ suspend fun handlePolling(
 
   var pollingJob: Job? = null
   pollingStateStream
-    .combine(prefsStream) { r, p -> Pair(r, p.module.arfcns) }
-    .distinctUntilChanged()
-    .collectLatest { (polling, allArfcns) ->
+    .combine(prefsStream) { r, p ->
+      val duplexMode =
+        (moduleStream.value as? Module.ModuleBeta)?.sysMode?.mode ?: DuplexMode.Unknown
+      Pair(r, p.module.earfcns[duplexMode]?.filterNot { it.band == Band.Unspecified } ?: listOf())
+    }.distinctUntilChanged()
+    .collectLatest { (polling, arfcns) ->
+      log(LM_BETA_HELPER_POLLING, "arfcns: ${arfcns.size}")
       if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
       log(LM_BETA_HELPER_POLLING, "polling: ${polling.status.name}")
       when (polling.status) {
         PollingStatus.On -> {
           pollingJob?.cancel()
 
-          val arfcns = allArfcns.filter { it.band != Band.Unspecified }
-
-          var idxArfcn: Int = 0
+          var idxArfcn = 0
           pollingJob =
             launch {
-              tickerFlow(POLLING_INTERVAL.milliseconds).collect {
+              tickerFlow(POLLING_INTERVAL_SECS.seconds).collect {
                 if (arfcns.isNotEmpty()) {
                   val betaModule = moduleStream.value as Module.ModuleBeta
                   val idxNow = (idxArfcn++) % arfcns.size
-                  val arfcn = arfcns[idxNow]
                   enqueue(
                     MessageSysArfcnMod(
                       arfcns[idxNow].copy(
@@ -165,18 +167,8 @@ suspend fun handlePolling(
                         uePMax = betaModule.cellCfg?.uePMax ?: 23,
                       ),
                     ),
-//                    MessageSysArfcnCfg(
-//                      betaModule.cellCfg!!.copy(
-//                        dlEarfcn = arfcn.dlEarfcn,
-//                        ulEarfcn = arfcn.ulEarfcn,
-//                        band = arfcn.band,
-//                      ),
-//                    ),
                   )
-//                  postEvent(
-//                    Type.Info,
-//                    "Try setting arfcn to ${arfcns[idxNow].band} ${arfcns[idxNow].dlEarfcn}",
-//                  )
+
                   log(LM_BETA_HELPER_POLLING, "set arfcn: ${arfcns[idxNow].dlEarfcn}")
 
                   updateModule(

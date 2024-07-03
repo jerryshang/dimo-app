@@ -1,5 +1,6 @@
 package com.wanontech.dimo
 
+import androidx.compose.runtime.key
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
@@ -380,11 +381,11 @@ class AppViewModel(
           } else {
             when (it) {
               ModuleType.ALPHA -> {
-                log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]}")
+                log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]?.key}")
                 if (mockJobs[MockType.MODULE_ALPHA] == null) {
                   mockJobs[MockType.MODULE_ALPHA] =
                     launch {
-                      log("AppViewModel.init", "switched to alpha")
+                      log("AppViewModel.init", "switched to mock job alpha")
                       mockModuleFlow(it)
                         .collect { module -> _moduleStream.emit(module) }
                     }
@@ -396,11 +397,11 @@ class AppViewModel(
               }
 
               ModuleType.BETA -> {
-                log("AppViewModel.init", "job beta: ${mockJobs[MockType.MODULE_BETA]}")
+                log("AppViewModel.init", "mock job beta: ${mockJobs[MockType.MODULE_BETA]?.key}")
                 if (mockJobs[MockType.MODULE_BETA] == null) {
                   mockJobs[MockType.MODULE_BETA] =
                     launch {
-                      log("AppViewModel.init", "switched to beta")
+                      log("AppViewModel.init", "switched to mock job beta")
                       mockModuleFlow(it)
                         .collect { module -> _moduleStream.emit(module) }
                     }
