@@ -128,6 +128,7 @@ class BetaMessageProcessor(
     msg: MessageEnb,
     pack: MessagePack = MessagePack.BetaToTerminal,
   ) {
+    val currentModule = moduleStream.value as? Module.ModuleBeta ?: Module.ModuleBeta.None
     when (msg) {
       // periodic heartbeat
       is MessageSysInitSuccInd -> {
@@ -138,35 +139,21 @@ class BetaMessageProcessor(
             plmn = msg.plmn,
             band = msg.band,
           )
-        val lastModule = moduleStream.value
-        if (lastModule is Module.ModuleBeta) {
-          log(LM_BETA_PROC_PROCESS, "hb, earfcn: ${msg.dlEarfcn}")
-          moduleStream.emit(
-            lastModule.copy(
-              sysMode = msg.header.mode,
-              cellState = msg.cellState,
-              active = true,
-              lastSeen = Clock.System.now(),
-              syncMode = msg.syncMode,
-              syncState = msg.syncState,
-              cellRtCfg = arfcn,
-              arfcnState = lastModule.arfcnState.copy(current = msg.dlEarfcn),
-            ),
-          )
-        } else {
-          moduleStream.emit(
-            Module.ModuleBeta(
-              sysMode = msg.header.mode,
-              cellState = msg.cellState,
-              active = true,
-              lastSeen = Clock.System.now(),
-              syncMode = msg.syncMode,
-              syncState = msg.syncState,
-              cellRtCfg = arfcn,
-              arfcnState = ArfcnState(msg.dlEarfcn),
-            ),
-          )
-        }
+
+        log(LM_BETA_PROC_PROCESS, "hb, earfcn: ${msg.dlEarfcn}")
+        moduleStream.emit(
+          currentModule.copy(
+            sysMode = msg.header.mode,
+            cellState = msg.cellState,
+            active = true,
+            lastSeen = Clock.System.now(),
+            syncMode = msg.syncMode,
+            syncState = msg.syncState,
+            cellRtCfg = arfcn,
+            arfcnState = currentModule.arfcnState.copy(current = msg.dlEarfcn),
+          ),
+        )
+
         outStream.emit(MessageSysInitSuccRsp(msg.header.mode))
       }
 
@@ -185,9 +172,9 @@ class BetaMessageProcessor(
       // periodic report
       is MessageUeInfoRpt -> {
         pausePolling(
-          FunctionMode.Capture,
-          msg.imsi,
-          moduleStream.value as Module.ModuleBeta,
+          mode = FunctionMode.Capture,
+          imsi = msg.imsi,
+          betaModule = currentModule,
           pollingStateStream = pollingStateStream,
           updatePollingState = updatePollingState,
           targetsStream = targetsStream,
@@ -211,7 +198,7 @@ class BetaMessageProcessor(
                 OLC_DIGITS,
               ),
             ein = msg.imsi,
-            moduleExt = Json.encodeToString(ModuleExt(earfcn = moduleStream.value.arfcnState.current)),
+            moduleExt = Json.encodeToString(ModuleExt(earfcn = currentModule.arfcnState.current)),
           ).saveable(),
         )
       }
@@ -219,9 +206,9 @@ class BetaMessageProcessor(
       // 0xf008
       is MessageMeasInfoRpt -> {
         pausePolling(
-          FunctionMode.Detect,
-          msg.imsi,
-          moduleStream.value as Module.ModuleBeta,
+          mode = FunctionMode.Detect,
+          imsi = msg.imsi,
+          betaModule = currentModule,
           pollingStateStream = pollingStateStream,
           updatePollingState = updatePollingState,
           targetsStream = targetsStream,
@@ -250,7 +237,7 @@ class BetaMessageProcessor(
             moduleExt =
               Json.encodeToString(
                 ModuleExt(
-                  earfcn = moduleStream.value.arfcnState.current,
+                  earfcn = currentModule.arfcnState.current,
                   signalStrength = msg.measureValue,
                 ),
               ),
@@ -259,20 +246,19 @@ class BetaMessageProcessor(
       }
 
       is MessageSysArfcnModAck -> {
-        val module = moduleStream.value as Module.ModuleBeta
         if (msg.result == 0) {
           em.post(
             type = Event.Type.Info,
             res = Res.string.event_result_sys_arfcn_mod,
-            module.arfcnState.next ?: -1,
+            currentModule.arfcnState.next ?: -1,
             Res.string.enum_successful,
           )
-          if (module.arfcnState.next != null &&
-            ((module.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
+          if (currentModule.arfcnState.next != null &&
+            ((currentModule.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
           ) {
             moduleStream.emit(
-              module.copy(
-                arfcnState = ArfcnState(current = module.arfcnState.next!!),
+              currentModule.copy(
+                arfcnState = ArfcnState(current = currentModule.arfcnState.next!!),
                 lastSeen = Clock.System.now(),
               ),
             )
@@ -282,47 +268,46 @@ class BetaMessageProcessor(
 //            )
             log(
               LM_BETA_PROC_PROCESS,
-              "set arfcn: ${module.arfcnState.band}, ${module.arfcnState.next}, done",
+              "set arfcn: ${currentModule.arfcnState.band}, ${currentModule.arfcnState.next}, done",
             )
           } else {
-            moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+            moduleStream.emit(currentModule.copy(lastSeen = Clock.System.now()))
           }
         } else {
           em.post(
             type = Event.Type.Failed,
             res = Res.string.event_result_sys_arfcn_mod,
-            module.arfcnState.next ?: -1,
+            currentModule.arfcnState.next ?: -1,
             Res.string.enum_failed,
           )
-          moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+          moduleStream.emit(currentModule.copy(lastSeen = Clock.System.now()))
         }
       }
 
       // 0xf004
       // ack for 0xf003
       is MessageSysArfcnAck -> {
-        val module = moduleStream.value as Module.ModuleBeta
         if (msg.result == 0) {
           em.post(res = Res.string.event_succ_cfg_arfcn)
-          if (module.arfcnState.next != null &&
-            ((module.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
+          if (currentModule.arfcnState.next != null &&
+            ((currentModule.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
           ) {
             moduleStream.emit(
-              module.copy(
-                arfcnState = ArfcnState(current = module.arfcnState.next!!),
+              currentModule.copy(
+                arfcnState = ArfcnState(current = currentModule.arfcnState.next!!),
                 lastSeen = Clock.System.now(),
               ),
             )
             log(
               LM_BETA_PROC_PROCESS,
-              "set arfcn: ${module.arfcnState.band}, ${module.arfcnState.next}, done",
+              "set arfcn: ${currentModule.arfcnState.band}, ${currentModule.arfcnState.next}, done",
             )
           } else {
-            moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+            moduleStream.emit(currentModule.copy(lastSeen = Clock.System.now()))
           }
         } else {
           em.post(type = Event.Type.Failed, res = Res.string.event_fail_cfg_arfcn)
-          moduleStream.emit(module.copy(lastSeen = Clock.System.now()))
+          moduleStream.emit(currentModule.copy(lastSeen = Clock.System.now()))
         }
       }
 
@@ -368,8 +353,7 @@ class BetaMessageProcessor(
       }
 
       is MessageArfcnInd -> {
-        val module = moduleStream.value as Module.ModuleBeta
-        moduleStream.emit(module.copy(cellCfg = msg.cfgInfo, lastSeen = Clock.System.now()))
+        moduleStream.emit(currentModule.copy(cellCfg = msg.cfgInfo, lastSeen = Clock.System.now()))
         if ((
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent &&
               prefs.value.module.autoTargeting
@@ -393,12 +377,10 @@ class BetaMessageProcessor(
       }
 
       is MessageSyncInfoQueryAck -> {
-        val module = moduleStream.value as Module.ModuleBeta
-        moduleStream.emit(module.copy(syncMode = msg.syncMode, syncState = msg.syncState))
+        moduleStream.emit(currentModule.copy(syncMode = msg.syncMode, syncState = msg.syncState))
       }
 
       is MessageRemModeCfgAck -> {
-        val module = moduleStream.value as Module.ModuleBeta
         if (msg.result == 0) {
           em.post(res = Res.string.event_sent_rem_mode)
         } else {
@@ -426,10 +408,9 @@ class BetaMessageProcessor(
       }
 
       is MessageMultiBandPowerDecreaseQueryAck -> {
-        val module = moduleStream.value as Module.ModuleBeta
         log(LM_BETA_PROC_PROCESS, "power query: ${msg.bandPowerDecreases}")
         em.post(Event.Type.Info, "Got multi band power decrease config.")
-        moduleStream.emit(module.copy(powerDecreases = msg.bandPowerDecreases))
+        moduleStream.emit(currentModule.copy(powerDecreases = msg.bandPowerDecreases))
       }
 
       is MessageMultiBandPowerDecreaseAck -> {

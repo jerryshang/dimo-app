@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.MetricWithTargetSummary
-import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.resources.title_captures
@@ -44,7 +43,6 @@ fun MetricsPane(
   addToTarget: (String) -> Unit,
   onMetricSelect: (String) -> Unit,
   currentEin: String,
-  currentMission: Mission,
   actions: Actions,
   modifier: Modifier = Modifier,
 ) {

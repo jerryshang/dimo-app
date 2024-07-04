@@ -45,7 +45,6 @@ import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.event_polling_started
 import com.wanontech.dimo.resources.event_polling_stopped
 import com.wanontech.dimo.resources.label_arfcn
 import com.wanontech.dimo.resources.label_arfcns
@@ -170,10 +169,10 @@ fun CellConfigInvoker(
           ),
         )
         if (snapshotPollingStatus.active() && arfcns.isNotEmpty()) {
-          eventsHolder.post(
-            Event.Type.Info,
-            Res.string.event_polling_started,
-          )
+//          eventsHolder.post(
+//            Event.Type.Info,
+//            Res.string.event_polling_started,
+//          )
           updatePollingState(PollingState.PollingStatus.On)
         } else {
           eventsHolder.post(

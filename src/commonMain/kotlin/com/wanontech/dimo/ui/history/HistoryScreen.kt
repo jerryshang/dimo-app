@@ -68,12 +68,11 @@ fun HistoryScreen(
   BackpressHandler(onBack)
   val prefs = LocalPrefs.current
   val currentEin by vm.currentEinStream.collectAsState()
-  val currentMission by vm.missionStream.collectAsState()
 
   val metrics by vm.allMetrics.collectAsState(listOf())
 
-  val currentSummaries by vm.metricSummariesStreamByCurrent.collectAsState(listOf())
-  val selectedSummaries by vm.metricSummariesStreamByFilter.collectAsState(listOf())
+  val currentSummaries by vm.metricSummariesStreamOfCurrent.collectAsState(listOf())
+  val selectedSummaries by vm.metricSummariesStreamByCriteria.collectAsState(listOf())
   val summaries = if (currentOnly) currentSummaries else selectedSummaries
 
   val currentTargetSummaries by vm.targetSummariesStreamByCurrent.collectAsState(listOf())
@@ -364,7 +363,6 @@ fun HistoryScreen(
         addToTarget = vm::saveTarget,
         onMetricSelect = vm::updateCurrentEin,
         currentEin = currentEin,
-        currentMission = currentMission,
         actions = actions,
         modifier =
           Modifier

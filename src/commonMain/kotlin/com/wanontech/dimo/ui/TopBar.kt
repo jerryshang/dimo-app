@@ -68,6 +68,7 @@ fun TopBar(
         )
       }
     }
+
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(80.dp))
 
     Spacer(Modifier.weight(1f))

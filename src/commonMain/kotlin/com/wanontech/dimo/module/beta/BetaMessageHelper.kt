@@ -18,6 +18,9 @@ import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.Movement
 import com.wanontech.dimo.module.beta.lmt.MessageControlUeListCfg.UeProperty
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnMod
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_start_polling
+import com.wanontech.helper.dummySignalLevel
 import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import kotlinx.coroutines.CoroutineScope
@@ -29,9 +32,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import org.jetbrains.compose.resources.StringResource
 import kotlin.math.min
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
@@ -122,7 +127,11 @@ suspend fun handlePolling(
   moduleStream: StateFlow<Module>,
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
-  postEvent: (Type, String) -> Unit,
+  postEvent: (
+    type: Type,
+    res: StringResource,
+    params: Any,
+  ) -> Unit,
 ) = coroutineScope {
   launch {
     tickerFlow(TIMEOUT_CHECK_INTERVAL.milliseconds).collect {
@@ -135,28 +144,57 @@ suspend fun handlePolling(
       }
     }
   }
+  val earfcnsChangeStream =
+    prefsStream.scan(
+      Pair(
+        mapOf<DuplexMode, List<SysArfcn>>(),
+        mapOf<DuplexMode, List<SysArfcn>>(),
+      ),
+    ) { acc, curr ->
+      Pair(acc.second, curr.module.earfcns)
+    }
 
   var pollingJob: Job? = null
   pollingStateStream
-    .combine(prefsStream) { r, p ->
+    .combine(earfcnsChangeStream) { polling, earfcnsChange ->
       val duplexMode =
         (moduleStream.value as? Module.ModuleBeta)?.sysMode?.mode ?: DuplexMode.Unknown
-      Pair(r, p.module.earfcns[duplexMode]?.filterNot { it.band == Band.Unspecified } ?: listOf())
+
+      Triple(
+        polling,
+        earfcnsChange.first[duplexMode]?.filterNot { it.band == Band.Unspecified } ?: listOf(),
+        earfcnsChange.second[duplexMode]?.filterNot { it.band == Band.Unspecified } ?: listOf(),
+      ).also {
+        log(LM_BETA_HELPER_POLLING, "arfcns of triple, for $duplexMode:")
+        log(LM_BETA_HELPER_POLLING, "prev: ${it.second.joinToString { it.dlEarfcn.toString() }} ")
+        log(LM_BETA_HELPER_POLLING, "curr: ${it.third.joinToString { it.dlEarfcn.toString() }}")
+      }
     }.distinctUntilChanged()
-    .collectLatest { (polling, arfcns) ->
+    .collectLatest { (polling, prev, arfcns) ->
       log(LM_BETA_HELPER_POLLING, "arfcns: ${arfcns.size}")
-      if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
       log(LM_BETA_HELPER_POLLING, "polling: ${polling.status.name}")
+      if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
       when (polling.status) {
         PollingStatus.On -> {
+//          if (prev.same(arfcns)) {
+//            log(LM_BETA_HELPER_POLLING, "arfcns not changed, ignore")
+//            return@collectLatest
+//          }
           pollingJob?.cancel()
 
+          log(LM_BETA_HELPER_POLLING, "start new polling job")
           var idxArfcn = 0
           pollingJob =
             launch {
+              postEvent(
+                Type.Info,
+                Res.string.event_start_polling,
+                arfcns.joinToString(", ") { it.dlEarfcn.toString() },
+              )
               tickerFlow(POLLING_INTERVAL_SECS.seconds).collect {
                 if (arfcns.isNotEmpty()) {
-                  val betaModule = moduleStream.value as Module.ModuleBeta
+                  val betaModule =
+                    moduleStream.value as? Module.ModuleBeta ?: Module.ModuleBeta.None
                   val idxNow = (idxArfcn++) % arfcns.size
                   enqueue(
                     MessageSysArfcnMod(
@@ -194,7 +232,24 @@ suspend fun handlePolling(
 
 fun MessageMeasInfoRpt.calcSignal() =
   if (measureValue == Int.MIN_VALUE || measureValue < 0) {
-    -1
+    dummySignalLevel
   } else {
-    min((measureValue / 2.55 * 2).toInt(), 100)
+    min((measureValue / 2.55).toInt(), 100)
   }
+
+fun <T> List<T>?.same(
+  another: List<T>?,
+  vararg extractors: (T) -> Any,
+): Boolean =
+  another?.let {
+    it.size == this?.size &&
+      it.none { itemRight ->
+        this.none { itemLeft ->
+          extractors.all { extractor ->
+            extractor(
+              itemLeft,
+            ) == extractor(itemRight)
+          }
+        }
+      }
+  } ?: this.isNullOrEmpty()

@@ -338,7 +338,7 @@ class AppViewModel(
       }
     }
 
-    viewModelScope.launch {
+    viewModelScope.launch(Dispatchers.IO) {
       activeDetectionsStream
         .scan(listOf<Target>()) { prev, curr ->
           newDetectionStream.emit(
@@ -353,7 +353,7 @@ class AppViewModel(
         }.collect {}
     }
 
-    viewModelScope.launch {
+    viewModelScope.launch(Dispatchers.IO) {
       handlePolling(
         pollingStateStream = pollingStateStream,
         updatePollingState = ::updatePollingState,
@@ -365,7 +365,7 @@ class AppViewModel(
       )
     }
 
-    viewModelScope.launch {
+    viewModelScope.launch(Dispatchers.IO) {
       handleUpload(prefsStream = prefsStream, db = db, postEvent = em::post)
     }
 
@@ -453,7 +453,7 @@ class AppViewModel(
   }
 
   fun deliverTargets(targets: List<Target> = listOf()) =
-    viewModelScope.launch {
+    viewModelScope.launch(Dispatchers.Default) {
       val module = _moduleStream.value
       if (module.active) {
         when (module) {

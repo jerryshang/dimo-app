@@ -67,7 +67,7 @@ fun DevicePanel(
         if (device.state == Device.DeviceState.Active) {
           MaterialTheme.colorScheme.onPrimaryContainer
         } else {
-          MaterialTheme.colorScheme.outlineVariant
+          MaterialTheme.colorScheme.outline
         },
     )
     if (device.state == Device.DeviceState.Active &&

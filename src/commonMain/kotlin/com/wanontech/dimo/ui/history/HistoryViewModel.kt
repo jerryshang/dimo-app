@@ -52,12 +52,12 @@ class HistoryViewModel(
     }
 
   fun saveTarget(target: Target) =
-    viewModelScope.launch {
+    viewModelScope.launch(Dispatchers.IO) {
       targetRepo.createOrUpdateTarget(target)
     }
 
   fun saveTarget(ein: String) =
-    viewModelScope.launch {
+    viewModelScope.launch(Dispatchers.IO) {
       targetRepo.createOrUpdateTarget(
         Target(
           id = id(),
@@ -134,16 +134,16 @@ class HistoryViewModel(
             records = listOf(metric),
           )
       }
-    }
+    }.sortedBy { it.records.minOf(Metric::t) }
 
-  val metricSummariesStreamByCurrent: Flow<List<MetricWithTargetSummary>> =
+  val metricSummariesStreamOfCurrent: Flow<List<MetricWithTargetSummary>> =
     allMetrics
       .combine(missionStream) { metrics, currentMission ->
         metrics
           .filter { it.missionId == currentMission.id }
       }.map { it.summary() }
 
-  val metricSummariesStreamByFilter: Flow<List<MetricWithTargetSummary>> =
+  val metricSummariesStreamByCriteria: Flow<List<MetricWithTargetSummary>> =
     allMetrics
       .combine(criteriaStream) { metrics, criteria ->
         metrics
