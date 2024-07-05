@@ -26,12 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.LocalModule
-import com.wanontech.dimo.LocalSwitchScreen
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.ui.Actions
+import com.wanontech.dimo.ui.LocalModule
+import com.wanontech.dimo.ui.LocalSwitchScreen
 import com.wanontech.dimo.ui.ScreenState
 import com.wanontech.dimo.ui.components.SlimSwitcher
 import com.wanontech.dimo.ui.components.SwitchAnchor

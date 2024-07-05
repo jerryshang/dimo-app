@@ -11,12 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.LocalFocusOnEin
-import com.wanontech.dimo.LocalFocusedEin
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_no_active_targets
+import com.wanontech.dimo.ui.LocalFocusOnEin
+import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.helper.dummyEin
 import org.jetbrains.compose.resources.stringResource
 

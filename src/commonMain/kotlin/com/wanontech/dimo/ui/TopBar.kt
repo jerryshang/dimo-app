@@ -56,7 +56,7 @@ fun TopBar(
   ) {
     PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, postString, modifier = Modifier)
 
-    if (prefs.experimental.enableNewUi) {
+    if (prefs.general.enableNewUi) {
       IconButton(
         onClick = { navigate(ScreenState.History(false)) },
       ) {

@@ -15,12 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.Event
-import com.wanontech.dimo.LocalFocusOnEin
-import com.wanontech.dimo.LocalFocusedEin
-import com.wanontech.dimo.LocalModule
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.Actions
+import com.wanontech.dimo.ui.LocalFocusOnEin
+import com.wanontech.dimo.ui.LocalFocusedEin
+import com.wanontech.dimo.ui.LocalModule
 import com.wanontech.dimo.ui.MainArea
 import com.wanontech.dimo.ui.ScreenState
 import com.wanontech.dimo.ui.TopBar

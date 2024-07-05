@@ -71,7 +71,7 @@ actual fun MainArea(
           ).padding(8.dp),
     )
 
-    if (prefs.experimental.enableNewUi) {
+    if (prefs.general.enableNewUi) {
       MeasurePanel(
         activeTargets = detections,
         captures = capturingSummaries,

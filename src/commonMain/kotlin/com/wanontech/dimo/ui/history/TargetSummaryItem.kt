@@ -30,12 +30,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.domain.TargetSummary
+import com.wanontech.dimo.helper.positiveOrEmpty
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_delete
 import com.wanontech.dimo.resources.prompt_delete_target
 import com.wanontech.dimo.resources.title_delete_target
-import com.wanontech.dimo.ui.positiveOrEmpty
 import com.wanontech.dimo.ui.theme.colorDetectMode
 import com.wanontech.helper.log
 import compose.icons.TablerIcons

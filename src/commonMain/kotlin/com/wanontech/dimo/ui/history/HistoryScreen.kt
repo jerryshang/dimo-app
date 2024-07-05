@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.wanontech.dimo.LocalPrefs
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_apply
@@ -49,6 +48,7 @@ import com.wanontech.dimo.resources.title_history
 import com.wanontech.dimo.resources.title_history_criteria
 import com.wanontech.dimo.resources.title_purge_metrics
 import com.wanontech.dimo.ui.Actions
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.shared.BackpressHandler
 import com.wanontech.helper.time
 import compose.icons.TablerIcons

@@ -152,13 +152,13 @@
   <string name="label_prefs_mock">演示模式</string>
   <string name="label_prefs_mock_enabled">开启数据模拟</string>
 
-  <string name="label_prefs_module">模块功能</string>
+  <string name="label_prefs_functional">功能特性</string>
   <string name="label_prefs_module_auto_start_rf">自动启动射频</string>
   <string name="label_prefs_module_function_mode">默认功能模式</string>
   <string name="label_prefs_module_auto_tracking_targets">自动应用黑名单</string>
   <string name="prompt_prefs_module_auto_tracking_targets">应用启动时，会自动将设备黑名单与应用内黑名单同步。</string>
 
-  <string name="label_prefs_data">数据</string>
+  <string name="label_prefs_data_exchange">数据</string>
   <string name="label_prefs_data_auto_mission">自动新任务</string>
   <string name="prompt_prefs_data_auto_mission">应用启动时，自动创建新任务</string>
   <string name="label_prefs_data_auto_vacuum">退出时清空</string>

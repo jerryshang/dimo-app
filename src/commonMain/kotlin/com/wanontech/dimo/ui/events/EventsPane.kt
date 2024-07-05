@@ -29,11 +29,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wanontech.dimo.LocalEvents
-import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
 import com.wanontech.dimo.resources.title_events
+import com.wanontech.dimo.ui.LocalEvents
+import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.helper.ts
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Trash

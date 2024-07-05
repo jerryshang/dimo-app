@@ -26,6 +26,7 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.System,
     val language: Language = Language.System,
     val enableVibration: Boolean = false,
+    val enableNewUi: Boolean = true,
   )
 
   data class Module(
@@ -48,7 +49,7 @@ data class UserPreferences(
   data class Experimental(
     val enableEstimate: Boolean = false,
     val enableEngineering: Boolean = false,
-    val enableNewUi: Boolean = true,
+//    val enableNewUi: Boolean = true,
   )
 
   data class Internal(
@@ -64,6 +65,7 @@ data class UserPreferences(
     val PREFS_THEME_MODE = stringPreferencesKey("theme_mode")
     val PREFS_LANGUAGE = stringPreferencesKey("lang_code")
     val PREFS_ENABLE_VIBRATION = booleanPreferencesKey("enable_vibration")
+    val PREFS_ENABLE_NEW_UI = booleanPreferencesKey("enable_new_ui")
 
     // module
     val PREFS_MODULE_AUTO_TARGETING = booleanPreferencesKey("module_auto_targeting")
@@ -82,7 +84,6 @@ data class UserPreferences(
     val PREFS_MOCK_MODULE_TYPE = stringPreferencesKey("mock_module_type")
     val PREFS_ENABLE_ESTIMATE = booleanPreferencesKey("enable_estimate")
     val PREFS_ENABLE_ENGINEERING = booleanPreferencesKey("enable_engineering")
-    val PREFS_ENABLE_NEW_UI = booleanPreferencesKey("enable_new_ui")
   }
 
   enum class ThemeMode {

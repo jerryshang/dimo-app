@@ -1,12 +1,13 @@
 @file:Suppress("ktlint:standard:filename")
 
-package com.wanontech.dimo
+package com.wanontech.dimo.ui
 
 import androidx.compose.runtime.compositionLocalOf
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.ui.Actions
-import com.wanontech.dimo.ui.ScreenState
 
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }

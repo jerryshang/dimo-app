@@ -69,13 +69,8 @@ class HistoryViewModel(
       )
     }
 
-  fun removeTarget(ein: String) =
-    viewModelScope.launch {
-      targetRepo.removeTargetByEin(ein)
-    }
-
   fun removeTarget(target: Target) =
-    viewModelScope.launch {
+    viewModelScope.launch(Dispatchers.IO) {
       targetRepo.removeTargets(target.id.toString())
     }
 

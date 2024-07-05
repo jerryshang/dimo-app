@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
-import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -55,6 +54,7 @@ import com.wanontech.dimo.resources.label_plmn
 import com.wanontech.dimo.resources.label_ulearfcn
 import com.wanontech.dimo.resources.prompt_bands_polling
 import com.wanontech.dimo.resources.title_config
+import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.shared.InputField
 import com.wanontech.dimo.ui.shared.InputFields

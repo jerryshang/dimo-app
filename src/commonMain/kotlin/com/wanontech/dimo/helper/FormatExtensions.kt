@@ -1,6 +1,6 @@
 @file:Suppress("ktlint:standard:filename")
 
-package com.wanontech.helper
+package com.wanontech.dimo.helper
 
 import kotlin.math.abs
 import kotlin.math.floor
@@ -62,3 +62,7 @@ enum class CoordinateFormat(
 }
 
 fun String.fmtImsi() = if (length != 15) this else "${substring(0..4)} ${substring(5..9)} ${substring(10..14)}"
+
+fun Int.positiveOrEmpty() = if (this > 0) toString() else ""
+
+fun Int.gtZeroOrEmpty() = if (this >= 0) toString() else ""

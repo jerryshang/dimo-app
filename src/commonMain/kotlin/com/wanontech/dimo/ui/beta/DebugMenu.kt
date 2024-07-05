@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.LocalEventsHolder
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -46,6 +45,7 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_sent_query_power_defs
 import com.wanontech.dimo.resources.label_power_defs
 import com.wanontech.dimo.resources.title_power
+import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.components.FormDialog
 import org.jetbrains.compose.resources.stringResource
 

@@ -17,7 +17,7 @@ abstract class GenerateCommonConstantsTask : DefaultTask() {
     val suffix = project.rootProject.extra["suffix"] as String
     val outputDir = project.file("build/generated/source/constants/commonMain/kotlin/com/wanontech/dimo")
     outputDir.mkdirs()
-    val outputFile = project.file("$outputDir/Constants.kt")
+    val outputFile = project.file("$outputDir/BuildConstants.kt")
     outputFile.writeText(
       """
       package com.wanontech.dimo

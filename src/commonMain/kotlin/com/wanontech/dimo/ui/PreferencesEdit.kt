@@ -4,11 +4,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -43,19 +43,19 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.desc_prefs
 import com.wanontech.dimo.resources.event_switch_mock_module
 import com.wanontech.dimo.resources.label_prefs_build
-import com.wanontech.dimo.resources.label_prefs_data
 import com.wanontech.dimo.resources.label_prefs_data_auto_mission
 import com.wanontech.dimo.resources.label_prefs_data_auto_vacuum
 import com.wanontech.dimo.resources.label_prefs_data_cloud
 import com.wanontech.dimo.resources.label_prefs_data_cloud_api
 import com.wanontech.dimo.resources.label_prefs_data_cloud_token
+import com.wanontech.dimo.resources.label_prefs_data_exchange
 import com.wanontech.dimo.resources.label_prefs_enable_engineering
 import com.wanontech.dimo.resources.label_prefs_enable_estimate
 import com.wanontech.dimo.resources.label_prefs_enable_mock
 import com.wanontech.dimo.resources.label_prefs_enable_new_ui
 import com.wanontech.dimo.resources.label_prefs_experimental
+import com.wanontech.dimo.resources.label_prefs_functional
 import com.wanontech.dimo.resources.label_prefs_general
-import com.wanontech.dimo.resources.label_prefs_module
 import com.wanontech.dimo.resources.label_prefs_module_auto_tracking_targets
 import com.wanontech.dimo.resources.label_prefs_payload_position
 import com.wanontech.dimo.resources.label_prefs_theme
@@ -68,17 +68,24 @@ import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
 import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
 import com.wanontech.dimo.resources.prompt_prefs_vibration
 import com.wanontech.dimo.resources.title_dialog_prefs
+import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.device.stringRes
+import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.spacing03
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Checks
+import compose.icons.tablericons.Flask
+import compose.icons.tablericons.Power
 import compose.icons.tablericons.Settings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.atomic.AtomicInteger
+
+val labelWidth = 140.dp
 
 @Composable
 fun PreferencesEdit(
@@ -137,334 +144,375 @@ fun PreferencesDialog(
     modifier = Modifier,
     instantly = true,
   ) {
-    // common info
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Start,
+    Column(
+      verticalArrangement = Arrangement.spacedBy(spacing03),
     ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_build),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Text(
-        text = buildInfo(),
-        modifier =
-          Modifier
-            .padding(horizontal = 8.dp)
-            .clickable(enabled = !prefs.experimental.enableEngineering) {
-              val count = clickCounter.incrementAndGet()
+      // common info
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start,
+      ) {
+        PrefLabel(text = stringResource(Res.string.label_prefs_build))
+        Text(
+          text = buildInfo(),
+          modifier =
+            Modifier
+              .padding(horizontal = 8.dp)
+              .clickable(enabled = !prefs.experimental.enableEngineering) {
+                val count = clickCounter.incrementAndGet()
 
-              job.value?.cancel()
-
-              job.value =
-                coroutineScope.launch {
-                  delay(timeWindow)
-                  clickCounter.set(0)
-                }
-
-              if (count >= threshold) {
-                updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = true)))
-                clickCounter.set(0)
                 job.value?.cancel()
-              }
+
+                job.value =
+                  coroutineScope.launch {
+                    delay(timeWindow)
+                    clickCounter.set(0)
+                  }
+
+                if (count >= threshold) {
+                  updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = true)))
+                  clickCounter.set(0)
+                  job.value?.cancel()
+                }
+              },
+          style = MaterialTheme.typography.labelLarge,
+        )
+        Spacer(Modifier.weight(1f))
+        Icon(
+          imageVector = TablerIcons.Power,
+          contentDescription = null,
+          modifier =
+            Modifier.requiredSize(24.dp).clickable {
+              shutdown()
             },
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
+        )
+      }
 
-    // general
-    Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(vertical = 16.dp)
-          .semantics { contentDescription = "general settings" },
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Start,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_general),
-        style = MaterialTheme.typography.titleMedium,
-      )
-    }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_theme),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-        UserPreferences.ThemeMode.entries.forEachIndexed { index, selected ->
-          SegmentedButton(
-            selected = prefs.general.themeMode == selected,
-            onClick = { updatePrefs(prefs.copy(general = prefs.general.copy(themeMode = selected))) },
-            shape =
-              SegmentedButtonDefaults.itemShape(
-                index = index,
-                count = UserPreferences.ThemeMode.entries.size,
-              ),
-          ) {
-            Text(text = stringResource(selected.stringRes()))
+      Column(
+        modifier =
+          Modifier.fillMaxWidth().semantics {
+            contentDescription = "general settings"
+          },
+        verticalArrangement = Arrangement.spacedBy(spacing02),
+      ) {
+        // general
+        Row(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .semantics { contentDescription = "general settings section title" },
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.Start,
+        ) {
+          Text(
+            text = stringResource(Res.string.label_prefs_general),
+            style = MaterialTheme.typography.titleMedium,
+          )
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          PrefLabel(text = stringResource(Res.string.label_prefs_theme))
+          SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+            UserPreferences.ThemeMode.entries.forEachIndexed { index, selected ->
+              SegmentedButton(
+                selected = prefs.general.themeMode == selected,
+                onClick = { updatePrefs(prefs.copy(general = prefs.general.copy(themeMode = selected))) },
+                shape =
+                  SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = UserPreferences.ThemeMode.entries.size,
+                  ),
+              ) {
+                Text(text = stringResource(selected.stringRes()))
+              }
+            }
           }
         }
-      }
-    }
 
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_payload_position),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-        PayloadPosition.entries.forEachIndexed { index, selected ->
-          SegmentedButton(
-            selected = prefs.module.payloadPosition == selected,
-            onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(payloadPosition = selected))) },
-            shape =
-              SegmentedButtonDefaults.itemShape(
-                index = index,
-                count = PayloadPosition.entries.size,
-              ),
-          ) {
-            Text(text = stringResource(selected.stringRes()))
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          PrefLabel(text = stringResource(Res.string.label_prefs_payload_position))
+          SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+            PayloadPosition.entries.forEachIndexed { index, selected ->
+              SegmentedButton(
+                selected = prefs.module.payloadPosition == selected,
+                onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(payloadPosition = selected))) },
+                shape =
+                  SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = PayloadPosition.entries.size,
+                  ),
+              ) {
+                Text(text = stringResource(selected.stringRes()))
+              }
+            }
           }
         }
-      }
-    }
 
-    Row(
-      modifier =
-        Modifier.fillMaxWidth().semantics {
-          contentDescription = "vibration"
-        },
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_vibration),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Switch(
-        checked = prefs.general.enableVibration,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(general = prefs.general.copy(enableVibration = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-      Text(
-        text = stringResource(Res.string.prompt_prefs_vibration),
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
+        Row(
+          modifier = Modifier.fillMaxWidth().semantics { contentDescription = "vibration" },
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          PrefLabel(
+            text = stringResource(Res.string.label_prefs_vibration),
+            experimental = true,
+          )
 
-    // module function
-    Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(vertical = 16.dp)
-          .semantics { contentDescription = "module config" },
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Start,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_module),
-        style = MaterialTheme.typography.titleMedium,
-      )
-    }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_module_auto_tracking_targets),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Switch(
-        checked = prefs.module.autoTargeting,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-      Text(
-        text = stringResource(Res.string.prompt_prefs_module_auto_tracking_targets),
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
+          Switch(
+            checked = prefs.general.enableVibration,
+            onCheckedChange = {
+              updatePrefs(prefs.copy(general = prefs.general.copy(enableVibration = it)))
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+          )
+          Text(
+            text = stringResource(Res.string.prompt_prefs_vibration),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        }
 
-    // data
-    Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(vertical = 8.dp)
-          .semantics { contentDescription = "data settings" },
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Start,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_data),
-        style = MaterialTheme.typography.titleMedium,
-      )
-    }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_data_auto_mission),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Switch(
-        checked = prefs.data.autoMission,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(data = prefs.data.copy(autoMission = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-      Text(
-        text = stringResource(Res.string.prompt_prefs_data_auto_mission),
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_data_auto_vacuum),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Switch(
-        checked = prefs.data.autoVacuum,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(data = prefs.data.copy(autoVacuum = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-      Text(
-        text = stringResource(Res.string.prompt_prefs_data_auto_vacuum),
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
-
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        text = stringResource(Res.string.label_prefs_data_cloud),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Switch(
-        checked = prefs.data.cloudEnabled,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(data = prefs.data.copy(cloudEnabled = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-      Text(
-        text = stringResource(Res.string.prompt_prefs_data_cloud),
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
-
-    PrefCloudApi(cloudApi, setCloudApi, prefs, updatePrefs)
-
-    PrefCloudToken(prefs, updatePrefs)
-
-    // experimental
-    Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(vertical = 8.dp)
-          .semantics { contentDescription = "internal function" },
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Start,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_experimental),
-        style = MaterialTheme.typography.titleMedium,
-      )
-    }
-
-    Row(
-      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_enable_mock),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      ModuleType.selectableForMock.forEach {
-        val msg = stringResource(Res.string.event_switch_mock_module, it.name)
-        RadioButton(
-          selected = it == prefs.internal.mockModuleType,
-          onClick = {
-            postEvent(Event.Type.Info, msg)
-            updatePrefs(prefs.copy(internal = prefs.internal.copy(mockModuleType = it)))
-          },
-        )
-        Text(text = it.name)
-      }
-    }
-
-    Row(
-      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "estimate mode" },
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_enable_estimate),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      Switch(
-        checked = prefs.experimental.enableEstimate,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEstimate = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-      Text(
-        text = stringResource(Res.string.prompt_prefs_enable_estimate),
-        style = MaterialTheme.typography.labelSmall,
-      )
-    }
-    if (prefs.experimental.enableEngineering) {
-      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          text = stringResource(Res.string.label_prefs_enable_engineering),
-          modifier = Modifier.requiredWidth(120.dp),
-          style = MaterialTheme.typography.titleSmall,
-        )
-        Switch(
-          checked = prefs.experimental.enableEngineering,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = it)))
-          },
-          modifier = Modifier.padding(horizontal = 8.dp),
-        )
-        Text(
-          text = stringResource(Res.string.prompt_prefs_enable_engineering),
-          style = MaterialTheme.typography.labelSmall,
-        )
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+          PrefLabel(
+            text = stringResource(Res.string.label_prefs_enable_new_ui),
+            experimental = true,
+          )
+          Switch(
+            checked = prefs.general.enableNewUi,
+            onCheckedChange = {
+              updatePrefs(prefs.copy(general = prefs.general.copy(enableNewUi = it)))
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+          )
+        }
       }
 
-      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          text = stringResource(Res.string.label_prefs_enable_new_ui),
-          modifier = Modifier.requiredWidth(120.dp),
-          style = MaterialTheme.typography.titleSmall,
-        )
-        Switch(
-          checked = prefs.experimental.enableNewUi,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableNewUi = it)))
+      Column(
+        modifier =
+          Modifier.fillMaxWidth().semantics {
+            contentDescription = "functional settings"
           },
-          modifier = Modifier.padding(horizontal = 8.dp),
-        )
+        verticalArrangement = Arrangement.spacedBy(spacing02),
+      ) {
+        // module function
+        Row(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .semantics { contentDescription = "module config" },
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.Start,
+        ) {
+          Text(
+            text = stringResource(Res.string.label_prefs_functional),
+            style = MaterialTheme.typography.titleMedium,
+          )
+        }
+        Row(
+          modifier =
+            Modifier.fillMaxWidth().semantics {
+              contentDescription = "auto tracking"
+            },
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          PrefLabel(
+            text = stringResource(Res.string.label_prefs_module_auto_tracking_targets),
+          )
+          Switch(
+            checked = prefs.module.autoTargeting,
+            onCheckedChange = {
+              updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+          )
+          Text(
+            text = stringResource(Res.string.prompt_prefs_module_auto_tracking_targets),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        }
+
+        Row(
+          modifier =
+            Modifier.fillMaxWidth().semantics {
+              contentDescription = "auto mission"
+            },
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          PrefLabel(
+            text = stringResource(Res.string.label_prefs_data_auto_mission),
+          )
+          Switch(
+            checked = prefs.data.autoMission,
+            onCheckedChange = {
+              updatePrefs(prefs.copy(data = prefs.data.copy(autoMission = it)))
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+          )
+          Text(
+            text = stringResource(Res.string.prompt_prefs_data_auto_mission),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth().semantics { contentDescription = "auto vacuum" },
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          PrefLabel(
+            text = stringResource(Res.string.label_prefs_data_auto_vacuum),
+          )
+          Switch(
+            checked = prefs.data.autoVacuum,
+            onCheckedChange = {
+              updatePrefs(prefs.copy(data = prefs.data.copy(autoVacuum = it)))
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+          )
+          Text(
+            text = stringResource(Res.string.prompt_prefs_data_auto_vacuum),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        }
+      }
+
+      // data exchange
+      Column(
+        modifier =
+          Modifier.fillMaxWidth().semantics {
+            contentDescription = "data exchange settings"
+          },
+        verticalArrangement = Arrangement.spacedBy(spacing02),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth().semantics { contentDescription = "data exchange" },
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.Start,
+        ) {
+          Text(
+            text = stringResource(Res.string.label_prefs_data_exchange),
+            style = MaterialTheme.typography.titleMedium,
+          )
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth().semantics { contentDescription = "enable cloud api" },
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          PrefLabel(
+            text = stringResource(Res.string.label_prefs_data_cloud),
+          )
+          Switch(
+            checked = prefs.data.cloudEnabled,
+            onCheckedChange = {
+              updatePrefs(prefs.copy(data = prefs.data.copy(cloudEnabled = it)))
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+          )
+          Text(
+            text = stringResource(Res.string.prompt_prefs_data_cloud),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        }
+
+        PrefCloudApi(cloudApi, setCloudApi, prefs, updatePrefs)
+
+        PrefCloudToken(prefs, updatePrefs)
+      }
+
+      // experimental
+      Column(
+        modifier =
+          Modifier.fillMaxWidth().semantics {
+            contentDescription = "other settings"
+          },
+        verticalArrangement = Arrangement.spacedBy(spacing02),
+      ) {
+        Row(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .padding(vertical = 8.dp)
+              .semantics { contentDescription = "internal function" },
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.Start,
+        ) {
+          Text(
+            text = stringResource(Res.string.label_prefs_experimental),
+            style = MaterialTheme.typography.titleMedium,
+          )
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = stringResource(Res.string.label_prefs_enable_mock),
+            modifier = Modifier.requiredWidth(labelWidth),
+            style = MaterialTheme.typography.titleSmall,
+          )
+          ModuleType.selectableForMock.forEach {
+            val msg = stringResource(Res.string.event_switch_mock_module, it.name)
+            RadioButton(
+              selected = it == prefs.internal.mockModuleType,
+              onClick = {
+                postEvent(Event.Type.Info, msg)
+                updatePrefs(prefs.copy(internal = prefs.internal.copy(mockModuleType = it)))
+              },
+            )
+            Text(text = it.name)
+          }
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth().semantics { contentDescription = "estimate mode" },
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = stringResource(Res.string.label_prefs_enable_estimate),
+            modifier = Modifier.requiredWidth(labelWidth),
+            style = MaterialTheme.typography.titleSmall,
+          )
+          Switch(
+            checked = prefs.experimental.enableEstimate,
+            onCheckedChange = {
+              updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEstimate = it)))
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+          )
+          Text(
+            text = stringResource(Res.string.prompt_prefs_enable_estimate),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        }
+        if (prefs.experimental.enableEngineering) {
+          Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+              text = stringResource(Res.string.label_prefs_enable_engineering),
+              modifier = Modifier.requiredWidth(labelWidth),
+              style = MaterialTheme.typography.titleSmall,
+            )
+            Switch(
+              checked = prefs.experimental.enableEngineering,
+              onCheckedChange = {
+                updatePrefs(prefs.copy(experimental = prefs.experimental.copy(enableEngineering = it)))
+              },
+              modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            Text(
+              text = stringResource(Res.string.prompt_prefs_enable_engineering),
+              style = MaterialTheme.typography.labelSmall,
+            )
+          }
+        }
       }
     }
   }
-  Spacer(Modifier.requiredHeight(16.dp))
 }
 
 @Composable
@@ -476,10 +524,8 @@ fun PrefCloudApi(
   modifier: Modifier = Modifier,
 ) {
   Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Text(
+    PrefLabel(
       text = stringResource(Res.string.label_prefs_data_cloud_api),
-      modifier = Modifier.requiredWidth(120.dp),
-      style = MaterialTheme.typography.titleSmall,
     )
     SlimTextField(
       value = cloudApi,
@@ -511,10 +557,8 @@ fun PrefCloudToken(
 ) {
   var cloudToken by remember(prefs.data.cloudToken) { mutableStateOf(prefs.data.cloudToken) }
   Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Text(
+    PrefLabel(
       text = stringResource(Res.string.label_prefs_data_cloud_token),
-      modifier = Modifier.requiredWidth(120.dp),
-      style = MaterialTheme.typography.titleSmall,
     )
     SlimTextField(
       value = cloudToken,
@@ -534,6 +578,29 @@ fun PrefCloudToken(
         contentDescription = null,
         modifier = Modifier.size(24.dp),
         tint = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+}
+
+@Composable
+fun PrefLabel(
+  text: String,
+  modifier: Modifier = Modifier,
+  experimental: Boolean = false,
+) {
+  Row(modifier = modifier.requiredWidth(labelWidth), verticalAlignment = Alignment.Bottom) {
+    Text(
+      text = text,
+      modifier = Modifier,
+      style = MaterialTheme.typography.bodyLarge,
+    )
+    if (experimental) {
+      Icon(
+        imageVector = TablerIcons.Flask,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.outline,
+        modifier = Modifier.requiredSize(16.dp),
       )
     }
   }

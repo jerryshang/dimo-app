@@ -57,6 +57,7 @@ class UserPreferencesRepository(
       prefs.general.run {
         preferences[PREFS_THEME_MODE] = themeMode.name
         preferences[PREFS_ENABLE_VIBRATION] = enableVibration
+        preferences[PREFS_ENABLE_NEW_UI] = enableNewUi
       }
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
@@ -77,7 +78,6 @@ class UserPreferencesRepository(
         preferences[PREFS_MOCK_MODULE_TYPE] = mockModuleType.name
       }
       prefs.experimental.run {
-        preferences[PREFS_ENABLE_NEW_UI] = enableNewUi
         preferences[PREFS_ENABLE_ESTIMATE] = enableEstimate
         preferences[PREFS_ENABLE_ENGINEERING] = enableEngineering
       }
@@ -94,6 +94,7 @@ class UserPreferencesRepository(
         UserPreferences.General(
           themeMode = UserPreferences.ThemeMode.of(preferences[PREFS_THEME_MODE]),
           enableVibration = preferences[PREFS_ENABLE_VIBRATION] ?: true,
+          enableNewUi = preferences[PREFS_ENABLE_NEW_UI] ?: true,
         ),
       module =
         UserPreferences.Module(
@@ -139,7 +140,6 @@ class UserPreferencesRepository(
         ),
       experimental =
         UserPreferences.Experimental(
-          enableNewUi = preferences[PREFS_ENABLE_NEW_UI] ?: true,
           enableEstimate = preferences[PREFS_ENABLE_ESTIMATE] ?: false,
           enableEngineering = preferences[PREFS_ENABLE_ENGINEERING] ?: false,
         ),

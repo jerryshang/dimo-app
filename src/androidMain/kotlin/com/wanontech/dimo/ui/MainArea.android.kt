@@ -86,7 +86,7 @@ actual fun MainArea(
           ),
     )
 
-    if (prefs.experimental.enableNewUi) {
+    if (prefs.general.enableNewUi) {
       MeasurePanel(
         activeTargets = detections,
         captures = capturingSummaries,

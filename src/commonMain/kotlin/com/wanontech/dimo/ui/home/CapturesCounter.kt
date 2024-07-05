@@ -11,8 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.LocalSwitchScreen
 import com.wanontech.dimo.domain.EinSummary
+import com.wanontech.dimo.ui.LocalSwitchScreen
 import com.wanontech.dimo.ui.ScreenState
 
 @Composable

@@ -1,4 +1,7 @@
 <resources>
   <string name="app_name_dimo">云鞍·凌察</string>
   <string name="label_vehicle_height">高度：%1$s米</string>
+  <string name="title_notification">云鞍·凌察</string>
+  <string name="prompt_click_notification">点击返回应用主界面。</string>
+  <string name="name_notification_channel">凌察</string>
 </resources>

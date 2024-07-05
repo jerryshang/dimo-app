@@ -20,12 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.LocalFocusOnEin
-import com.wanontech.dimo.LocalFocusedEin
-import com.wanontech.dimo.LocalPrefs
 import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.helper.gtZeroOrEmpty
 import com.wanontech.dimo.module.ModuleExt
-import com.wanontech.dimo.ui.gtZeroOrEmpty
+import com.wanontech.dimo.ui.LocalFocusOnEin
+import com.wanontech.dimo.ui.LocalFocusedEin
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.theme.colorDetectMode
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin

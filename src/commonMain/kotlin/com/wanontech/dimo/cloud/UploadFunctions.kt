@@ -28,6 +28,9 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock.System.now
 
+@Suppress("ktlint:standard:property-naming")
+const val publicCloudApi = "https://dimo.sniffly.cn/api"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 suspend fun handleUpload(
   prefsStream: StateFlow<UserPreferences>,

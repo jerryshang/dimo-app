@@ -81,6 +81,8 @@ class DimoApp :
       modules(appModule())
     }
 
+    CoreService.start(applicationContext)
+
     ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 
     prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
