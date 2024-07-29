@@ -40,6 +40,7 @@ import com.wanontech.dimo.module.beta.MessageTypeLmt
 import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfgQuery
 import com.wanontech.dimo.module.beta.lmt.MessageMultiBandPowerDecreaseCfg
 import com.wanontech.dimo.module.beta.lmt.MessageMultiBandPowerDecreaseQuery
+import com.wanontech.dimo.module.beta.lmt.MessageSecondaryPlmnsQuery
 import com.wanontech.dimo.module.beta.lmt.MessageSelfCfgArfcnQuery
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_sent_query_power_defs
@@ -91,6 +92,7 @@ fun DebugMenu(
         mapOf(
           MessageTypeLmt.LmtToEnbMeasUeCfgQuery to MessageMeasUeCfgQuery(),
           MessageTypeLmt.LmtToEnbSelfCfgArfcnQuery to MessageSelfCfgArfcnQuery(),
+          MessageTypeLmt.LmtToEnbSecondaryPlmnsQuery to MessageSecondaryPlmnsQuery(),
         ).forEach {
           MessageMenuItem(it.key) {
             enqueue(it.value)

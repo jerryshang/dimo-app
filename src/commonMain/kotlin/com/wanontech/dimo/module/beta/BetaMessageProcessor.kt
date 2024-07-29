@@ -34,6 +34,8 @@ import com.wanontech.dimo.module.beta.enb.MessageMultiBandPowerDecreaseQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageRebootAck
 import com.wanontech.dimo.module.beta.enb.MessageRemInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageRemModeCfgAck
+import com.wanontech.dimo.module.beta.enb.MessageSecondaryPlmnsQueryAck
+import com.wanontech.dimo.module.beta.enb.MessageSecondaryPlmnsSetAck
 import com.wanontech.dimo.module.beta.enb.MessageSelfCfgArfcnQueryAck
 import com.wanontech.dimo.module.beta.enb.MessageSetAdminStateAck
 import com.wanontech.dimo.module.beta.enb.MessageStateInd
@@ -47,6 +49,7 @@ import com.wanontech.dimo.module.beta.enb.MessageUeInfoRpt
 import com.wanontech.dimo.module.beta.enb.MessageUnknown
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageRebootCfg
+import com.wanontech.dimo.module.beta.lmt.MessageSecondaryPlmnSet
 import com.wanontech.dimo.module.beta.lmt.MessageSyncInfoQuery
 import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
 import com.wanontech.dimo.resources.Res
@@ -62,10 +65,12 @@ import com.wanontech.dimo.resources.event_fail_set_admin_state
 import com.wanontech.dimo.resources.event_meas_cfg
 import com.wanontech.dimo.resources.event_recv_cell_state
 import com.wanontech.dimo.resources.event_result_multi_band_power_decrease
+import com.wanontech.dimo.resources.event_result_secondary_plmns_set
 import com.wanontech.dimo.resources.event_result_sys_arfcn_mod
 import com.wanontech.dimo.resources.event_sent_query_cell_info
 import com.wanontech.dimo.resources.event_sent_reboot
 import com.wanontech.dimo.resources.event_sent_rem_mode
+import com.wanontech.dimo.resources.event_sent_secondary_plmns_set
 import com.wanontech.dimo.resources.event_sent_set_admin_state
 import com.wanontech.dimo.resources.event_succ_cfg_arfcn
 import com.wanontech.dimo.resources.event_succ_cfg_meas
@@ -88,6 +93,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.StringResource
 
 const val LM_BETA_PROC_INIT = "bprc.    init"
 const val LM_BETA_PROC_PROCESS = "bprc. process"
@@ -112,12 +118,21 @@ class BetaMessageProcessor(
           if ((previous == Module.ModuleBeta.None || previous == Module.ModuleDummy || !previous.active) &&
             (current.type == ModuleType.BETA && current.active)
           ) {
+            current as Module.ModuleBeta
             log(LM_BETA_PROC_INIT, "First connect, query cell info")
             em.post(res = Res.string.event_sent_query_cell_info)
             outStream.emit(MessageGetArfcn())
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
             delay(50)
             outStream.emit(MessageSyncInfoQuery())
+
+            delay(50)
+            em.post(
+              type = Event.Type.Info,
+              res = Res.string.event_sent_secondary_plmns_set,
+              current.sysMode.plmn().second,
+            )
+            outStream.emit(MessageSecondaryPlmnSet(listOf(current.sysMode.plmn().second)))
           }
           current
         }.collect {}
@@ -429,6 +444,16 @@ class BetaMessageProcessor(
         }
       }
 
+      is MessageSecondaryPlmnsSetAck -> {
+        log(LM_BETA_PROC_PROCESS, "$msg")
+        msg.result.postAckEvent(Res.string.event_result_secondary_plmns_set)
+      }
+
+      is MessageSecondaryPlmnsQueryAck -> {
+        log(LM_BETA_PROC_PROCESS, "$msg")
+        em.post(Event.Type.Info, "secondary plmns: ${msg.plmns}")
+      }
+
       is MessageSelfCfgArfcnQueryAck -> {
         log(LM_BETA_PROC_PROCESS, "$msg")
       }
@@ -451,6 +476,22 @@ class BetaMessageProcessor(
           "ignore beta message: ${msg.header.type}, bytes: ${msg.encode().fmtHex()}, " +
             "with pack: ${if (pack != MessagePack.Dummy) pack.encode().fmtHex() else ""}",
         )
+    }
+  }
+
+  private fun Int.postAckEvent(res: StringResource) {
+    if (this == 0) {
+      em.post(
+        type = Event.Type.Info,
+        res = res,
+        Res.string.enum_successful,
+      )
+    } else {
+      em.post(
+        type = Event.Type.Failed,
+        res = res,
+        Res.string.enum_failed,
+      )
     }
   }
 }

@@ -42,15 +42,17 @@ import com.wanontech.dimo.module.beta.POLLING_INTERVAL_SECS
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
+import com.wanontech.dimo.module.beta.lmt.MessageSecondaryPlmnSet
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
+import com.wanontech.dimo.module.beta.plmn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_polling_stopped
+import com.wanontech.dimo.resources.event_sent_secondary_plmns_set
 import com.wanontech.dimo.resources.label_arfcn
 import com.wanontech.dimo.resources.label_arfcns
 import com.wanontech.dimo.resources.label_band
 import com.wanontech.dimo.resources.label_bandwidth
 import com.wanontech.dimo.resources.label_dlearfcn
-import com.wanontech.dimo.resources.label_plmn
 import com.wanontech.dimo.resources.label_ulearfcn
 import com.wanontech.dimo.resources.prompt_bands_polling
 import com.wanontech.dimo.resources.title_config
@@ -127,13 +129,13 @@ fun CellConfigInvoker(
                 fromString = { it.filter(Char::isDigit).padStart(1, '0').toInt() },
                 toString = { it.toString() },
               ),
-              InputField(
-                name = "plmn",
-                value = arfcn.plmn,
-                rule = { true },
-                fromString = { it },
-                toString = { it },
-              ),
+//              InputField(
+//                name = "plmn",
+//                value = arfcn.plmn,
+//                rule = { true },
+//                fromString = { it },
+//                toString = { it },
+//              ),
             ).associateBy { it.name },
           rule = { true },
         )
@@ -150,13 +152,21 @@ fun CellConfigInvoker(
       initial = snapshotConfig,
       action = {
         showDialog.targetState = false
+
+        eventsHolder.post(
+          type = Event.Type.Info,
+          res = Res.string.event_sent_secondary_plmns_set,
+          module.sysMode.plmn().second,
+        )
+        enqueue(MessageSecondaryPlmnSet(listOf(module.sysMode.plmn().second)))
+
         val arfcns =
           arfcnInputsList
             .map {
               SysArfcn(
                 ulEarfcn = it.holder["ulearfcn"]?.value() as Int,
                 dlEarfcn = it.holder["dlearfcn"]?.value() as Int,
-                plmn = it.holder["plmn"]?.value() as String,
+                plmn = module.sysMode.plmn().first,
                 band = it.holder["band"]?.value() as Band,
               )
             }.filterNot { it.band == Band.Unspecified }
@@ -188,7 +198,7 @@ fun CellConfigInvoker(
                 dlEarfcn = snapshotConfig.dlEarfcn,
                 band = snapshotConfig.band,
                 bandwidth = snapshotConfig.bandwidth,
-                plmn = snapshotConfig.plmn,
+                plmn = module.sysMode.plmn().first,
               ),
             ),
           )
@@ -245,7 +255,7 @@ fun CellConfigInvoker(
                 )
             }
           },
-          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
           label = {
             Text(
               text = stringResource(Res.string.label_dlearfcn),
@@ -259,7 +269,7 @@ fun CellConfigInvoker(
           enabled = !snapshotPollingStatus.active(),
           value = if (DuplexMode.FDD == module.sysMode.mode) snapshotConfig.ulEarfcn.toString() else "255",
           onValueChange = {},
-          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+          modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
           readOnly = true,
           label = {
             Text(
@@ -270,22 +280,22 @@ fun CellConfigInvoker(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
         )
-        OutlinedTextField(
-          enabled = !snapshotPollingStatus.active(),
-          value = snapshotConfig.plmn,
-          onValueChange = {
-            snapshotConfig = snapshotConfig.copy(plmn = it)
-          },
-          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
-          label = {
-            Text(
-              text = stringResource(Res.string.label_plmn),
-              style = MaterialTheme.typography.labelSmall,
-            )
-          },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          singleLine = true,
-        )
+//        OutlinedTextField(
+//          enabled = !snapshotPollingStatus.active(),
+//          value = snapshotConfig.plmn,
+//          onValueChange = {
+//            snapshotConfig = snapshotConfig.copy(plmn = it)
+//          },
+//          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+//          label = {
+//            Text(
+//              text = stringResource(Res.string.label_plmn),
+//              style = MaterialTheme.typography.labelSmall,
+//            )
+//          },
+//          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+//          singleLine = true,
+//        )
       }
 
       // polling bands
@@ -373,7 +383,7 @@ private fun ArfcnInputs(
   val fieldBand: InputField<Band> = fields.holder.getTyped("band")
   val fieldDlearfcn: InputField<Int> = fields.holder.getTyped("dlearfcn")
   val fieldUlearfcn: InputField<Int> = fields.holder.getTyped("ulearfcn")
-  val fieldPlmn: InputField<String> = fields.holder.getTyped("plmn")
+//  val fieldPlmn: InputField<String> = fields.holder.getTyped("plmn")
 
   Row(verticalAlignment = Alignment.CenterVertically) {
     BandSelect(
@@ -400,7 +410,7 @@ private fun ArfcnInputs(
           ).toString(),
         )
       },
-      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+      modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
       enabled = enabled,
       label = {
         Text(
@@ -415,7 +425,7 @@ private fun ArfcnInputs(
     OutlinedTextField(
       value = fieldUlearfcn.value,
       onValueChange = {},
-      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+      modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
       label = {
         Text(
           text = stringResource(Res.string.label_ulearfcn),
@@ -428,29 +438,29 @@ private fun ArfcnInputs(
       singleLine = true,
     )
 
-    OutlinedTextField(
-      value = fieldPlmn.value,
-      onValueChange = {
-        updateField("plmn", it)
-      },
-      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
-      enabled = enabled,
-      label = {
-        Text(
-          text = stringResource(Res.string.label_plmn),
-          style = MaterialTheme.typography.labelSmall,
-        )
-      },
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      singleLine = true,
-    )
+//    OutlinedTextField(
+//      value = fieldPlmn.value,
+//      onValueChange = {
+//        updateField("plmn", it)
+//      },
+//      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+//      enabled = enabled,
+//      label = {
+//        Text(
+//          text = stringResource(Res.string.label_plmn),
+//          style = MaterialTheme.typography.labelSmall,
+//        )
+//      },
+//      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+//      singleLine = true,
+//    )
 
     IconButton(
       {
         updateField("band", Band.Unspecified.name)
         updateField("dlearfcn", "0")
         updateField("ulearfcn", "0")
-        updateField("plmn", "")
+//        updateField("plmn", "")
       },
       modifier = Modifier,
       enabled = enabled,

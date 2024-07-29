@@ -95,6 +95,8 @@
   <string name="event_meas_cfg">UE measure config: Work mode: %1$s, Redirect sub mode: %2$s, Capture period: %3$d min, IMSI:%4$s, Measure report period: %5$d, Scheduled ue max power tx flag: %6$s, Scheduled ue max power: %7$d dBm, Capture on allowed %8$s, SRS: %9$s</string>
   <string name="event_sent_query_power_defs">Querying power decrease configs...</string>
   <string name="event_succ_query_power_defs">Successfully queried power decrease configs.。</string>
+  <string name="event_sent_secondary_plmns_set">Setting secondary PLMN: %1$s...</string>
+  <string name="event_result_secondary_plmns_set">Set secondary PLMN: %1$s.</string>
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->

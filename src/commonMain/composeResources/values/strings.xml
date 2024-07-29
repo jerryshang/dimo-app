@@ -95,6 +95,8 @@
   <string name="event_meas_cfg">UE 测量配置：工作模式：%1$s，重定向子模式：%2$s，抓号周期：%3$d 分钟，定位IMSI：%4$s，定位上报周期：%5$d，定位最大功率发射开关：%6$s，定位发射最大功率：%7$d dBm，吸附非定位终端：%8$s，定位终端建立SRS配置：%9$s</string>
   <string name="event_sent_query_power_defs">查询功率衰减配置中……</string>
   <string name="event_succ_query_power_defs">成功查询功率衰减配置。</string>
+  <string name="event_sent_secondary_plmns_set">配置辅PLMN：%1$s……</string>
+  <string name="event_result_secondary_plmns_set">配置辅PLMN：%1$s。</string>
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->

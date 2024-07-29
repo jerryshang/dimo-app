@@ -44,7 +44,7 @@ import kotlin.time.Duration.Companion.seconds
 
 const val LOSS_TIMEOUT = 5000
 const val TIMEOUT_CHECK_INTERVAL = 130
-const val POLLING_INTERVAL_SECS = 8
+const val POLLING_INTERVAL_SECS = 6
 const val ACK_TIMEOUT = 100
 const val SEND_DELAY = 50
 
