@@ -105,6 +105,13 @@ kotlin {
       implementation(libs.logback)
       implementation(libs.kotlinx.coroutines.swing)
     }
+
+    val androidUnitTest by getting
+    androidUnitTest.dependencies {
+//      commonMain
+      implementation(libs.junit)
+    }
+//    getByName("androidTest").dependsOn(commonMain)
   }
 }
 
@@ -234,7 +241,10 @@ android {
 
     implementation(libs.androidx.lifecycle.service)
     implementation(libs.androidx.lifecycle.process)
+
+    testImplementation(kotlin("test"))
   }
+
   signingConfigs {
     getByName("debug") {
       storeFile = file("dimo.keystore")
@@ -267,4 +277,8 @@ compose.desktop {
       packageVersion = verPackage
     }
   }
+}
+
+tasks.withType<Test>().configureEach {
+  useJUnitPlatform()
 }

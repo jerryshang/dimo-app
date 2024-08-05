@@ -2,9 +2,9 @@ package com.wanontech.dimo
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.domain.AreaSummary
-import com.wanontech.dimo.ui.surroundings
+import com.wanontech.dimo.ui.map.surroundings
 import com.wanontech.helper.dummyEin
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
