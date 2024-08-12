@@ -16,13 +16,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.location.LocationListenerCompat
 import androidx.lifecycle.lifecycleScope
 import com.amap.api.maps.MapsInitializer
+import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_location_failed
 import com.wanontech.dimo.resources.event_location_permission_not_granted
 import com.wanontech.dimo.resources.event_location_waiting
 import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.home.MapViewModel
+import com.wanontech.helper.dummyEin
+import com.wanontech.helper.dummyOlcString8
+import com.wanontech.helper.id
+import com.wanontech.helper.omniUuid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -137,6 +143,28 @@ class MainActivity : ComponentActivity() {
             }
           }
         }.collect { }
+    }
+
+    lifecycleScope.launch {
+      if (BuildConfig.CUSTOMER == "wanon") {
+        val expireTime = resources.getInteger(R.integer.expired_time)
+        while (System.currentTimeMillis() > expireTime * 1000) {
+          app.viewModel.db.metricQueries.insert(
+            Metric(
+              id = id(),
+              missionId = omniUuid,
+              t = Clock.System.now(),
+              latitude = Float.NaN,
+              longitude = Float.NaN,
+              altitude = Float.NaN,
+              olc = dummyOlcString8,
+              ein = dummyEin,
+              si = 0,
+            ).saveable(),
+          )
+          delay(50)
+        }
+      }
     }
 
     setContent {

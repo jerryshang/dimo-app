@@ -221,9 +221,26 @@ android {
 
   applicationVariants.all {
     outputs.all {
-      val fileName = "${rootProject.name}-$versionName.${buildType.name}.apk"
+      val fileName = "${rootProject.name}-$versionName.${buildType.name}.${productFlavors[0].name}.apk"
       (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
         fileName
+    }
+  }
+
+  buildFeatures {
+    buildConfig = true
+  }
+  flavorDimensions.add("customer")
+  productFlavors {
+    create("wanon") {
+      dimension = "customer"
+      buildConfigField("String", "CUSTOMER", "\"wanon\"")
+      resValue("integer", "expired_time", "1725120000")
+    }
+    create("other") {
+      dimension = "customer"
+      buildConfigField("String", "CUSTOMER", "\"other\"")
+      resValue("integer", "expired_time", "0")
     }
   }
 

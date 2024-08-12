@@ -46,7 +46,6 @@ class CoreService : LifecycleService() {
     startId: Int,
   ): Int {
     super.onStartCommand(intent, flags, startId)
-
     return START_STICKY
   }
 
