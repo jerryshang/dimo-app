@@ -15,13 +15,13 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_NEW_UI
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_VIBRATION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_EARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
+import com.wanontech.dimo.cloud.publicCloudApi
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.Band
@@ -57,7 +57,6 @@ class UserPreferencesRepository(
       prefs.general.run {
         preferences[PREFS_THEME_MODE] = themeMode.name
         preferences[PREFS_ENABLE_VIBRATION] = enableVibration
-        preferences[PREFS_ENABLE_NEW_UI] = enableNewUi
       }
       prefs.module.run {
         preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
@@ -93,8 +92,7 @@ class UserPreferencesRepository(
       general =
         UserPreferences.General(
           themeMode = UserPreferences.ThemeMode.of(preferences[PREFS_THEME_MODE]),
-          enableVibration = preferences[PREFS_ENABLE_VIBRATION] ?: true,
-          enableNewUi = preferences[PREFS_ENABLE_NEW_UI] ?: true,
+          enableVibration = preferences[PREFS_ENABLE_VIBRATION] ?: false,
         ),
       module =
         UserPreferences.Module(
@@ -131,7 +129,7 @@ class UserPreferencesRepository(
           autoVacuum = preferences[PREFS_DATA_AUTO_VACUUM] ?: false,
           encryption = preferences[PREFS_DATA_ENCRYPTION] ?: false,
           cloudEnabled = preferences[PREFS_DATA_CLOUD_ENABLED] ?: false,
-          cloudApi = preferences[PREFS_DATA_CLOUD_API] ?: "",
+          cloudApi = preferences[PREFS_DATA_CLOUD_API] ?: publicCloudApi,
           cloudToken = preferences[PREFS_DATA_CLOUD_TOKEN] ?: "",
         ),
       internal =

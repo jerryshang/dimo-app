@@ -56,17 +56,15 @@ fun TopBar(
   ) {
     PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, postString, modifier = Modifier)
 
-    if (prefs.general.enableNewUi) {
-      IconButton(
-        onClick = { navigate(ScreenState.History(false)) },
-      ) {
-        Icon(
-          imageVector = TablerIcons.Stack,
-          contentDescription = stringResource(Res.string.aria_history),
-          modifier = Modifier.size(24.dp),
-          tint = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-      }
+    IconButton(
+      onClick = { navigate(ScreenState.History(false)) },
+    ) {
+      Icon(
+        imageVector = TablerIcons.Stack,
+        contentDescription = stringResource(Res.string.aria_history),
+        modifier = Modifier.size(24.dp),
+        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+      )
     }
 
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(80.dp))

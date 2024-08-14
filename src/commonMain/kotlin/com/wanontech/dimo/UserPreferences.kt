@@ -26,7 +26,6 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.System,
     val language: Language = Language.System,
     val enableVibration: Boolean = false,
-    val enableNewUi: Boolean = true,
   )
 
   data class Module(

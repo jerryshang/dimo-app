@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
@@ -32,7 +31,6 @@ import com.wanontech.dimo.ui.events.EventsPane
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
 import com.wanontech.dimo.ui.map.MapBoard
-import com.wanontech.dimo.ui.metric.MetricsContainer
 
 @Composable
 actual fun MainArea(
@@ -86,51 +84,21 @@ actual fun MainArea(
           ),
     )
 
-    if (prefs.general.enableNewUi) {
-      MeasurePanel(
-        activeTargets = detections,
-        captures = capturingSummaries,
-        actions = actions,
-        modifier =
-          Modifier
-            .heightIn(max = targetIndicatorMaxHeight)
-            .padding(8.dp)
-            .align(Alignment.BottomStart)
-            .offset(x = 0.dp, y = (-0).dp)
-            .requiredWidth(targetIndicatorWidth)
-            .background(
-              MaterialTheme.colorScheme.surfaceContainerLow,
-              MaterialTheme.shapes.extraSmall,
-            ),
-      )
-    } else {
-      MetricsContainer(
-        enqueue = enqueue,
-        postEvent = postEvent,
-        captures = capturingSummaries,
-        detections = detections,
-        prefs = prefs,
-        module = module,
-        targets = targets,
-        saveTarget = saveTarget,
-        deleteTarget = deleteTarget,
-        deactivateTargets = deactivateTargets,
-        modalState = modalState,
-        updateModalState = updateModalState,
-        mission = mission,
-        actions = actions,
-        modifier =
-          Modifier
-            .heightIn(max = targetIndicatorMaxHeight)
-            .padding(8.dp)
-            .align(Alignment.BottomStart)
-            .offset(x = 0.dp, y = (-0).dp)
-            .requiredWidth(targetIndicatorWidth)
-            .background(
-              MaterialTheme.colorScheme.surfaceContainerLow,
-              RectangleShape,
-            ).padding(8.dp),
-      )
-    }
+    MeasurePanel(
+      activeTargets = detections,
+      captures = capturingSummaries,
+      actions = actions,
+      modifier =
+        Modifier
+          .heightIn(max = targetIndicatorMaxHeight)
+          .padding(8.dp)
+          .align(Alignment.BottomStart)
+          .offset(x = 0.dp, y = (-0).dp)
+          .requiredWidth(targetIndicatorWidth)
+          .background(
+            MaterialTheme.colorScheme.surfaceContainerLow,
+            MaterialTheme.shapes.extraSmall,
+          ),
+    )
   }
 }

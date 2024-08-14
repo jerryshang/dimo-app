@@ -52,7 +52,6 @@ import com.wanontech.dimo.resources.label_prefs_data_exchange
 import com.wanontech.dimo.resources.label_prefs_enable_engineering
 import com.wanontech.dimo.resources.label_prefs_enable_estimate
 import com.wanontech.dimo.resources.label_prefs_enable_mock
-import com.wanontech.dimo.resources.label_prefs_enable_new_ui
 import com.wanontech.dimo.resources.label_prefs_experimental
 import com.wanontech.dimo.resources.label_prefs_functional
 import com.wanontech.dimo.resources.label_prefs_general
@@ -274,20 +273,6 @@ fun PreferencesDialog(
           Text(
             text = stringResource(Res.string.prompt_prefs_vibration),
             style = MaterialTheme.typography.labelSmall,
-          )
-        }
-
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-          PrefLabel(
-            text = stringResource(Res.string.label_prefs_enable_new_ui),
-            experimental = true,
-          )
-          Switch(
-            checked = prefs.general.enableNewUi,
-            onCheckedChange = {
-              updatePrefs(prefs.copy(general = prefs.general.copy(enableNewUi = it)))
-            },
-            modifier = Modifier.padding(horizontal = 8.dp),
           )
         }
       }
