@@ -29,7 +29,11 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock.System.now
 
 @Suppress("ktlint:standard:property-naming")
-const val publicCloudApi = "https://dimo.sniffly.cn/api"
+const val defaultCloudApi = "https://dimo.sniffly.cn/api"
+
+// inited in server/src/main/resources/db/migration/V24.6.0__authn_tables.sql
+@Suppress("ktlint:standard:property-naming")
+const val defaultCloudToken = "tFklHeiEpJLN4Aob"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 suspend fun handleUpload(

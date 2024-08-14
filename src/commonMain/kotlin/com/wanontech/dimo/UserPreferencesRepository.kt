@@ -21,7 +21,6 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_EARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
-import com.wanontech.dimo.cloud.publicCloudApi
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.Band
@@ -129,8 +128,8 @@ class UserPreferencesRepository(
           autoVacuum = preferences[PREFS_DATA_AUTO_VACUUM] ?: false,
           encryption = preferences[PREFS_DATA_ENCRYPTION] ?: false,
           cloudEnabled = preferences[PREFS_DATA_CLOUD_ENABLED] ?: false,
-          cloudApi = preferences[PREFS_DATA_CLOUD_API] ?: publicCloudApi,
-          cloudToken = preferences[PREFS_DATA_CLOUD_TOKEN] ?: "",
+          cloudApi = preferences[PREFS_DATA_CLOUD_API] ?: defaults.cloudApi,
+          cloudToken = preferences[PREFS_DATA_CLOUD_TOKEN] ?: defaults.cloudToken,
         ),
       internal =
         UserPreferences.Internal(

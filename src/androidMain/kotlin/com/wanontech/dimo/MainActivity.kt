@@ -146,8 +146,8 @@ class MainActivity : ComponentActivity() {
     }
 
     lifecycleScope.launch {
-      if (BuildConfig.CUSTOMER == "wanon") {
-        val expireTime = resources.getInteger(R.integer.expired_time)
+      if (BuildConfig.LIMITED_MODE) {
+        val expireTime = BuildConfig.EXPIRED_EPOCH
         while (System.currentTimeMillis() > expireTime * 1000) {
           app.viewModel.db.metricQueries.insert(
             Metric(

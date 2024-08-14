@@ -152,7 +152,7 @@ fun main() =
     Window(
       onCloseRequest = {
         if (prefsStream.value.data.autoVacuum) {
-          database.functionalQueries.vacuumData()
+          database.functionalQueries.vacuumDataExceptTarget()
           applicationScope.launch {
             prefsRepo.updateLastMissionId(dummyUuid)
           }

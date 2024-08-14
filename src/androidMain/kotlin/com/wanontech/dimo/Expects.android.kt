@@ -9,3 +9,13 @@ actual fun shutdown() {
   CoreService.stop(ctx)
   Process.killProcess(Process.myPid())
 }
+
+actual val defaults: FlavoredDefaults =
+  object : FlavoredDefaults {
+    override val initialSubjects: List<String>
+      get() = if (BuildConfig.SUBJECTS.isNotBlank()) BuildConfig.SUBJECTS.split(",") else listOf()
+    override val cloudApi: String
+      get() = BuildConfig.CLOUD_API
+    override val cloudToken: String
+      get() = BuildConfig.CLOUD_TOKEN
+  }

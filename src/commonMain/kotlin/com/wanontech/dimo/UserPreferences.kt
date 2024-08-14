@@ -3,7 +3,8 @@ package com.wanontech.dimo
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
-import com.wanontech.dimo.cloud.publicCloudApi
+import com.wanontech.dimo.cloud.defaultCloudApi
+import com.wanontech.dimo.cloud.defaultCloudToken
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.DuplexMode
@@ -41,14 +42,13 @@ data class UserPreferences(
     val autoVacuum: Boolean = false,
     val encryption: Boolean = true,
     val cloudEnabled: Boolean = false,
-    val cloudApi: String = publicCloudApi,
-    val cloudToken: String = "",
+    val cloudApi: String = defaultCloudApi,
+    val cloudToken: String = defaultCloudToken,
   )
 
   data class Experimental(
     val enableEstimate: Boolean = false,
     val enableEngineering: Boolean = false,
-//    val enableNewUi: Boolean = true,
   )
 
   data class Internal(
@@ -64,7 +64,6 @@ data class UserPreferences(
     val PREFS_THEME_MODE = stringPreferencesKey("theme_mode")
     val PREFS_LANGUAGE = stringPreferencesKey("lang_code")
     val PREFS_ENABLE_VIBRATION = booleanPreferencesKey("enable_vibration")
-    val PREFS_ENABLE_NEW_UI = booleanPreferencesKey("enable_new_ui")
 
     // module
     val PREFS_MODULE_AUTO_TARGETING = booleanPreferencesKey("module_auto_targeting")

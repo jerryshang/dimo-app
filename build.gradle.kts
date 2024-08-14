@@ -200,6 +200,12 @@ android {
           )
       }
     }
+
+    buildConfigField("String", "SUBJECTS", "\"\"")
+    buildConfigField("String", "CLOUD_API", "\"https://dimo.sniffly.cn/api\"")
+    buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
+    buildConfigField("boolean", "LIMITED_MODE", "false")
+    buildConfigField("int", "EXPIRED_EPOCH", "0")
   }
   packaging {
     resources {
@@ -232,15 +238,19 @@ android {
   }
   flavorDimensions.add("customer")
   productFlavors {
+    create("next") {
+      dimension = "customer"
+    }
     create("wanon") {
       dimension = "customer"
-      buildConfigField("String", "CUSTOMER", "\"wanon\"")
-      resValue("integer", "expired_time", "1725120000")
+      buildConfigField("boolean", "LIMITED_MODE", "true")
+      buildConfigField("int", "EXPIRED_EPOCH", "1725120000")
     }
-    create("other") {
+    create("qingyuan") {
       dimension = "customer"
-      buildConfigField("String", "CUSTOMER", "\"other\"")
-      resValue("integer", "expired_time", "0")
+      buildConfigField("String", "SUBJECTS", "\"460115069685179,460001465410279\"")
+      buildConfigField("String", "CLOUD_API", "\"http://183.234.11.120:9494/api\"")
+      buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
     }
   }
 

@@ -8,6 +8,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
+import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.di.appModule
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
@@ -88,6 +89,10 @@ class DimoApp :
     prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
     database = createDatabase(DriverFactory(applicationContext))
     eventManager = EventManager()
+
+    defaults.initialSubjects.forEach {
+      database.targetQueries.safeInsert(Target.template().copy(ein = it, note = it.takeLast(4)).saveable())
+    }
 
     prefsStream =
       prefsRepo
@@ -178,7 +183,7 @@ class DimoApp :
     super.onStop(owner)
 
     if (prefsStream.value.data.autoVacuum) {
-      database.functionalQueries.vacuumData()
+      database.functionalQueries.vacuumDataExceptTarget()
       applicationScope.launch {
         prefsRepo.updateLastMissionId(dummyUuid)
       }
