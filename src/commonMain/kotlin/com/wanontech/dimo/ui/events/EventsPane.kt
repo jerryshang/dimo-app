@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,16 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
 import com.wanontech.dimo.resources.title_events
 import com.wanontech.dimo.ui.LocalEvents
 import com.wanontech.dimo.ui.LocalEventsHolder
-import com.wanontech.helper.ts
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Trash
 import org.jetbrains.compose.resources.stringResource
@@ -86,31 +81,8 @@ fun EventsPane(modifier: Modifier = Modifier) {
             )
           },
     ) {
-      items(events) { event ->
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.Top,
-        ) {
-          val targetColor = event.type.color()
-          Text(
-            text = event.t.ts,
-            color = targetColor,
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = TextAlign.Start,
-            lineHeight = 12.sp,
-            letterSpacing = 0.sp,
-            fontFamily = FontFamily.Monospace,
-            modifier = Modifier.requiredWidth(84.dp),
-          )
-          Spacer(Modifier.requiredWidth(4.dp))
-          Text(
-            text = event.message,
-            color = targetColor,
-            style = MaterialTheme.typography.labelSmall,
-            lineHeight = 12.sp,
-            fontFamily = FontFamily.SansSerif,
-          )
-        }
+      items(events, { event -> event.t.toEpochMilliseconds() }) {
+        EventItem(it, modifier = Modifier.fillMaxWidth())
       }
     }
   }

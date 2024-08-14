@@ -7,6 +7,7 @@ data class Event(
   val message: String,
   val t: Instant = Clock.System.now(),
   val type: Type = Type.Info,
+  val repeats: Int = 1,
 ) {
   enum class Type {
     Success,

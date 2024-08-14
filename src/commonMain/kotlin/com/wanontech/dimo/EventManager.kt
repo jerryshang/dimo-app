@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import kotlin.math.max
+import kotlin.time.Duration.Companion.seconds
 
 class EventManager {
   val eventsStream = MutableStateFlow(listOf<Event>())
@@ -32,14 +34,14 @@ class EventManager {
             }.toTypedArray()
         ),
       )
-    eventsStream.value += listOf(Event(msg, type = type))
+    eventsStream.value = eventsStream.value.append(Event(msg, type = type))
   }
 
   fun post(
     type: Type = Type.Info,
     msg: String,
   ) {
-    eventsStream.value += listOf(Event(msg, type = type))
+    eventsStream.value = eventsStream.value.append(Event(msg, type = type))
   }
 
   fun success(
@@ -65,4 +67,25 @@ class EventManager {
   fun reset() {
     eventsStream.value = listOf()
   }
+}
+
+fun List<Event>.append(event: Event): List<Event> {
+  val idxSplit = max(0, size - 5)
+  val leftPart = this.take(idxSplit)
+  val rightPart = this.takeLast(size - idxSplit)
+  val idxSame =
+    rightPart.indexOfLast { event.message == it.message && event.t.minus(it.t) < 3.seconds }
+  return leftPart +
+    if (idxSame > -1) {
+      rightPart
+        .mapIndexed { idx, evt ->
+          if (idx == idxSame) {
+            evt.copy(t = event.t, repeats = evt.repeats + 1)
+          } else {
+            evt
+          }
+        }.sortedBy { it.t }
+    } else {
+      rightPart + listOf(event)
+    }
 }

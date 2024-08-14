@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.wanontech.dimo.ui.events
 
 import androidx.compose.material3.MaterialTheme
