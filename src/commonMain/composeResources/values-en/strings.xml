@@ -132,6 +132,11 @@
   <string name="event_lic_update_failed">Failed to update license.</string>
   <!-- ^^^ events device ^^^ -->
 
+  <!-- vvv events cloud vvv -->
+  <string name="event_upload_failed">Data upload error: %1$s.</string>
+  <string name="event_network_error">Network problem occurs</string>
+  <!-- ^^^ events cloud ^^^ -->
+
   <!-- vvv prefs vvv -->
   <string name="desc_prefs">preferences</string>
   <string name="title_dialog_prefs">Preferences</string>

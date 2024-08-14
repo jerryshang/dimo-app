@@ -1,7 +1,6 @@
 package com.wanontech.dimo
 
-import com.wanontech.dimo.cloud.defaultCloudApi
-import com.wanontech.dimo.cloud.defaultCloudToken
+import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import kotlin.system.exitProcess
 
 actual fun shutdown() {
@@ -13,7 +12,7 @@ actual val defaults: FlavoredDefaults =
     override val initialSubjects: List<String>
       get() = listOf()
     override val cloudApi: String
-      get() = defaultCloudApi
+      get() = "http://localhost:8080/api"
     override val cloudToken: String
-      get() = defaultCloudToken
+      get() = DEF_CLOUD_TOKEN
   }

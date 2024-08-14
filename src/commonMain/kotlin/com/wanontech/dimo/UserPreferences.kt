@@ -3,8 +3,8 @@ package com.wanontech.dimo
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
-import com.wanontech.dimo.cloud.defaultCloudApi
-import com.wanontech.dimo.cloud.defaultCloudToken
+import com.wanontech.dimo.cloud.DEF_CLOUD_API
+import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.DuplexMode
@@ -42,8 +42,8 @@ data class UserPreferences(
     val autoVacuum: Boolean = false,
     val encryption: Boolean = true,
     val cloudEnabled: Boolean = false,
-    val cloudApi: String = defaultCloudApi,
-    val cloudToken: String = defaultCloudToken,
+    val cloudApi: String = DEF_CLOUD_API,
+    val cloudToken: String = DEF_CLOUD_TOKEN,
   )
 
   data class Experimental(

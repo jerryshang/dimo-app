@@ -132,6 +132,11 @@
   <string name="event_lic_update_failed">授权码更新失败。</string>
   <!-- ^^^ events device ^^^ -->
 
+  <!-- vvv events cloud vvv -->
+  <string name="event_upload_failed">数据上传出错：%1$s。</string>
+  <string name="event_network_error">网络异常</string>
+  <!-- ^^^ events cloud ^^^ -->
+
   <!-- vvv prefs vvv -->
   <string name="desc_prefs">选项</string>
   <string name="title_dialog_prefs">选项</string>
