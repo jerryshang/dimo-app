@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.wanontech.dimo.ui.device
 
 import com.wanontech.dimo.domain.Device

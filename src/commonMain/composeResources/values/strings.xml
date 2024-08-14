@@ -225,7 +225,10 @@
   <string name="enum_mountable_type_fdd">FDD</string>
   <string name="enum_mountable_type_remote">遥控器</string>
   <string name="enum_mountable_type_dummy">示例</string>
-  <string name="enum_mountable_type_unknown">未知</string>
+
+  <string name="enum_mock_module_alpha">业务板A</string>
+  <string name="enum_mock_module_beta">业务板B</string>
+  <string name="enum_mock_module_unspecified">不启用</string>
 
   <string name="event_device_connected">设备已连接。</string>
   <string name="event_device_lic_requested">获取设备授权…</string>

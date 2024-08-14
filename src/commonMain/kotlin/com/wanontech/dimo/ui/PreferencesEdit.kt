@@ -71,6 +71,7 @@ import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.device.stringRes
+import com.wanontech.dimo.ui.prefs.stringRes
 import com.wanontech.dimo.ui.theme.spacing02
 import com.wanontech.dimo.ui.theme.spacing03
 import compose.icons.TablerIcons
@@ -131,6 +132,8 @@ fun PreferencesDialog(
   val job = remember { mutableStateOf<Job?>(null) }
 
   val (cloudApi, setCloudApi) = remember(prefs.data.cloudApi) { mutableStateOf(prefs.data.cloudApi) }
+
+  val eventsHolder = LocalEventsHolder.current
 
   FormDialog(
     title = stringResource(Res.string.title_dialog_prefs),
@@ -442,15 +445,17 @@ fun PreferencesDialog(
             style = MaterialTheme.typography.titleSmall,
           )
           ModuleType.selectableForMock.forEach {
-            val msg = stringResource(Res.string.event_switch_mock_module, it.name)
+//            val msg = stringResource(Res.string.event_switch_mock_module)
+            val name = stringResource(it.stringRes())
             RadioButton(
               selected = it == prefs.internal.mockModuleType,
               onClick = {
-                postEvent(Event.Type.Info, msg)
+                eventsHolder.post(Event.Type.Info, Res.string.event_switch_mock_module, name)
+//                postEvent(Event.Type.Info, msg, name)
                 updatePrefs(prefs.copy(internal = prefs.internal.copy(mockModuleType = it)))
               },
             )
-            Text(text = it.name)
+            Text(text = stringResource(it.stringRes()))
           }
         }
 

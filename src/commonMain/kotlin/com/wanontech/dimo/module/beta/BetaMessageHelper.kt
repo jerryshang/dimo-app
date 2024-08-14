@@ -114,9 +114,9 @@ fun pausePolling(
 //      enqueue(MessageSysArfcnMod(betaModule.cellRtCfg))
       log(LM_BETA_PROC_PROCESS, "target matched, ensure cfg")
     }
-    if (prefsStream.value.experimental.enableEngineering) {
-      postEvent(Type.Info, "beta, $mode,  $imsi")
-    }
+//    if (prefsStream.value.experimental.enableEngineering) {
+//      postEvent(Type.Info, "beta, $mode,  $imsi")
+//    }
   }
 }
 

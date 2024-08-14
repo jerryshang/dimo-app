@@ -225,7 +225,10 @@
   <string name="enum_mountable_type_fdd">FDD</string>
   <string name="enum_mountable_type_remote">Remote</string>
   <string name="enum_mountable_type_dummy">Dummy</string>
-  <string name="enum_mountable_type_unknown">Unknown</string>
+
+  <string name="enum_mock_module_alpha">Alpha</string>
+  <string name="enum_mock_module_beta">Beta</string>
+  <string name="enum_mock_module_unspecified">Disabled</string>
 
   <string name="event_device_connected">Device [%1$s] connected.</string>
   <string name="event_device_lic_requested">Checking device license…</string>
