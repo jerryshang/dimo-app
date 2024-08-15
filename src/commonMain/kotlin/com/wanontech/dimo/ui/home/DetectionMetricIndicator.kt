@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Target
 import com.wanontech.dimo.helper.gtZeroOrEmpty
+import com.wanontech.dimo.helper.positiveOrEmpty
 import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
@@ -29,6 +30,8 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.theme.colorDetectMode
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
+import com.wanontech.helper.epoch
+import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 
 @Composable
@@ -36,7 +39,8 @@ fun TargetMetricItem(
   target: Target,
   modifier: Modifier = Modifier,
 ) {
-  val progress = target.lastMetric.si.toFloat()
+  val expired = target.lastMetric.id.epoch() + 1000 < Clock.System.now().toEpochMilliseconds()
+  val progress = if (expired) 0.0f else target.lastMetric.si.toFloat()
 
   val ext =
     target.lastMetric.moduleExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
@@ -78,7 +82,7 @@ fun TargetMetricItem(
         )
         Spacer(Modifier.weight(1f))
         Text(
-          text = target.lastMetric.si.gtZeroOrEmpty(),
+          text = progress.toInt().positiveOrEmpty(),
           style = MaterialTheme.typography.labelMedium,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
