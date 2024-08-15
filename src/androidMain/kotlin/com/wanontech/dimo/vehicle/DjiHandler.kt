@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -51,10 +52,12 @@ class DjiHandler(
   private val rawOutStream: MutableSharedFlow<ByteArray>,
   private val deviceStream: StateFlow<Device>,
   private val moduleStream: StateFlow<Module>,
-  private val prefsStream: StateFlow<UserPreferences>,
+  prefsStream: StateFlow<UserPreferences>,
   private val em: EventManager,
   private val scope: CoroutineScope,
 ) : PayloadDataListener {
+  private val payloadPositionStream = prefsStream.map { it.module.payloadPosition }.distinctUntilChanged()
+
   class DjiDataCallback(
     private val em: EventManager,
     private val position: PayloadPosition,
@@ -90,7 +93,7 @@ class DjiHandler(
         // FIXME if no this map, some value will lose
         log(LM_DJI_SEND, "asflow bytes: ${it.encode().fmtHex()}")
         it
-      }.combine(prefsStream) { pm, pp -> Pair(pm, pp.module.payloadPosition) }
+      }.combine(payloadPositionStream) { pm, pp -> Pair(pm, pp) }
       .collect { (pm, pp) ->
         val bytes = pm.encode()
         log(LM_DJI_SEND, "  sent bytes: ${bytes.fmtHex()}")
@@ -123,7 +126,7 @@ class DjiHandler(
         )
       }.map { it.slice(MAX_LEN__MSG_CONTENT) }
       .flatMapConcat { it.asFlow() }
-      .combine(prefsStream) { pm, pp -> Pair(pm, pp.module.payloadPosition) }
+      .combine(payloadPositionStream) { pm, pp -> Pair(pm, pp) }
       .collect { (pm, pp) ->
         val bytes = pm.encode()
         log(LM_DJI_SEND, "bytes: ${bytes.fmtHex()}")
