@@ -14,7 +14,10 @@ import com.wanontech.dimo.resources.event_upload_failed
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
 import com.wanontech.helper.log
+import io.ktor.client.statement.request
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
+import io.ktor.utils.io.charsets.Charset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,7 +25,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -66,8 +71,9 @@ suspend fun handleUpload(
                   .mapToList(Dispatchers.IO)
                   .map { list -> list.map(Metric::from) }
               }.filter { it.isNotEmpty() }
-              .collect { metrics ->
-//                log("handleUpload", "metrics: ${metrics.size}, api: ${prefs.cloudApi}")
+              .flatMapConcat { it.asFlow() }
+              .collect { metric ->
+                val metrics = listOf(metric)
                 CoroutineScope(Dispatchers.IO).launch {
                   try {
                     val resp =
@@ -86,13 +92,20 @@ suspend fun handleUpload(
                         }
                       }
                     } else {
-                      log("handleUpload", "some thing wrong: ${resp.status}")
                       if (resp.status != HttpStatusCode.BadRequest) {
                         postEvent(
                           Type.Failed,
                           Res.string.event_upload_failed,
                           resp.status,
                         )
+                      } else {
+                        val requestBody = resp.request.content as? OutgoingContent.ByteArrayContent
+                        requestBody?.bytes()?.let {
+                          log(
+                            "handleUpload",
+                            " ${resp.status}. Request body: ${it.toString(Charset.defaultCharset())}",
+                          )
+                        }
                       }
                       db.sync_logQueries.transaction {
                         metrics.forEach {
