@@ -44,16 +44,13 @@ import com.wanontech.dimo.module.alpha.enb.MessageSendWarning
 import com.wanontech.dimo.module.alpha.enb.MessageSendWorkModeConfig
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_failed
-import com.wanontech.dimo.resources.enum_sniffer_state_invalid
 import com.wanontech.dimo.resources.enum_successful
 import com.wanontech.dimo.resources.event_recv_0x03_send_req_cnf
 import com.wanontech.dimo.resources.event_recv_0x07_send_dev_version
 import com.wanontech.dimo.resources.event_recv_0x09_send_dev_state_high_temp
-import com.wanontech.dimo.resources.event_recv_0x0a_send_dl_sniff
 import com.wanontech.dimo.resources.event_recv_0xd4_send_work_config
 import com.wanontech.dimo.resources.event_recv_0xd5_send_sync_result
 import com.wanontech.dimo.resources.event_recv_0xe0_send_warning
-import com.wanontech.dimo.resources.event_recv_0xxx_unknown_message
 import com.wanontech.dimo.resources.event_recv_func_para
 import com.wanontech.dimo.resources.event_sent_init_queries
 import com.wanontech.helper.id
@@ -195,11 +192,11 @@ class AlphaMessageProcessor(
       SendPktType.SendDlSniffer -> {
         val msgBody = msg.body as MessageSendDlSniffer
 
-        em.post(
-          type = if (msgBody.valid) Event.Type.Info else Event.Type.Failed,
-          res = Res.string.event_recv_0x0a_send_dl_sniff,
-          if (msgBody.valid) msgBody.syncStatus.note else Res.string.enum_sniffer_state_invalid,
-        )
+//        em.post(
+//          type = if (msgBody.valid) Event.Type.Info else Event.Type.Failed,
+//          res = Res.string.event_recv_0x0a_send_dl_sniff,
+//          if (msgBody.valid) msgBody.syncStatus.note else Res.string.enum_sniffer_state_invalid,
+//        )
       }
 
       // 0xd5
@@ -375,11 +372,11 @@ class AlphaMessageProcessor(
             "${msg.body}\n" +
             "with ${if (pack != MessagePack.Dummy) pack.encode().fmtHex() else "no pack"}",
         )
-        em.post(
-          Event.Type.Warning,
-          res = Res.string.event_recv_0xxx_unknown_message,
-          msg.encode().fmtHex(),
-        )
+//        em.post(
+//          Event.Type.Warning,
+//          res = Res.string.event_recv_0xxx_unknown_message,
+//          msg.encode().fmtHex(),
+//        )
       }
     }
   }
