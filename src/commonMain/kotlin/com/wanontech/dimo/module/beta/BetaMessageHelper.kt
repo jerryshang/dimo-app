@@ -234,7 +234,14 @@ fun MessageMeasInfoRpt.calcSignal() =
   if (measureValue == Int.MIN_VALUE || measureValue < 0) {
     dummySignalLevel
   } else {
-    min((measureValue / 2.55).toInt(), 100)
+    (min((measureValue / header.mode.mode.maxSignal()), 1.0f) * 100).toInt()
+  }
+
+fun DuplexMode.maxSignal(): Float =
+  when (this) {
+    DuplexMode.TDD -> 255 * 0.4f
+    DuplexMode.FDD -> 255 * 0.7f
+    DuplexMode.Unknown -> 255 * 1.0f
   }
 
 fun <T> List<T>?.same(
