@@ -9,6 +9,8 @@ actual fun shutdown() {
 
 actual val defaults: FlavoredDefaults =
   object : FlavoredDefaults {
+    override val appTitle: String?
+      get() = null
     override val initialSubjects: List<String>
       get() = listOf()
     override val cloudApi: String

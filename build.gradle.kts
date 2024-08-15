@@ -206,6 +206,7 @@ android {
     buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
     buildConfigField("boolean", "LIMITED_MODE", "false")
     buildConfigField("int", "EXPIRED_EPOCH", "0")
+    buildConfigField("String", "APP_TITLE", "\"\"")
   }
   packaging {
     resources {
@@ -251,6 +252,11 @@ android {
       buildConfigField("String", "SUBJECTS", "\"460115069685179,460001465410279\"")
       buildConfigField("String", "CLOUD_API", "\"http://183.234.11.120:9494/api\"")
       buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
+
+      resValue("string", "app_name_dimo", "QY2023-DW")
+      resValue("string", "title_notification", "QY2023-DW")
+      resValue("string", "name_notification_channel", "QY2023-DW")
+      buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
     }
   }
 

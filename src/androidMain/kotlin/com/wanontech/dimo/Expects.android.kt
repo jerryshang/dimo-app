@@ -12,6 +12,8 @@ actual fun shutdown() {
 
 actual val defaults: FlavoredDefaults =
   object : FlavoredDefaults {
+    override val appTitle: String?
+      get() = if (BuildConfig.APP_TITLE.isBlank()) null else BuildConfig.APP_TITLE
     override val initialSubjects: List<String>
       get() = if (BuildConfig.SUBJECTS.isNotBlank()) BuildConfig.SUBJECTS.split(",") else listOf()
     override val cloudApi: String

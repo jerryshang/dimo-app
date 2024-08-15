@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.defaults
 import com.wanontech.dimo.device.DeviceLicenseStateRequest
 import com.wanontech.dimo.device.DeviceLicenseUpdate
 import com.wanontech.dimo.domain.Device
@@ -59,7 +60,7 @@ fun DevicePanel(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
-      text = stringResource(Res.string.title_app),
+      text = defaults.appTitle ?: stringResource(Res.string.title_app),
       style = MaterialTheme.typography.headlineSmall,
       fontWeight = FontWeight.ExtraBold,
       fontFamily = FontFamily.SansSerif,
