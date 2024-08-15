@@ -143,6 +143,7 @@ suspend fun handleUpload(
       }
     } else {
       uploadJob?.cancel()
+      uploadJob = null
     }
   }
 }
