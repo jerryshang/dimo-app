@@ -25,9 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -71,9 +69,7 @@ suspend fun handleUpload(
                   .mapToList(Dispatchers.IO)
                   .map { list -> list.map(Metric::from) }
               }.filter { it.isNotEmpty() }
-              .flatMapConcat { it.asFlow() }
-              .collect { metric ->
-                val metrics = listOf(metric)
+              .collect { metrics ->
                 CoroutineScope(Dispatchers.IO).launch {
                   try {
                     val resp =
@@ -103,7 +99,7 @@ suspend fun handleUpload(
                         requestBody?.bytes()?.let {
                           log(
                             "handleUpload",
-                            " ${resp.status}. Request body: ${it.toString(Charset.defaultCharset())}",
+                            " ${resp.status}. metrics: $metrics, Request body: ${it.toString(Charset.defaultCharset())}",
                           )
                         }
                       }

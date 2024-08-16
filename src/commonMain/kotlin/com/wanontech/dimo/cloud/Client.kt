@@ -32,7 +32,7 @@ class Client private constructor(
     fun withToken(token: String) = if (holder?.first == token) holder!!.second else Client(token).also { holder = token to it }
   }
 
-  private val httpClient =
+  val httpClient =
     HttpClient(CIO) {
       install(Auth) {
         basic {
@@ -47,8 +47,9 @@ class Client private constructor(
           Json {
             prettyPrint = true
             isLenient = true
-            encodeDefaults = false
+            encodeDefaults = true
             ignoreUnknownKeys = true
+            allowSpecialFloatingPointValues = true
 
             serializersModule =
               SerializersModule {
