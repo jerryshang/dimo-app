@@ -19,7 +19,6 @@ import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Target
@@ -31,7 +30,6 @@ import com.wanontech.dimo.ui.home.MeasurePanel
 actual fun MainArea(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
-  metrics: List<Metric>,
   capturingSummaries: List<EinSummary>,
   detections: List<Target>,
   activeSummaries: Map<String, List<AreaSummary>>,

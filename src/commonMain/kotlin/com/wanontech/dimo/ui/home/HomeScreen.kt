@@ -41,7 +41,6 @@ fun HomeScreen(
   val module by vm.moduleStream.collectAsState()
   val targets by vm.targetsStream.collectAsState(listOf())
 
-  val metrics by vm.metricsStream.collectAsState(listOf())
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
   val activeDetections by vm.activeDetectionsStream.collectAsState(listOf())
   val activeSummaries by vm.activeSummariesStream.collectAsState(mapOf())
@@ -86,7 +85,6 @@ fun HomeScreen(
       MainArea(
         enqueue = vm::enqueueOutStream,
         postEvent = { vm.postString(Event.Type.Info, it) },
-        metrics = metrics,
         capturingSummaries = capturingSummaries,
         detections = activeDetections,
         activeSummaries = activeSummaries,
