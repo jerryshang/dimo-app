@@ -91,7 +91,8 @@ fun TargetSummaryItem(
 
       BadgedBox(
         badge = {
-          if (targetSummary.total > 0) {
+          // temporary hidden total number
+          if (targetSummary.total < 0) {
             Badge(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
               Text(
                 text = targetSummary.total.positiveOrEmpty(),

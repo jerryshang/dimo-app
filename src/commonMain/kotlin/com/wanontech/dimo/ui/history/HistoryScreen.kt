@@ -62,6 +62,7 @@ import com.wanontech.helper.time
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ChevronLeft
 import compose.icons.tablericons.Filter
+import compose.icons.tablericons.Refresh
 import compose.icons.tablericons.Rocket
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -131,6 +132,24 @@ fun HistoryScreen(
     snapshotCriteria = criteria
   }
 
+  LaunchedEffect(criteria) {
+    if (!currentOnly) {
+      coroutineScope.launch(Dispatchers.IO) {
+        summaries = vm.metricSummariesStreamByCriteria.first()
+      }
+    }
+  }
+
+  var shouldRefresh by remember { mutableStateOf(false) }
+  LaunchedEffect(shouldRefresh) {
+    if (shouldRefresh) {
+      shouldRefresh = false
+      metrics = vm.allMetrics.first()
+      summaries =
+        if (currentOnly) vm.metricSummariesStreamOfCurrent.first() else vm.metricSummariesStreamByCriteria.first()
+    }
+  }
+
   AnimatedVisibility(showDialog) {
     Dialog(
       onDismissRequest = { showDialog.targetState = false },
@@ -178,15 +197,14 @@ fun HistoryScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
               ) {
                 Checkbox(
-                  checked = mission.id in criteria.missionIds,
+                  checked = mission.id in snapshotCriteria.missionIds,
                   onCheckedChange = {
-                    vm.updateCriteria(
+                    snapshotCriteria =
                       if (it) {
-                        criteria.copy(missionIds = criteria.missionIds + mission.id)
+                        snapshotCriteria.copy(missionIds = snapshotCriteria.missionIds + mission.id)
                       } else {
-                        criteria.copy(missionIds = criteria.missionIds - mission.id)
-                      },
-                    )
+                        snapshotCriteria.copy(missionIds = snapshotCriteria.missionIds - mission.id)
+                      }
                   },
                 )
                 Text(text = mission.tMin.time)
@@ -217,7 +235,7 @@ fun HistoryScreen(
             TextButton(
               onClick = {
                 showDialog.targetState = false
-                vm.updateCriteria(criteria)
+                vm.updateCriteria(snapshotCriteria)
               },
               shape = MaterialTheme.shapes.extraSmall,
             ) {
@@ -264,6 +282,18 @@ fun HistoryScreen(
 
       Spacer(Modifier.weight(1.0f))
 
+      IconButton(
+        onClick = {
+          shouldRefresh = true
+        },
+      ) {
+        Icon(
+          imageVector = TablerIcons.Refresh,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onPrimaryContainer,
+          modifier = Modifier.size(24.dp),
+        )
+      }
       if (!currentOnly) {
         IconButton(
           onClick = {
@@ -349,7 +379,9 @@ fun HistoryScreen(
                   TextButton(
                     onClick = {
                       showConfirm.targetState = false
-                      vm.vacuum()
+                      vm.vacuum().invokeOnCompletion {
+                        shouldRefresh = true
+                      }
                     },
                     shape = MaterialTheme.shapes.extraSmall,
                   ) {
