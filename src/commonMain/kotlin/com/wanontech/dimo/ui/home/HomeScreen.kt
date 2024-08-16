@@ -2,7 +2,6 @@ package com.wanontech.dimo.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +56,7 @@ fun HomeScreen(
     LocalModule provides module,
   ) {
     Column(
-      modifier = modifier.fillMaxSize(),
+      modifier = modifier,
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       TopBar(

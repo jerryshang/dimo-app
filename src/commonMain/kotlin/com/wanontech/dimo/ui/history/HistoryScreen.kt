@@ -43,8 +43,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.dokar.sonner.Toaster
-import com.dokar.sonner.rememberToasterState
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.MetricWithTargetSummary
 import com.wanontech.dimo.resources.Res
@@ -82,9 +80,6 @@ fun HistoryScreen(
   BackpressHandler(onBack)
   val prefs = LocalPrefs.current
   val currentEin by vm.currentEinStream.collectAsState()
-
-  val toaster = rememberToasterState()
-  Toaster(state = toaster)
 
   var metrics: List<Metric> by remember { mutableStateOf(listOf()) }
 

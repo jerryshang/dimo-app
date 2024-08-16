@@ -1,5 +1,6 @@
 package com.wanontech.dimo.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -7,7 +8,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dokar.sonner.Toaster
+import com.dokar.sonner.rememberToasterState
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.data.TargetRepository
 import com.wanontech.dimo.domain.ModuleType
@@ -24,6 +28,8 @@ fun App(
   updateModuleType: (ModuleType) -> Unit,
 ) {
   var currentScreen by remember { mutableStateOf<ScreenState>(ScreenState.Home) }
+  val toaster = rememberToasterState()
+  Toaster(state = toaster)
 
   val prefs by vm.prefsStream.collectAsState()
   val events by vm.eventsStream.collectAsState()
@@ -46,6 +52,7 @@ fun App(
     LocalActions provides actions,
   ) {
     AppTheme(prefs.general.themeMode) {
+      Obstruction(vm = vm)
       when (currentScreen) {
         ScreenState.Home -> {
           HomeScreen(
@@ -55,6 +62,7 @@ fun App(
             updateModuleType = updateModuleType,
             actions = actions,
             navigateTo = { currentScreen = it },
+            modifier = Modifier.fillMaxSize(),
           )
         }
 
