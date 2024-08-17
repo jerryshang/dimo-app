@@ -189,13 +189,8 @@ class BetaMessageProcessor(
         pausePolling(
           mode = FunctionMode.Capture,
           imsi = msg.imsi,
-          betaModule = currentModule,
-          pollingStateStream = pollingStateStream,
           updatePollingState = updatePollingState,
           targetsStream = targetsStream,
-          prefsStream = prefs,
-          enqueue = outStream::emit,
-          postEvent = em::post,
         )
 
         db.metricQueries.insert(
@@ -223,13 +218,8 @@ class BetaMessageProcessor(
         pausePolling(
           mode = FunctionMode.Detect,
           imsi = msg.imsi,
-          betaModule = currentModule,
-          pollingStateStream = pollingStateStream,
           updatePollingState = updatePollingState,
           targetsStream = targetsStream,
-          prefsStream = prefs,
-          enqueue = outStream::emit,
-          postEvent = em::post,
         )
 
         val si = msg.calcSignal()

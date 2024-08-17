@@ -89,13 +89,8 @@ fun updateBetaTargets(
 fun pausePolling(
   mode: FunctionMode,
   imsi: String,
-  betaModule: Module.ModuleBeta,
-  pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingStatus) -> Unit,
   targetsStream: StateFlow<List<Target>>,
-  prefsStream: StateFlow<UserPreferences>,
-  enqueue: suspend (MessageContent) -> Unit,
-  postEvent: (Type, String) -> Unit,
 ) {
   log(
     LM_BETA_PROC_PROCESS,
@@ -103,7 +98,6 @@ fun pausePolling(
   )
   log(LM_BETA_PROC_PROCESS, "imsi: $imsi, mode: $mode")
   if (targetsStream.value.fastAny { it.active && it.ein == imsi }
-//    pollingStateStream.value.status == PollingStatus.On
   ) {
     log(LM_BETA_PROC_PROCESS, "target matched, stop polling")
     updatePollingState(PollingStatus.Paused)
@@ -111,12 +105,8 @@ fun pausePolling(
     // make sure the current arfcn is not changed by stopping job
     CoroutineScope(Dispatchers.Default).launch {
       delay(SEND_DELAY.milliseconds)
-//      enqueue(MessageSysArfcnMod(betaModule.cellRtCfg))
       log(LM_BETA_PROC_PROCESS, "target matched, ensure cfg")
     }
-//    if (prefsStream.value.experimental.enableEngineering) {
-//      postEvent(Type.Info, "beta, $mode,  $imsi")
-//    }
   }
 }
 
@@ -239,7 +229,7 @@ fun MessageMeasInfoRpt.calcSignal() =
 
 fun DuplexMode.maxSignal(): Float =
   when (this) {
-    DuplexMode.TDD -> 255 * 0.4f
+    DuplexMode.TDD -> 95.0f
     DuplexMode.FDD -> 255 * 0.7f
     DuplexMode.Unknown -> 255 * 1.0f
   }
