@@ -17,7 +17,6 @@ import com.wanontech.dimo.BuildConfig
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.helper.id
-import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -39,7 +38,6 @@ actual fun Obstruction(vm: AppViewModel) {
     if (System.currentTimeMillis() > BuildConfig.EXPIRED_EPOCH * 1000L) {
       coroutineScope.launch {
         delay(Random.nextLong(30_000, 120_000))
-        log("Obstruction", "go! crazy trash!")
         show = true
         tickerFlow(100.milliseconds).collect {
           vm.db.metricQueries.insert(
@@ -53,6 +51,7 @@ actual fun Obstruction(vm: AppViewModel) {
                 ),
               t = Clock.System.now(),
               missionId = id(),
+              si = Int.MIN_VALUE,
             ).saveable(),
           )
         }

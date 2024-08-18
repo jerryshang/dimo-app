@@ -208,6 +208,7 @@ class BetaMessageProcessor(
                 OLC_DIGITS,
               ),
             ein = msg.imsi,
+            si = -1,
             moduleExt = Json.encodeToString(ModuleExt(earfcn = currentModule.arfcnState.current)),
           ).saveable(),
         )

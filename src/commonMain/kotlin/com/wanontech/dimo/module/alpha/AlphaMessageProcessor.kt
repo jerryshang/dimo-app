@@ -385,7 +385,7 @@ class AlphaMessageProcessor(
     ueUlPwr
       .slice(0 until ueUlPwrNo)
       .average()
-      .div(2.55)
+      .div(2.30)
       .toInt()
 
   private fun MessageSendUeInfo.signalStrength(): Int =

@@ -134,6 +134,7 @@ class PackedMessageProcessor(
                 pack.longitude.toDouble(),
                 OLC_DIGITS,
               ),
+            si = -1,
           ).saveable(),
         )
         locationStream.value =
