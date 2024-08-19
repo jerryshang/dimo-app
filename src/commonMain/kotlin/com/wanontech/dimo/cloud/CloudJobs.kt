@@ -18,7 +18,6 @@ import io.ktor.client.statement.request
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.OutgoingContent
 import io.ktor.utils.io.charsets.Charset
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -70,7 +69,7 @@ suspend fun handleUpload(
                   .map { list -> list.map(Metric::from) }
               }.filter { it.isNotEmpty() }
               .collect { metrics ->
-                CoroutineScope(Dispatchers.IO).launch {
+                launch(Dispatchers.IO) {
                   try {
                     val resp =
                       client.uploadMetrics(prefs.cloudApi, metrics)
