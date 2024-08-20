@@ -31,6 +31,8 @@ import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.log
+import io.github.aakira.napier.DebugAntilog
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +46,9 @@ import org.koin.core.context.startKoin
 
 fun main() =
   application {
+    Napier.base(DebugAntilog())
+    Napier.d("desktop.main")
+
     startKoin {
       modules(appModule())
     }

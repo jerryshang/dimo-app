@@ -29,6 +29,8 @@ import com.wanontech.helper.log
 import dji.v5.manager.SDKManager
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
+import io.github.aakira.napier.DebugAntilog
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -75,6 +77,9 @@ class DimoApp :
 
   override fun onCreate() {
     super<Application>.onCreate()
+
+    Napier.base(DebugAntilog())
+    Napier.d("DimoApp.onCreate")
 
     startKoin {
       androidLogger()

@@ -98,13 +98,15 @@ kotlin {
       implementation(libs.compose.ui.tooling.preview)
       implementation(libs.androidx.activity.compose)
       implementation(libs.koin.android)
+      implementation(libs.napier)
     }
 
     val desktopMain by getting
     desktopMain.dependencies {
       implementation(compose.desktop.currentOs)
-      implementation(libs.logback)
+//      implementation(libs.logback)
       implementation(libs.kotlinx.coroutines.swing)
+      implementation(libs.napier)
     }
 
     val androidUnitTest by getting

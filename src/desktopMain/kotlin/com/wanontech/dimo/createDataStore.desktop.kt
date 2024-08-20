@@ -10,7 +10,6 @@ fun createDataStore(): DataStore<Preferences> =
   createDataStore(
     producePath = {
       val path = Paths.get(dataStoreFileName).toAbsolutePath().toString()
-      println("prefs path: $path")
       path
     },
   )
