@@ -35,12 +35,13 @@ fun SlimTextField(
     textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
     keyboardOptions = keyboardOptions,
     singleLine = true,
+    visualTransformation = visualTransformation,
   ) { innerTextField ->
     OutlinedTextFieldDefaults.DecorationBox(
       value = value?.toString() ?: "",
-      visualTransformation = visualTransformation,
+      visualTransformation = VisualTransformation.None,
       innerTextField = innerTextField,
-      singleLine = false,
+      singleLine = true,
       enabled = enabled,
       interactionSource = interactionSource,
       contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
