@@ -68,6 +68,12 @@ fun MetricsPane(
       )
       Spacer(modifier = Modifier.weight(1.0f))
 
+      Text(
+        text = "${metricSummaries.size}/${metrics.size}",
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+
       Spacer(Modifier.weight(1.0f))
 
       if (currentOnly) {

@@ -79,6 +79,7 @@ fun HistoryScreen(
   modifier: Modifier = Modifier,
 ) {
   BackpressHandler(onBack)
+
   val prefs = LocalPrefs.current
   val currentEin by vm.currentEinStream.collectAsState()
 
@@ -94,7 +95,7 @@ fun HistoryScreen(
         when (event) {
           Lifecycle.Event.ON_START -> {
             coroutineScope.launch(Dispatchers.IO) {
-              val timeMetrics = measureTime { metrics = vm.allMetrics.first() }
+              val timeMetrics = measureTime { metrics = vm.metricsStreamByCriteria.first() }
               log("HistoryScreen", "metrics, total: ${metrics.size}, time: $timeMetrics")
 
               val timeSummaries =
@@ -117,8 +118,8 @@ fun HistoryScreen(
     }
   }
 
-  val currentSubjectSummaries by vm.subjectSummariesStreamByCurrent.collectAsState(listOf())
-  val selectedSubjectSummaries by vm.subjectSummariesStreamByFilter.collectAsState(listOf())
+  val currentSubjectSummaries by vm.subjectSummariesStreamOfCurrent.collectAsState(listOf())
+  val selectedSubjectSummaries by vm.subjectSummariesStreamByCriteria.collectAsState(listOf())
   val subjectSummaries = if (currentOnly) currentSubjectSummaries else selectedSubjectSummaries
 
   var snapshotMissions by remember { mutableStateOf(listOf<MissionSummary>()) }
@@ -142,11 +143,13 @@ fun HistoryScreen(
 
   var shouldRefresh by remember { mutableStateOf(false) }
   LaunchedEffect(shouldRefresh) {
+    log("HistoryScreen", "shouldRefresh: $shouldRefresh")
     if (shouldRefresh) {
-      shouldRefresh = false
-      metrics = vm.allMetrics.first()
+      metrics = vm.metricsStreamByCriteria.first()
+      log("HistoryScreen", "metrics, total: ${metrics.size}")
       summaries =
         if (currentOnly) vm.metricSummariesStreamOfCurrent.first() else vm.metricSummariesStreamByCriteria.first()
+      shouldRefresh = false
     }
   }
 
@@ -227,6 +230,7 @@ fun HistoryScreen(
             TextButton(
               onClick = {
                 showDialog.targetState = false
+                snapshotCriteria = criteria
               },
               shape = MaterialTheme.shapes.extraSmall,
             ) {
@@ -236,6 +240,7 @@ fun HistoryScreen(
               onClick = {
                 showDialog.targetState = false
                 vm.updateCriteria(snapshotCriteria)
+                shouldRefresh = true
               },
               shape = MaterialTheme.shapes.extraSmall,
             ) {
@@ -248,7 +253,6 @@ fun HistoryScreen(
   }
 
   Column(modifier = modifier.fillMaxSize()) {
-    // header
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier =
@@ -282,11 +286,7 @@ fun HistoryScreen(
 
       Spacer(Modifier.weight(1.0f))
 
-      IconButton(
-        onClick = {
-          shouldRefresh = true
-        },
-      ) {
+      IconButton(onClick = { shouldRefresh = true }) {
         Icon(
           imageVector = TablerIcons.Refresh,
           contentDescription = null,

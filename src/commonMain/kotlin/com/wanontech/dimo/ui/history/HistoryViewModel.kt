@@ -79,7 +79,7 @@ class HistoryViewModel(
       db.functionalQueries.vacuumDataExceptSubjects()
     }
 
-  val allMetrics: Flow<List<Metric>> =
+  val metricsStreamByCriteria: Flow<List<Metric>> =
     db.metricQueries
       .selectAllMetricWithSubject()
       .asFlow()
@@ -109,6 +109,9 @@ class HistoryViewModel(
                 },
             )
           }
+      }.combine(criteriaStream) { metrics, criteria ->
+        metrics
+          .filter { criteria.missionIds.isEmpty() || it.missionId in criteria.missionIds }
       }
 
   private fun List<Metric>.summary() =
@@ -132,29 +135,29 @@ class HistoryViewModel(
     }.sortedBy { it.records.minOf(Metric::t) }
 
   val metricSummariesStreamOfCurrent: Flow<List<MetricWithSubjectSummary>> =
-    allMetrics
+    metricsStreamByCriteria
       .combine(missionStream) { metrics, currentMission ->
         metrics
           .filter { it.missionId == currentMission.id }
       }.map { it.summary() }
 
   val metricSummariesStreamByCriteria: Flow<List<MetricWithSubjectSummary>> =
-    allMetrics
+    metricsStreamByCriteria
       .combine(criteriaStream) { metrics, criteria ->
         metrics
           .filter { criteria.missionIds.isEmpty() || it.missionId in criteria.missionIds }
       }.map { it.summary() }
 
   @OptIn(ExperimentalCoroutinesApi::class)
-  val subjectSummariesStreamByCurrent: Flow<List<SubjectSummary>> =
-    missionStream.flatMapConcat { currentMission ->
-      subjectRepo.summarySubjectWithMissions(listOf(currentMission.id))
+  val subjectSummariesStreamOfCurrent: Flow<List<SubjectSummary>> =
+    missionStream.flatMapConcat {
+      subjectRepo.summarySubjectWithMissions(listOf(it.id))
     }
 
   @OptIn(ExperimentalCoroutinesApi::class)
-  val subjectSummariesStreamByFilter: Flow<List<SubjectSummary>> =
-    criteriaStream.flatMapLatest { dataFilter ->
-      subjectRepo.summarySubjectWithMissions(dataFilter.missionIds)
+  val subjectSummariesStreamByCriteria: Flow<List<SubjectSummary>> =
+    criteriaStream.flatMapLatest {
+      subjectRepo.summarySubjectWithMissions(it.missionIds)
     }
 
   val missionSummariesStream: StateFlow<List<MissionSummary>> =
