@@ -1,6 +1,5 @@
 package com.wanontech.dimo.vehicle
 
-import android.content.Context
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registered
@@ -10,7 +9,9 @@ import dji.v5.common.register.DJISDKInitEvent
 import dji.v5.manager.SDKManager
 import dji.v5.manager.interfaces.SDKManagerCallback
 
-class DjiCallback(private val em: EventManager, private val ctx: Context) : SDKManagerCallback {
+class DjiCallback(
+  private val em: EventManager,
+) : SDKManagerCallback {
   override fun onInitProcess(
     event: DJISDKInitEvent?,
     totalProcess: Int,

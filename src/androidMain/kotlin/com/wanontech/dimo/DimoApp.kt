@@ -69,9 +69,9 @@ class DimoApp :
   private lateinit var messageProcessor: PackedMessageProcessor
   lateinit var viewModel: AppViewModel
 
-  override fun attachBaseContext(base: Context) {
+  override fun attachBaseContext(base: Context?) {
     super.attachBaseContext(base)
-    com.secneo.sdk.Helper
+    com.cySdkyc.clx.Helper
       .install(this)
   }
 
@@ -158,7 +158,7 @@ class DimoApp :
 
     // Initialize MSDK
     eventManager.post(res = Res.string.event_dji_sdk_registering)
-    SDKManager.getInstance().init(this, DjiCallback(eventManager, applicationContext))
+    SDKManager.getInstance().init(this, DjiCallback(eventManager))
 
     val djiHandler =
       DjiHandler(

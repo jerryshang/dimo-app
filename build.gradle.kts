@@ -62,7 +62,6 @@ kotlin {
     commonMain.dependencies {
       implementation(compose.runtime)
       implementation(compose.foundation)
-//      implementation(compose.material)
       implementation(compose.ui)
       implementation(compose.components.resources)
       implementation(compose.material3)
@@ -104,7 +103,6 @@ kotlin {
     val desktopMain by getting
     desktopMain.dependencies {
       implementation(compose.desktop.currentOs)
-//      implementation(libs.logback)
       implementation(libs.kotlinx.coroutines.swing)
       implementation(libs.napier)
     }
@@ -152,10 +150,11 @@ android {
         pickFirsts +=
           setOf(
             "lib/arm64-v8a/libc++_shared.so",
-            "lib/armeabi-v7a/libc++_shared.so",
+//            "lib/armeabi-v7a/libc++_shared.so",
           )
         keepDebugSymbols +=
           setOf(
+            // dji msdk
             "*/*/libconstants.so",
             "*/*/libdji_innertools.so",
             "*/*/libdjibase.so",
@@ -183,6 +182,7 @@ android {
             "*/*/libmrtc_onvif.so",
             "*/*/libmrtc_rtmp.so",
             "*/*/libmrtc_rtsp.so",
+            // amap
             "*/*/libAMapSDK_MAP_v10_0_600.so",
             "*/*/libDJIOpus.so",
             "*/*/libDJIProtobuf.so",
@@ -217,6 +217,10 @@ android {
     }
   }
   buildTypes {
+    getByName("debug") {
+      isMinifyEnabled = false
+      isShrinkResources = false
+    }
     getByName("release") {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
