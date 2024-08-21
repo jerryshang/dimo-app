@@ -112,7 +112,6 @@ fun PreferencesEdit(
       hideDialog = { showDialog.targetState = false },
       prefs = prefs,
       updatePrefs = updatePrefs,
-      postEvent = postEvent,
     )
   }
 }
@@ -123,7 +122,6 @@ fun PreferencesDialog(
   hideDialog: () -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
-  postEvent: (Event.Type, String) -> Unit,
 ) {
   val threshold = 5
   val timeWindow = 2000L
@@ -234,6 +232,28 @@ fun PreferencesDialog(
             }
           }
         }
+
+//        Row(
+//          modifier = Modifier.fillMaxWidth(),
+//          verticalAlignment = Alignment.CenterVertically,
+//        ) {
+//          PrefLabel(text = stringResource(Res.string.label_prefs_lang))
+//          SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+//            UserPreferences.Language.entries.forEachIndexed { index, selected ->
+//              SegmentedButton(
+//                selected = prefs.general.language == selected,
+//                onClick = { updatePrefs(prefs.copy(general = prefs.general.copy(language = selected))) },
+//                shape =
+//                  SegmentedButtonDefaults.itemShape(
+//                    index = index,
+//                    count = UserPreferences.Language.entries.size,
+//                  ),
+//              ) {
+//                Text(text = stringResource(selected.stringRes()))
+//              }
+//            }
+//          }
+//        }
 
         Row(
           modifier = Modifier.fillMaxWidth(),

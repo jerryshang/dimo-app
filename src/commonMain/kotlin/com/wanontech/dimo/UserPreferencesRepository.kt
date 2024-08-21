@@ -16,6 +16,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_VIBRATION
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_EARFCNS
@@ -38,7 +39,7 @@ import java.io.IOException
 class UserPreferencesRepository(
   private val dataStore: DataStore<Preferences>,
 ) {
-  val stream: Flow<UserPreferences> =
+  val prefsStream: Flow<UserPreferences> =
     dataStore.data
       .catch { exception ->
         if (exception is IOException) {
@@ -55,6 +56,7 @@ class UserPreferencesRepository(
     dataStore.edit { preferences ->
       prefs.general.run {
         preferences[PREFS_THEME_MODE] = themeMode.name
+        preferences[PREFS_LANGUAGE] = language.name
         preferences[PREFS_ENABLE_VIBRATION] = enableVibration
       }
       prefs.module.run {
@@ -91,6 +93,7 @@ class UserPreferencesRepository(
       general =
         UserPreferences.General(
           themeMode = UserPreferences.ThemeMode.of(preferences[PREFS_THEME_MODE]),
+          language = UserPreferences.Language.of(preferences[PREFS_LANGUAGE]),
           enableVibration = preferences[PREFS_ENABLE_VIBRATION] ?: false,
         ),
       module =

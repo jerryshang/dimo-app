@@ -370,6 +370,11 @@ class AppViewModel(
       handleUpload(prefsStream = prefsStream, db = db, postEvent = em::post)
     }
 
+    viewModelScope.launch {
+      prefsStream.mapLatest { it.general.language }.collect {
+      }
+    }
+
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream

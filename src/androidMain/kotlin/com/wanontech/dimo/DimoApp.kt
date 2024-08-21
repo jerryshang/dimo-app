@@ -101,7 +101,7 @@ class DimoApp :
 
     prefsStream =
       prefsRepo
-        .stream
+        .prefsStream
         .stateIn(
           scope = applicationScope,
           started = SharingStarted.Eagerly,
