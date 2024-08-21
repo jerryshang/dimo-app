@@ -1,7 +1,7 @@
 package com.wanontech.dimo.module.alpha
 
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara.ControlMode
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara.ControlRange
@@ -67,14 +67,14 @@ fun queryAlphaParas(
   }
 }
 
-fun updateAlphaTargets(
-  activeTargets: List<Target>,
+fun updateAlphaSubjects(
+  activeSubjects: List<Subject>,
   funcPara: MessageRecvFunctionPara?,
   enqueue: (MessageContent) -> Unit,
 ) {
-  val controlRange = if (activeTargets.isEmpty()) ControlRange.All else ControlRange.Blacklist
-  val controlMode = if (activeTargets.isEmpty()) ControlMode.Repeatedly else ControlMode.Default
-  val blacklist = activeTargets.map(Target::ein)
+  val controlRange = if (activeSubjects.isEmpty()) ControlRange.All else ControlRange.Blacklist
+  val controlMode = if (activeSubjects.isEmpty()) ControlMode.Repeatedly else ControlMode.Default
+  val blacklist = activeSubjects.map(Subject::ein)
 
   funcPara?.let { para ->
     enqueue(

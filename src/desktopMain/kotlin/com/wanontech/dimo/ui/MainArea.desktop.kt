@@ -21,7 +21,7 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.ui.events.EventsPane
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
@@ -31,14 +31,14 @@ actual fun MainArea(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   capturingSummaries: List<EinSummary>,
-  detections: List<Target>,
+  detections: List<Subject>,
   activeSummaries: Map<String, List<AreaSummary>>,
   prefs: UserPreferences,
   module: Module,
-  targets: List<Target>,
-  saveTarget: (Target) -> Unit,
-  deleteTarget: (Target) -> Unit,
-  deactivateTargets: () -> Unit,
+  subjects: List<Subject>,
+  saveSubject: (Subject) -> Unit,
+  deleteSubject: (Subject) -> Unit,
+  deactivateSubject: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
   terminalLocation: Location,
@@ -56,7 +56,7 @@ actual fun MainArea(
     EventsPane(
       modifier =
         Modifier
-          .requiredHeight(areaHeight - targetIndicatorMaxHeight)
+          .requiredHeight(areaHeight - subjectIndicatorMaxHeight)
           .padding(8.dp)
           .align(Alignment.TopStart)
           .offset(x = 0.dp, y = 0.dp)
@@ -68,7 +68,7 @@ actual fun MainArea(
     )
 
     MeasurePanel(
-      activeTargets = detections,
+      activeSubjects = detections,
       captures = capturingSummaries,
       actions = actions,
       modifier =

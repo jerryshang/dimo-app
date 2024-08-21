@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.MetricWithTargetSummary
+import com.wanontech.dimo.domain.MetricWithSubjectSummary
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.resources.title_captures
@@ -39,8 +39,8 @@ import org.jetbrains.compose.resources.stringResource
 fun MetricsPane(
   currentOnly: Boolean,
   metrics: List<Metric>,
-  metricSummaries: List<MetricWithTargetSummary>,
-  addToTarget: (String) -> Unit,
+  metricSummaries: List<MetricWithSubjectSummary>,
+  saveAsSubject: (String) -> Unit,
   onMetricSelect: (String) -> Unit,
   currentEin: String,
   actions: Actions,
@@ -109,7 +109,7 @@ fun MetricsPane(
         items(metricSummaries) { summary ->
           MetricSummaryItem(
             summary = summary,
-            saveAsTarget = addToTarget,
+            saveAsSubject = saveAsSubject,
             onSelect = onMetricSelect,
             modifier =
               Modifier

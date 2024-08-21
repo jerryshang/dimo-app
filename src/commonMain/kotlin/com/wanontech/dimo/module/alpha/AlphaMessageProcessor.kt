@@ -15,7 +15,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.ModuleType.Companion.isAlpha
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
@@ -79,7 +79,7 @@ class AlphaMessageProcessor(
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
   private val missionStream: StateFlow<Mission>,
-  private val targetsStream: StateFlow<List<Target>>,
+  private val subjectsStream: StateFlow<List<Subject>>,
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -274,7 +274,7 @@ class AlphaMessageProcessor(
                   LM_ALPHA_PROC_PROCESS,
                   "Got first response of func para, apply settings from app",
                 )
-                updateAlphaTargets(targetsStream.value.filter { it.active }, para) {
+                updateAlphaSubjects(subjectsStream.value.filter { it.active }, para) {
                   CoroutineScope(Dispatchers.Default).launch {
                     outStream.emit(it)
                   }

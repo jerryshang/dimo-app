@@ -55,7 +55,7 @@ import com.wanontech.dimo.resources.label_prefs_enable_mock
 import com.wanontech.dimo.resources.label_prefs_experimental
 import com.wanontech.dimo.resources.label_prefs_functional
 import com.wanontech.dimo.resources.label_prefs_general
-import com.wanontech.dimo.resources.label_prefs_module_auto_tracking_targets
+import com.wanontech.dimo.resources.label_prefs_module_auto_targeting
 import com.wanontech.dimo.resources.label_prefs_payload_position
 import com.wanontech.dimo.resources.label_prefs_theme
 import com.wanontech.dimo.resources.label_prefs_vibration
@@ -64,7 +64,7 @@ import com.wanontech.dimo.resources.prompt_prefs_data_auto_vacuum
 import com.wanontech.dimo.resources.prompt_prefs_data_cloud
 import com.wanontech.dimo.resources.prompt_prefs_enable_engineering
 import com.wanontech.dimo.resources.prompt_prefs_enable_estimate
-import com.wanontech.dimo.resources.prompt_prefs_module_auto_tracking_targets
+import com.wanontech.dimo.resources.prompt_prefs_module_auto_targeting
 import com.wanontech.dimo.resources.prompt_prefs_vibration
 import com.wanontech.dimo.resources.title_dialog_prefs
 import com.wanontech.dimo.shutdown
@@ -309,7 +309,7 @@ fun PreferencesDialog(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           PrefLabel(
-            text = stringResource(Res.string.label_prefs_module_auto_tracking_targets),
+            text = stringResource(Res.string.label_prefs_module_auto_targeting),
           )
           Switch(
             checked = prefs.module.autoTargeting,
@@ -319,7 +319,7 @@ fun PreferencesDialog(
             modifier = Modifier.padding(horizontal = 8.dp),
           )
           Text(
-            text = stringResource(Res.string.prompt_prefs_module_auto_tracking_targets),
+            text = stringResource(Res.string.prompt_prefs_module_auto_targeting),
             style = MaterialTheme.typography.labelSmall,
           )
         }

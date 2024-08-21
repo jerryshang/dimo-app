@@ -22,9 +22,9 @@ import kotlin.random.nextInt
 import kotlin.time.Duration.Companion.milliseconds
 
 // for test purpose
-// there are 3 active in target table
+// there are 3 active in subject table
 // but 2 in mock here
-val targetEins =
+val subjectEins =
   listOf(
     "460005784602157", // wanon
     "460000060783501", // jerry-5616
@@ -37,7 +37,7 @@ suspend fun runMockUeDetectionFlow(
 ) = coroutineScope {
   runTicker(250.milliseconds) {
     if (Random.nextBoolean()) {
-      val ein = targetEins.random()
+      val ein = subjectEins.random()
       launch {
         val location = locationStream.value
         val mission = missionStream.value

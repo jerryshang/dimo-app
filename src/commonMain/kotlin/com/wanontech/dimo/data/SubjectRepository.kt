@@ -6,50 +6,44 @@ import com.benasher44.uuid.Uuid
 import com.benasher44.uuid.uuidFrom
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.MetricSummary
-import com.wanontech.dimo.domain.Target
-import com.wanontech.dimo.domain.TargetSummary
+import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyUuid
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Instant
 
-class TargetRepository(
+class SubjectRepository(
   val db: Database,
 ) {
-  fun createOrUpdateTarget(target: Target) =
-    db.targetQueries.upsert(
-      id = target.id.toString(),
-      ein = target.ein,
-      note = target.note ?: "",
-      active = if (target.active) 1 else 0,
-      source = target.source.name,
+  fun createOrUpdateSubject(subject: Subject) =
+    db.subjectQueries.upsert(
+      id = subject.id.toString(),
+      ein = subject.ein,
+      note = subject.note ?: "",
+      active = if (subject.active) 1 else 0,
+      source = subject.source.name,
     )
 
-  fun removeTargets(vararg ids: String) = db.targetQueries.delete(ids.toList())
+  fun removeSubjects(vararg ids: String) = db.subjectQueries.delete(ids.toList())
 
-  fun removeTargetByEin(ein: String) = db.targetQueries.deleteByEin(ein)
-
-  fun summaryTargetWithMissions(
-    missionIds: List<Uuid>,
-    coroutineScope: CoroutineScope,
-  ): Flow<List<TargetSummary>> =
-    db.targetQueries
-      .summarizeTargetsByMissions(missionIds.map { it.toString() })
+  fun summarySubjectWithMissions(missionIds: List<Uuid>): Flow<List<SubjectSummary>> =
+    db.subjectQueries
+      .summarizeSubjectsByMissions(missionIds.map { it.toString() })
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { rows ->
         rows
           .map { r ->
-            Target(
+            Subject(
               id = Uuid.fromString(r.t_id),
               ein = r.t_ein,
               note = r.t_note,
               active = r.t_active != 0L,
-              source = Target.TargetSource.of(r.t_source),
+              source = Subject.Source.of(r.t_source),
             ) to
               (
                 r.id?.let { id ->
@@ -70,9 +64,9 @@ class TargetRepository(
                 } ?: Metric.None
               )
           }.groupBy({ it.first }, { it.second })
-          .map { (target, metrics) ->
-            TargetSummary(
-              target = target,
+          .map { (subject, metrics) ->
+            SubjectSummary(
+              subject = subject,
               summaries =
                 metrics
                   .groupBy { it.missionId }

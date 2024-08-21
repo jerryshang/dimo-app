@@ -10,7 +10,7 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.ui.home.MapViewModel
 
 @Composable
@@ -18,14 +18,14 @@ expect fun MainArea(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   capturingSummaries: List<EinSummary>,
-  detections: List<Target>,
+  detections: List<Subject>,
   activeSummaries: Map<String, List<AreaSummary>>,
   prefs: UserPreferences,
   module: Module,
-  targets: List<Target>,
-  saveTarget: (Target) -> Unit,
-  deleteTarget: (Target) -> Unit,
-  deactivateTargets: () -> Unit,
+  subjects: List<Subject>,
+  saveSubject: (Subject) -> Unit,
+  deleteSubject: (Subject) -> Unit,
+  deactivateSubject: () -> Unit,
   modalState: ModalState,
   updateModalState: (ModalState) -> Unit,
   terminalLocation: Location,

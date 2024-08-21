@@ -35,42 +35,42 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.wanontech.dimo.domain.Target
-import com.wanontech.dimo.domain.TargetSummary
+import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_new
 import com.wanontech.dimo.resources.action_save
-import com.wanontech.dimo.resources.label_target_ein
-import com.wanontech.dimo.resources.label_target_note
+import com.wanontech.dimo.resources.label_subject_ein
+import com.wanontech.dimo.resources.label_subject_note
 import com.wanontech.dimo.resources.prompt_no_data
-import com.wanontech.dimo.resources.title_edit_target
-import com.wanontech.dimo.resources.title_targets
+import com.wanontech.dimo.resources.title_edit_subject
+import com.wanontech.dimo.resources.title_subjects
 import com.wanontech.dimo.ui.components.SlimTextField
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TargetsPane(
-  targetSummaries: List<TargetSummary>,
-  saveTarget: (Target) -> Unit,
-  deleteTarget: (Target) -> Unit,
+fun SubjectsPane(
+  subjectSummaries: List<SubjectSummary>,
+  saveSubject: (Subject) -> Unit,
+  deleteSubject: (Subject) -> Unit,
   onItemSelect: (String) -> Unit,
   currentEin: String,
   modifier: Modifier = Modifier,
 ) {
-  var editingTarget by remember { mutableStateOf(Target.template()) }
+  var editingSubject by remember { mutableStateOf(Subject.template()) }
   val showDialog = remember { MutableTransitionState(false) }
   AnimatedVisibility(showDialog) {
-    TargetEdit(
-      target = editingTarget,
+    SubjectEdit(
+      subject = editingSubject,
       onDismiss = {
         showDialog.targetState = false
-        editingTarget = Target.template()
+        editingSubject = Subject.template()
       },
       onConfirm = {
         showDialog.targetState = false
-        saveTarget(it)
-        editingTarget = Target.template()
+        saveSubject(it)
+        editingSubject = Subject.template()
       },
     )
   }
@@ -87,7 +87,7 @@ fun TargetsPane(
           .padding(horizontal = 8.dp),
     ) {
       Text(
-        text = stringResource(Res.string.title_targets),
+        text = stringResource(Res.string.title_subjects),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
@@ -95,7 +95,7 @@ fun TargetsPane(
       Spacer(modifier = Modifier.weight(1.0f))
 
       TextButton(onClick = {
-        editingTarget = Target.template()
+        editingSubject = Subject.template()
         showDialog.targetState = true
       }) {
         Text(
@@ -113,7 +113,7 @@ fun TargetsPane(
           .background(MaterialTheme.colorScheme.surfaceContainerLowest),
     )
 
-    if (targetSummaries.isNotEmpty()) {
+    if (subjectSummaries.isNotEmpty()) {
       LazyColumn(
         modifier =
           Modifier
@@ -121,13 +121,13 @@ fun TargetsPane(
             .weight(1.0f)
             .padding(8.dp),
       ) {
-        items(targetSummaries) { summary ->
-          TargetSummaryItem(
-            targetSummary = summary,
-            saveTarget = saveTarget,
-            deleteTarget = deleteTarget,
-            editTarget = {
-              editingTarget = summary.target
+        items(subjectSummaries) { summary ->
+          SubjectSummaryItem(
+            subjectSummary = summary,
+            saveSubject = saveSubject,
+            deleteSubject = deleteSubject,
+            editSubject = {
+              editingSubject = summary.subject
               showDialog.targetState = true
             },
             onSelect = onItemSelect,
@@ -136,7 +136,7 @@ fun TargetsPane(
                 .fillMaxWidth()
                 .border(
                   1.dp,
-                  color = if (summary.target.ein == currentEin) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
+                  color = if (summary.subject.ein == currentEin) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
                   shape = MaterialTheme.shapes.extraSmall,
                 ).padding(2.dp),
           )
@@ -152,14 +152,14 @@ fun TargetsPane(
 }
 
 @Composable
-fun TargetEdit(
-  target: Target,
+fun SubjectEdit(
+  subject: Subject,
   onDismiss: () -> Unit,
-  onConfirm: (Target) -> Unit,
+  onConfirm: (Subject) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val pattern = remember { Regex("^\\d*\$") }
-  var current by remember { mutableStateOf(target) }
+  var current by remember { mutableStateOf(subject) }
 
   Dialog(
     onDismissRequest = onDismiss,
@@ -184,13 +184,13 @@ fun TargetEdit(
             .wrapContentHeight(),
       ) {
         Text(
-          text = stringResource(Res.string.title_edit_target),
+          text = stringResource(Res.string.title_edit_subject),
           style = MaterialTheme.typography.titleLarge,
           modifier = Modifier.padding(bottom = 8.dp),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
           Text(
-            text = stringResource(Res.string.label_target_ein),
+            text = stringResource(Res.string.label_subject_ein),
             modifier = Modifier.requiredWidth(64.dp),
           )
           SlimTextField(
@@ -201,13 +201,13 @@ fun TargetEdit(
               }
             },
             modifier = Modifier.requiredWidth(240.dp),
-            readOnly = current.source == Target.TargetSource.Managed,
+            readOnly = current.source == Subject.Source.Managed,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
           Text(
-            text = stringResource(Res.string.label_target_note),
+            text = stringResource(Res.string.label_subject_note),
             modifier = Modifier.requiredWidth(64.dp),
           )
           SlimTextField(
@@ -231,7 +231,7 @@ fun TargetEdit(
             onClick = {
               onConfirm(current)
             },
-            enabled = target != current,
+            enabled = subject != current,
           ) {
             Text(text = stringResource(Res.string.action_save))
           }

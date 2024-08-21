@@ -16,7 +16,7 @@
   <string name="prompt_no_module">等待模块</string>
   <string name="prompt_module_mock">等待模块</string>
   <string name="prompt_no_data">暂无数据</string>
-  <string name="prompt_no_active_targets">未指定目标</string>
+  <string name="prompt_no_active_subjects">未指定目标</string>
   <string name="title_events">应用日志</string>
   <string name="label_mode_capture">采集</string>
   <string name="label_mode_detect">强度</string>
@@ -100,26 +100,26 @@
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
-  <string name="title_dialog_targets">黑名单</string>
+  <string name="title_dialog_subjects">黑名单</string>
   <string name="label_imsi">IMSI</string>
-  <string name="label_target_ein">IMSI</string>
-  <string name="label_target_note">备注</string>
+  <string name="label_subject_ein">IMSI</string>
+  <string name="label_subject_note">备注</string>
 
   <!-- history -->
   <string name="title_history">历史</string>
-  <string name="title_targets">目标</string>
+  <string name="title_subjects">目标</string>
   <string name="title_captures">采集记录</string>
-  <string name="title_delete_target">删除目标</string>
-  <string name="title_edit_target">目标</string>
-  <string name="prompt_delete_target">删除目标不会影响已采集记录。确认删除？</string>
+  <string name="title_delete_subject">删除目标</string>
+  <string name="title_edit_subject">目标</string>
+  <string name="prompt_delete_subject">删除目标不会影响已采集记录。确认删除？</string>
   <string name="title_history_criteria">筛选历史数据</string>
   <string name="title_purge_metrics">清空数据</string>
   <string name="prompt_purge_metrics">将清空全部采集数据，确定？</string>
 
-  <!-- vvv events targets vvv -->
-  <string name="event_pushed_targets">已更新目标到设备。</string>
-  <string name="event_cleared_targets">已清除设备目标，恢复为采集模式。</string>
-  <!-- ^^^ events targets ^^^ -->
+  <!-- vvv events subjects vvv -->
+  <string name="event_pushed_subjects">已更新目标到设备。</string>
+  <string name="event_cleared_subjects">已清除设备目标，恢复为采集模式。</string>
+  <!-- ^^^ events subjects ^^^ -->
 
   <!-- device -->
   <string name="title_device">设备信息</string>
@@ -162,8 +162,8 @@
   <string name="label_prefs_functional">功能特性</string>
   <string name="label_prefs_module_auto_start_rf">自动启动射频</string>
   <string name="label_prefs_module_function_mode">默认功能模式</string>
-  <string name="label_prefs_module_auto_tracking_targets">自动应用黑名单</string>
-  <string name="prompt_prefs_module_auto_tracking_targets">应用启动时，会自动将设备黑名单与应用内黑名单同步。</string>
+  <string name="label_prefs_module_auto_targeting">自动应用黑名单</string>
+  <string name="prompt_prefs_module_auto_targeting">应用启动时，会自动将设备黑名单与应用内黑名单同步。</string>
 
   <string name="label_prefs_data_exchange">数据</string>
   <string name="label_prefs_data_auto_mission">自动新任务</string>

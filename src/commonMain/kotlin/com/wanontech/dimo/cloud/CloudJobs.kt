@@ -74,9 +74,9 @@ suspend fun handleUpload(
                     val resp =
                       client.uploadMetrics(prefs.cloudApi, metrics)
                     if (resp.status == HttpStatusCode.Created) {
-                      db.sync_logQueries.transaction {
+                      db.syncLogQueries.transaction {
                         metrics.forEach {
-                          db.sync_logQueries
+                          db.syncLogQueries
                             .upsert(
                               id = id().toString(),
                               metricId = it.id.toString(),
@@ -102,9 +102,9 @@ suspend fun handleUpload(
                           )
                         }
                       }
-                      db.sync_logQueries.transaction {
+                      db.syncLogQueries.transaction {
                         metrics.forEach {
-                          db.sync_logQueries
+                          db.syncLogQueries
                             .upsert(
                               id = id().toString(),
                               metricId = it.id.toString(),
@@ -127,9 +127,9 @@ suspend fun handleUpload(
                       Res.string.event_upload_failed,
                       message,
                     )
-                    db.sync_logQueries.transaction {
+                    db.syncLogQueries.transaction {
                       metrics.forEach {
-                        db.sync_logQueries
+                        db.syncLogQueries
                           .upsert(
                             id = id().toString(),
                             metricId = it.id.toString(),

@@ -5,7 +5,7 @@ import com.wanontech.dimo.Event.Type
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.FunctionMode
@@ -60,16 +60,16 @@ fun PollingState.next(status: PollingStatus) =
       },
   )
 
-fun updateBetaTargets(
-  activeTargets: List<Target>,
+fun updateBetaSubjects(
+  activeSubjects: List<Subject>,
   enqueue: (MessageContent) -> Unit,
 ) {
   CoroutineScope(Dispatchers.Default).launch {
     enqueue(
       MessageMeasUeCfg(
         MeasUeCfg(
-          imsi = if (activeTargets.isEmpty()) "" else activeTargets[0].ein,
-          workMode = if (activeTargets.isEmpty()) WorkMode.RepeatedlyCapture else WorkMode.Tracking,
+          imsi = if (activeSubjects.isEmpty()) "" else activeSubjects[0].ein,
+          workMode = if (activeSubjects.isEmpty()) WorkMode.RepeatedlyCapture else WorkMode.Tracking,
           measReportPeriod = MessageMeasUeCfg.ReportPeriod.Ms240,
         ),
       ),
@@ -77,9 +77,9 @@ fun updateBetaTargets(
     delay(SEND_DELAY.milliseconds)
     enqueue(
       MessageControlUeListCfg(
-        controlMovement = if (activeTargets.isEmpty()) Movement.Delete else Movement.Add,
+        controlMovement = if (activeSubjects.isEmpty()) Movement.Delete else Movement.Add,
         controlUeProperty = UeProperty.Blacklist,
-        controlUeIdentities = activeTargets.map(Target::ein),
+        controlUeIdentities = activeSubjects.map(Subject::ein),
         clearType = ClearType.Blacklist,
       ),
     )
@@ -90,22 +90,22 @@ fun pausePolling(
   mode: FunctionMode,
   imsi: String,
   updatePollingState: (PollingStatus) -> Unit,
-  targetsStream: StateFlow<List<Target>>,
+  subjectsStream: StateFlow<List<Subject>>,
 ) {
   log(
     LM_BETA_PROC_PROCESS,
-    "targets: ${targetsStream.value.filter { it.active }.joinToString { it.ein }}",
+    "subjects: ${subjectsStream.value.filter { it.active }.joinToString { it.ein }}",
   )
   log(LM_BETA_PROC_PROCESS, "imsi: $imsi, mode: $mode")
-  if (targetsStream.value.fastAny { it.active && it.ein == imsi }
+  if (subjectsStream.value.fastAny { it.active && it.ein == imsi }
   ) {
-    log(LM_BETA_PROC_PROCESS, "target matched, stop polling")
+    log(LM_BETA_PROC_PROCESS, "subject matched, stop polling")
     updatePollingState(PollingStatus.Paused)
 
     // make sure the current arfcn is not changed by stopping job
     CoroutineScope(Dispatchers.Default).launch {
       delay(SEND_DELAY.milliseconds)
-      log(LM_BETA_PROC_PROCESS, "target matched, ensure cfg")
+      log(LM_BETA_PROC_PROCESS, "subject matched, ensure cfg")
     }
   }
 }

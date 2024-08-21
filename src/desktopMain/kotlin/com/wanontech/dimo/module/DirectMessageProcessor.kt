@@ -6,7 +6,7 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.BetaMessageProcessor
@@ -27,7 +27,7 @@ class DirectMessageProcessor(
   outStream: MutableSharedFlow<MessageContent>,
   moduleStream: MutableStateFlow<Module>,
   missionStream: StateFlow<Mission>,
-  targetsStream: StateFlow<List<Target>>,
+  subjectsStream: StateFlow<List<Subject>>,
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
@@ -40,7 +40,7 @@ class DirectMessageProcessor(
       outStream = outStream,
       moduleStream = moduleStream,
       missionStream = missionStream,
-      targetsStream = targetsStream,
+      subjctsStream = subjectsStream,
       pollingStateStream = pollingStateStream,
       updatePollingState = updatePollingState,
     )
@@ -54,7 +54,7 @@ class DirectMessageProcessor(
       outStream = outStream,
       moduleStream = moduleStream,
       missionStream = missionStream,
-      targetsStream = targetsStream,
+      subjectsStream = subjectsStream,
     )
 
   suspend fun start(): Nothing =

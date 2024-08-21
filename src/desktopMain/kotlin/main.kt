@@ -20,7 +20,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.Connector
 import com.wanontech.dimo.module.DirectMessageProcessor
 import com.wanontech.dimo.module.ModuleSettingKey
@@ -95,8 +95,8 @@ fun main() =
         missionStream = missionStream,
       )
 
-    val targetsStream: StateFlow<List<Target>> =
-      viewModel.targetsStream.stateIn(
+    val subjectsStream: StateFlow<List<Subject>> =
+      viewModel.subjectsStream.stateIn(
         scope = applicationScope,
         started = SharingStarted.Eagerly,
         initialValue = listOf(),
@@ -112,7 +112,7 @@ fun main() =
         moduleSettingStates = moduleSettingStates,
         moduleStream = moduleStream,
         missionStream = missionStream,
-        targetsStream = targetsStream,
+        subjectsStream = subjectsStream,
         pollingStateStream = viewModel.pollingStateStream,
         updatePollingState = viewModel::updatePollingState,
       )
@@ -157,7 +157,7 @@ fun main() =
     Window(
       onCloseRequest = {
         if (prefsStream.value.data.autoVacuum) {
-          database.functionalQueries.vacuumDataExceptTarget()
+          database.functionalQueries.vacuumDataExceptSubjects()
           applicationScope.launch {
             prefsRepo.updateLastMissionId(dummyUuid)
           }

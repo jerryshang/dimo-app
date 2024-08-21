@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.EinSummary
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalModule
@@ -35,13 +35,12 @@ import com.wanontech.dimo.ui.LocalSwitchScreen
 import com.wanontech.dimo.ui.ScreenState
 import com.wanontech.dimo.ui.components.SlimSwitcher
 import com.wanontech.dimo.ui.components.SwitchAnchor
-import com.wanontech.helper.log
 import compose.icons.TablerIcons
 import compose.icons.tablericons.RotateRectangle
 
 @Composable
 fun MeasurePanel(
-  activeTargets: List<Target>,
+  activeSubjects: List<Subject>,
   captures: List<EinSummary>,
   actions: Actions,
   modifier: Modifier = Modifier,
@@ -49,10 +48,10 @@ fun MeasurePanel(
   val module = LocalModule.current
   val switchScreen = LocalSwitchScreen.current
 
-  var detecting by remember(activeTargets, module) {
+  var detecting by remember(activeSubjects, module) {
     mutableStateOf(
       module.functionMode == FunctionMode.Detect ||
-        activeTargets.isNotEmpty(),
+        activeSubjects.isNotEmpty(),
     )
   }
 
@@ -60,13 +59,13 @@ fun MeasurePanel(
     modifier = modifier.padding(4.dp).verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    if (detecting && activeTargets.isNotEmpty()) {
+    if (detecting && activeSubjects.isNotEmpty()) {
       LazyColumn(
         modifier = Modifier.heightIn(min = 0.dp, max = 96.dp),
       ) {
-        items(activeTargets) {
-          TargetMetricItem(
-            target = it,
+        items(activeSubjects) {
+          SubjectMetricItem(
+            subject = it,
             modifier =
               Modifier
                 .requiredHeight(48.dp)
@@ -92,10 +91,9 @@ fun MeasurePanel(
           detecting = it.detecting()
           if (it.detecting()) {
             switchScreen(ScreenState.History(currentOnly = true, popup = true))
-            log("TargetsPanel", "modal state updated")
           } else {
-            actions.deactivateTargets()
-            actions.deliverTargets(listOf())
+            actions.deactivateSubjects()
+            actions.deliverSubjects(listOf())
           }
         },
         enabled = module.active,

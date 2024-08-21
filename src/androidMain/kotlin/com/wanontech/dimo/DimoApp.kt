@@ -16,7 +16,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PackedMessageProcessor
@@ -96,7 +96,7 @@ class DimoApp :
     eventManager = EventManager()
 
     defaults.initialSubjects.forEach {
-      database.targetQueries.safeInsert(Target.template().copy(ein = it, note = it.takeLast(4)).saveable())
+      database.subjectQueries.safeInsert(Subject.template().copy(ein = it, note = it.takeLast(4)).saveable())
     }
 
     prefsStream =
@@ -124,8 +124,8 @@ class DimoApp :
         missionStream = missionStream,
       )
 
-    val targetsStream: StateFlow<List<Target>> =
-      viewModel.targetsStream.stateIn(
+    val subjectsStream: StateFlow<List<Subject>> =
+      viewModel.subjectsStream.stateIn(
         scope = applicationScope,
         started = SharingStarted.Eagerly,
         initialValue = listOf(),
@@ -148,7 +148,7 @@ class DimoApp :
         moduleStream = moduleStream,
         missionStream = missionStream,
         locationStream = locationStream,
-        targetsStream = targetsStream,
+        subjectsStream = subjectsStream,
         pollingStateStream = viewModel.pollingStateStream,
         updatePollingState = viewModel::updatePollingState,
       )
@@ -188,7 +188,7 @@ class DimoApp :
     super.onStop(owner)
 
     if (prefsStream.value.data.autoVacuum) {
-      database.functionalQueries.vacuumDataExceptTarget()
+      database.functionalQueries.vacuumDataExceptSubjects()
       applicationScope.launch {
         prefsRepo.updateLastMissionId(dummyUuid)
       }

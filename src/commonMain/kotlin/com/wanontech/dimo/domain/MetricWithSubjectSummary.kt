@@ -5,9 +5,9 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class MetricWithTargetSummary(
+data class MetricWithSubjectSummary(
   val ein: String = dummyEin,
-  val target: Target? = null,
+  val subject: Subject? = null,
   val records: List<Metric>,
 ) {
   val total: Int = records.size
@@ -16,6 +16,5 @@ data class MetricWithTargetSummary(
   val avgSi: Int =
     records.filter { it.si >= 0 }.let { if (it.isEmpty()) -1 else it.sumOf { it.si } / it.size }
 
-  companion object {
-  }
+  companion object
 }

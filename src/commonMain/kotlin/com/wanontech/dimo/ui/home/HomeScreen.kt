@@ -38,7 +38,7 @@ fun HomeScreen(
 ) {
   val modalState by vm.modalStateStream.collectAsState()
   val module by vm.moduleStream.collectAsState()
-  val targets by vm.targetsStream.collectAsState(listOf())
+  val subjects by vm.subjectsStream.collectAsState(listOf())
 
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
   val activeDetections by vm.activeDetectionsStream.collectAsState(listOf())
@@ -89,10 +89,10 @@ fun HomeScreen(
         activeSummaries = activeSummaries,
         prefs = prefs,
         module = module,
-        targets = targets,
-        saveTarget = vm::saveTarget,
-        deleteTarget = vm::deleteTarget,
-        deactivateTargets = vm::deactivateTargets,
+        subjects = subjects,
+        saveSubject = vm::saveSubject,
+        deleteSubject = vm::deleteSubject,
+        deactivateSubject = vm::deactivateSubjects,
         modalState = modalState,
         updateModalState = vm::updateModalState,
         terminalLocation = terminalLocation,

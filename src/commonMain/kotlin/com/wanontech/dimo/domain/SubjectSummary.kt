@@ -5,8 +5,8 @@ import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TargetSummary(
-  val target: Target,
+data class SubjectSummary(
+  val subject: Subject,
   val summaries: Map<@Contextual Uuid, MetricSummary>,
 ) {
   val total: Int

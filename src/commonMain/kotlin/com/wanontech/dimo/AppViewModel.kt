@@ -1,6 +1,5 @@
 package com.wanontech.dimo
 
-import androidx.compose.runtime.key
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
@@ -20,17 +19,17 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PollingState
-import com.wanontech.dimo.module.alpha.updateAlphaTargets
+import com.wanontech.dimo.module.alpha.updateAlphaSubjects
 import com.wanontech.dimo.module.beta.handlePolling
 import com.wanontech.dimo.module.beta.next
-import com.wanontech.dimo.module.beta.updateBetaTargets
+import com.wanontech.dimo.module.beta.updateBetaSubjects
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.event_cleared_targets
-import com.wanontech.dimo.resources.event_pushed_targets
+import com.wanontech.dimo.resources.event_cleared_subjects
+import com.wanontech.dimo.resources.event_pushed_subjects
 import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
@@ -151,20 +150,20 @@ class AppViewModel(
         }
     }
 
-  val activeDetectionsStream: Flow<List<Target>> =
+  val activeDetectionsStream: Flow<List<Subject>> =
     missionStream.flatMapLatest { mission ->
-      db.targetQueries
+      db.subjectQueries
         .lastActiveDetectionsByMission(mission.id.toString())
         .asFlow()
         .mapToList(Dispatchers.IO)
         .map { list ->
           list.map { r ->
-            Target(
+            Subject(
               id = Uuid.fromString(r.t_id),
               ein = r.t_ein,
               note = r.t_note,
               active = r.t_active != 0L,
-              source = Target.TargetSource.of(r.t_source),
+              source = Subject.Source.of(r.t_source),
               lastMetric =
                 Metric(
                   id = r.id?.let { UUID.fromString(it) } ?: dummyUuid,
@@ -269,29 +268,29 @@ class AppViewModel(
       rawOutStream.emit(msg.hexToBytes())
     }
 
-  val targetsStream: Flow<List<Target>> =
-    db.targetQueries
+  val subjectsStream: Flow<List<Subject>> =
+    db.subjectQueries
       .selectAll()
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { list ->
-        list.map { Target.from(it) }
+        list.map { Subject.from(it) }
       }
 
-  fun saveTarget(target: Target) =
+  fun saveSubject(subject: Subject) =
     viewModelScope.launch {
-      db.targetQueries.upsert(
-        id = target.id.toString(),
-        ein = target.ein,
-        note = target.note ?: "",
-        active = if (target.active) 1 else 0,
-        source = target.source.name,
+      db.subjectQueries.upsert(
+        id = subject.id.toString(),
+        ein = subject.ein,
+        note = subject.note ?: "",
+        active = if (subject.active) 1 else 0,
+        source = subject.source.name,
       )
     }
 
-  fun deleteTarget(target: Target) = db.targetQueries.delete(setOf(target.id.toString()))
+  fun deleteSubject(subject: Subject) = db.subjectQueries.delete(setOf(subject.id.toString()))
 
-  fun deactivateTargets() = db.targetQueries.deactivateAll()
+  fun deactivateSubjects() = db.subjectQueries.deactivateAll()
 
   fun newMission() =
     viewModelScope.launch {
@@ -342,7 +341,7 @@ class AppViewModel(
 
     viewModelScope.launch(Dispatchers.IO) {
       activeDetectionsStream
-        .scan(listOf<Target>()) { prev, curr ->
+        .scan(listOf<Subject>()) { prev, curr ->
           newDetectionStream.emit(
             curr.none { new ->
               prev.any { old ->
@@ -454,27 +453,27 @@ class AppViewModel(
     }
   }
 
-  fun deliverTargets(targets: List<Target> = listOf()) =
+  fun deliverSubjects(subjects: List<Subject> = listOf()) =
     viewModelScope.launch(Dispatchers.Default) {
       val module = _moduleStream.value
       if (module.active) {
         when (module) {
           is Module.ModuleBeta -> {
-            updateBetaTargets(targets, ::enqueueOutStream)
+            updateBetaSubjects(subjects, ::enqueueOutStream)
           }
 
           is Module.ModuleAlpha -> {
-            updateAlphaTargets(targets, module.funcPara, ::enqueueOutStream)
+            updateAlphaSubjects(subjects, module.funcPara, ::enqueueOutStream)
           }
 
           else -> {
           }
         }
 
-        if (targets.isEmpty()) {
-          em.post(Type.Info, Res.string.event_cleared_targets)
+        if (subjects.isEmpty()) {
+          em.post(Type.Info, Res.string.event_cleared_subjects)
         } else {
-          em.post(Type.Info, Res.string.event_pushed_targets)
+          em.post(Type.Info, Res.string.event_pushed_subjects)
         }
       }
     }

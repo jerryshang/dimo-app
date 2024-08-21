@@ -7,6 +7,6 @@ import androidx.compose.ui.unit.dp
 // dji rm700 768 * 480
 
 val topBarHeight = 48.dp
-val targetIndicatorMaxHeight = 200.dp
+val subjectIndicatorMaxHeight = 200.dp
 val eventsPaneWidth = 280.dp
-val targetIndicatorWidth = 280.dp
+val subjectIndicatorWidth = 280.dp

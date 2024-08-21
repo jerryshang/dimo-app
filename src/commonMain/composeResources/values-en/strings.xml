@@ -16,7 +16,7 @@
   <string name="prompt_no_module">Waiting for module</string>
   <string name="prompt_module_mock">MOCK</string>
   <string name="prompt_no_data">No data</string>
-  <string name="prompt_no_active_targets">No active targets</string>
+  <string name="prompt_no_active_subjects">No active targets</string>
   <string name="title_events">Events</string>
   <string name="label_mode_capture">Cpt.</string>
   <string name="label_mode_detect">Det.</string>
@@ -100,26 +100,26 @@
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
-  <string name="title_dialog_targets">Targets</string>
+  <string name="title_dialog_subjects">Targets</string>
   <string name="label_imsi">IMSI</string>
-  <string name="label_target_ein">IMSI</string>
-  <string name="label_target_note">Note</string>
+  <string name="label_subject_ein">IMSI</string>
+  <string name="label_subject_note">Note</string>
 
   <!-- history -->
   <string name="title_history">History</string>
-  <string name="title_targets">Targets</string>
+  <string name="title_subjects">Targets</string>
   <string name="title_captures">Captured Items</string>
-  <string name="title_delete_target">Delete target</string>
-  <string name="title_edit_target">Target</string>
-  <string name="prompt_delete_target">Will you delete this target? Metrics related to it will be kept. </string>
+  <string name="title_delete_subject">Delete target</string>
+  <string name="title_edit_subject">Target</string>
+  <string name="prompt_delete_subject">Will you delete this target? Metrics related to it will be kept. </string>
   <string name="title_history_criteria">Filter history</string>
   <string name="title_purge_metrics">Purge data</string>
   <string name="prompt_purge_metrics">All collected data will be purged, are you sure?</string>
 
-  <!-- vvv events targets vvv -->
-  <string name="event_pushed_targets">Targets updated to module.</string>
-  <string name="event_cleared_targets">Targets cleared from module, switched back to capturing mode.</string>
-  <!-- ^^^ events targets ^^^ -->
+  <!-- vvv events subjects vvv -->
+  <string name="event_pushed_subjects">Targets updated to module.</string>
+  <string name="event_cleared_subjects">Targets cleared from module, switched back to capturing mode.</string>
+  <!-- ^^^ events subjects ^^^ -->
 
   <!-- device -->
   <string name="title_device">Device</string>
@@ -162,8 +162,8 @@
   <string name="label_prefs_functional">Functional</string>
   <string name="label_prefs_module_auto_start_rf">Autostart RF</string>
   <string name="label_prefs_module_function_mode">Default function</string>
-  <string name="label_prefs_module_auto_tracking_targets">Apply targets when starting</string>
-  <string name="prompt_prefs_module_auto_tracking_targets">Automatically synchronize targets to module.</string>
+  <string name="label_prefs_module_auto_targeting">Apply targets when starting</string>
+  <string name="prompt_prefs_module_auto_targeting">Automatically synchronize targets to module.</string>
 
   <string name="label_prefs_data_exchange">Data exchange</string>
   <string name="label_prefs_data_auto_mission">Auto mission</string>

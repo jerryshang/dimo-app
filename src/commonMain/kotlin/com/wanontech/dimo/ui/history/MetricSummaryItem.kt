@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.domain.MetricWithTargetSummary
+import com.wanontech.dimo.domain.MetricWithSubjectSummary
 import com.wanontech.dimo.patternTimeOnly
 import compose.icons.TablerIcons
 import compose.icons.tablericons.UserPlus
@@ -27,8 +27,8 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun MetricSummaryItem(
-  summary: MetricWithTargetSummary,
-  saveAsTarget: (String) -> Unit,
+  summary: MetricWithSubjectSummary,
+  saveAsSubject: (String) -> Unit,
   onSelect: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -70,7 +70,7 @@ fun MetricSummaryItem(
       )
     }
     Spacer(Modifier.weight(1f))
-    if (summary.target == null) {
+    if (summary.subject == null) {
       Icon(
         imageVector = TablerIcons.UserPlus,
         contentDescription = null,
@@ -79,7 +79,7 @@ fun MetricSummaryItem(
           Modifier
             .size(20.dp)
             .clickable {
-              saveAsTarget(summary.ein)
+              saveAsSubject(summary.ein)
             },
       )
     }

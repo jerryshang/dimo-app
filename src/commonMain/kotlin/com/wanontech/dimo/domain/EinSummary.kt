@@ -6,6 +6,5 @@ data class EinSummary(
   val avgSi: Int = -1,
   val total: Int = 0,
 ) {
-  companion object {
-  }
+  companion object
 }

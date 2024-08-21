@@ -28,14 +28,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.wanontech.dimo.domain.Target
-import com.wanontech.dimo.domain.TargetSummary
+import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.helper.positiveOrEmpty
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_delete
-import com.wanontech.dimo.resources.prompt_delete_target
-import com.wanontech.dimo.resources.title_delete_target
+import com.wanontech.dimo.resources.prompt_delete_subject
+import com.wanontech.dimo.resources.title_delete_subject
 import com.wanontech.dimo.ui.theme.colorDetectMode
 import com.wanontech.helper.log
 import compose.icons.TablerIcons
@@ -46,43 +46,43 @@ import compose.icons.tablericons.UserCheck
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TargetSummaryItem(
-  targetSummary: TargetSummary,
-  saveTarget: (Target) -> Unit,
-  deleteTarget: (Target) -> Unit,
-  editTarget: () -> Unit,
+fun SubjectSummaryItem(
+  subjectSummary: SubjectSummary,
+  saveSubject: (Subject) -> Unit,
+  deleteSubject: (Subject) -> Unit,
+  editSubject: () -> Unit,
   onSelect: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val target = targetSummary.target
+  val subject = subjectSummary.subject
 
   val showDialog = remember { MutableTransitionState(false) }
   AnimatedVisibility(showDialog) {
     DeleteConfirm(
       onDismiss = { showDialog.targetState = false },
-      onConfirm = { deleteTarget(target) },
+      onConfirm = { deleteSubject(subject) },
     )
   }
 
   Row(
-    modifier = modifier.clickable { onSelect(target.ein) },
+    modifier = modifier.clickable { onSelect(subject.ein) },
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(
-      imageVector = if (target.active) TablerIcons.UserCheck else TablerIcons.User,
-      tint = if (target.active) colorDetectMode else MaterialTheme.colorScheme.onSurface,
+      imageVector = if (subject.active) TablerIcons.UserCheck else TablerIcons.User,
+      tint = if (subject.active) colorDetectMode else MaterialTheme.colorScheme.onSurface,
       contentDescription = null,
       modifier =
         Modifier
           .requiredSize(32.dp)
           .clickable {
-            saveTarget(target.copy(active = !target.active))
+            saveSubject(subject.copy(active = !subject.active))
           },
     )
     Column(modifier = Modifier) {
       Text(
-        text = target.note ?: "",
+        text = subject.note ?: "",
         style = MaterialTheme.typography.titleMedium,
         fontFamily = FontFamily.SansSerif,
         color = MaterialTheme.colorScheme.onSurface,
@@ -92,10 +92,10 @@ fun TargetSummaryItem(
       BadgedBox(
         badge = {
           // temporary hidden total number
-          if (targetSummary.total < 0) {
+          if (subjectSummary.total < 0) {
             Badge(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
               Text(
-                text = targetSummary.total.positiveOrEmpty(),
+                text = subjectSummary.total.positiveOrEmpty(),
                 modifier = Modifier,
               )
             }
@@ -103,7 +103,7 @@ fun TargetSummaryItem(
         },
       ) {
         Text(
-          text = target.ein,
+          text = subject.ein,
           style = MaterialTheme.typography.labelMedium,
           fontFamily = FontFamily.SansSerif,
           color = MaterialTheme.colorScheme.onSurface,
@@ -119,7 +119,7 @@ fun TargetSummaryItem(
         tint = MaterialTheme.colorScheme.onSurface,
         modifier =
           Modifier.requiredSize(24.dp).clickable {
-            editTarget()
+            editSubject()
           },
       )
       Icon(
@@ -129,7 +129,7 @@ fun TargetSummaryItem(
         modifier =
           Modifier
             .requiredSize(24.dp)
-            .clickable(enabled = target.source != Target.TargetSource.Managed) {
+            .clickable(enabled = subject.source != Subject.Source.Managed) {
               showDialog.targetState = true
               log("delete", "delete clicked")
             },
@@ -167,12 +167,12 @@ fun DeleteConfirm(
             .wrapContentHeight(),
       ) {
         Text(
-          text = stringResource(Res.string.title_delete_target),
+          text = stringResource(Res.string.title_delete_subject),
           style = MaterialTheme.typography.titleLarge,
           modifier = Modifier.padding(bottom = 8.dp),
         )
         Text(
-          text = stringResource(Res.string.prompt_delete_target),
+          text = stringResource(Res.string.prompt_delete_subject),
           style = MaterialTheme.typography.bodyMedium,
           modifier = Modifier.padding(bottom = 16.dp),
         )

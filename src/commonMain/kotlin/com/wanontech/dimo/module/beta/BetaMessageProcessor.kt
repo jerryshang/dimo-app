@@ -14,7 +14,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.module.ModuleSettingKey
@@ -106,7 +106,7 @@ class BetaMessageProcessor(
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
   private val missionStream: StateFlow<Mission>,
-  private val targetsStream: StateFlow<List<Target>>,
+  private val subjctsStream: StateFlow<List<Subject>>,
   private val pollingStateStream: StateFlow<PollingState>,
   private val updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
@@ -190,7 +190,7 @@ class BetaMessageProcessor(
           mode = FunctionMode.Capture,
           imsi = msg.imsi,
           updatePollingState = updatePollingState,
-          targetsStream = targetsStream,
+          subjectsStream = subjctsStream,
         )
 
         db.metricQueries.insert(
@@ -220,7 +220,7 @@ class BetaMessageProcessor(
           mode = FunctionMode.Detect,
           imsi = msg.imsi,
           updatePollingState = updatePollingState,
-          targetsStream = targetsStream,
+          subjectsStream = subjctsStream,
         )
 
         val si = msg.calcSignal()
@@ -367,13 +367,13 @@ class BetaMessageProcessor(
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.Obsoleted
         ) {
           log(LM_BETA_PROC_PROCESS, "Apply settings from app: workmode and targets.")
-          val activeTargets = targetsStream.value.filter { it.active }
-          if (activeTargets.isNotEmpty()) {
+          val activeSubjects = subjctsStream.value.filter { it.active }
+          if (activeSubjects.isNotEmpty()) {
             em.post(Event.Type.Info, Res.string.prompt_trigger_detecting)
           } else {
             em.post(Event.Type.Info, Res.string.prompt_trigger_capturing)
           }
-          updateBetaTargets(activeTargets) {
+          updateBetaSubjects(activeSubjects) {
             CoroutineScope(Dispatchers.Default).launch {
               outStream.emit(it)
             }

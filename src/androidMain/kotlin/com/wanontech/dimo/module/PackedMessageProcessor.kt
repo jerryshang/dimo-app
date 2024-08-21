@@ -20,7 +20,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.BetaMessageProcessor
@@ -53,7 +53,7 @@ class PackedMessageProcessor(
   private val deviceStream: MutableStateFlow<Device>,
   private val missionStream: StateFlow<Mission>,
   private val locationStream: MutableStateFlow<Location>,
-  targetsStream: StateFlow<List<Target>>,
+  subjectsStream: StateFlow<List<Subject>>,
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
 ) {
@@ -66,7 +66,7 @@ class PackedMessageProcessor(
       outStream = outStream,
       moduleStream = moduleStream,
       missionStream = missionStream,
-      targetsStream = targetsStream,
+      subjctsStream = subjectsStream,
       pollingStateStream = pollingStateStream,
       updatePollingState = updatePollingState,
     )
@@ -80,7 +80,7 @@ class PackedMessageProcessor(
       outStream = outStream,
       moduleStream = moduleStream,
       missionStream = missionStream,
-      targetsStream = targetsStream,
+      subjectsStream = subjectsStream,
     )
 
   suspend fun start(): Unit =

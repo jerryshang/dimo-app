@@ -10,16 +10,16 @@ import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Target(
+data class Subject(
   @Contextual
   val id: Uuid,
   val ein: String,
   val note: String?,
   val active: Boolean,
-  val source: TargetSource,
+  val source: Source,
   val lastMetric: Metric = Metric.None,
 ) {
-  enum class TargetSource {
+  enum class Source {
     /**
      * local added
      */
@@ -45,8 +45,8 @@ data class Target(
   }
 
   companion object {
-    val dummy = Target(dummyUuid, dummyEin, "dummy", false, TargetSource.Local)
+    val dummy = Subject(dummyUuid, dummyEin, "dummy", false, Source.Local)
 
-    fun template() = Target(id(), "", "", false, TargetSource.Local)
+    fun template() = Subject(id(), "", "", false, Source.Local)
   }
 }

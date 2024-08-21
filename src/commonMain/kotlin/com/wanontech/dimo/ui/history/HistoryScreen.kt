@@ -44,7 +44,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.MetricWithTargetSummary
+import com.wanontech.dimo.domain.MetricWithSubjectSummary
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_apply
@@ -84,7 +84,7 @@ fun HistoryScreen(
 
   var metrics: List<Metric> by remember { mutableStateOf(listOf()) }
 
-  var summaries: List<MetricWithTargetSummary> by remember { mutableStateOf(listOf()) }
+  var summaries: List<MetricWithSubjectSummary> by remember { mutableStateOf(listOf()) }
 
   val lifecycleOwner = LocalLifecycleOwner.current
   val coroutineScope = rememberCoroutineScope()
@@ -117,9 +117,9 @@ fun HistoryScreen(
     }
   }
 
-  val currentTargetSummaries by vm.targetSummariesStreamByCurrent.collectAsState(listOf())
-  val selectedTargetSummaries by vm.targetSummariesStreamByFilter.collectAsState(listOf())
-  val targetSummaries = if (currentOnly) currentTargetSummaries else selectedTargetSummaries
+  val currentSubjectSummaries by vm.subjectSummariesStreamByCurrent.collectAsState(listOf())
+  val selectedSubjectSummaries by vm.subjectSummariesStreamByFilter.collectAsState(listOf())
+  val subjectSummaries = if (currentOnly) currentSubjectSummaries else selectedSubjectSummaries
 
   var snapshotMissions by remember { mutableStateOf(listOf<MissionSummary>()) }
 
@@ -263,7 +263,7 @@ fun HistoryScreen(
     ) {
       IconButton(
         onClick = {
-          actions.deliverTargets(currentTargetSummaries.map { it.target }.filter { it.active })
+          actions.deliverSubjects(currentSubjectSummaries.map { it.subject }.filter { it.active })
           onBack()
         },
       ) {
@@ -413,10 +413,10 @@ fun HistoryScreen(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       modifier = Modifier.weight(1f).padding(8.dp),
     ) {
-      TargetsPane(
-        targetSummaries = targetSummaries,
-        saveTarget = vm::saveTarget,
-        deleteTarget = vm::removeTarget,
+      SubjectsPane(
+        subjectSummaries = subjectSummaries,
+        saveSubject = vm::saveSubject,
+        deleteSubject = vm::removeSubject,
         onItemSelect = vm::updateCurrentEin,
         currentEin = currentEin,
         modifier =
@@ -433,7 +433,7 @@ fun HistoryScreen(
         currentOnly = currentOnly,
         metrics = metrics,
         metricSummaries = summaries,
-        addToTarget = vm::saveTarget,
+        saveAsSubject = vm::saveSubject,
         onMetricSelect = vm::updateCurrentEin,
         currentEin = currentEin,
         actions = actions,

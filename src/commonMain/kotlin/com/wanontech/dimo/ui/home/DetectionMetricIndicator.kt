@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.domain.Target
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.helper.gtZeroOrEmpty
 import com.wanontech.dimo.helper.positiveOrEmpty
 import com.wanontech.dimo.module.ModuleExt
@@ -35,28 +35,28 @@ import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 
 @Composable
-fun TargetMetricItem(
-  target: Target,
+fun SubjectMetricItem(
+  subject: Subject,
   modifier: Modifier = Modifier,
 ) {
-  val expired = target.lastMetric.id.epoch() + 1000 < Clock.System.now().toEpochMilliseconds()
-  val progress = if (expired) 0.0f else target.lastMetric.si.toFloat()
+  val expired = subject.lastMetric.id.epoch() + 1000 < Clock.System.now().toEpochMilliseconds()
+  val progress = if (expired) 0.0f else subject.lastMetric.si.toFloat()
 
   val ext =
-    target.lastMetric.moduleExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
+    subject.lastMetric.moduleExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
 
   val focusedEin = LocalFocusedEin.current
   val focusOnEin = LocalFocusOnEin.current
   val prefs = LocalPrefs.current
 
-  val focused = focusedEin == target.ein
+  val focused = focusedEin == subject.ein
 
   Row(
     modifier =
       modifier
         .clickable {
-          if (focusedEin != target.ein) {
-            focusOnEin(target.ein)
+          if (focusedEin != subject.ein) {
+            focusOnEin(subject.ein)
           } else {
             focusOnEin(dummyEin)
           }
@@ -74,7 +74,7 @@ fun TargetMetricItem(
         verticalAlignment = Alignment.Bottom,
       ) {
         Text(
-          text = if (target.note.isNullOrBlank()) "${target.ein.take(4)}...${target.ein.takeLast(4)}" else target.note,
+          text = if (subject.note.isNullOrBlank()) "${subject.ein.take(4)}...${subject.ein.takeLast(4)}" else subject.note,
           style = MaterialTheme.typography.labelLarge,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
@@ -91,7 +91,7 @@ fun TargetMetricItem(
       }
       LinearProgressIndicator(
         progress = { progress / 100.0f },
-        color = colorDetectMode.copy(alpha = target.lastMetric.si.toAlpha()),
+        color = colorDetectMode.copy(alpha = subject.lastMetric.si.toAlpha()),
         modifier = Modifier.fillMaxWidth().requiredHeight(16.dp),
       )
     }

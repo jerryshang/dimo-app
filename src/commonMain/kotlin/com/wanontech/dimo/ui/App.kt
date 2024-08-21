@@ -13,7 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dokar.sonner.Toaster
 import com.dokar.sonner.rememberToasterState
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.data.TargetRepository
+import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.history.HistoryScreen
 import com.wanontech.dimo.ui.history.HistoryViewModel
@@ -39,8 +39,8 @@ fun App(
       newMission = vm::newMission,
       deleteMission = vm::deleteMission,
       fetchMissionMetrics = vm::missionMetrics,
-      deactivateTargets = vm::deactivateTargets,
-      deliverTargets = vm::deliverTargets,
+      deactivateSubjects = vm::deactivateSubjects,
+      deliverSubjects = vm::deliverSubjects,
     )
 
   CompositionLocalProvider(
@@ -73,7 +73,7 @@ fun App(
               viewModel {
                 HistoryViewModel(
                   db = vm.db,
-                  targetRepo = TargetRepository(vm.db),
+                  subjectRepo = SubjectRepository(vm.db),
                   missionStream = vm.missionStream,
                 )
               },

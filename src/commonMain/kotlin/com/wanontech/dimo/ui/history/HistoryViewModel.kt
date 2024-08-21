@@ -6,12 +6,12 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.data.Database
-import com.wanontech.dimo.data.TargetRepository
+import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.MetricWithTargetSummary
+import com.wanontech.dimo.domain.MetricWithSubjectSummary
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Target
-import com.wanontech.dimo.domain.TargetSummary
+import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +31,7 @@ import kotlinx.datetime.Instant
 
 class HistoryViewModel(
   private val db: Database,
-  private val targetRepo: TargetRepository,
+  private val subjectRepo: SubjectRepository,
   val missionStream: MutableStateFlow<Mission>,
 ) : ViewModel() {
   // should empty when leave, and init with mission when enter
@@ -51,37 +51,37 @@ class HistoryViewModel(
       _currentEinStream.emit(ein)
     }
 
-  fun saveTarget(target: Target) =
+  fun saveSubject(subject: Subject) =
     viewModelScope.launch(Dispatchers.IO) {
-      targetRepo.createOrUpdateTarget(target)
+      subjectRepo.createOrUpdateSubject(subject)
     }
 
-  fun saveTarget(ein: String) =
+  fun saveSubject(ein: String) =
     viewModelScope.launch(Dispatchers.IO) {
-      targetRepo.createOrUpdateTarget(
-        Target(
+      subjectRepo.createOrUpdateSubject(
+        Subject(
           id = id(),
           ein = ein,
           note = ein.takeLast(4),
           active = false,
-          source = Target.TargetSource.Local,
+          source = Subject.Source.Local,
         ),
       )
     }
 
-  fun removeTarget(target: Target) =
+  fun removeSubject(subject: Subject) =
     viewModelScope.launch(Dispatchers.IO) {
-      targetRepo.removeTargets(target.id.toString())
+      subjectRepo.removeSubjects(subject.id.toString())
     }
 
   fun vacuum() =
     viewModelScope.launch(Dispatchers.IO) {
-      db.functionalQueries.vacuumDataExceptTarget()
+      db.functionalQueries.vacuumDataExceptSubjects()
     }
 
   val allMetrics: Flow<List<Metric>> =
     db.metricQueries
-      .selectAllMetricWithTarget()
+      .selectAllMetricWithSubject()
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { rows ->
@@ -97,14 +97,14 @@ class HistoryViewModel(
               olc = row.olc,
               ein = row.ein,
               si = row.si.toInt(),
-              target =
+              subject =
                 row.id_?.let {
-                  Target(
+                  Subject(
                     id = Uuid.fromString(it),
                     ein = row.ein,
                     note = row.note,
                     active = row.active != 0L,
-                    source = Target.TargetSource.of(row.source),
+                    source = Subject.Source.of(row.source),
                   )
                 },
             )
@@ -112,7 +112,7 @@ class HistoryViewModel(
       }
 
   private fun List<Metric>.summary() =
-    fold(listOf<MetricWithTargetSummary>()) { acc, metric ->
+    fold(listOf<MetricWithSubjectSummary>()) { acc, metric ->
       if (acc.any { it.ein == metric.ein }) {
         acc.map {
           if (it.ein == metric.ein) {
@@ -123,22 +123,22 @@ class HistoryViewModel(
         }
       } else {
         acc +
-          MetricWithTargetSummary(
+          MetricWithSubjectSummary(
             ein = metric.ein,
-            target = metric.target,
+            subject = metric.subject,
             records = listOf(metric),
           )
       }
     }.sortedBy { it.records.minOf(Metric::t) }
 
-  val metricSummariesStreamOfCurrent: Flow<List<MetricWithTargetSummary>> =
+  val metricSummariesStreamOfCurrent: Flow<List<MetricWithSubjectSummary>> =
     allMetrics
       .combine(missionStream) { metrics, currentMission ->
         metrics
           .filter { it.missionId == currentMission.id }
       }.map { it.summary() }
 
-  val metricSummariesStreamByCriteria: Flow<List<MetricWithTargetSummary>> =
+  val metricSummariesStreamByCriteria: Flow<List<MetricWithSubjectSummary>> =
     allMetrics
       .combine(criteriaStream) { metrics, criteria ->
         metrics
@@ -146,15 +146,15 @@ class HistoryViewModel(
       }.map { it.summary() }
 
   @OptIn(ExperimentalCoroutinesApi::class)
-  val targetSummariesStreamByCurrent: Flow<List<TargetSummary>> =
+  val subjectSummariesStreamByCurrent: Flow<List<SubjectSummary>> =
     missionStream.flatMapConcat { currentMission ->
-      targetRepo.summaryTargetWithMissions(listOf(currentMission.id), viewModelScope)
+      subjectRepo.summarySubjectWithMissions(listOf(currentMission.id))
     }
 
   @OptIn(ExperimentalCoroutinesApi::class)
-  val targetSummariesStreamByFilter: Flow<List<TargetSummary>> =
+  val subjectSummariesStreamByFilter: Flow<List<SubjectSummary>> =
     criteriaStream.flatMapLatest { dataFilter ->
-      targetRepo.summaryTargetWithMissions(dataFilter.missionIds, viewModelScope)
+      subjectRepo.summarySubjectWithMissions(dataFilter.missionIds)
     }
 
   val missionSummariesStream: StateFlow<List<MissionSummary>> =
