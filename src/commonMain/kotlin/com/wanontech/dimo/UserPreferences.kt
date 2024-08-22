@@ -3,6 +3,7 @@ package com.wanontech.dimo
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.UserPreferences.ThemeMode.System
 import com.wanontech.dimo.cloud.DEF_CLOUD_API
 import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.domain.ModuleType
@@ -10,6 +11,9 @@ import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.enum_lang_chinese
+import com.wanontech.dimo.resources.enum_lang_english
+import com.wanontech.dimo.resources.enum_lang_system
 import com.wanontech.dimo.resources.enum_theme_dark
 import com.wanontech.dimo.resources.enum_theme_light
 import com.wanontech.dimo.resources.enum_theme_system
@@ -106,5 +110,17 @@ data class UserPreferences(
     System,
     Chinese,
     English,
+    ;
+
+    companion object {
+      fun of(name: String?) = Language.entries.firstOrNull { it.name == name } ?: System
+    }
+
+    fun stringRes() =
+      when (this) {
+        System -> Res.string.enum_lang_system
+        Chinese -> Res.string.enum_lang_chinese
+        English -> Res.string.enum_lang_english
+      }
   }
 }

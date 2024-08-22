@@ -60,7 +60,7 @@ fun main() =
     val prefsRepo = UserPreferencesRepository(createDataStore())
     val prefsStream =
       prefsRepo
-        .stream
+        .prefsStream
         .stateIn(
           scope = applicationScope,
           started = SharingStarted.Eagerly,

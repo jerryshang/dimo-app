@@ -143,6 +143,7 @@
   <string name="label_prefs_build">版本</string>
   <string name="label_prefs_general">通用</string>
   <string name="label_prefs_theme">主题</string>
+  <string name="label_prefs_lang">语言</string>
   <string name="label_prefs_payload_position">挂载位置</string>
   <string name="label_prefs_vibration">振动</string>
   <string name="prompt_prefs_vibration">强度模式下，当目标上号时振动提示。</string>
@@ -219,6 +220,10 @@
   <string name="enum_theme_system">系统</string>
   <string name="enum_theme_light">浅色</string>
   <string name="enum_theme_dark">深色</string>
+
+  <string name="enum_lang_system">系统</string>
+  <string name="enum_lang_chinese">中文</string>
+  <string name="enum_lang_english">英文</string>
 
   <string name="enum_mountable_type_device">设备</string>
   <string name="enum_mountable_type_tdd">TDD</string>
