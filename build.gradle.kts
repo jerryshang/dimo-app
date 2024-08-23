@@ -210,6 +210,8 @@ android {
     buildConfigField("boolean", "LIMITED_MODE", "false")
     buildConfigField("int", "EXPIRED_EPOCH", "0")
     buildConfigField("String", "APP_TITLE", "\"\"")
+    buildConfigField("boolean", "FEAT_ENGINEERING", "true")
+    buildConfigField("String", "COPYRIGHT", "\"©2024, 广州云鞍科技有限公司\"")
   }
   packaging {
     resources {

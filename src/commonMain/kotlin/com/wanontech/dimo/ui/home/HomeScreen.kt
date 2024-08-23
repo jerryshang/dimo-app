@@ -67,7 +67,7 @@ fun HomeScreen(
         enqueueRaw = vm::enqueueRawOutStream,
         postString = vm::postString,
         prefs = prefs,
-        updatePrefs = vm::updateUserPrefs,
+        updatePrefs = vm::updatePrefs,
         pollingState = pollingState,
         updatePollingState = vm::updatePollingState,
         updateModuleType = updateModuleType,

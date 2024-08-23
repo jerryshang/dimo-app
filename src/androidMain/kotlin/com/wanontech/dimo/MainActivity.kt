@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
     lifecycleScope.launch {
       app.viewModel.prefsStream
         .map {
-          it.general.enableVibration
+          it.function.vibrationEnabled
         }.combine(app.viewModel.newDetectionStream) { enabled, _ ->
           if (enabled) {
             if (Build.VERSION.SDK_INT >= 26) {

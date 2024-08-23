@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.StringResource
 import java.net.SocketException
 import java.nio.channels.UnresolvedAddressException
 
-const val DEF_CLOUD_API = "https://dimo.sniffly.cn/api"
+const val DEF_CLOUD_URL = "https://dimo.sniffly.cn/api"
 
 // inited in server/src/main/resources/db/migration/V24.6.0__authn_tables.sql
 const val DEF_CLOUD_TOKEN = "tFklHeiEpJLN4Aob"
@@ -47,8 +47,8 @@ suspend fun handleUpload(
 ) = coroutineScope {
   var uploadJob: Job? = null
 
-  prefsStream.mapLatest { it.data }.collect { prefs ->
-    if (prefs.cloudEnabled) {
+  prefsStream.mapLatest { it.cloud }.collect { prefs ->
+    if (prefs.uploadEnabled) {
       val client = Client.withToken(prefs.cloudToken)
       if (uploadJob == null) {
         val lastMetricIdStream =
@@ -72,7 +72,7 @@ suspend fun handleUpload(
                 launch(Dispatchers.IO) {
                   try {
                     val resp =
-                      client.uploadMetrics(prefs.cloudApi, metrics)
+                      client.uploadMetrics(prefs.cloudUrl, metrics)
                     if (resp.status == HttpStatusCode.Created) {
                       db.syncLogQueries.transaction {
                         metrics.forEach {

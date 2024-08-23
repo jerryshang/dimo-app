@@ -309,7 +309,7 @@ fun HistoryScreen(
           )
         }
       }
-      if (prefs.experimental.enableEngineering) {
+      if (prefs.engineering.engineeringEnabled) {
         val showConfirm = remember { MutableTransitionState(false) }
         AnimatedVisibility(showConfirm) {
           Dialog(

@@ -98,7 +98,7 @@ fun MapBoard(
             modifier = Modifier.size(32.dp),
           )
         }
-        if (prefs.experimental.enableEstimate) {
+        if (prefs.engineering.engineeringEnabled) {
           IconToggleButton(
             checked = viewMode == MapViewMode.TilePrediction,
             onCheckedChange = {

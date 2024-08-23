@@ -4,30 +4,37 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ARFCNS
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_MISSION
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_AUTO_VACUUM
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_CLOUD_API
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_CLOUD_ENABLED
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_CLOUD_TOKEN
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_ENCRYPTION
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_DATA_LAST_MISSION_ID
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ENGINEERING
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_ESTIMATE
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENABLE_VIBRATION
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_AUTO_TARGETING
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_TOKEN
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_URL
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MODULE_TYPE
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_AUTO_TARGETING
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_LAYOUT
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAX_SSI_ALPHA
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAX_SSI_BETA_FDD
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAX_SSI_BETA_TDD
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_EARFCNS
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_OBSCURATION_MODE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_PASSCODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME_MODE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_PROBABILITY
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_SIMULATION
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_SOUND
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_SUGGESTION
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_SYNC_CONFIG
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_UPLOAD_ENABLED
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_VACUUM_MODE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_VIBRATION
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.Defaults.MAX_SSI_ALPHA
+import com.wanontech.dimo.module.Defaults.MAX_SSI_BETA_FDD
+import com.wanontech.dimo.module.Defaults.MAX_SSI_BETA_TDD
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
-import com.wanontech.helper.dummyUuidString
 import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -54,52 +61,56 @@ class UserPreferencesRepository(
 
   suspend fun updatePrefs(prefs: UserPreferences) =
     dataStore.edit { preferences ->
-      prefs.general.run {
-        preferences[PREFS_THEME_MODE] = themeMode.name
+      prefs.ui.run {
+        preferences[PREFS_THEME] = theme.name
         preferences[PREFS_LANGUAGE] = language.name
-        preferences[PREFS_ENABLE_VIBRATION] = enableVibration
+        preferences[PREFS_LAYOUT] = layout.name
       }
       prefs.module.run {
-        preferences[PREFS_MODULE_AUTO_TARGETING] = autoTargeting
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
+        preferences[PREFS_AUTO_TARGETING] = autoTargeting
         preferences[PREFS_ARFCNS] = Json.encodeToString(arfcns)
         preferences[PREFS_MODULE_EARFCNS] =
           Json.encodeToString(earfcns.mapValues { (_, v) -> v.filterNot { it.band == Band.Unspecified } })
+        preferences[PREFS_MAX_SSI_ALPHA] = maxSsiAlpha
+        preferences[PREFS_MAX_SSI_BETA_TDD] = maxSsiBetaTdd
+        preferences[PREFS_MAX_SSI_BETA_FDD] = maxSsiBetaFdd
       }
-      prefs.data.run {
-        preferences[PREFS_DATA_AUTO_MISSION] = autoMission
-        preferences[PREFS_DATA_AUTO_VACUUM] = autoVacuum
-        preferences[PREFS_DATA_ENCRYPTION] = encryption
-        preferences[PREFS_DATA_CLOUD_ENABLED] = cloudEnabled
-        preferences[PREFS_DATA_CLOUD_API] = cloudApi
-        preferences[PREFS_DATA_CLOUD_TOKEN] = cloudToken
+      prefs.function.run {
+        preferences[PREFS_VIBRATION] = vibrationEnabled
+        preferences[PREFS_SOUND] = soundEnabled
+        preferences[PREFS_PROBABILITY] = probabilityEnabled
+        preferences[PREFS_SUGGESTION] = suggestionEnabled
       }
-      prefs.internal.run {
-        preferences[PREFS_MOCK_MODULE_TYPE] = mockModuleType.name
+      prefs.security.run {
+        preferences[PREFS_VACUUM_MODE] = vacuumMode.name
+        preferences[PREFS_OBSCURATION_MODE] = obscurationMode.name
+        preferences[PREFS_PASSCODE] = passcode
       }
-      prefs.experimental.run {
-        preferences[PREFS_ENABLE_ESTIMATE] = enableEstimate
-        preferences[PREFS_ENABLE_ENGINEERING] = enableEngineering
+      prefs.cloud.run {
+        preferences[PREFS_CLOUD_URL] = cloudUrl
+        preferences[PREFS_CLOUD_TOKEN] = cloudToken
+        preferences[PREFS_UPLOAD_ENABLED] = uploadEnabled
+        preferences[PREFS_SYNC_CONFIG] = syncConfig
       }
-    }
-
-  suspend fun updateLastMissionId(id: Uuid) =
-    dataStore.edit { preferences ->
-      preferences[PREFS_DATA_LAST_MISSION_ID] = id.toString()
+      prefs.engineering.run {
+        preferences[PREFS_SIMULATION] = simulation.name
+        preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
+      }
     }
 
   private fun mapUserPreferences(preferences: Preferences) =
     UserPreferences(
-      general =
-        UserPreferences.General(
-          themeMode = UserPreferences.ThemeMode.of(preferences[PREFS_THEME_MODE]),
+      ui =
+        UserPreferences.Ui(
+          theme = UserPreferences.Theme.of(preferences[PREFS_THEME]),
           language = UserPreferences.Language.of(preferences[PREFS_LANGUAGE]),
-          enableVibration = preferences[PREFS_ENABLE_VIBRATION] ?: false,
+          layout = UserPreferences.Layout.of(preferences[PREFS_LAYOUT]),
         ),
       module =
         UserPreferences.Module(
-          autoTargeting = preferences[PREFS_MODULE_AUTO_TARGETING] ?: true,
           payloadPosition = PayloadPosition.of(preferences[PREFS_PAYLOAD_POSITION]),
+          autoTargeting = preferences[PREFS_AUTO_TARGETING] ?: true,
           arfcns =
             Json
               .decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
@@ -123,25 +134,34 @@ class UserPreferencesRepository(
                       }
                   )
               },
+          maxSsiAlpha = preferences[PREFS_MAX_SSI_ALPHA] ?: MAX_SSI_ALPHA,
+          maxSsiBetaTdd = preferences[PREFS_MAX_SSI_BETA_TDD] ?: MAX_SSI_BETA_TDD,
+          maxSsiBetaFdd = preferences[PREFS_MAX_SSI_BETA_FDD] ?: MAX_SSI_BETA_FDD,
         ),
-      data =
-        UserPreferences.Data(
-          autoMission = preferences[PREFS_DATA_AUTO_MISSION] ?: true,
-          lastMissionId = Uuid.fromString(preferences[PREFS_DATA_LAST_MISSION_ID] ?: dummyUuidString),
-          autoVacuum = preferences[PREFS_DATA_AUTO_VACUUM] ?: false,
-          encryption = preferences[PREFS_DATA_ENCRYPTION] ?: false,
-          cloudEnabled = preferences[PREFS_DATA_CLOUD_ENABLED] ?: false,
-          cloudApi = preferences[PREFS_DATA_CLOUD_API] ?: defaults.cloudApi,
-          cloudToken = preferences[PREFS_DATA_CLOUD_TOKEN] ?: defaults.cloudToken,
+      function =
+        UserPreferences.Function(
+          vibrationEnabled = preferences[PREFS_VIBRATION] ?: false,
+          soundEnabled = preferences[PREFS_SOUND] ?: false,
+          probabilityEnabled = preferences[PREFS_PROBABILITY] ?: false,
+          suggestionEnabled = preferences[PREFS_SUGGESTION] ?: false,
         ),
-      internal =
-        UserPreferences.Internal(
-          mockModuleType = ModuleType.mockOf(preferences[PREFS_MOCK_MODULE_TYPE]),
+      security =
+        UserPreferences.Security(
+          vacuumMode = UserPreferences.VacuumMode.of(preferences[PREFS_VACUUM_MODE]),
+          obscurationMode = UserPreferences.ObscurationMode.of(preferences[PREFS_OBSCURATION_MODE]),
+          passcode = preferences[PREFS_PASSCODE] ?: "",
         ),
-      experimental =
-        UserPreferences.Experimental(
-          enableEstimate = preferences[PREFS_ENABLE_ESTIMATE] ?: false,
-          enableEngineering = preferences[PREFS_ENABLE_ENGINEERING] ?: false,
+      cloud =
+        UserPreferences.Cloud(
+          cloudUrl = preferences[PREFS_CLOUD_URL] ?: defaults.cloudApi,
+          cloudToken = preferences[PREFS_CLOUD_TOKEN] ?: defaults.cloudToken,
+          uploadEnabled = preferences[PREFS_UPLOAD_ENABLED] ?: false,
+          syncConfig = preferences[PREFS_SYNC_CONFIG] ?: defaults.syncConfig,
+        ),
+      engineering =
+        UserPreferences.Engineering(
+          engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
+          simulation = ModuleType.mockOf(preferences[PREFS_SIMULATION]),
         ),
     )
 }

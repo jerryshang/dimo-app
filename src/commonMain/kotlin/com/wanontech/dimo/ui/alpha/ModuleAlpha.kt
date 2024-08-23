@@ -46,7 +46,7 @@ fun ModuleAlpha(
     val rfOn by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
 
     // engineering
-    if (prefs.experimental.enableEngineering) {
+    if (prefs.engineering.engineeringEnabled) {
       DebugMessagesMenu(
         module = module,
         enqueue = enqueue,

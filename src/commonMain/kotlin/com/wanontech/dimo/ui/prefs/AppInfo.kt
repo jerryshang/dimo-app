@@ -1,0 +1,92 @@
+package com.wanontech.dimo.ui.prefs
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.buildInfo
+import com.wanontech.dimo.defaults
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_prefs_about
+import com.wanontech.dimo.resources.label_prefs_build
+import com.wanontech.dimo.resources.label_prefs_copyright
+import com.wanontech.dimo.ui.theme.spacing02
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import java.util.concurrent.atomic.AtomicInteger
+
+@Composable
+fun AppInfo(
+  prefs: UserPreferences,
+  updatePrefs: (UserPreferences) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val threshold = 5
+  val timeWindow = 2000L
+  val clickCounter = remember { AtomicInteger(0) }
+  val coroutineScope = rememberCoroutineScope()
+  val job = remember { mutableStateOf<Job?>(null) }
+
+  Column(
+    modifier = modifier.semantics { contentDescription = "app info" },
+    verticalArrangement = Arrangement.spacedBy(spacing02),
+  ) {
+    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_about))
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      PrefLabel(text = stringResource(Res.string.label_prefs_build))
+      Text(
+        text = buildInfo(),
+        modifier =
+          Modifier
+            .clickable(enabled = defaults.featEngineering && !prefs.engineering.engineeringEnabled) {
+              val count = clickCounter.incrementAndGet()
+
+              job.value?.cancel()
+
+              job.value =
+                coroutineScope.launch {
+                  delay(timeWindow)
+                  clickCounter.set(0)
+                }
+
+              if (count >= threshold) {
+                updatePrefs(prefs.copy(engineering = prefs.engineering.copy(engineeringEnabled = true)))
+                clickCounter.set(0)
+                job.value?.cancel()
+              }
+            },
+        style = MaterialTheme.typography.labelLarge,
+      )
+    }
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      PrefLabel(text = stringResource(Res.string.label_prefs_copyright))
+      Text(
+        text = defaults.copyright,
+        style = MaterialTheme.typography.labelLarge,
+      )
+    }
+  }
+}

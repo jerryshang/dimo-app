@@ -29,7 +29,6 @@ import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.home.MapViewModel
-import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.log
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
@@ -156,11 +155,10 @@ fun main() =
 
     Window(
       onCloseRequest = {
-        if (prefsStream.value.data.autoVacuum) {
-          database.functionalQueries.vacuumDataExceptSubjects()
-          applicationScope.launch {
-            prefsRepo.updateLastMissionId(dummyUuid)
-          }
+        when (prefsStream.value.security.vacuumMode) {
+          UserPreferences.VacuumMode.KeepSubjects -> database.functionalQueries.vacuumData()
+          UserPreferences.VacuumMode.All -> database.functionalQueries.vacuumDataExceptSubjects()
+          UserPreferences.VacuumMode.None -> {}
         }
         exitApplication()
       },

@@ -24,7 +24,6 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registering
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.DjiHandler
-import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.log
 import dji.v5.manager.SDKManager
 import dji.v5.manager.aircraft.payload.PayloadCenter
@@ -187,11 +186,10 @@ class DimoApp :
   override fun onStop(owner: LifecycleOwner) {
     super.onStop(owner)
 
-    if (prefsStream.value.data.autoVacuum) {
-      database.functionalQueries.vacuumDataExceptSubjects()
-      applicationScope.launch {
-        prefsRepo.updateLastMissionId(dummyUuid)
-      }
+    when (prefsStream.value.security.vacuumMode) {
+      UserPreferences.VacuumMode.KeepSubjects -> database.functionalQueries.vacuumData()
+      UserPreferences.VacuumMode.All -> database.functionalQueries.vacuumDataExceptSubjects()
+      UserPreferences.VacuumMode.None -> {}
     }
   }
 }

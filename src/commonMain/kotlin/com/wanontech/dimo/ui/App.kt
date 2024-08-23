@@ -48,10 +48,11 @@ fun App(
     LocalEventsHolder provides vm.em,
     LocalSwitchScreen provides { currentScreen = it },
     LocalPrefs provides prefs,
+    LocalUpdatePrefs provides vm::updatePrefs,
     LocalEnqueue provides vm::enqueueOutStream,
     LocalActions provides actions,
   ) {
-    AppTheme(prefs.general.themeMode) {
+    AppTheme(prefs.ui.theme) {
       Obstruction(vm = vm)
       when (currentScreen) {
         ScreenState.Home -> {

@@ -95,7 +95,7 @@ fun SubjectMetricItem(
         modifier = Modifier.fillMaxWidth().requiredHeight(16.dp),
       )
     }
-    if (prefs.experimental.enableEngineering) {
+    if (prefs.engineering.engineeringEnabled) {
       Column(
         modifier = Modifier.requiredWidth(48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

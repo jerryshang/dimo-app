@@ -18,6 +18,8 @@ val LocalFocusedEin = compositionLocalOf<String> { error("") }
 val LocalFocusOnEin = compositionLocalOf<(String) -> Unit> { error("") }
 
 val LocalPrefs = compositionLocalOf<UserPreferences> { error("") }
+val LocalUpdatePrefs = compositionLocalOf<(UserPreferences) -> Unit> { error("") }
+
 val LocalModule = compositionLocalOf<Module> { error("") }
 val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
 val LocalActions = compositionLocalOf<Actions> { error("") }

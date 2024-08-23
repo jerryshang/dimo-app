@@ -26,6 +26,7 @@ import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
+import com.wanontech.dimo.ui.prefs.PreferencesEditInvoker
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Stack
 import kotlinx.coroutines.flow.StateFlow
@@ -54,7 +55,7 @@ fun TopBar(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    PreferencesEdit(prefs = prefs, updatePrefs = updatePrefs, postString, modifier = Modifier)
+    PreferencesEditInvoker(modifier = Modifier)
 
     IconButton(
       onClick = { navigate(ScreenState.History(false)) },

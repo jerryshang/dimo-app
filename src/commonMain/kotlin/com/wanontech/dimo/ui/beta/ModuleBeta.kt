@@ -48,7 +48,7 @@ fun ModuleBeta(
     ) { mutableStateOf(module.cellState == CellState.Activated) }
 
     // engineering
-    if (prefs.experimental.enableEngineering) {
+    if (prefs.engineering.engineeringEnabled) {
       DebugMenu(
         module = module,
         enqueue = enqueue,

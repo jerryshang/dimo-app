@@ -13,11 +13,17 @@ actual fun shutdown() {
 actual val defaults: FlavoredDefaults =
   object : FlavoredDefaults {
     override val appTitle: String?
-      get() = if (BuildConfig.APP_TITLE.isBlank()) null else BuildConfig.APP_TITLE
+      get() = BuildConfig.APP_TITLE.ifBlank { null }
+    override val featEngineering: Boolean
+      get() = BuildConfig.FEAT_ENGINEERING
     override val initialSubjects: List<String>
       get() = if (BuildConfig.SUBJECTS.isNotBlank()) BuildConfig.SUBJECTS.split(",") else listOf()
     override val cloudApi: String
       get() = BuildConfig.CLOUD_API
     override val cloudToken: String
       get() = BuildConfig.CLOUD_TOKEN
+    override val syncConfig: String
+      get() = "{}"
+    override val copyright: String
+      get() = BuildConfig.COPYRIGHT
   }

@@ -106,7 +106,7 @@ class AppViewModel(
       }
     }
 
-  fun updateUserPrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updatePrefs(prefs) }
+  fun updatePrefs(prefs: UserPreferences) = viewModelScope.launch { prefsRepo.updatePrefs(prefs) }
 
   val locationStream: StateFlow<Location> get() = _locationStream
 
@@ -187,9 +187,9 @@ class AppViewModel(
   val newDetectionStream: MutableSharedFlow<Boolean> = MutableSharedFlow()
 
   val capturesStream: Flow<List<EinSummary>> =
-    missionStream.flatMapLatest {
+    missionStream.flatMapLatest { mission ->
       db.metricQueries
-        .summarizeCapturesByMission(it.id.toString())
+        .summarizeCapturesByMission(mission.id.toString())
         .asFlow()
         .mapToList(Dispatchers.IO)
         .map { list ->
@@ -238,7 +238,6 @@ class AppViewModel(
 
   fun updateModalState(state: ModalState) =
     viewModelScope.launch {
-//      log("vm.updateModalState", "$state")
       _modalStateStream.emit(state)
     }
 
@@ -296,7 +295,6 @@ class AppViewModel(
     viewModelScope.launch {
       val mission = Mission(id())
       db.missionQueries.insert(mission.saveable())
-      prefsRepo.updateLastMissionId(mission.id)
       missionStream.emit(mission)
     }
 
@@ -309,21 +307,12 @@ class AppViewModel(
       .map(Metric::from)
 
   init {
-    // create or load mission
-    viewModelScope.launch(Dispatchers.Default) {
+    viewModelScope.launch(Dispatchers.IO) {
+      // init mission, only when app first loaded
       prefsStream.firstOrNull { !it.dummy }?.let {
-        val dataPrefs = it.data
-        if (dataPrefs.autoMission) {
-          newMission()
-        } else {
-          val mission =
-            db.missionQueries
-              .selectOne(dataPrefs.lastMissionId.toString())
-              .executeAsOneOrNull()
-              ?.let(Mission::from) ?: Mission(dummyUuid)
-
-          missionStream.emit(mission)
-        }
+        val mission = Mission(id())
+        db.missionQueries.insert(mission.saveable())
+        missionStream.emit(mission)
       }
     }
 
@@ -371,14 +360,14 @@ class AppViewModel(
     }
 
     viewModelScope.launch {
-      prefsStream.mapLatest { it.general.language }.collect {
+      prefsStream.mapLatest { it.ui.language }.collect {
       }
     }
 
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream
-        .mapLatest { it.internal.mockModuleType }
+        .mapLatest { it.engineering.simulation }
         .collect {
           if (it == ModuleType.Unspecified) {
             mockJobs.values.forEach(Job::cancel)
