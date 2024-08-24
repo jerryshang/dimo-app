@@ -61,9 +61,9 @@ import com.wanontech.helper.log
 import com.wanontech.helper.time
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ChevronLeft
+import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.Filter
 import compose.icons.tablericons.Refresh
-import compose.icons.tablericons.Rocket
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -399,7 +399,7 @@ fun HistoryScreen(
           },
         ) {
           Icon(
-            imageVector = TablerIcons.Rocket,
+            imageVector = TablerIcons.ClearAll,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(24.dp),

@@ -10,4 +10,5 @@ data class Actions(
   val fetchMissionMetrics: (Uuid) -> List<Metric>,
   val deactivateSubjects: () -> Unit,
   val deliverSubjects: (List<Subject>) -> Unit,
+  val vacuumData: () -> Unit,
 )

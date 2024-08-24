@@ -74,6 +74,7 @@ data class UserPreferences(
   data class Engineering(
     val engineeringEnabled: Boolean = false,
     val simulation: ModuleType = ModuleType.Unspecified,
+    val floatingEnabled: Boolean = false,
   )
 
   companion object {
@@ -115,6 +116,7 @@ data class UserPreferences(
     // engineering
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")
     val PREFS_SIMULATION = stringPreferencesKey("simulation")
+    val PREFS_FLOATING = booleanPreferencesKey("floating")
   }
 
   enum class Theme {

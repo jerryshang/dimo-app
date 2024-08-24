@@ -30,8 +30,10 @@ import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_engineering
 import com.wanontech.dimo.resources.label_prefs_engineering_enabled
+import com.wanontech.dimo.resources.label_prefs_floating_enabled
 import com.wanontech.dimo.resources.label_prefs_simulation
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
+import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
 import com.wanontech.dimo.resources.prompt_prefs_simulation
 import com.wanontech.dimo.ui.LocalUnlimit
 import com.wanontech.dimo.ui.theme.spacing02
@@ -130,6 +132,26 @@ fun EngineeringPrefsEdit(
         }
       }
       PrefPrompt(text = stringResource(Res.string.prompt_prefs_simulation))
+    }
+
+    Column {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        PrefLabel(
+          text = stringResource(Res.string.label_prefs_floating_enabled),
+        )
+        Switch(
+          checked = prefs.engineering.floatingEnabled,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(engineering = prefs.engineering.copy(floatingEnabled = it)))
+          },
+          modifier = Modifier.padding(horizontal = 8.dp),
+        )
+      }
+      PrefPrompt(text = stringResource(Res.string.prompt_prefs_floating_enabled))
     }
   }
 }

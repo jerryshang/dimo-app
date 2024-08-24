@@ -1,17 +1,14 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
@@ -25,6 +22,7 @@ import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.ui.events.EventsPane
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
+import com.wanontech.dimo.ui.theme.spacing03
 
 @Composable
 actual fun MainArea(
@@ -48,24 +46,24 @@ actual fun MainArea(
   savedState: Any?,
   mapViewModel: MapViewModel,
 ) {
-  BoxWithConstraints(
-    modifier = Modifier.fillMaxSize(),
+  Column(
+    modifier = Modifier.fillMaxSize().padding(spacing03),
   ) {
-    val areaHeight = with(LocalDensity.current) { constraints.maxHeight.toDp() }
-
     EventsPane(
       modifier =
         Modifier
-          .requiredHeight(areaHeight - subjectIndicatorMaxHeight)
           .padding(8.dp)
-          .align(Alignment.TopStart)
-          .offset(x = 0.dp, y = 0.dp)
           .fillMaxWidth()
           .background(
             MaterialTheme.colorScheme.surfaceContainerLow,
             MaterialTheme.shapes.extraSmall,
-          ).padding(8.dp),
+          ),
     )
+    Spacer(modifier = Modifier.weight(1f))
+
+    if (prefs.engineering.floatingEnabled) {
+      DebugPanel(modifier = Modifier.fillMaxWidth())
+    }
 
     MeasurePanel(
       activeSubjects = detections,
@@ -73,9 +71,6 @@ actual fun MainArea(
       actions = actions,
       modifier =
         Modifier
-          .padding(8.dp)
-          .align(Alignment.BottomStart)
-          .offset(x = 0.dp, y = (-0).dp)
           .fillMaxWidth()
           .background(
             MaterialTheme.colorScheme.surfaceContainerLow,

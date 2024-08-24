@@ -186,6 +186,8 @@
   <string name="prompt_prefs_engineering_enabled">Support advanced module messages, and more detailed log.</string>
   <string name="label_prefs_simulation">Simulation</string>
   <string name="prompt_prefs_simulation">Simulate flying data and ue info.</string>
+  <string name="label_prefs_floating_enabled">Floating buttons</string>
+  <string name="prompt_prefs_floating_enabled">Show floating buttons for debug.</string>
 
   <string name="label_prefs_about">About</string>
   <string name="label_prefs_build">Build</string>

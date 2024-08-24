@@ -2,6 +2,7 @@ package com.wanontech.dimo.ui
 
 import android.os.Bundle
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
@@ -30,6 +31,7 @@ import com.wanontech.dimo.ui.events.EventsPane
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
 import com.wanontech.dimo.ui.map.MapBoard
+import com.wanontech.dimo.ui.theme.spacing06
 
 @Composable
 actual fun MainArea(
@@ -98,5 +100,16 @@ actual fun MainArea(
             MaterialTheme.shapes.extraSmall,
           ),
     )
+
+    if (prefs.engineering.floatingEnabled) {
+      Box(
+        modifier =
+          Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = spacing06),
+      ) {
+        DebugPanel()
+      }
+    }
   }
 }

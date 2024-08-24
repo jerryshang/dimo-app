@@ -9,6 +9,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_TOKEN
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_URL
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LAYOUT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAX_SSI_ALPHA
@@ -96,6 +97,7 @@ class UserPreferencesRepository(
       prefs.engineering.run {
         preferences[PREFS_SIMULATION] = simulation.name
         preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
+        preferences[PREFS_FLOATING] = floatingEnabled
       }
     }
 
@@ -162,6 +164,7 @@ class UserPreferencesRepository(
         UserPreferences.Engineering(
           engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
           simulation = ModuleType.mockOf(preferences[PREFS_SIMULATION]),
+          floatingEnabled = preferences[PREFS_FLOATING] ?: false,
         ),
     )
 }

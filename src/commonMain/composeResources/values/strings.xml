@@ -186,6 +186,8 @@
   <string name="prompt_prefs_engineering_enabled">显示模块高级指令菜单，以及更详尽的系统日志。</string>
   <string name="label_prefs_simulation">数据模拟</string>
   <string name="prompt_prefs_simulation">模拟飞行轨迹及采集数据。</string>
+  <string name="label_prefs_floating_enabled">浮动按钮</string>
+  <string name="prompt_prefs_floating_enabled">显示用于开发调试的浮动按钮。</string>
 
   <string name="label_prefs_about">关于</string>
   <string name="label_prefs_build">版本号</string>

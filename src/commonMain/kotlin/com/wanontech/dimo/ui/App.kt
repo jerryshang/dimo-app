@@ -42,6 +42,7 @@ fun App(
       fetchMissionMetrics = vm::missionMetrics,
       deactivateSubjects = vm::deactivateSubjects,
       deliverSubjects = vm::deliverSubjects,
+      vacuumData = { vm.db.functionalQueries.vacuumDataExceptSubjects() },
     )
 
   CompositionLocalProvider(
