@@ -3,6 +3,7 @@ package com.wanontech.dimo.module
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
+import com.wanontech.dimo.Obstruction
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
@@ -56,6 +57,7 @@ class PackedMessageProcessor(
   subjectsStream: StateFlow<List<Subject>>,
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
+  omStream: StateFlow<Obstruction> = MutableStateFlow(Obstruction.None),
 ) {
   private val betaProcessor =
     BetaMessageProcessor(
@@ -66,9 +68,10 @@ class PackedMessageProcessor(
       outStream = outStream,
       moduleStream = moduleStream,
       missionStream = missionStream,
-      subjctsStream = subjectsStream,
+      subjectsStream = subjectsStream,
       pollingStateStream = pollingStateStream,
       updatePollingState = updatePollingState,
+      omStream = omStream,
     )
 
   private val alphaProcessor =
@@ -81,6 +84,7 @@ class PackedMessageProcessor(
       moduleStream = moduleStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
+      omStream = omStream,
     )
 
   suspend fun start(): Unit =

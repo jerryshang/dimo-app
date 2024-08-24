@@ -4,8 +4,8 @@ interface FlavoredDefaults {
   val appTitle: String?
   val featEngineering: Boolean
   val initialSubjects: List<String>
-  val cloudApi: String
+  val cloudUrl: String
   val cloudToken: String
   val syncConfig: String
-  val copyright: String
+  val limitedEnabled: Boolean
 }

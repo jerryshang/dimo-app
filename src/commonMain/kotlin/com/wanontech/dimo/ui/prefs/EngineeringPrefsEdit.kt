@@ -1,5 +1,8 @@
 package com.wanontech.dimo.ui.prefs
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +17,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -27,16 +33,28 @@ import com.wanontech.dimo.resources.label_prefs_engineering_enabled
 import com.wanontech.dimo.resources.label_prefs_simulation
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_simulation
+import com.wanontech.dimo.ui.LocalUnlimit
 import com.wanontech.dimo.ui.theme.spacing02
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import java.util.concurrent.atomic.AtomicInteger
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EngineeringPrefsEdit(
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val threshold = 7
+  val timeWindow = 2000L
+  val clickCounter = remember { AtomicInteger(0) }
+  val coroutineScope = rememberCoroutineScope()
+  val job = remember { mutableStateOf<Job?>(null) }
+  val unlimit = LocalUnlimit.current
+
   Column(
     modifier = modifier.semantics { contentDescription = "engineering" },
     verticalArrangement = Arrangement.spacedBy(spacing02),
@@ -49,7 +67,31 @@ fun EngineeringPrefsEdit(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        PrefLabel(text = stringResource(Res.string.label_prefs_engineering_enabled))
+        PrefLabel(
+          text = stringResource(Res.string.label_prefs_engineering_enabled),
+          modifier =
+            Modifier
+              .clickable(
+                interactionSource = MutableInteractionSource(),
+                indication = null,
+              ) {
+                val count = clickCounter.incrementAndGet()
+
+                job.value?.cancel()
+
+                job.value =
+                  coroutineScope.launch {
+                    delay(timeWindow)
+                    clickCounter.set(0)
+                  }
+
+                if (count >= threshold) {
+                  unlimit()
+                  clickCounter.set(0)
+                  job.value?.cancel()
+                }
+              },
+        )
         Switch(
           checked = prefs.engineering.engineeringEnabled,
           onCheckedChange = {
@@ -63,7 +105,7 @@ fun EngineeringPrefsEdit(
 
     Column {
       Row(
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "simulation mode" },
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "simulation" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
@@ -80,7 +122,7 @@ fun EngineeringPrefsEdit(
                   count = ModuleType.selectableForMock.size,
                   baseShape = RoundedCornerShape(size = spacing02),
                 ),
-              modifier = Modifier.width(80.dp),
+              modifier = Modifier.width(100.dp),
             ) {
               Text(text = stringResource(selected.stringRes()))
             }

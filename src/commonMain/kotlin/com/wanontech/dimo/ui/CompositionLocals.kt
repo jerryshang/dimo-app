@@ -3,6 +3,7 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.runtime.compositionLocalOf
+import com.dokar.sonner.ToasterState
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
@@ -11,6 +12,7 @@ import com.wanontech.dimo.domain.Module
 
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
+val LocalToaster = compositionLocalOf<ToasterState> { error("") }
 
 val LocalSwitchScreen = compositionLocalOf<(ScreenState) -> Unit> { error("") }
 
@@ -23,3 +25,6 @@ val LocalUpdatePrefs = compositionLocalOf<(UserPreferences) -> Unit> { error("")
 val LocalModule = compositionLocalOf<Module> { error("") }
 val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
 val LocalActions = compositionLocalOf<Actions> { error("") }
+
+val LocalLimitedEnabled = compositionLocalOf<Boolean> { error("") }
+val LocalUnlimit = compositionLocalOf<() -> Unit> { error("") }

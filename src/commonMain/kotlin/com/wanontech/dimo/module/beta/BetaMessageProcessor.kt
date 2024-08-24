@@ -4,6 +4,7 @@ import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
+import com.wanontech.dimo.Obstruction
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
@@ -94,6 +95,7 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.StringResource
+import kotlin.random.Random
 
 const val LM_BETA_PROC_INIT = "bprc.    init"
 const val LM_BETA_PROC_PROCESS = "bprc. process"
@@ -106,9 +108,10 @@ class BetaMessageProcessor(
   private val outStream: MutableSharedFlow<MessageContent>,
   private val moduleStream: MutableStateFlow<Module>,
   private val missionStream: StateFlow<Mission>,
-  private val subjctsStream: StateFlow<List<Subject>>,
+  private val subjectsStream: StateFlow<List<Subject>>,
   private val pollingStateStream: StateFlow<PollingState>,
   private val updatePollingState: (PollingState.PollingStatus) -> Unit,
+  private val omStream: StateFlow<Obstruction>,
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -143,6 +146,10 @@ class BetaMessageProcessor(
     msg: MessageEnb,
     pack: MessagePack = MessagePack.BetaToTerminal,
   ) {
+    if (omStream.value == Obstruction.Offline) {
+      return
+    }
+
     val currentModule = moduleStream.value as? Module.ModuleBeta ?: Module.ModuleBeta.None
     when (msg) {
       // periodic heartbeat
@@ -186,11 +193,17 @@ class BetaMessageProcessor(
 
       // periodic report
       is MessageUeInfoRpt -> {
+        if (omStream.value == Obstruction.Omit) {
+          if (Random.nextInt(100) > 10) {
+            return
+          }
+        }
+
         pausePolling(
           mode = FunctionMode.Capture,
           imsi = msg.imsi,
           updatePollingState = updatePollingState,
-          subjectsStream = subjctsStream,
+          subjectsStream = subjectsStream,
         )
 
         db.metricQueries.insert(
@@ -216,11 +229,15 @@ class BetaMessageProcessor(
 
       // 0xf008
       is MessageMeasInfoRpt -> {
+        if (omStream.value == Obstruction.Omit) {
+          return
+        }
+
         pausePolling(
           mode = FunctionMode.Detect,
           imsi = msg.imsi,
           updatePollingState = updatePollingState,
-          subjectsStream = subjctsStream,
+          subjectsStream = subjectsStream,
         )
 
         val si = msg.calcSignal()
@@ -367,7 +384,7 @@ class BetaMessageProcessor(
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.Obsoleted
         ) {
           log(LM_BETA_PROC_PROCESS, "Apply settings from app: workmode and targets.")
-          val activeSubjects = subjctsStream.value.filter { it.active }
+          val activeSubjects = subjectsStream.value.filter { it.active }
           if (activeSubjects.isNotEmpty()) {
             em.post(Event.Type.Info, Res.string.prompt_trigger_detecting)
           } else {

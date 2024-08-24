@@ -30,6 +30,7 @@ fun App(
   var currentScreen by remember { mutableStateOf<ScreenState>(ScreenState.Home) }
   val toaster = rememberToasterState()
   Toaster(state = toaster)
+  val limitedEnabled by vm.limitedEnabledStream.collectAsState()
 
   val prefs by vm.prefsStream.collectAsState()
   val events by vm.eventsStream.collectAsState()
@@ -51,6 +52,9 @@ fun App(
     LocalUpdatePrefs provides vm::updatePrefs,
     LocalEnqueue provides vm::enqueueOutStream,
     LocalActions provides actions,
+    LocalLimitedEnabled provides limitedEnabled,
+    LocalUnlimit provides { vm.limitedEnabledStream.value = false },
+    LocalToaster provides toaster,
   ) {
     AppTheme(prefs.ui.theme) {
       Obstruction(vm = vm)

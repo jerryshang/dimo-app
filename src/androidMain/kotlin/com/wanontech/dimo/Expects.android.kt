@@ -18,12 +18,12 @@ actual val defaults: FlavoredDefaults =
       get() = BuildConfig.FEAT_ENGINEERING
     override val initialSubjects: List<String>
       get() = if (BuildConfig.SUBJECTS.isNotBlank()) BuildConfig.SUBJECTS.split(",") else listOf()
-    override val cloudApi: String
-      get() = BuildConfig.CLOUD_API
+    override val cloudUrl: String
+      get() = BuildConfig.CLOUD_URL
     override val cloudToken: String
       get() = BuildConfig.CLOUD_TOKEN
     override val syncConfig: String
       get() = "{}"
-    override val copyright: String
-      get() = BuildConfig.COPYRIGHT
+    override val limitedEnabled: Boolean
+      get() = BuildConfig.LIMITED_ENABLED
   }

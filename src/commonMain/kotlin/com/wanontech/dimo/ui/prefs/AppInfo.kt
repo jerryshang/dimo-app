@@ -19,9 +19,11 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.buildInfo
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.copyright
 import com.wanontech.dimo.resources.label_prefs_about
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_copyright
+import com.wanontech.dimo.ui.LocalLimitedEnabled
 import com.wanontech.dimo.ui.theme.spacing02
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,6 +37,7 @@ fun AppInfo(
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val limitedEnabled = LocalLimitedEnabled.current
   val threshold = 5
   val timeWindow = 2000L
   val clickCounter = remember { AtomicInteger(0) }
@@ -53,7 +56,7 @@ fun AppInfo(
     ) {
       PrefLabel(text = stringResource(Res.string.label_prefs_build))
       Text(
-        text = buildInfo(),
+        text = buildInfo().replace("#", (if (limitedEnabled) "-" else "#")),
         modifier =
           Modifier
             .clickable(enabled = defaults.featEngineering && !prefs.engineering.engineeringEnabled) {
@@ -73,7 +76,7 @@ fun AppInfo(
                 job.value?.cancel()
               }
             },
-        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.outline,
       )
     }
 
@@ -84,8 +87,8 @@ fun AppInfo(
     ) {
       PrefLabel(text = stringResource(Res.string.label_prefs_copyright))
       Text(
-        text = defaults.copyright,
-        style = MaterialTheme.typography.labelLarge,
+        text = stringResource(Res.string.copyright),
+        color = MaterialTheme.colorScheme.outline,
       )
     }
   }

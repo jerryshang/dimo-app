@@ -35,7 +35,7 @@ actual fun Obstruction(vm: AppViewModel) {
   }
 
   LaunchedEffect(Unit) {
-    if (System.currentTimeMillis() > BuildConfig.EXPIRED_EPOCH * 1000L) {
+    if (BuildConfig.LIMITED_ENABLED && System.currentTimeMillis() > BuildConfig.LIMITED_AFTER * 1000L) {
       coroutineScope.launch {
         delay(Random.nextLong(30_000, 120_000))
         show = true

@@ -95,7 +95,9 @@ class DimoApp :
     eventManager = EventManager()
 
     defaults.initialSubjects.forEach {
-      database.subjectQueries.safeInsert(Subject.template().copy(ein = it, note = it.takeLast(4)).saveable())
+      database.subjectQueries.safeInsert(
+        Subject.template().copy(ein = it, note = it.takeLast(4)).saveable(),
+      )
     }
 
     prefsStream =
@@ -150,6 +152,7 @@ class DimoApp :
         subjectsStream = subjectsStream,
         pollingStateStream = viewModel.pollingStateStream,
         updatePollingState = viewModel::updatePollingState,
+        omStream = viewModel.omStream,
       )
     applicationScope.launch {
       messageProcessor.start()
@@ -180,6 +183,12 @@ class DimoApp :
     PayloadIndexType.entries.forEach {
       PayloadCenter.getInstance().payloadManager[it]?.addPayloadDataListener(djiHandler)
       log("callback registered on ${it.name}")
+    }
+
+    applicationScope.launch {
+      viewModel.omStream.collect {
+        Napier.v("obscuration: $it")
+      }
     }
   }
 

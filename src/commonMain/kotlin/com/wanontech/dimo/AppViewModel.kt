@@ -52,12 +52,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -471,4 +474,9 @@ class AppViewModel(
         }
       }
     }
+
+  val limitedEnabledStream = MutableStateFlow(defaults.limitedEnabled)
+  val omStream =
+    flow { nextMode(limitedEnabledStream) }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, Obstruction.None)
 }

@@ -57,7 +57,7 @@ fun SecurityPrefsEdit(
                   count = UserPreferences.VacuumMode.entries.size,
                   baseShape = RoundedCornerShape(size = spacing02),
                 ),
-              modifier = Modifier.width(80.dp),
+              modifier = Modifier.width(100.dp),
             ) {
               Text(
                 text = stringResource(selected.stringRes()),

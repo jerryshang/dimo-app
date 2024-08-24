@@ -153,7 +153,7 @@ class UserPreferencesRepository(
         ),
       cloud =
         UserPreferences.Cloud(
-          cloudUrl = preferences[PREFS_CLOUD_URL] ?: defaults.cloudApi,
+          cloudUrl = preferences[PREFS_CLOUD_URL] ?: defaults.cloudUrl,
           cloudToken = preferences[PREFS_CLOUD_TOKEN] ?: defaults.cloudToken,
           uploadEnabled = preferences[PREFS_UPLOAD_ENABLED] ?: false,
           syncConfig = preferences[PREFS_SYNC_CONFIG] ?: defaults.syncConfig,

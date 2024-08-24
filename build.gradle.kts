@@ -90,6 +90,7 @@ kotlin {
 
     commonTest.dependencies {
       implementation(kotlin("test"))
+      implementation(libs.kotlinx.coroutines.test)
       implementation(libs.ktor.server.test.host)
     }
 
@@ -205,13 +206,12 @@ android {
     }
 
     buildConfigField("String", "SUBJECTS", "\"\"")
-    buildConfigField("String", "CLOUD_API", "\"https://dimo.sniffly.cn/api\"")
+    buildConfigField("String", "CLOUD_URL", "\"https://dimo.sniffly.cn/api\"")
     buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
-    buildConfigField("boolean", "LIMITED_MODE", "false")
-    buildConfigField("int", "EXPIRED_EPOCH", "0")
+    buildConfigField("boolean", "LIMITED_ENABLED", "false")
+    buildConfigField("int", "LIMITED_AFTER", "0")
     buildConfigField("String", "APP_TITLE", "\"\"")
     buildConfigField("boolean", "FEAT_ENGINEERING", "true")
-    buildConfigField("String", "COPYRIGHT", "\"©2024, 广州云鞍科技有限公司\"")
   }
   packaging {
     resources {
@@ -253,13 +253,13 @@ android {
     }
     create("wanon") {
       dimension = "customer"
-      buildConfigField("boolean", "LIMITED_MODE", "true")
-      buildConfigField("int", "EXPIRED_EPOCH", "1725120000")
+      buildConfigField("boolean", "LIMITED_ENABLED", "true")
+      buildConfigField("int", "LIMITED_AFTER", "1725120000")
     }
     create("qingyuan") {
       dimension = "customer"
       buildConfigField("String", "SUBJECTS", "\"460115069685179,460001465410279\"")
-      buildConfigField("String", "CLOUD_API", "\"http://183.234.11.120:9494/api\"")
+      buildConfigField("String", "CLOUD_URL", "\"http://183.234.11.120:9494/api\"")
       buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
 
       resValue("string", "app_name_dimo", "QY2023-DW")

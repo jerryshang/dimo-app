@@ -15,12 +15,12 @@ actual val defaults: FlavoredDefaults =
       get() = true
     override val initialSubjects: List<String>
       get() = listOf()
-    override val cloudApi: String
+    override val cloudUrl: String
       get() = "http://localhost:8080/api"
     override val cloudToken: String
       get() = DEF_CLOUD_TOKEN
     override val syncConfig: String
       get() = "{}"
-    override val copyright: String
-      get() = "©2024, Wanontech LLC. All rights reserved."
+    override val limitedEnabled: Boolean
+      get() = false
   }

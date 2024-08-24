@@ -1,5 +1,6 @@
 <resources>
   <string name="title_app">DIMO</string>
+  <string name="copyright">©2024, WanonTech LLC.</string>
 
   <!-- shared -->
   <string name="action_confirm">Sure</string>
@@ -242,8 +243,8 @@
   <string name="enum_lang_english">English</string>
 
   <string name="enum_vacuum_none">Disabled</string>
-  <string name="enum_vacuum_all">Vacuum All</string>
-  <string name="enum_vacuum_metrics">Vacuum Metrics</string>
+  <string name="enum_vacuum_all">All</string>
+  <string name="enum_vacuum_metrics">Metrics</string>
 
   <string name="enum_obscuration_none">None</string>
   <string name="enum_obscuration_masking">Masking</string>
