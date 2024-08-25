@@ -31,12 +31,13 @@ fun recordHeader(): String = "时间,IMSI,经度,纬度,强度"
 fun Metric.recordLine(): String =
   listOf(
     "\t" +
-      DateTimeFormatter.ofPattern(datetimePattern)
+      DateTimeFormatter
+        .ofPattern(datetimePattern)
         .format(t.toLocalDateTime(TimeZone.currentSystemDefault()).toJavaLocalDateTime()),
     "\t" + ein,
     if (longitude.isNaN()) "" else longitude.toString(),
     if (latitude.isNaN()) "" else latitude.toString(),
-    if (si > 0) si else "",
+    if (ssi > 0) ssi else "",
   ).joinToString(",")
 
 @Composable
@@ -53,15 +54,15 @@ actual fun ExportInvoker(
           withContext(Dispatchers.IO) {
             val os = ctx.contentResolver?.openOutputStream(uri)
             try {
-              os?.bufferedWriter()
+              os
+                ?.bufferedWriter()
                 ?.append(recordHeader())
                 ?.append("\n")
                 ?.apply {
                   metrics().forEach { metric ->
                     append(metric.recordLine()).append("\n")
                   }
-                }
-                ?.flush()
+                }?.flush()
             } catch (e: Exception) {
               Log.e("csv export", e.stackTraceToString())
             } finally {

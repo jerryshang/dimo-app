@@ -16,28 +16,29 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Position
 import com.wanontech.helper.dummyEin
+import com.wanontech.helper.dummySsi
 
 const val MAX_RADIUS = 3
 
 // ref: https://github.com/bocops/open-geotiling
 val deltas = doubleArrayOf(20.0, 1.0, 0.05, 0.0025, 0.000125)
 
-fun Int.siToP(): Double =
+fun Float.ssiToP(): Float =
   when (this) {
-    in 1..40 -> 0.1
-    in 41..70 -> 0.3
-    in 71..90 -> 0.9
-    in 91..Int.MAX_VALUE -> 1.0
-    else -> 0.0
+    in 1f..<40f -> 0.1f
+    in 40f..<70f -> 0.3f
+    in 70f..<90f -> 0.9f
+    in 91f..Float.MAX_VALUE -> 1.0f
+    else -> 0.0f
   }
 
-fun Int.rToP(): Double =
+fun Int.rToP(): Float =
   when (this) {
-    0 -> 1.0
-    in 1..3 -> 0.9
-    in 4..9 -> 0.3
-    in 10..15 -> 0.1
-    else -> 0.0
+    0 -> 1.0f
+    in 1..3 -> 0.9f
+    in 4..9 -> 0.3f
+    in 10..15 -> 0.1f
+    else -> 0.0f
   }
 
 fun OpenLocationCode.CodeArea.move(
@@ -66,7 +67,15 @@ fun AreaSummary.surroundings(r: Int = 1): List<AreaSummary> {
     val (x, y) = it
     (0..<(r * 2)).forEach { _ ->
       point = OpenLocationCode.decode(point).move(x, y)
-      around.add(AreaSummary(olc = point, ein = ein, si = -1, cnt = 0, p = si.siToP() * r.rToP()))
+      around.add(
+        AreaSummary(
+          olc = point,
+          ein = ein,
+          ssi = dummySsi,
+          total = 0,
+          p = ssi.ssiToP() * r.rToP(),
+        ),
+      )
     }
   }
   return around.toList()
@@ -74,7 +83,7 @@ fun AreaSummary.surroundings(r: Int = 1): List<AreaSummary> {
 
 fun List<AreaSummary>.predictions(): List<AreaSummary> =
   map { center ->
-    listOf(center.copy(p = center.si.siToP())) +
+    listOf(center.copy(p = center.ssi.ssiToP())) +
       (0..MAX_RADIUS).map { center.surroundings(it) }.flatten()
   }.flatten()
     .groupBy { it.olc }
@@ -82,9 +91,13 @@ fun List<AreaSummary>.predictions(): List<AreaSummary> =
       AreaSummary(
         olc = entry.key,
         ein = dummyEin,
-        si = -1,
-        cnt = 0,
-        p = entry.value.map { it.p }.average(),
+        ssi = dummySsi,
+        total = 0,
+        p =
+          entry.value
+            .map { it.p }
+            .average()
+            .toFloat(),
       )
     }.values
     .toList()

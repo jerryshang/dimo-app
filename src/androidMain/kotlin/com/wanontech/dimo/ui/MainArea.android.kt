@@ -101,7 +101,7 @@ actual fun MainArea(
           ),
     )
 
-    if (prefs.engineering.floatingEnabled) {
+    if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
       Box(
         modifier =
           Modifier

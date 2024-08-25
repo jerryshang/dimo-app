@@ -33,7 +33,7 @@ import com.wanontech.dimo.resources.event_pushed_subjects
 import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
-import com.wanontech.helper.dummySignalLevel
+import com.wanontech.helper.dummySsi
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
 import com.wanontech.helper.log
@@ -136,14 +136,14 @@ class AppViewModel(
   val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
     missionStream.flatMapLatest {
       db.metricQueries
-        .summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, si: Double? ->
+        .summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, ssi: Double? ->
           Pair(
             ein,
             AreaSummary(
               olc = olc ?: dummyOlcString10,
               ein = ein,
-              si = si?.toInt() ?: -1,
-              cnt = -1,
+              ssi = ssi?.toFloat() ?: dummySsi,
+              total = -1,
             ),
           )
         }.asFlow()
@@ -177,7 +177,7 @@ class AppViewModel(
                   altitude = r.altitude?.toFloat() ?: Float.NaN,
                   olc = r.olc ?: dummyOlcString10,
                   ein = r.ein ?: r.t_ein,
-                  si = r.si?.toInt() ?: dummySignalLevel,
+                  ssi = r.ssi?.toFloat() ?: dummySsi,
                   vehicleExt = r.vehicle_ext,
                   deviceExt = r.device_ext,
                   moduleExt = r.module_ext,
@@ -206,7 +206,7 @@ class AppViewModel(
                   longitude = it.longitude?.toFloat() ?: Float.NaN,
                   altitude = it.altitude?.toFloat() ?: Float.NaN,
                 ),
-              avgSi = it.avg_si.toInt(),
+              avgSsi = it.avg_ssi.toFloat(),
               total = it.total.toInt(),
             )
           }
@@ -370,21 +370,21 @@ class AppViewModel(
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream
-        .mapLatest { it.engineering.simulation }
+        .mapLatest { Pair(it.engineering.engineeringEnabled, it.engineering.simulation) }
         .collect {
-          if (it == ModuleType.Unspecified) {
+          if (!it.first || it.second == ModuleType.Unspecified) {
             mockJobs.values.forEach(Job::cancel)
             mockJobs.clear()
             _moduleStream.emit(Module.ModuleDummy)
           } else {
-            when (it) {
+            when (val type = it.second) {
               ModuleType.ALPHA -> {
                 log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]?.key}")
                 if (mockJobs[MockType.MODULE_ALPHA] == null) {
                   mockJobs[MockType.MODULE_ALPHA] =
                     launch {
                       log("AppViewModel.init", "switched to mock job alpha")
-                      mockModuleFlow(it)
+                      mockModuleFlow(type)
                         .collect { module -> _moduleStream.emit(module) }
                     }
                 }
@@ -400,7 +400,7 @@ class AppViewModel(
                   mockJobs[MockType.MODULE_BETA] =
                     launch {
                       log("AppViewModel.init", "switched to mock job beta")
-                      mockModuleFlow(it)
+                      mockModuleFlow(type)
                         .collect { module -> _moduleStream.emit(module) }
                     }
                 }

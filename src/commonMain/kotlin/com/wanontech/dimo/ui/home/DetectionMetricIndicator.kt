@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.helper.gtZeroOrEmpty
 import com.wanontech.dimo.helper.positiveOrEmpty
@@ -33,21 +34,23 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.epoch
 import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 @Composable
 fun SubjectMetricItem(
   subject: Subject,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
   val expired = subject.lastMetric.id.epoch() + 1000 < Clock.System.now().toEpochMilliseconds()
-  val progress = if (expired) 0.0f else subject.lastMetric.si.toFloat()
+  val ssi =
+    if (expired) 0.0f else subject.lastMetric.ssi / UserPreferences.SsiScale.BASE * prefs.module.ssiScale.max
 
   val ext =
     subject.lastMetric.moduleExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
 
   val focusedEin = LocalFocusedEin.current
   val focusOnEin = LocalFocusOnEin.current
-  val prefs = LocalPrefs.current
 
   val focused = focusedEin == subject.ein
 
@@ -74,7 +77,16 @@ fun SubjectMetricItem(
         verticalAlignment = Alignment.Bottom,
       ) {
         Text(
-          text = if (subject.note.isNullOrBlank()) "${subject.ein.take(4)}...${subject.ein.takeLast(4)}" else subject.note,
+          text =
+            if (subject.note.isNullOrBlank()) {
+              "${subject.ein.take(4)}...${
+                subject.ein.takeLast(
+                  4,
+                )
+              }"
+            } else {
+              subject.note
+            },
           style = MaterialTheme.typography.labelLarge,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
@@ -82,7 +94,7 @@ fun SubjectMetricItem(
         )
         Spacer(Modifier.weight(1f))
         Text(
-          text = progress.toInt().positiveOrEmpty(),
+          text = ssi.roundToInt().positiveOrEmpty(),
           style = MaterialTheme.typography.labelMedium,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
@@ -90,8 +102,8 @@ fun SubjectMetricItem(
         )
       }
       LinearProgressIndicator(
-        progress = { progress / 100.0f },
-        color = colorDetectMode.copy(alpha = subject.lastMetric.si.toAlpha()),
+        progress = { ssi / prefs.module.ssiScale.max },
+        color = colorDetectMode.copy(alpha = subject.lastMetric.ssi.toAlpha()),
         modifier = Modifier.fillMaxWidth().requiredHeight(16.dp),
       )
     }
@@ -108,7 +120,7 @@ fun SubjectMetricItem(
           color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-          text = ext.signalStrength.gtZeroOrEmpty(),
+          text = ext.ssi.gtZeroOrEmpty(),
           style = MaterialTheme.typography.labelSmall,
           fontFamily = FontFamily.SansSerif,
           color = MaterialTheme.colorScheme.onSurface,

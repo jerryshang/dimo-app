@@ -25,8 +25,10 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_auto_targeting
 import com.wanontech.dimo.resources.label_prefs_module
 import com.wanontech.dimo.resources.label_prefs_payload_position
+import com.wanontech.dimo.resources.label_prefs_ssi_scale
 import com.wanontech.dimo.resources.prompt_prefs_auto_targeting
 import com.wanontech.dimo.resources.prompt_prefs_payload_position
+import com.wanontech.dimo.resources.prompt_prefs_ssi_scale
 import com.wanontech.dimo.ui.device.stringRes
 import com.wanontech.dimo.ui.theme.spacing02
 import org.jetbrains.compose.resources.stringResource
@@ -99,6 +101,66 @@ fun ModulePrefsEdit(
       }
       PrefPrompt(
         text = stringResource(Res.string.prompt_prefs_auto_targeting),
+      )
+    }
+
+    Column {
+      Row(
+        modifier =
+          Modifier.fillMaxWidth().semantics {
+            contentDescription = "auto targeting"
+          },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        PrefLabel(
+          text = stringResource(Res.string.label_prefs_auto_targeting),
+        )
+        Switch(
+          checked = prefs.module.autoTargeting,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
+          },
+          modifier = Modifier.padding(horizontal = 8.dp),
+        )
+      }
+      PrefPrompt(
+        text = stringResource(Res.string.prompt_prefs_auto_targeting),
+      )
+    }
+
+    Column {
+      Row(
+        modifier =
+          Modifier.fillMaxWidth().semantics {
+            contentDescription = "scale"
+          },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        PrefLabel(
+          text = stringResource(Res.string.label_prefs_ssi_scale),
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+          UserPreferences.SsiScale.entries.forEachIndexed { index, item ->
+            SegmentedButton(
+              selected = prefs.module.ssiScale == item,
+              onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(ssiScale = item))) },
+              shape =
+                SegmentedButtonDefaults.itemShape(
+                  index = index,
+                  count = UserPreferences.SsiScale.entries.size,
+                  baseShape = RoundedCornerShape(size = spacing02),
+                ),
+              modifier = Modifier.width(100.dp),
+            ) {
+              Text(text = item.max.toString())
+            }
+          }
+        }
+      }
+      PrefPrompt(
+        text = stringResource(Res.string.prompt_prefs_ssi_scale),
       )
     }
 

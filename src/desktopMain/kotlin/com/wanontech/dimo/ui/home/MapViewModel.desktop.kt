@@ -1,6 +1,7 @@
 package com.wanontech.dimo.ui.home
 
 import androidx.lifecycle.ViewModel
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 actual class MapViewModel actual constructor(
   actual val db: Database,
+  actual val prefsStream: StateFlow<UserPreferences>,
   actual val missionStream: StateFlow<Mission>,
   actual val focusedEinStream: StateFlow<String>,
   actual val locationStream: StateFlow<Location>,

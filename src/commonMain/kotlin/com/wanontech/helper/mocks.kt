@@ -9,6 +9,7 @@ import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.ModuleExt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -18,7 +19,6 @@ import kotlinx.datetime.Clock.System.now
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
-import kotlin.random.nextInt
 import kotlin.time.Duration.Companion.milliseconds
 
 // for test purpose
@@ -56,8 +56,14 @@ suspend fun runMockUeDetectionFlow(
                 OLC_DIGITS,
               ),
             ein = ein,
-            si = Random.nextInt(60..100),
-            moduleExt = Json.encodeToString(ModuleExt(earfcn = 1650)),
+            ssi = Random.nextFloat() * 60.0f + 40.0f,
+            moduleExt =
+              Json.encodeToString(
+                ModuleExt(
+                  type = ModuleType.Mock,
+                  earfcn = 1650,
+                ),
+              ),
           )
         db.metricQueries.insert(metric.saveable())
       }
@@ -88,7 +94,7 @@ suspend fun runMockUeCaptureFlow(
             OLC_DIGITS,
           ),
         ein = eins.random(),
-        si = 0,
+        ssi = 0.0f,
       )
 //    log("mocks.runIdentifyingFlow", "$metric")
     db.metricQueries.insert(metric.saveable())

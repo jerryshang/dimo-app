@@ -38,7 +38,6 @@ import com.wanontech.dimo.module.alpha.GpsSyncState
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.SyncMode
-import com.wanontech.dimo.module.alpha.stringRes
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_sync_freerun
 import com.wanontech.dimo.resources.label_sync_gps

@@ -20,6 +20,7 @@ import com.amap.api.maps.model.Polyline
 import com.amap.api.maps.model.PolylineOptions
 import com.amap.api.maps.model.Text
 import com.amap.api.maps.model.TextOptions
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
@@ -39,7 +40,7 @@ import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyOlcString8
-import com.wanontech.helper.dummySignalLevel
+import com.wanontech.helper.dummySsi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -54,12 +55,14 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
+import kotlin.math.roundToInt
 
 typealias Viz = Triple<String, Map<String, List<AreaSummary>>, MapViewMode>
 typealias Movement = Pair<Location, Location>
 
 actual class MapViewModel actual constructor(
   actual val db: Database,
+  actual val prefsStream: StateFlow<UserPreferences>,
   actual val missionStream: StateFlow<Mission>,
   actual val focusedEinStream: StateFlow<String>,
   actual val locationStream: StateFlow<Location>,
@@ -76,14 +79,14 @@ actual class MapViewModel actual constructor(
   val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
     missionStream.flatMapLatest {
       db.metricQueries
-        .summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, si: Double? ->
+        .summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, ssi: Double? ->
           Pair(
             ein,
             AreaSummary(
               olc = olc ?: dummyOlcString10,
               ein = ein,
-              si = si?.toInt() ?: dummySignalLevel,
-              cnt = -1,
+              ssi = ssi?.toFloat() ?: dummySsi,
+              total = -1,
             ),
           )
         }.asFlow()
@@ -155,7 +158,7 @@ actual class MapViewModel actual constructor(
         Viz(
           ein,
           when (viewMode) {
-            MapViewMode.TilePrediction -> summaries.mapValues { it.value.predictions() }
+            MapViewMode.TileProbability -> summaries.mapValues { it.value.predictions() }
             MapViewMode.TileSignal -> summaries
             MapViewMode.Unspecified -> mapOf()
           },
@@ -213,7 +216,14 @@ actual class MapViewModel actual constructor(
                       .fillColor(
                         colorMapTileBackground
                           .copy(
-                            alpha = (if (currentViewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
+                            alpha =
+                              (
+                                if (currentViewMode == MapViewMode.TileProbability) {
+                                  it.p * 100.0f
+                                } else {
+                                  it.ssi
+                                }
+                              ).toAlpha(),
                           ).toArgb(),
                       ).addAll(it.olc.toLatLngs().map(LatLng::asGcj02)),
                   )
@@ -225,8 +235,17 @@ actual class MapViewModel actual constructor(
                 Pair(it.olc, it.ein) to
                   addText(
                     TextOptions()
-                      .text((if (currentViewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toString())
-                      .fontSize(32)
+                      .text(
+                        (
+                          if (currentViewMode ==
+                            MapViewMode.TileProbability
+                          ) {
+                            (it.p * 100).roundToInt()
+                          } else {
+                            (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.module.ssiScale.max).roundToInt()
+                          }
+                        ).toString(),
+                      ).fontSize(32)
                       .fontColor(colorMapText.toArgb())
                       .backgroundColor(colorMapTextBackground.toArgb())
                       .position(it.olc.toLatLng().asGcj02()),
@@ -244,7 +263,14 @@ actual class MapViewModel actual constructor(
                     fillColor =
                       colorMapTileBackground
                         .copy(
-                          alpha = (if (currentViewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toAlpha(),
+                          alpha =
+                            (
+                              if (currentViewMode == MapViewMode.TileProbability) {
+                                it.p * 100.0f
+                              } else {
+                                it.ssi
+                              }
+                            ).toAlpha(),
                         ).toArgb()
                   }
               }
@@ -256,7 +282,15 @@ actual class MapViewModel actual constructor(
                 Pair(it.olc, it.ein) to
                   summaryTexts[Pair(it.olc, it.ein)]!!.apply {
                     text =
-                      (if (currentViewMode == MapViewMode.TilePrediction) (it.p * 100).toInt() else it.si).toString()
+                      (
+                        if (currentViewMode ==
+                          MapViewMode.TileProbability
+                        ) {
+                          (it.p * 100).roundToInt()
+                        } else {
+                          (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.module.ssiScale.max).roundToInt()
+                        }
+                      ).toString()
                   }
               }
 

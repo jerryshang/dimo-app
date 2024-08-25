@@ -100,10 +100,10 @@ fun MapBoard(
         }
         if (prefs.engineering.engineeringEnabled) {
           IconToggleButton(
-            checked = viewMode == MapViewMode.TilePrediction,
+            checked = viewMode == MapViewMode.TileProbability,
             onCheckedChange = {
               scope.launch {
-                vm.mapViewModeStream.emit(if (it) MapViewMode.TilePrediction else MapViewMode.Unspecified)
+                vm.mapViewModeStream.emit(if (it) MapViewMode.TileProbability else MapViewMode.Unspecified)
               }
             },
           ) {

@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.wanontech.dimo.data
 
 import com.benasher44.uuid.uuidFrom
@@ -23,7 +21,7 @@ fun MetricDomain.Companion.from(r: MetricRecord) =
     longitude = r.longitude?.toFloat() ?: Float.NaN,
     altitude = r.altitude?.toFloat() ?: Float.NaN,
     olc = r.olc,
-    si = r.si.toInt(),
+    ssi = r.ssi.toFloat(),
     vehicleExt = r.vehicle_ext,
     deviceExt = r.device_ext,
     moduleExt = r.module_ext,
@@ -39,7 +37,7 @@ fun MetricDomain.saveable() =
     longitude = longitude.toDouble(),
     altitude = altitude.toDouble(),
     olc = olc,
-    si = si.toLong(),
+    ssi = ssi.toDouble(),
     vehicle_ext = vehicleExt,
     device_ext = deviceExt,
     module_ext = moduleExt,

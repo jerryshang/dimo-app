@@ -1,6 +1,8 @@
 package com.wanontech.dimo.module.alpha
 
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara.ControlMode
@@ -8,6 +10,7 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara.ControlRange
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
+import com.wanontech.dimo.module.alpha.enb.MessageSendUeInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -100,3 +103,28 @@ fun updateAlphaSubjects(
     ),
   )
 }
+
+fun MessageSendUeInfo.ssi(
+  cfg: UserPreferences.Module,
+  moduleType: ModuleType,
+): Float =
+  (if (cfg.alpha.ssiSource == UserPreferences.SsiSource.Dl) ssiDl() else ssiUl())
+    .div(
+      when (moduleType) {
+        ModuleType.TDD -> cfg.alpha.ssiTdd
+        ModuleType.FDD -> cfg.alpha.ssiFdd
+        else -> DEF_ALPHA_SSI_MAX
+      },
+    )
+
+fun MessageSendUeInfo.ssiDl(): Float =
+  ueDlPwr
+    .slice(0 until ueDlPwrNo)
+    .average()
+    .toFloat()
+
+fun MessageSendUeInfo.ssiUl(): Float =
+  ueUlPwr
+    .slice(0 until ueUlPwrNo)
+    .average()
+    .toFloat()

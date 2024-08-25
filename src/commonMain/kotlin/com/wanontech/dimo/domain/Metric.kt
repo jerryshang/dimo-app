@@ -3,6 +3,7 @@ package com.wanontech.dimo.domain
 import com.benasher44.uuid.Uuid
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
+import com.wanontech.helper.dummySsi
 import com.wanontech.helper.dummyUuid
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Contextual
@@ -20,13 +21,13 @@ data class Metric(
   val altitude: Float = Float.NaN,
   val olc: String = dummyOlcString10,
   val ein: String = dummyEin,
-  val si: Int,
+  val ssi: Float,
   val vehicleExt: String? = null,
   val deviceExt: String? = null,
   val moduleExt: String? = null,
   val subject: Subject? = null,
 ) {
   companion object {
-    val None = Metric(id = dummyUuid, t = Instant.DISTANT_PAST, si = -1)
+    val None = Metric(id = dummyUuid, t = Instant.DISTANT_PAST, ssi = dummySsi)
   }
 }

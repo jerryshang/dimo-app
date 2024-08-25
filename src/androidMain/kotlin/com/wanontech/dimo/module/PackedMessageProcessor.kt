@@ -29,6 +29,7 @@ import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_lic_update_failed
 import com.wanontech.dimo.resources.event_lic_update_successfully
+import com.wanontech.helper.dummySsi
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
@@ -138,7 +139,7 @@ class PackedMessageProcessor(
                 pack.longitude.toDouble(),
                 OLC_DIGITS,
               ),
-            si = -1,
+            ssi = dummySsi,
           ).saveable(),
         )
         locationStream.value =

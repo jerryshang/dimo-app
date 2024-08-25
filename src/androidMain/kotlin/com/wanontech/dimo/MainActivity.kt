@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
         mapViewModel =
           MapViewModel(
             db = app.viewModel.db,
+            prefsStream = app.viewModel.prefsStream,
             missionStream = app.viewModel.missionStream,
             focusedEinStream = app.viewModel.focusedEinStream,
             locationStream = app.viewModel.locationStream,

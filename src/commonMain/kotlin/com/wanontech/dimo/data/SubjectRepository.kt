@@ -10,6 +10,7 @@ import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
+import com.wanontech.helper.dummySsi
 import com.wanontech.helper.dummyUuid
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -56,7 +57,7 @@ class SubjectRepository(
                     longitude = r.longitude?.toFloat() ?: Float.NaN,
                     altitude = r.altitude?.toFloat() ?: Float.NaN,
                     olc = r.olc ?: dummyOlcString10,
-                    si = r.si?.toInt() ?: -1,
+                    ssi = r.ssi?.toFloat() ?: dummySsi,
                     vehicleExt = r.vehicle_ext,
                     deviceExt = r.device_ext,
                     moduleExt = r.module_ext,
@@ -78,8 +79,8 @@ class SubjectRepository(
                         acc.copy(
                           total = acc.total + 1,
                           lastT = if (acc.lastT > metric.t) acc.lastT else metric.t,
-                          lastSi = if (acc.lastT > metric.t) acc.lastSi else metric.si,
-                          avgSi = ((acc.avgSi.positiveOrZero() + metric.si.positiveOrZero()) / 2).positiveOrMinusOne(),
+                          lastSsi = if (acc.lastT > metric.t) acc.lastSsi else metric.ssi,
+                          avgSsi = ((acc.avgSsi.positiveOrZero() + metric.ssi.positiveOrZero()) / 2).positiveOrMinusOne(),
                         )
                       }
                     }
@@ -88,7 +89,7 @@ class SubjectRepository(
           }
       }
 
-  private fun Int.positiveOrZero() = if (this >= 0) this else 0
+  private fun Float.positiveOrZero() = if (this >= 0) this else 0.0f
 
-  private fun Int.positiveOrMinusOne() = if (this > 0) this else -1
+  private fun Float.positiveOrMinusOne() = if (this > 0) this else dummySsi
 }

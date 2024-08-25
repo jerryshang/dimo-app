@@ -1,7 +1,8 @@
 @file:Suppress("ktlint:standard:filename")
 
-package com.wanontech.dimo.module.alpha
+package com.wanontech.dimo.ui.alpha
 
+import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.enb.MessageSendDlSniffer
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_sniffer_state_initial_sync_failed

@@ -4,6 +4,7 @@ package com.wanontech.dimo.helper
 
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 fun position(
   latitude: Float?,
@@ -65,4 +66,8 @@ fun String.fmtImsi() = if (length != 15) this else "${substring(0..4)} ${substri
 
 fun Int.positiveOrEmpty() = if (this > 0) toString() else ""
 
-fun Int.gtZeroOrEmpty() = if (this >= 0) toString() else ""
+fun Float.positiveOrEmpty() = if (this > 0.0f) roundToInt().toString() else ""
+
+fun Int.gtZeroOrEmpty() = if (this >= 0.0f) toString() else ""
+
+fun Float.gtZeroOrEmpty() = if (this >= 0.0f) roundToInt().toString() else ""

@@ -96,7 +96,7 @@ class HistoryViewModel(
               altitude = row.altitude?.toFloat() ?: Float.NaN,
               olc = row.olc,
               ein = row.ein,
-              si = row.si.toInt(),
+              ssi = row.ssi.toFloat(),
               subject =
                 row.id_?.let {
                   Subject(

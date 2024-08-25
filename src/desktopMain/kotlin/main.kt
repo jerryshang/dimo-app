@@ -171,6 +171,7 @@ fun main() =
           viewModel {
             MapViewModel(
               db = database,
+              prefsStream = viewModel.prefsStream,
               missionStream = viewModel.missionStream,
               focusedEinStream = viewModel.focusedEinStream,
               locationStream = viewModel.locationStream,

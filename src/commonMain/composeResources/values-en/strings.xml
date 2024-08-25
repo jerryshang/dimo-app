@@ -154,6 +154,10 @@
   <string name="prompt_prefs_payload_position">Based on the aircraft's forward-facing direction.</string>
   <string name="label_prefs_auto_targeting">Apply targets when starting</string>
   <string name="prompt_prefs_auto_targeting">Automatically synchronize subjects to module.</string>
+  <string name="label_prefs_ssi_scale">Ssi scale</string>
+  <string name="prompt_prefs_ssi_scale">Max ssi value to show.</string>
+  <string name="label_prefs_alpha_ssi_source">SSI Source</string>
+  <string name="prompt_prefs_alpha_ssi_source">Measure SSI from uplink or downlink power.</string>
   <string name="label_prefs_max_ssi">Max SSI</string>
 
   <string name="label_prefs_function">Function</string>
@@ -280,6 +284,9 @@
   <string name="enum_sniffer_state_periodic_sync_failed">PeriodicSyncFailed</string>
   <string name="enum_sniffer_state_periodic_sync_success">PeriodicSyncSuccess</string>
   <string name="enum_sniffer_state_invalid">Not valid</string>
+
+  <string name="enum_alpha_ssi_source_ul">Uplink</string>
+  <string name="enum_alpha_ssi_source_dl">Downlink</string>
   <!-- ^^^ beta enums ^^^ -->
 
   <!-- vvv beta enums vvv -->

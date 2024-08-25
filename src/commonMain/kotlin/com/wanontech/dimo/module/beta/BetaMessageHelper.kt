@@ -20,7 +20,7 @@ import com.wanontech.dimo.module.beta.lmt.MessageMeasUeCfg
 import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnMod
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_start_polling
-import com.wanontech.helper.dummySignalLevel
+import com.wanontech.helper.dummySsi
 import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import kotlinx.coroutines.CoroutineScope
@@ -220,33 +220,16 @@ suspend fun handlePolling(
     }
 }
 
-fun MessageMeasInfoRpt.calcSignal() =
+fun MessageMeasInfoRpt.ssi(cfg: UserPreferences.Module): Float =
   if (measureValue == Int.MIN_VALUE || measureValue < 0) {
-    dummySignalLevel
+    dummySsi
   } else {
-    (min((measureValue / header.mode.mode.maxSignal()), 1.0f) * 100).toInt()
+    min((measureValue * 1.0f / header.mode.mode.maxSsi(cfg.beta)), 1.0f) * UserPreferences.SsiScale.BASE
   }
 
-fun DuplexMode.maxSignal(): Float =
+fun DuplexMode.maxSsi(beta: UserPreferences.Module.Beta): Int =
   when (this) {
-    DuplexMode.TDD -> 95.0f
-    DuplexMode.FDD -> 255 * 0.7f
-    DuplexMode.Unknown -> 255 * 1.0f
+    DuplexMode.TDD -> beta.ssiTdd
+    DuplexMode.FDD -> beta.ssiFdd
+    DuplexMode.Unknown -> DEF_BETA_SSI_MAX
   }
-
-fun <T> List<T>?.same(
-  another: List<T>?,
-  vararg extractors: (T) -> Any,
-): Boolean =
-  another?.let {
-    it.size == this?.size &&
-      it.none { itemRight ->
-        this.none { itemLeft ->
-          extractors.all { extractor ->
-            extractor(
-              itemLeft,
-            ) == extractor(itemRight)
-          }
-        }
-      }
-  } ?: this.isNullOrEmpty()

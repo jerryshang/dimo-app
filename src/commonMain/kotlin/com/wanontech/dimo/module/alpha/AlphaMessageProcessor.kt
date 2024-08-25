@@ -54,6 +54,7 @@ import com.wanontech.dimo.resources.event_recv_0xd5_send_sync_result
 import com.wanontech.dimo.resources.event_recv_0xe0_send_warning
 import com.wanontech.dimo.resources.event_recv_func_para
 import com.wanontech.dimo.resources.event_sent_init_queries
+import com.wanontech.dimo.ui.alpha.stringRes
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
@@ -332,10 +333,10 @@ class AlphaMessageProcessor(
 
       SendPktType.SendUeInfo -> {
         val ueInfo = msg.body as MessageSendUeInfo
-        val si = ueInfo.calcSignal(pack.altitude)
+        val ssi = ueInfo.ssi(prefs.value.module, pack.srcModuleType)
 
         if (omStream.value == Obstruction.Omit) {
-          if (si == 0) {
+          if (ssi == 0.0f) {
             if (Random.nextInt(100) > 10) {
               return
             }
@@ -360,12 +361,15 @@ class AlphaMessageProcessor(
                 OLC_DIGITS,
               ),
             ein = ueInfo.ueImsi,
-            si = si,
+            ssi = ssi,
             moduleExt =
               Json.encodeToString(
                 ModuleExt(
+                  type = pack.srcModuleType,
                   earfcn = ueInfo.earfcn,
-                  signalStrength = ueInfo.signalStrength(),
+                  ssi = ueInfo.ssi(prefs.value.module, pack.srcModuleType),
+                  ssiDl = ueInfo.ssiDl(),
+                  ssiUl = ueInfo.ssiUl(),
                 ),
               ),
           ).saveable(),
@@ -398,17 +402,4 @@ class AlphaMessageProcessor(
       }
     }
   }
-
-  private fun MessageSendUeInfo.calcSignal(height: Float = 0.0f): Int =
-    ueUlPwr
-      .slice(0 until ueUlPwrNo)
-      .average()
-      .div(2.30)
-      .toInt()
-
-  private fun MessageSendUeInfo.signalStrength(): Int =
-    ueUlPwr
-      .slice(0 until ueUlPwrNo)
-      .average()
-      .toInt()
 }

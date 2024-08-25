@@ -79,6 +79,7 @@ import com.wanontech.dimo.resources.event_succ_cfg_sys_mode
 import com.wanontech.dimo.resources.prompt_trigger_capturing
 import com.wanontech.dimo.resources.prompt_trigger_detecting
 import com.wanontech.dimo.ui.beta.stringRes
+import com.wanontech.helper.dummySsi
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import fmtHex
@@ -221,8 +222,14 @@ class BetaMessageProcessor(
                 OLC_DIGITS,
               ),
             ein = msg.imsi,
-            si = -1,
-            moduleExt = Json.encodeToString(ModuleExt(earfcn = currentModule.arfcnState.current)),
+            ssi = dummySsi,
+            moduleExt =
+              Json.encodeToString(
+                ModuleExt(
+                  type = ModuleType.BETA,
+                  earfcn = currentModule.arfcnState.current,
+                ),
+              ),
           ).saveable(),
         )
       }
@@ -240,7 +247,7 @@ class BetaMessageProcessor(
           subjectsStream = subjectsStream,
         )
 
-        val si = msg.calcSignal()
+        val ssi = msg.ssi(prefs.value.module)
         db.metricQueries.insert(
           Metric(
             id = id(),
@@ -256,12 +263,13 @@ class BetaMessageProcessor(
                 OLC_DIGITS,
               ),
             ein = msg.imsi,
-            si = si,
+            ssi = ssi,
             moduleExt =
               Json.encodeToString(
                 ModuleExt(
+                  type = ModuleType.BETA,
                   earfcn = currentModule.arfcnState.current,
-                  signalStrength = msg.measureValue,
+                  ssi = msg.measureValue.toFloat(),
                 ),
               ),
           ).saveable(),

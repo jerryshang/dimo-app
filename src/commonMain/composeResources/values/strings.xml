@@ -154,7 +154,11 @@
   <string name="prompt_prefs_payload_position">挂载位置的左/右为机头朝前为准。</string>
   <string name="label_prefs_auto_targeting">自动应用黑名单</string>
   <string name="prompt_prefs_auto_targeting">应用启动时，会自动同步黑名单到业务板。</string>
-  <string name="label_prefs_max_ssi">最大信号值</string>
+  <string name="label_prefs_ssi_scale">强度范围</string>
+  <string name="prompt_prefs_ssi_scale">信号强度显示最大值。</string>
+  <string name="label_prefs_alpha_ssi_source">信号强度源</string>
+  <string name="prompt_prefs_alpha_ssi_source">使用上行或下行功率值测算信号强度。</string>
+  <string name="label_prefs_max_ssi">最大强度值</string>
 
   <string name="label_prefs_function">功能特性</string>
   <string name="label_prefs_vibration">振动</string>
@@ -280,6 +284,9 @@
   <string name="enum_sniffer_state_periodic_sync_failed">周期同步失败</string>
   <string name="enum_sniffer_state_periodic_sync_success">周期同步成功</string>
   <string name="enum_sniffer_state_invalid">未启用</string>
+
+  <string name="enum_alpha_ssi_source_ul">设备上行</string>
+  <string name="enum_alpha_ssi_source_dl">基站下行</string>
   <!-- ^^^ beta enums ^^^ -->
 
   <!-- vvv beta enums vvv -->
