@@ -157,7 +157,7 @@
   <string name="label_prefs_ssi_scale">Ssi scale</string>
   <string name="prompt_prefs_ssi_scale">Max ssi value to show.</string>
   <string name="label_prefs_alpha_ssi_source">SSI Source</string>
-  <string name="prompt_prefs_alpha_ssi_source">Measure SSI from uplink or downlink power.</string>
+  <string name="prompt_prefs_alpha_ssi_source">Measure SSI from uplink or downlink power. For module alpha only.</string>
   <string name="label_prefs_max_ssi">Max SSI</string>
 
   <string name="label_prefs_function">Function</string>

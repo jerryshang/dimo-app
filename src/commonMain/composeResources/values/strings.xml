@@ -157,7 +157,7 @@
   <string name="label_prefs_ssi_scale">强度范围</string>
   <string name="prompt_prefs_ssi_scale">信号强度显示最大值。</string>
   <string name="label_prefs_alpha_ssi_source">信号强度源</string>
-  <string name="prompt_prefs_alpha_ssi_source">使用上行或下行功率值测算信号强度。</string>
+  <string name="prompt_prefs_alpha_ssi_source">使用上行或下行功率值测算信号强度。仅针对业务板A生效。</string>
   <string name="label_prefs_max_ssi">最大强度值</string>
 
   <string name="label_prefs_function">功能特性</string>

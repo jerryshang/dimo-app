@@ -22,10 +22,12 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_prefs_alpha_ssi_source
 import com.wanontech.dimo.resources.label_prefs_auto_targeting
 import com.wanontech.dimo.resources.label_prefs_module
 import com.wanontech.dimo.resources.label_prefs_payload_position
 import com.wanontech.dimo.resources.label_prefs_ssi_scale
+import com.wanontech.dimo.resources.prompt_prefs_alpha_ssi_source
 import com.wanontech.dimo.resources.prompt_prefs_auto_targeting
 import com.wanontech.dimo.resources.prompt_prefs_payload_position
 import com.wanontech.dimo.resources.prompt_prefs_ssi_scale
@@ -164,6 +166,54 @@ fun ModulePrefsEdit(
       )
     }
 
+    if (prefs.engineering.engineeringEnabled) {
+      Column {
+        Row(
+          modifier =
+            Modifier.fillMaxWidth().semantics {
+              contentDescription = "alpha"
+            },
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          PrefLabel(
+            text = stringResource(Res.string.label_prefs_alpha_ssi_source),
+          )
+          SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+            UserPreferences.SsiSource.entries.forEachIndexed { index, item ->
+              SegmentedButton(
+                selected = prefs.module.alpha.ssiSource == item,
+                onClick = {
+                  updatePrefs(
+                    prefs.copy(
+                      module =
+                        prefs.module.copy(
+                          alpha =
+                            prefs.module.alpha.copy(
+                              ssiSource = item,
+                            ),
+                        ),
+                    ),
+                  )
+                },
+                shape =
+                  SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = UserPreferences.SsiScale.entries.size,
+                    baseShape = RoundedCornerShape(size = spacing02),
+                  ),
+                modifier = Modifier.width(100.dp),
+              ) {
+                Text(text = stringResource(item.stringRes()))
+              }
+            }
+          }
+        }
+        PrefPrompt(
+          text = stringResource(Res.string.prompt_prefs_alpha_ssi_source),
+        )
+      }
+    }
     // TODO max ssis
   }
 }
