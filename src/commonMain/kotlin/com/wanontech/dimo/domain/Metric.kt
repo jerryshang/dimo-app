@@ -1,6 +1,7 @@
 package com.wanontech.dimo.domain
 
 import com.benasher44.uuid.Uuid
+import com.wanontech.helper.dummyDeviceId
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummySsi
@@ -13,15 +14,19 @@ import kotlinx.serialization.Serializable
 data class Metric(
   @Contextual
   val id: Uuid,
+  val t: Instant,
   @Contextual
   val missionId: Uuid = dummyUuid,
-  val t: Instant,
+  @Contextual
+  val segmentId: Uuid = dummyUuid,
+  val segmentState: SegmentState = SegmentState.StandBy,
   val latitude: Float = Float.NaN,
   val longitude: Float = Float.NaN,
   val altitude: Float = Float.NaN,
   val olc: String = dummyOlcString10,
   val ein: String = dummyEin,
   val ssi: Float,
+  val deviceId: String = dummyDeviceId,
   val vehicleExt: String? = null,
   val deviceExt: String? = null,
   val moduleExt: String? = null,
