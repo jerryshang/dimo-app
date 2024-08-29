@@ -8,9 +8,12 @@ enum class PayloadPosition {
   RIGHT,
   UP,
   EXTERNAL,
+  Unspecified,
   ;
 
   companion object {
+    fun selectable() = entries.filterNot { it == Unspecified }
+
     fun of(code: String?) = entries.firstOrNull { it.name == code?.uppercase() } ?: LEFT_OR_MAIN
   }
 }

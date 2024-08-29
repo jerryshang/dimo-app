@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui.prefs
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +26,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.ModuleAdaptor
+import com.wanontech.dimo.module.ModuleConfig
+import com.wanontech.dimo.module.ModuleMode
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_engineering
 import com.wanontech.dimo.resources.label_prefs_engineering_enabled
@@ -35,7 +37,9 @@ import com.wanontech.dimo.resources.label_prefs_simulation
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
 import com.wanontech.dimo.resources.prompt_prefs_simulation
+import com.wanontech.dimo.ui.LocalModuleConfig
 import com.wanontech.dimo.ui.LocalUnlimit
+import com.wanontech.dimo.ui.LocalUpdateModuleConfig
 import com.wanontech.dimo.ui.theme.spacing02
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -43,7 +47,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.atomic.AtomicInteger
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EngineeringPrefsEdit(
   prefs: UserPreferences,
@@ -56,6 +60,9 @@ fun EngineeringPrefsEdit(
   val coroutineScope = rememberCoroutineScope()
   val job = remember { mutableStateOf<Job?>(null) }
   val unlimit = LocalUnlimit.current
+
+  val moduleConfig = LocalModuleConfig.current
+  val updateModuleConfig = LocalUpdateModuleConfig.current
 
   Column(
     modifier = modifier.semantics { contentDescription = "engineering" },
@@ -114,10 +121,17 @@ fun EngineeringPrefsEdit(
         PrefLabel(text = stringResource(Res.string.label_prefs_simulation))
 
         SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-          ModuleType.selectableForMock.forEachIndexed { index, selected ->
+          ModuleMode.mockable.forEachIndexed { index, item ->
             SegmentedButton(
-              selected = prefs.engineering.simulation == selected,
-              onClick = { updatePrefs(prefs.copy(engineering = prefs.engineering.copy(simulation = selected))) },
+              selected = moduleConfig.mode == item,
+              onClick = {
+                updateModuleConfig(
+                  ModuleConfig(
+                    adaptor = if (item == ModuleMode.Unspecified) ModuleAdaptor.Idle else ModuleAdaptor.Mock,
+                    mode = item,
+                  ),
+                )
+              },
               shape =
                 SegmentedButtonDefaults.itemShape(
                   index = index,
@@ -126,7 +140,7 @@ fun EngineeringPrefsEdit(
                 ),
               modifier = Modifier.width(100.dp),
             ) {
-              Text(text = stringResource(selected.stringRes()))
+              Text(text = stringResource(item.stringRes()))
             }
           }
         }

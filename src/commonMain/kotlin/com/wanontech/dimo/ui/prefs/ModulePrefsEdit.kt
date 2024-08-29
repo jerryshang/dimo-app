@@ -59,50 +59,25 @@ fun ModulePrefsEdit(
       ) {
         PrefLabel(text = stringResource(Res.string.label_prefs_payload_position))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-          PayloadPosition.entries.forEachIndexed { index, selected ->
+          PayloadPosition.selectable().forEachIndexed { index, item ->
             SegmentedButton(
-              selected = prefs.module.payloadPosition == selected,
-              onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(payloadPosition = selected))) },
+              selected = prefs.module.payloadPosition == item,
+              onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(payloadPosition = item))) },
               shape =
                 SegmentedButtonDefaults.itemShape(
                   index = index,
-                  count = PayloadPosition.entries.size,
+                  count = PayloadPosition.selectable().size,
                   baseShape = RoundedCornerShape(size = spacing02),
                 ),
               modifier = Modifier.width(100.dp),
             ) {
-              Text(text = stringResource(selected.stringRes()))
+              Text(text = stringResource(item.stringRes()))
             }
           }
         }
       }
       PrefPrompt(
         text = stringResource(Res.string.prompt_prefs_payload_position),
-      )
-    }
-
-    Column {
-      Row(
-        modifier =
-          Modifier.fillMaxWidth().semantics {
-            contentDescription = "auto targeting"
-          },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        PrefLabel(
-          text = stringResource(Res.string.label_prefs_auto_targeting),
-        )
-        Switch(
-          checked = prefs.module.autoTargeting,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
-          },
-          modifier = Modifier.padding(horizontal = 8.dp),
-        )
-      }
-      PrefPrompt(
-        text = stringResource(Res.string.prompt_prefs_auto_targeting),
       )
     }
 

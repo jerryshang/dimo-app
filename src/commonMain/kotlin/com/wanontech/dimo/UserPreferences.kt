@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.cloud.DEF_CLOUD_URL
-import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_FDD
@@ -88,7 +87,6 @@ data class UserPreferences(
 
   data class Engineering(
     val engineeringEnabled: Boolean = false,
-    val simulation: ModuleType = ModuleType.Unspecified,
     val floatingEnabled: Boolean = false,
   )
 
@@ -133,7 +131,6 @@ data class UserPreferences(
 
     // engineering
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")
-    val PREFS_SIMULATION = stringPreferencesKey("simulation")
     val PREFS_FLOATING = booleanPreferencesKey("floating")
   }
 

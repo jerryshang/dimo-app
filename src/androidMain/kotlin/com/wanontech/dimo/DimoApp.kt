@@ -17,17 +17,19 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.module.ModuleAdaptor
+import com.wanontech.dimo.module.ModuleMode
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registering
+import com.wanontech.dimo.simulation.AlphaSimulator
 import com.wanontech.dimo.vehicle.DjiCallback
-import com.wanontech.dimo.vehicle.DjiHandler
-import com.wanontech.helper.log
+import com.wanontech.dimo.vehicle.MessageHandler
+import com.wanontech.dimo.vehicle.clearListeners
+import com.wanontech.dimo.vehicle.listenOn
 import dji.v5.manager.SDKManager
-import dji.v5.manager.aircraft.payload.PayloadCenter
-import dji.v5.manager.aircraft.payload.PayloadIndexType
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
@@ -77,9 +79,11 @@ class DimoApp :
   override fun onCreate() {
     super<Application>.onCreate()
 
+    // init logger
     Napier.base(DebugAntilog())
     Napier.d("DimoApp.onCreate")
 
+    // init di
     startKoin {
       androidLogger()
       androidContext(this@DimoApp)
@@ -90,16 +94,17 @@ class DimoApp :
 
     ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 
-    prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
+    // init view model
     database = createDatabase(DriverFactory(applicationContext))
-    eventManager = EventManager()
-
     defaults.initialSubjects.forEach {
       database.subjectQueries.safeInsert(
         Subject.template().copy(ein = it, note = it.takeLast(4)).saveable(),
       )
     }
 
+    eventManager = EventManager()
+
+    prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
     prefsStream =
       prefsRepo
         .prefsStream
@@ -125,6 +130,7 @@ class DimoApp :
         missionStream = missionStream,
       )
 
+    // init message processor
     val subjectsStream: StateFlow<List<Subject>> =
       viewModel.subjectsStream.stateIn(
         scope = applicationScope,
@@ -158,33 +164,58 @@ class DimoApp :
       messageProcessor.start()
     }
 
-    // Initialize MSDK
+    // init data channel
+    // init dji msdk
     eventManager.post(res = Res.string.event_dji_sdk_registering)
     SDKManager.getInstance().init(this, DjiCallback(eventManager))
 
-    val djiHandler =
-      DjiHandler(
-        inStream,
+    val messageHandler =
+      MessageHandler(
         outStream,
         rawOutStream,
         deviceStream,
         moduleStream,
-        prefsStream,
+        viewModel.moduleConfigStream,
         eventManager,
-        applicationScope,
       )
     applicationScope.launch {
-      launch {
-        djiHandler.sendRaw()
-      }
-      djiHandler.send()
+      messageHandler.handle()
     }
 
-    PayloadIndexType.entries.forEach {
-      PayloadCenter.getInstance().payloadManager[it]?.addPayloadDataListener(djiHandler)
-      log("callback registered on ${it.name}")
+    applicationScope.launch {
+      viewModel.moduleConfigShiftStream
+        .collect { cfgShift ->
+          when (cfgShift.current.adaptor) {
+            ModuleAdaptor.Payload -> {
+              // no, it must be dji
+            }
+            ModuleAdaptor.Direct -> {
+              // desktop only for now
+              // TODO
+            }
+            ModuleAdaptor.Idle -> {
+              // no way to be here
+            }
+            ModuleAdaptor.Mock -> {
+              // enable mock
+              if (cfgShift.current.mode is ModuleMode.Alpha) {
+                AlphaSimulator.start()
+              } else if (cfgShift.current.mode is ModuleMode.Beta) {
+                // TODO
+              }
+            }
+            is ModuleAdaptor.Dji -> {
+              AlphaSimulator.stop()
+              if (cfgShift.previous.adaptor is ModuleAdaptor.Dji) {
+                clearListeners()
+              }
+              inStream.listenOn((cfgShift.current.adaptor as ModuleAdaptor.Dji).payloadPosition)
+            }
+          }
+        }
     }
 
+    // obscuration, to remove someday
     applicationScope.launch {
       viewModel.omStream.collect {
         Napier.v("obscuration: $it")

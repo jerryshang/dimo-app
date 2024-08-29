@@ -20,6 +20,7 @@ import com.wanontech.dimo.ui.history.HistoryViewModel
 import com.wanontech.dimo.ui.home.HomeScreen
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
+import com.wanontech.helper.log
 
 @Composable
 fun App(
@@ -31,6 +32,7 @@ fun App(
   val toaster = rememberToasterState()
   Toaster(state = toaster)
   val limitedEnabled by vm.limitedEnabledStream.collectAsState()
+  val moduleConfig by vm.moduleConfigStream.collectAsState()
 
   val prefs by vm.prefsStream.collectAsState()
   val events by vm.eventsStream.collectAsState()
@@ -43,11 +45,13 @@ fun App(
       deactivateSubjects = vm::deactivateSubjects,
       deliverSubjects = vm::deliverSubjects,
       vacuumData = { vm.db.functionalQueries.vacuumDataExceptSubjects() },
+      sendHex = vm::enqueueRawOutStream,
     )
 
   CompositionLocalProvider(
     LocalEvents provides events,
     LocalEventsHolder provides vm.em,
+    LocalToaster provides toaster,
     LocalSwitchScreen provides { currentScreen = it },
     LocalPrefs provides prefs,
     LocalUpdatePrefs provides vm::updatePrefs,
@@ -55,7 +59,11 @@ fun App(
     LocalActions provides actions,
     LocalLimitedEnabled provides limitedEnabled,
     LocalUnlimit provides { vm.limitedEnabledStream.value = false },
-    LocalToaster provides toaster,
+    LocalModuleConfig provides moduleConfig,
+    LocalUpdateModuleConfig provides {
+      log("App", "updateModuleConfig: $it")
+      vm.moduleConfigStream.value = it
+    },
   ) {
     AppTheme(prefs.ui.theme) {
       Obstruction(vm = vm)

@@ -11,4 +11,5 @@ data class Actions(
   val deactivateSubjects: () -> Unit,
   val deliverSubjects: (List<Subject>) -> Unit,
   val vacuumData: () -> Unit,
+  val sendHex: (String) -> Unit,
 )

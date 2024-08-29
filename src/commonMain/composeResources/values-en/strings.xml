@@ -223,6 +223,7 @@
   <!-- ^^^ dji ^^^ -->
 
   <string name="enum_unknown">Unknown</string>
+  <string name="enum_unspecified">Unspecified</string>
   <string name="enum_successful">Successful</string>
   <string name="enum_failed">Failed</string>
 

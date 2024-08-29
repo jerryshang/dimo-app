@@ -22,7 +22,6 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_OBSCURATION_MODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PASSCODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PROBABILITY
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_SIMULATION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SOUND
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SSI_SCALE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SUGGESTION
@@ -31,7 +30,6 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_UPLOAD_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VACUUM_MODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VIBRATION
-import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
@@ -102,7 +100,6 @@ class UserPreferencesRepository(
         preferences[PREFS_SYNC_CONFIG] = syncConfig
       }
       prefs.engineering.run {
-        preferences[PREFS_SIMULATION] = simulation.name
         preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
         preferences[PREFS_FLOATING] = floatingEnabled
       }
@@ -179,7 +176,6 @@ class UserPreferencesRepository(
       engineering =
         UserPreferences.Engineering(
           engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
-          simulation = ModuleType.mockOf(preferences[PREFS_SIMULATION]),
           floatingEnabled = preferences[PREFS_FLOATING] ?: false,
         ),
     )

@@ -83,6 +83,7 @@ kotlin {
       implementation(libs.humanReadble)
       implementation(libs.qrose)
       implementation(libs.sonner)
+      implementation(libs.napier)
 
       implementation(project.dependencies.platform(libs.koin.bom))
       implementation(libs.koin.core)

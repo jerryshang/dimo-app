@@ -11,6 +11,7 @@ import com.wanontech.dimo.resources.enum_position_left_main
 import com.wanontech.dimo.resources.enum_position_right
 import com.wanontech.dimo.resources.enum_position_up
 import com.wanontech.dimo.resources.enum_unknown
+import com.wanontech.dimo.resources.enum_unspecified
 
 fun Device.LicenseState.stringRes() =
   when (this) {
@@ -26,4 +27,5 @@ fun PayloadPosition.stringRes() =
     PayloadPosition.RIGHT -> Res.string.enum_position_right
     PayloadPosition.UP -> Res.string.enum_position_up
     PayloadPosition.EXTERNAL -> Res.string.enum_position_external
+    PayloadPosition.Unspecified -> Res.string.enum_unspecified
   }

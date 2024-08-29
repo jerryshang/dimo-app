@@ -20,6 +20,8 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.module.ModuleAdaptor
+import com.wanontech.dimo.module.ModuleConfig
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PollingState
@@ -27,6 +29,7 @@ import com.wanontech.dimo.module.alpha.updateAlphaSubjects
 import com.wanontech.dimo.module.beta.handlePolling
 import com.wanontech.dimo.module.beta.next
 import com.wanontech.dimo.module.beta.updateBetaSubjects
+import com.wanontech.dimo.module.type
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
@@ -36,7 +39,6 @@ import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummySsi
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
-import com.wanontech.helper.log
 import com.wanontech.helper.mockDeviceFlow
 import com.wanontech.helper.mockJobs
 import com.wanontech.helper.mockLocationFlow
@@ -44,8 +46,8 @@ import com.wanontech.helper.mockModuleFlow
 import com.wanontech.helper.runMockUeCaptureFlow
 import com.wanontech.helper.runMockUeDetectionFlow
 import com.wanontech.helper.tickerFlow
-import fmtHex
 import hexToBytes
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -54,6 +56,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -90,6 +95,25 @@ class AppViewModel(
   private val platform: Platform by inject()
   val platformName = platform.name
 
+  val moduleConfigStream = MutableStateFlow(ModuleConfig.Default)
+  val moduleConfigShiftStream =
+    moduleConfigStream
+      .combine(
+        prefsStream
+          .map { it.module.payloadPosition }
+          .distinctUntilChanged(),
+      ) { moduleConfig, payloadPosition ->
+        moduleConfig.copy(
+          adaptor =
+            when (val adaptor = moduleConfig.adaptor) {
+              is ModuleAdaptor.Dji -> ModuleAdaptor.Dji(payloadPosition)
+              else -> adaptor
+            },
+        )
+      }.scan(
+        StateShift(ModuleConfig.Default, ModuleConfig.Default),
+      ) { shift, current -> StateShift(shift.current, current) }
+
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
 
@@ -113,18 +137,11 @@ class AppViewModel(
 
   val locationStream: StateFlow<Location> get() = _locationStream
 
-  private fun updateLocation(location: Location) = viewModelScope.launch { _locationStream.emit(location) }
-
   val terminalLocationStream: StateFlow<Location> get() = _terminalLocationStream
 
   fun updateTerminalLocation(location: Location) = viewModelScope.launch { _terminalLocationStream.emit(location) }
 
   val deviceStream: StateFlow<Device> get() = _deviceStream
-
-  fun updateDevice(state: Device) =
-    viewModelScope.launch {
-      _deviceStream.emit(state)
-    }
 
   val moduleStream: StateFlow<Module> get() = _moduleStream
 
@@ -251,12 +268,6 @@ class AppViewModel(
       .mapToList(Dispatchers.IO)
       .map { it.map { r -> Metric.from(r) } }
 
-  fun resetMetrics() =
-    viewModelScope.launch {
-      updateLocation(Location.None)
-      db.metricQueries.deleteAll()
-    }
-
   fun enqueueOutStream(msg: MessageContent) =
     viewModelScope.launch {
       _outStream.emit(msg)
@@ -264,9 +275,6 @@ class AppViewModel(
 
   fun enqueueRawOutStream(msg: String) =
     viewModelScope.launch {
-      val bytes = msg.hexToBytes()
-      log("AppViewModel.enqRaw", " msg: $msg")
-      log("AppViewModel.enqRaw", "bytes: ${bytes.fmtHex()}")
       rawOutStream.emit(msg.hexToBytes())
     }
 
@@ -370,20 +378,22 @@ class AppViewModel(
     // mocks
     viewModelScope.launch(Dispatchers.Default) {
       prefsStream
-        .mapLatest { Pair(it.engineering.engineeringEnabled, it.engineering.simulation) }
+        .map { it.engineering.engineeringEnabled }
+        .distinctUntilChanged()
+        .combine(moduleConfigStream) { ee, moduleConfig -> Pair(ee, moduleConfig) }
         .collect {
-          if (!it.first || it.second == ModuleType.Unspecified) {
+          if (!it.first || it.second.adaptor != ModuleAdaptor.Mock) {
             mockJobs.values.forEach(Job::cancel)
             mockJobs.clear()
             _moduleStream.emit(Module.ModuleDummy)
           } else {
-            when (val type = it.second) {
+            when (val type = it.second.mode.type) {
               ModuleType.ALPHA -> {
-                log("AppViewModel.init", "job alpha: ${mockJobs[MockType.MODULE_ALPHA]?.key}")
+                Napier.v("job alpha: ${mockJobs[MockType.MODULE_ALPHA]?.key}")
                 if (mockJobs[MockType.MODULE_ALPHA] == null) {
                   mockJobs[MockType.MODULE_ALPHA] =
                     launch {
-                      log("AppViewModel.init", "switched to mock job alpha")
+                      Napier.v("switched to mock job alpha")
                       mockModuleFlow(type)
                         .collect { module -> _moduleStream.emit(module) }
                     }
@@ -395,11 +405,11 @@ class AppViewModel(
               }
 
               ModuleType.BETA -> {
-                log("AppViewModel.init", "mock job beta: ${mockJobs[MockType.MODULE_BETA]?.key}")
+                Napier.v("mock job beta: ${mockJobs[MockType.MODULE_BETA]?.key}")
                 if (mockJobs[MockType.MODULE_BETA] == null) {
                   mockJobs[MockType.MODULE_BETA] =
                     launch {
-                      log("AppViewModel.init", "switched to mock job beta")
+                      Napier.v("switched to mock job beta")
                       mockModuleFlow(type)
                         .collect { module -> _moduleStream.emit(module) }
                     }
