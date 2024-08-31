@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.wanontech.dimo
 
 import androidx.datastore.core.DataStore
@@ -12,5 +10,4 @@ fun createDataStore(producePath: () -> String): DataStore<Preferences> =
     produceFile = { producePath().toPath() },
   )
 
-@Suppress("ktlint:standard:property-naming")
-internal const val dataStoreFileName = "$DB_FILE.preferences_pb"
+internal const val DATASTORE_FILE = "$DB_FILE.preferences_pb"

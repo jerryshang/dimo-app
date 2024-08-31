@@ -37,7 +37,6 @@ import com.wanontech.dimo.resources.action_delete
 import com.wanontech.dimo.resources.prompt_delete_subject
 import com.wanontech.dimo.resources.title_delete_subject
 import com.wanontech.dimo.ui.theme.colorDetectMode
-import com.wanontech.helper.log
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Edit
 import compose.icons.tablericons.Trash
@@ -129,9 +128,8 @@ fun SubjectSummaryItem(
         modifier =
           Modifier
             .requiredSize(24.dp)
-            .clickable(enabled = subject.source != Subject.Source.Managed) {
+            .clickable {
               showDialog.targetState = true
-              log("delete", "delete clicked")
             },
       )
     }

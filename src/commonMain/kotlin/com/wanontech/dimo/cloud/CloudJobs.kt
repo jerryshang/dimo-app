@@ -49,7 +49,7 @@ suspend fun handleUpload(
 
   prefsStream.mapLatest { it.cloud }.collect { prefs ->
     if (prefs.uploadEnabled) {
-      val client = Client.withToken(prefs.cloudToken)
+      val cloudService = CloudService.withToken(prefs.cloudToken)
       if (uploadJob == null) {
         val lastMetricIdStream =
           MutableStateFlow(
@@ -72,7 +72,7 @@ suspend fun handleUpload(
                 launch(Dispatchers.IO) {
                   try {
                     val resp =
-                      client.uploadMetrics(prefs.cloudUrl, metrics)
+                      cloudService.uploadMetrics(prefs.cloudUrl, metrics)
                     if (resp.status == HttpStatusCode.Created) {
                       db.syncLogQueries.transaction {
                         metrics.forEach {

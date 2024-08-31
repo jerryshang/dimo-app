@@ -23,16 +23,16 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 
-class Client private constructor(
+class CloudService private constructor(
   private val token: String,
 ) {
   companion object {
-    private var holder: Pair<String, Client>? = null
+    private var holder: Pair<String, CloudService>? = null
 
-    fun withToken(token: String) = if (holder?.first == token) holder!!.second else Client(token).also { holder = token to it }
+    fun withToken(token: String) = if (holder?.first == token) holder!!.second else CloudService(token).also { holder = token to it }
   }
 
-  val httpClient =
+  private val _client =
     HttpClient(CIO) {
       install(Auth) {
         basic {
@@ -72,12 +72,14 @@ class Client private constructor(
       }
     }
 
+  val client get() = _client
+
   suspend fun uploadMetrics(
     url: String,
     metrics: List<Metric>,
   ): HttpResponse =
-    httpClient
-      .post("$url/metrics") {
+    _client
+      .post("$url/cloud/metrics") {
         contentType(ContentType.Application.Json)
         setBody(metrics)
       }

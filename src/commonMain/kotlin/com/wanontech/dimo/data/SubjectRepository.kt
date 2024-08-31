@@ -20,6 +20,12 @@ import kotlinx.datetime.Instant
 class SubjectRepository(
   val db: Database,
 ) {
+  fun allSubjects() =
+    db.subjectQueries
+      .selectAll()
+      .executeAsList()
+      .map { Subject.from(it) }
+
   fun createOrUpdateSubject(subject: Subject) =
     db.subjectQueries.upsert(
       id = subject.id.toString(),

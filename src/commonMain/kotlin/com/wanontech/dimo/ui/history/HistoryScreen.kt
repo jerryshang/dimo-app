@@ -57,6 +57,8 @@ import com.wanontech.dimo.resources.title_purge_metrics
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.shared.BackpressHandler
+import com.wanontech.dimo.ui.subjects.SubjectActions
+import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.helper.log
 import com.wanontech.helper.time
 import compose.icons.TablerIcons
@@ -73,7 +75,8 @@ import kotlin.time.measureTime
 @Composable
 fun HistoryScreen(
   currentOnly: Boolean,
-  vm: HistoryViewModel,
+  historyViewModel: HistoryViewModel,
+  subjectViewModel: SubjectViewModel,
   onBack: () -> Unit,
   actions: Actions,
   modifier: Modifier = Modifier,
@@ -81,7 +84,7 @@ fun HistoryScreen(
   BackpressHandler(onBack)
 
   val prefs = LocalPrefs.current
-  val currentEin by vm.currentEinStream.collectAsState()
+  val currentEin by historyViewModel.currentEinStream.collectAsState()
 
   var metrics: List<Metric> by remember { mutableStateOf(listOf()) }
 
@@ -95,13 +98,19 @@ fun HistoryScreen(
         when (event) {
           Lifecycle.Event.ON_START -> {
             coroutineScope.launch(Dispatchers.IO) {
-              val timeMetrics = measureTime { metrics = vm.metricsStreamByCriteria.first() }
+              val timeMetrics =
+                measureTime { metrics = historyViewModel.metricsStreamByCriteria.first() }
               log("HistoryScreen", "metrics, total: ${metrics.size}, time: $timeMetrics")
 
               val timeSummaries =
                 measureTime {
                   summaries =
-                    if (currentOnly) vm.metricSummariesStreamOfCurrent.first() else vm.metricSummariesStreamByCriteria.first()
+                    if (currentOnly) {
+                      historyViewModel.metricSummariesStreamOfCurrent.first()
+                    } else {
+                      historyViewModel.metricSummariesStreamByCriteria
+                        .first()
+                    }
                 }
               log("HistoryScreen", "summaries, total: ${summaries.size}, time: $timeSummaries")
             }
@@ -118,15 +127,19 @@ fun HistoryScreen(
     }
   }
 
-  val currentSubjectSummaries by vm.subjectSummariesStreamOfCurrent.collectAsState(listOf())
-  val selectedSubjectSummaries by vm.subjectSummariesStreamByCriteria.collectAsState(listOf())
+  val currentSubjectSummaries by historyViewModel.subjectSummariesStreamOfCurrent.collectAsState(
+    listOf(),
+  )
+  val selectedSubjectSummaries by historyViewModel.subjectSummariesStreamByCriteria.collectAsState(
+    listOf(),
+  )
   val subjectSummaries = if (currentOnly) currentSubjectSummaries else selectedSubjectSummaries
 
   var snapshotMissions by remember { mutableStateOf(listOf<MissionSummary>()) }
 
   val showDialog = remember { MutableTransitionState(false) }
 
-  val criteria by vm.criteriaStream.collectAsState(MetricCriteria())
+  val criteria by historyViewModel.criteriaStream.collectAsState(MetricCriteria())
   var snapshotCriteria by remember { mutableStateOf(criteria) }
 
   LaunchedEffect(criteria) {
@@ -136,7 +149,7 @@ fun HistoryScreen(
   LaunchedEffect(criteria) {
     if (!currentOnly) {
       coroutineScope.launch(Dispatchers.IO) {
-        summaries = vm.metricSummariesStreamByCriteria.first()
+        summaries = historyViewModel.metricSummariesStreamByCriteria.first()
       }
     }
   }
@@ -145,10 +158,15 @@ fun HistoryScreen(
   LaunchedEffect(shouldRefresh) {
     log("HistoryScreen", "shouldRefresh: $shouldRefresh")
     if (shouldRefresh) {
-      metrics = vm.metricsStreamByCriteria.first()
+      metrics = historyViewModel.metricsStreamByCriteria.first()
       log("HistoryScreen", "metrics, total: ${metrics.size}")
       summaries =
-        if (currentOnly) vm.metricSummariesStreamOfCurrent.first() else vm.metricSummariesStreamByCriteria.first()
+        if (currentOnly) {
+          historyViewModel.metricSummariesStreamOfCurrent.first()
+        } else {
+          historyViewModel.metricSummariesStreamByCriteria
+            .first()
+        }
       shouldRefresh = false
     }
   }
@@ -239,7 +257,7 @@ fun HistoryScreen(
             TextButton(
               onClick = {
                 showDialog.targetState = false
-                vm.updateCriteria(snapshotCriteria)
+                historyViewModel.updateCriteria(snapshotCriteria)
                 shouldRefresh = true
               },
               shape = MaterialTheme.shapes.extraSmall,
@@ -297,7 +315,7 @@ fun HistoryScreen(
       if (!currentOnly) {
         IconButton(
           onClick = {
-            snapshotMissions = vm.missionSummariesStream.value
+            snapshotMissions = historyViewModel.missionSummariesStream.value
             showDialog.targetState = true
           },
         ) {
@@ -379,7 +397,7 @@ fun HistoryScreen(
                   TextButton(
                     onClick = {
                       showConfirm.targetState = false
-                      vm.vacuum().invokeOnCompletion {
+                      historyViewModel.vacuum().invokeOnCompletion {
                         shouldRefresh = true
                       }
                     },
@@ -408,16 +426,27 @@ fun HistoryScreen(
       }
     }
 
+    val subjectActions =
+      remember {
+        SubjectActions(
+          saveSubject = subjectViewModel::saveSubject,
+          saveAsSubject = subjectViewModel::saveAsSubject,
+          deleteSubject = subjectViewModel::removeSubject,
+          downloadSubjects = subjectViewModel::downloadSubjects,
+          uploadSubjects = subjectViewModel::uploadSubjects,
+        )
+      }
+
     Row(
       verticalAlignment = Alignment.Top,
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       modifier = Modifier.weight(1f).padding(8.dp),
     ) {
       SubjectsPane(
-        subjectSummaries = subjectSummaries,
-        saveSubject = vm::saveSubject,
-        deleteSubject = vm::removeSubject,
-        onItemSelect = vm::updateCurrentEin,
+        viewModel = subjectViewModel,
+        summaries = subjectSummaries,
+        actions = subjectActions,
+        onItemSelect = historyViewModel::updateCurrentEin,
         currentEin = currentEin,
         modifier =
           Modifier
@@ -433,8 +462,8 @@ fun HistoryScreen(
         currentOnly = currentOnly,
         metrics = metrics,
         metricSummaries = summaries,
-        saveAsSubject = vm::saveSubject,
-        onMetricSelect = vm::updateCurrentEin,
+        saveAsSubject = subjectViewModel::saveAsSubject,
+        onMetricSelect = historyViewModel::updateCurrentEin,
         currentEin = currentEin,
         actions = actions,
         modifier =

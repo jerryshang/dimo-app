@@ -29,7 +29,6 @@ import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.home.MapViewModel
-import com.wanontech.helper.log
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
@@ -143,7 +142,7 @@ fun main() =
           else ->
             object : Connector {
               override suspend fun start() {
-                log("main", "dummy connector")
+                Napier.i("dummy connector")
               }
             }
         }.run {

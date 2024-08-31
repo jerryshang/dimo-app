@@ -51,29 +51,6 @@ class HistoryViewModel(
       _currentEinStream.emit(ein)
     }
 
-  fun saveSubject(subject: Subject) =
-    viewModelScope.launch(Dispatchers.IO) {
-      subjectRepo.createOrUpdateSubject(subject)
-    }
-
-  fun saveSubject(ein: String) =
-    viewModelScope.launch(Dispatchers.IO) {
-      subjectRepo.createOrUpdateSubject(
-        Subject(
-          id = id(),
-          ein = ein,
-          note = ein.takeLast(4),
-          active = false,
-          source = Subject.Source.Local,
-        ),
-      )
-    }
-
-  fun removeSubject(subject: Subject) =
-    viewModelScope.launch(Dispatchers.IO) {
-      subjectRepo.removeSubjects(subject.id.toString())
-    }
-
   fun vacuum() =
     viewModelScope.launch(Dispatchers.IO) {
       db.functionalQueries.vacuumDataExceptSubjects()

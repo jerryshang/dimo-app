@@ -5,24 +5,32 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,21 +47,27 @@ import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
-import com.wanontech.dimo.resources.action_new
 import com.wanontech.dimo.resources.action_save
 import com.wanontech.dimo.resources.label_subject_ein
 import com.wanontech.dimo.resources.label_subject_note
 import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.resources.title_edit_subject
 import com.wanontech.dimo.resources.title_subjects
+import com.wanontech.dimo.ui.LocalToaster
 import com.wanontech.dimo.ui.components.SlimTextField
+import com.wanontech.dimo.ui.subjects.SubjectActions
+import com.wanontech.dimo.ui.subjects.SubjectSyncState
+import com.wanontech.dimo.ui.subjects.SubjectViewModel
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Download
+import compose.icons.tablericons.UserPlus
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SubjectsPane(
-  subjectSummaries: List<SubjectSummary>,
-  saveSubject: (Subject) -> Unit,
-  deleteSubject: (Subject) -> Unit,
+  viewModel: SubjectViewModel,
+  summaries: List<SubjectSummary>,
+  actions: SubjectActions,
   onItemSelect: (String) -> Unit,
   currentEin: String,
   modifier: Modifier = Modifier,
@@ -69,10 +83,38 @@ fun SubjectsPane(
       },
       onConfirm = {
         showDialog.targetState = false
-        saveSubject(it)
+        actions.saveSubject(it)
         editingSubject = Subject.template()
       },
     )
+  }
+
+  val error by viewModel.result.collectAsState()
+  val toaster = LocalToaster.current
+  LaunchedEffect(error) {
+    error?.let { toaster.show(it) }
+  }
+
+  val syncState by viewModel.syncState.collectAsState()
+  if (syncState != SubjectSyncState.Idle) {
+    Box(
+      modifier =
+        Modifier
+          .fillMaxSize(),
+//          .background(Color.Black.copy(alpha = 0.5f)),
+    ) {
+      CircularProgressIndicator(
+        modifier = Modifier.align(Alignment.Center),
+      )
+      Text(
+        text = "Please wait...",
+        modifier =
+          Modifier
+            .align(Alignment.Center)
+            .padding(top = 60.dp),
+        color = Color.White,
+      )
+    }
   }
 
   Column(
@@ -94,13 +136,24 @@ fun SubjectsPane(
       )
       Spacer(modifier = Modifier.weight(1.0f))
 
-      TextButton(onClick = {
+      IconButton(onClick = {
         editingSubject = Subject.template()
         showDialog.targetState = true
       }) {
-        Text(
-          text = stringResource(Res.string.action_new),
-          color = MaterialTheme.colorScheme.onSurface,
+        Icon(
+          imageVector = TablerIcons.UserPlus,
+          contentDescription = "add user",
+          modifier = Modifier.size(24.dp),
+        )
+      }
+
+      IconButton(onClick = {
+        actions.downloadSubjects()
+      }) {
+        Icon(
+          imageVector = TablerIcons.Download,
+          contentDescription = "download",
+          modifier = Modifier.size(24.dp),
         )
       }
     }
@@ -113,7 +166,7 @@ fun SubjectsPane(
           .background(MaterialTheme.colorScheme.surfaceContainerLowest),
     )
 
-    if (subjectSummaries.isNotEmpty()) {
+    if (summaries.isNotEmpty()) {
       LazyColumn(
         modifier =
           Modifier
@@ -121,11 +174,11 @@ fun SubjectsPane(
             .weight(1.0f)
             .padding(8.dp),
       ) {
-        items(subjectSummaries) { summary ->
+        items(summaries) { summary ->
           SubjectSummaryItem(
             subjectSummary = summary,
-            saveSubject = saveSubject,
-            deleteSubject = deleteSubject,
+            saveSubject = actions.saveSubject,
+            deleteSubject = actions.deleteSubject,
             editSubject = {
               editingSubject = summary.subject
               showDialog.targetState = true
@@ -201,7 +254,7 @@ fun SubjectEdit(
               }
             },
             modifier = Modifier.requiredWidth(240.dp),
-            readOnly = current.source == Subject.Source.Managed,
+            readOnly = current.source == Subject.Source.Cloud,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           )
         }

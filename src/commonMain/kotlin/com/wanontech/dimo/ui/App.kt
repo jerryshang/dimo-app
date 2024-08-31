@@ -19,8 +19,8 @@ import com.wanontech.dimo.ui.history.HistoryScreen
 import com.wanontech.dimo.ui.history.HistoryViewModel
 import com.wanontech.dimo.ui.home.HomeScreen
 import com.wanontech.dimo.ui.home.MapViewModel
+import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
-import com.wanontech.helper.log
 
 @Composable
 fun App(
@@ -60,10 +60,7 @@ fun App(
     LocalLimitedEnabled provides limitedEnabled,
     LocalUnlimit provides { vm.limitedEnabledStream.value = false },
     LocalModuleConfig provides moduleConfig,
-    LocalUpdateModuleConfig provides {
-      log("App", "updateModuleConfig: $it")
-      vm.moduleConfigStream.value = it
-    },
+    LocalUpdateModuleConfig provides { vm.moduleConfigStream.value = it },
   ) {
     AppTheme(prefs.ui.theme) {
       Obstruction(vm = vm)
@@ -83,12 +80,19 @@ fun App(
         is ScreenState.History -> {
           HistoryScreen(
             currentOnly = (currentScreen as ScreenState.History).currentOnly,
-            vm =
+            historyViewModel =
               viewModel {
                 HistoryViewModel(
                   db = vm.db,
                   subjectRepo = SubjectRepository(vm.db),
                   missionStream = vm.missionStream,
+                )
+              },
+            subjectViewModel =
+              viewModel {
+                SubjectViewModel(
+                  subjectRepo = SubjectRepository(vm.db),
+                  prefsStream = vm.prefsStream,
                 )
               },
             onBack = { currentScreen = ScreenState.Home },

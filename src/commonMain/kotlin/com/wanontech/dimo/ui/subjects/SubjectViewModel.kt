@@ -1,0 +1,92 @@
+package com.wanontech.dimo.ui.subjects
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.cloud.CloudService
+import com.wanontech.dimo.data.SubjectRepository
+import com.wanontech.dimo.domain.Subject
+import com.wanontech.helper.id
+import io.github.aakira.napier.Napier
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class SubjectViewModel(
+  private val subjectRepo: SubjectRepository,
+  private val prefsStream: StateFlow<UserPreferences>,
+) : ViewModel() {
+  private val _syncState = MutableStateFlow(SubjectSyncState.Idle)
+  val syncState: StateFlow<SubjectSyncState> get() = _syncState.asStateFlow()
+
+  private val _result = MutableStateFlow<String?>(null)
+  val result: StateFlow<String?> get() = _result.asStateFlow()
+
+  fun downloadSubjects() {
+    viewModelScope.launch {
+      _syncState.emit(SubjectSyncState.Downloading)
+      try {
+        val remoteSubjects =
+          CloudService
+            .withToken(prefsStream.value.cloud.cloudToken)
+            .client
+            .get("${prefsStream.value.cloud.cloudUrl}/cloud/subjects")
+            .body<List<Subject>>()
+        val localSubjects = subjectRepo.allSubjects()
+
+        val subjects = mutableListOf<Subject>()
+        remoteSubjects.forEach { remoteSubject ->
+          val localSubject = localSubjects.find { it.id == remoteSubject.id }
+          if (localSubject == null) {
+            val noEinConflict = localSubjects.none { it.ein == remoteSubject.ein }
+            if (noEinConflict) {
+              subjects.add(remoteSubject.copy(source = Subject.Source.Cloud))
+            }
+          } else {
+            subjects.add(remoteSubject.copy(note = localSubject.note))
+          }
+        }
+        subjects.forEach {
+          subjectRepo.createOrUpdateSubject(it)
+        }
+      } catch (e: Exception) {
+        _result.emit("Error: ${e.message}")
+        Napier.e("download subject error", e)
+      } finally {
+        _syncState.emit(SubjectSyncState.Idle)
+      }
+    }
+  }
+
+  fun uploadSubjects() {
+    viewModelScope.launch {
+    }
+  }
+
+  fun saveSubject(subject: Subject) =
+    viewModelScope.launch(Dispatchers.IO) {
+      subjectRepo.createOrUpdateSubject(subject)
+    }
+
+  fun saveAsSubject(ein: String) =
+    viewModelScope.launch(Dispatchers.IO) {
+      subjectRepo.createOrUpdateSubject(
+        Subject(
+          id = id(),
+          ein = ein,
+          note = ein.takeLast(4),
+          active = false,
+          source = Subject.Source.Local,
+        ),
+      )
+    }
+
+  fun removeSubject(subject: Subject) =
+    viewModelScope.launch(Dispatchers.IO) {
+      subjectRepo.removeSubjects(subject.id.toString())
+    }
+}

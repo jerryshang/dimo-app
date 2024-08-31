@@ -3,8 +3,6 @@ package com.wanontech.dimo.domain
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.toUpperCase
 import com.benasher44.uuid.Uuid
-import com.wanontech.helper.dummyEin
-import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
@@ -15,8 +13,8 @@ data class Subject(
   val id: Uuid,
   val ein: String,
   val note: String?,
-  val active: Boolean,
-  val source: Source,
+  val active: Boolean = false,
+  val source: Source = Source.Unknown,
   val lastMetric: Metric = Metric.None,
 ) {
   enum class Source {
@@ -28,12 +26,8 @@ data class Subject(
     /**
      * synchronized from admin platform
      */
-    Managed,
+    Cloud,
 
-    /**
-     * reserved: read from another devices
-     */
-    Shared,
     Unknown,
     ;
 
@@ -45,8 +39,6 @@ data class Subject(
   }
 
   companion object {
-    val dummy = Subject(dummyUuid, dummyEin, "dummy", false, Source.Local)
-
     fun template() = Subject(id(), "", "", false, Source.Local)
   }
 }
