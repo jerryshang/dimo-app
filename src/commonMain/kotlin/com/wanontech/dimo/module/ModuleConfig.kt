@@ -1,13 +1,11 @@
 package com.wanontech.dimo.module
 
-/**
- * Define the module data source
- */
 data class ModuleConfig(
   val adaptor: ModuleAdaptor,
-  val mode: ModuleMode,
+  val mock: MockMode = MockMode.Disabled,
+  val type: ModuleProvider = ModuleProvider.Unspecified,
 ) {
   companion object {
-    val Default = ModuleConfig(ModuleAdaptor.Idle, ModuleMode.Unspecified)
+    val default = ModuleConfig(ModuleAdaptor.Idle, MockMode.Disabled, ModuleProvider.Unspecified)
   }
 }

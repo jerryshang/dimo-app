@@ -18,8 +18,9 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.mock.LegacyMock
+import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.module.ModuleAdaptor
 import com.wanontech.dimo.module.ModuleConfig
 import com.wanontech.dimo.module.ModuleSettingKey
@@ -29,36 +30,26 @@ import com.wanontech.dimo.module.alpha.updateAlphaSubjects
 import com.wanontech.dimo.module.beta.handlePolling
 import com.wanontech.dimo.module.beta.next
 import com.wanontech.dimo.module.beta.updateBetaSubjects
-import com.wanontech.dimo.module.type
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
-import com.wanontech.helper.MockType
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummySsi
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
-import com.wanontech.helper.mockDeviceFlow
-import com.wanontech.helper.mockJobs
-import com.wanontech.helper.mockLocationFlow
-import com.wanontech.helper.mockModuleFlow
-import com.wanontech.helper.runMockUeCaptureFlow
-import com.wanontech.helper.runMockUeDetectionFlow
 import com.wanontech.helper.tickerFlow
 import hexToBytes
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -83,6 +74,7 @@ class AppViewModel(
   private val rawOutStream: MutableSharedFlow<ByteArray>,
   private val _deviceStream: MutableStateFlow<Device>,
   private val _moduleStream: MutableStateFlow<Module>,
+  val moduleConfigStream: MutableStateFlow<ModuleConfig>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
   val prefsStream: StateFlow<UserPreferences>,
   private val prefsRepo: UserPreferencesRepository,
@@ -95,7 +87,7 @@ class AppViewModel(
   private val platform: Platform by inject()
   val platformName = platform.name
 
-  val moduleConfigStream = MutableStateFlow(ModuleConfig.Default)
+  //  val moduleConfigStream = MutableStateFlow(ModuleConfig.default)
   val moduleConfigShiftStream =
     moduleConfigStream
       .combine(
@@ -104,14 +96,10 @@ class AppViewModel(
           .distinctUntilChanged(),
       ) { moduleConfig, payloadPosition ->
         moduleConfig.copy(
-          adaptor =
-            when (val adaptor = moduleConfig.adaptor) {
-              is ModuleAdaptor.Dji -> ModuleAdaptor.Dji(payloadPosition)
-              else -> adaptor
-            },
+          adaptor = ModuleAdaptor.Dji(payloadPosition),
         )
       }.scan(
-        StateShift(ModuleConfig.Default, ModuleConfig.Default),
+        StateShift(ModuleConfig.default, ModuleConfig.default),
       ) { shift, current -> StateShift(shift.current, current) }
 
   private val _focusedEinStream = MutableStateFlow(dummyEin)
@@ -144,6 +132,17 @@ class AppViewModel(
   val deviceStream: StateFlow<Device> get() = _deviceStream
 
   val moduleStream: StateFlow<Module> get() = _moduleStream
+
+  val legacyMock =
+    LegacyMock(
+      prefsStream = prefsStream,
+      _moduleConfigStream = moduleConfigStream,
+      _moduleStream = _moduleStream,
+      db = db,
+      _locationStream = _locationStream,
+      _deviceStream = _deviceStream,
+      missionStream = missionStream,
+    )
 
   fun updateModule(module: Module) =
     viewModelScope.launch {
@@ -375,88 +374,38 @@ class AppViewModel(
       }
     }
 
-    // mocks
-    viewModelScope.launch(Dispatchers.Default) {
+    // engineering
+    // propagate to module config
+    viewModelScope.launch {
+      prefsStream.map { it.engineering.moduleProvider }.distinctUntilChanged().collect {
+        moduleConfigStream.emit(moduleConfigStream.value.copy(type = it))
+      }
+    }
+    // update payload position
+    viewModelScope.launch {
       prefsStream
-        .map { it.engineering.engineeringEnabled }
-        .distinctUntilChanged()
-        .combine(moduleConfigStream) { ee, moduleConfig -> Pair(ee, moduleConfig) }
+        .map { it.module.payloadPosition }
         .collect {
-          if (!it.first || it.second.adaptor != ModuleAdaptor.Mock) {
-            mockJobs.values.forEach(Job::cancel)
-            mockJobs.clear()
-            _moduleStream.emit(Module.ModuleDummy)
-          } else {
-            when (val type = it.second.mode.type) {
-              ModuleType.ALPHA -> {
-                Napier.v("job alpha: ${mockJobs[MockType.MODULE_ALPHA]?.key}")
-                if (mockJobs[MockType.MODULE_ALPHA] == null) {
-                  mockJobs[MockType.MODULE_ALPHA] =
-                    launch {
-                      Napier.v("switched to mock job alpha")
-                      mockModuleFlow(type)
-                        .collect { module -> _moduleStream.emit(module) }
-                    }
-                }
-                if (mockJobs[MockType.MODULE_BETA] != null) {
-                  mockJobs[MockType.MODULE_BETA]!!.cancel()
-                  mockJobs.remove(MockType.MODULE_BETA)
-                }
-              }
-
-              ModuleType.BETA -> {
-                Napier.v("mock job beta: ${mockJobs[MockType.MODULE_BETA]?.key}")
-                if (mockJobs[MockType.MODULE_BETA] == null) {
-                  mockJobs[MockType.MODULE_BETA] =
-                    launch {
-                      Napier.v("switched to mock job beta")
-                      mockModuleFlow(type)
-                        .collect { module -> _moduleStream.emit(module) }
-                    }
-                }
-                if (mockJobs[MockType.MODULE_ALPHA] != null) {
-                  mockJobs[MockType.MODULE_ALPHA]!!.cancel()
-                  mockJobs.remove(MockType.MODULE_ALPHA)
-                }
-              }
-
-              else -> {
-              }
-            }
-
-            if (mockJobs[MockType.VEHICLE] == null) {
-              mockJobs[MockType.VEHICLE] =
-                launch {
-                  mockLocationFlow()
-                    .collect { loc ->
-                      _locationStream.emit(loc)
-                    }
-                }
-            }
-
-            if (mockJobs[MockType.UE_DETECTION] == null) {
-              mockJobs[MockType.UE_DETECTION] =
-                launch {
-                  runMockUeDetectionFlow(db, locationStream, missionStream)
-                }
-            }
-
-            if (mockJobs[MockType.UE_CAPTURE] == null) {
-              mockJobs[MockType.UE_CAPTURE] =
-                launch {
-                  runMockUeCaptureFlow(db, locationStream, missionStream)
-                }
-            }
-
-            if (mockJobs[MockType.DEVICE] == null) {
-              mockJobs[MockType.DEVICE] =
-                launch {
-                  mockDeviceFlow()
-                    .collect { _deviceStream.emit(it) }
-                }
-            }
+          val cfg = moduleConfigStream.value
+          if (cfg.adaptor is ModuleAdaptor.Dji) {
+            moduleConfigStream.emit(cfg.copy(adaptor = cfg.adaptor.copy(payloadPosition = it)))
           }
         }
+    }
+    // propagate to disable mock in module config
+    viewModelScope.launch {
+      prefsStream
+        .map { it.engineering.engineeringEnabled }
+        .collect {
+          if (!it) {
+            moduleConfigStream.emit(moduleConfigStream.value.copy(mock = MockMode.Disabled))
+          }
+        }
+    }
+
+    // mocks
+    viewModelScope.launch(Dispatchers.Default) {
+//      legacyMock.simulate()
     }
   }
 

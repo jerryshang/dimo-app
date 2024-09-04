@@ -17,18 +17,24 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.mock.AlphaDemonstrator
+import com.wanontech.dimo.mock.AlphaGoldfinger
+import com.wanontech.dimo.mock.BetaDemonstrator
+import com.wanontech.dimo.mock.NilSimulator
+import com.wanontech.dimo.mock.Simulator
+import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.module.ModuleAdaptor
-import com.wanontech.dimo.module.ModuleMode
+import com.wanontech.dimo.module.ModuleConfig
+import com.wanontech.dimo.module.ModuleProvider
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registering
-import com.wanontech.dimo.simulation.AlphaSimulator
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.MessageHandler
-import com.wanontech.dimo.vehicle.clearListeners
-import com.wanontech.dimo.vehicle.listenOn
+import com.wanontech.dimo.vehicle.clearPayloadListeners
+import com.wanontech.dimo.vehicle.feedFromPayload
 import dji.v5.manager.SDKManager
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
@@ -38,6 +44,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -62,6 +70,8 @@ class DimoApp :
   private val rawOutStream = MutableSharedFlow<ByteArray>()
   private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
   private val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
+  private val moduleConfigStream: MutableStateFlow<ModuleConfig> =
+    MutableStateFlow(ModuleConfig.default)
 
   private val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
   private val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
@@ -122,6 +132,7 @@ class DimoApp :
         rawOutStream = rawOutStream,
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
+        moduleConfigStream = moduleConfigStream,
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
@@ -167,7 +178,7 @@ class DimoApp :
     // init data channel
     // init dji msdk
     eventManager.post(res = Res.string.event_dji_sdk_registering)
-    SDKManager.getInstance().init(this, DjiCallback(eventManager))
+    SDKManager.getInstance().init(this, DjiCallback(eventManager, prefsStream, moduleConfigStream))
 
     val messageHandler =
       MessageHandler(
@@ -175,44 +186,110 @@ class DimoApp :
         rawOutStream,
         deviceStream,
         moduleStream,
-        viewModel.moduleConfigStream,
+        moduleConfigStream,
         eventManager,
       )
     applicationScope.launch {
       messageHandler.handle()
     }
 
+    var simulator: Simulator? = NilSimulator
+
     applicationScope.launch {
-      viewModel.moduleConfigShiftStream
-        .collect { cfgShift ->
-          when (cfgShift.current.adaptor) {
-            ModuleAdaptor.Payload -> {
-              // no, it must be dji
+      moduleConfigStream.map { it.mock }.distinctUntilChanged().collect {
+        Napier.v("mock mode: $it")
+        val cfg = moduleConfigStream.value
+        when (it) {
+          MockMode.Disabled -> {
+            simulator?.stop()
+            simulator = null
+
+            if (cfg.adaptor is ModuleAdaptor.Dji) {
+              clearPayloadListeners()
+              inStream.feedFromPayload(cfg.adaptor.payloadPosition, eventManager)
             }
-            ModuleAdaptor.Direct -> {
-              // desktop only for now
-              // TODO
+          }
+
+          MockMode.Demonstration -> {
+            simulator?.stop()
+            simulator = null
+
+            if (cfg.adaptor is ModuleAdaptor.Dji) {
+              clearPayloadListeners()
             }
-            ModuleAdaptor.Idle -> {
-              // no way to be here
-            }
-            ModuleAdaptor.Mock -> {
-              // enable mock
-              if (cfgShift.current.mode is ModuleMode.Alpha) {
-                AlphaSimulator.start()
-              } else if (cfgShift.current.mode is ModuleMode.Beta) {
-                // TODO
-              }
-            }
-            is ModuleAdaptor.Dji -> {
-              AlphaSimulator.stop()
-              if (cfgShift.previous.adaptor is ModuleAdaptor.Dji) {
-                clearListeners()
-              }
-              inStream.listenOn((cfgShift.current.adaptor as ModuleAdaptor.Dji).payloadPosition)
+            Napier.v("demonstrator, type: ${moduleConfigStream.value.type}")
+            simulator =
+              when (moduleConfigStream.value.type) {
+                ModuleProvider.Fdd ->
+                  AlphaDemonstrator(
+                    ModuleProvider.Fdd,
+                    legacyMock = viewModel.legacyMock,
+                  )
+
+                ModuleProvider.Tdd ->
+                  AlphaDemonstrator(
+                    ModuleProvider.Tdd,
+                    legacyMock = viewModel.legacyMock,
+                  )
+
+                ModuleProvider.Beta -> BetaDemonstrator(legacyMock = viewModel.legacyMock)
+                ModuleProvider.Alpha -> NilSimulator
+                ModuleProvider.Unspecified -> NilSimulator
+              }.apply { start() }
+          }
+
+          MockMode.Goldfinger -> {
+            simulator?.stop()
+            simulator = null
+
+            simulator =
+              when (moduleConfigStream.value.type) {
+                ModuleProvider.Fdd -> AlphaGoldfinger(ModuleProvider.Fdd)
+                ModuleProvider.Tdd -> AlphaGoldfinger(ModuleProvider.Tdd)
+                ModuleProvider.Beta -> BetaDemonstrator(legacyMock = viewModel.legacyMock)
+                ModuleProvider.Alpha -> NilSimulator
+                ModuleProvider.Unspecified -> NilSimulator
+              }.apply { start() }
+            if (cfg.adaptor is ModuleAdaptor.Dji) {
+              clearPayloadListeners()
+              inStream.feedFromPayload(cfg.adaptor.payloadPosition, eventManager)
             }
           }
         }
+      }
+    }
+
+    applicationScope.launch {
+      moduleConfigStream.map { it.adaptor }.distinctUntilChanged().collect {
+        Napier.v("adaptor: $it")
+        when (it) {
+          ModuleAdaptor.Mock -> {
+            simulator?.stop()
+
+            onMockChanged(moduleConfigStream.value) { simulator = it }
+          }
+
+          is ModuleAdaptor.Dji -> {
+            clearPayloadListeners()
+            inStream.feedFromPayload(it.payloadPosition, eventManager)
+          }
+
+          else -> {
+            Napier.v("adaptor: $it, no action needed")
+          }
+        }
+      }
+    }
+
+    applicationScope.launch {
+      moduleConfigStream.map { it.type }.distinctUntilChanged().collect {
+        Napier.v("module type: $it")
+        if (moduleConfigStream.value.mock != MockMode.Disabled) {
+          val cfg = moduleConfigStream.value
+          simulator?.stop()
+          onMockChanged(cfg) { simulator = it }
+        }
+      }
     }
 
     // obscuration, to remove someday
@@ -220,6 +297,50 @@ class DimoApp :
       viewModel.omStream.collect {
         Napier.v("obscuration: $it")
       }
+    }
+  }
+
+  private fun onMockChanged(
+    cfg: ModuleConfig,
+    updateSimulator: (Simulator?) -> Unit,
+  ) {
+    when (cfg.mock) {
+      MockMode.Demonstration -> {
+        clearPayloadListeners()
+        val sim =
+          when (cfg.type) {
+            ModuleProvider.Fdd ->
+              AlphaDemonstrator(
+                ModuleProvider.Fdd,
+                legacyMock = viewModel.legacyMock,
+              )
+
+            ModuleProvider.Tdd ->
+              AlphaDemonstrator(
+                ModuleProvider.Tdd,
+                legacyMock = viewModel.legacyMock,
+              )
+
+            ModuleProvider.Beta -> BetaDemonstrator(legacyMock = viewModel.legacyMock)
+            ModuleProvider.Alpha -> NilSimulator
+            ModuleProvider.Unspecified -> NilSimulator
+          }.apply { start() }
+        updateSimulator(sim)
+      }
+
+      MockMode.Goldfinger -> {
+        val sim =
+          when (cfg.type) {
+            ModuleProvider.Fdd -> AlphaGoldfinger(ModuleProvider.Fdd)
+            ModuleProvider.Tdd -> AlphaGoldfinger(ModuleProvider.Tdd)
+            ModuleProvider.Beta -> BetaDemonstrator(legacyMock = viewModel.legacyMock)
+            ModuleProvider.Alpha -> NilSimulator
+            ModuleProvider.Unspecified -> NilSimulator
+          }.apply { start() }
+        updateSimulator(sim)
+      }
+
+      MockMode.Disabled -> {}
     }
   }
 

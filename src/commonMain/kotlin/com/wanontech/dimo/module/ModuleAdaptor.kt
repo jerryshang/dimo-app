@@ -16,7 +16,7 @@ sealed interface ModuleAdaptor {
    * Dji psdk, for android app
    */
   data class Dji(
-    val payloadPosition: PayloadPosition,
+    val payloadPosition: PayloadPosition = PayloadPosition.Unspecified,
   ) : Payload
 
   /**

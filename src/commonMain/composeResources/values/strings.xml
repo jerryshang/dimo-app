@@ -192,6 +192,8 @@
   <string name="prompt_prefs_simulation">模拟飞行轨迹及采集数据。</string>
   <string name="label_prefs_floating_enabled">浮动按钮</string>
   <string name="prompt_prefs_floating_enabled">显示用于开发调试的浮动按钮。</string>
+  <string name="label_prefs_mock_mode">模拟模式</string>
+  <string name="prompt_prefs_mock_mode">演示模式生成位置和采集数据；增强模式仅生成采集数据，支持用户调整。</string>
 
   <string name="label_prefs_about">关于</string>
   <string name="label_prefs_build">版本号</string>
@@ -212,7 +214,7 @@
   <!-- vvv dji vvv -->
   <string name="event_dji_sdk_registering">注册大疆SDK……</string>
   <string name="event_dji_sdk_registered">大疆SDK注册成功。</string>
-
+  <string name="event_dji_payload_listened">监听负载位置：%1$s。</string>">
   <string name="event_dji_payload_offline">%1$s位置负载未在线。</string>
   <string name="event_dji_payload_send_error">%1$s位置负载消息发送失败。</string>
 
@@ -263,9 +265,15 @@
   <string name="enum_mountable_type_remote">遥控器</string>
   <string name="enum_mountable_type_dummy">示例</string>
 
-  <string name="enum_mock_module_alpha">业务板A</string>
-  <string name="enum_mock_module_beta">业务板B</string>
+  <string name="enum_mock_module_alpha">A板</string>
+  <string name="enum_mock_module_tdd">A板TDD</string>
+  <string name="enum_mock_module_fdd">A板FDD</string>
+  <string name="enum_mock_module_beta">B板</string>
   <string name="enum_mock_module_unspecified">关闭</string>
+
+  <string name="enum_mock_mode_disabled">不启用</string>
+  <string name="enum_mock_mode_simulation">演示</string>
+  <string name="enum_mock_mode_cheat">增强</string>
 
   <string name="event_device_connected">设备已连接。</string>
   <string name="event_device_lic_requested">获取设备授权…</string>

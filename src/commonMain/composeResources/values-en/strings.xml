@@ -192,6 +192,8 @@
   <string name="prompt_prefs_simulation">Simulate flying data and ue info.</string>
   <string name="label_prefs_floating_enabled">Floating buttons</string>
   <string name="prompt_prefs_floating_enabled">Show floating buttons for debug.</string>
+  <string name="label_prefs_mock_mode">Mock mode</string>
+  <string name="prompt_prefs_mock_mode">Simulation: locations and data; Cheat: ein data only, supports user operation.</string>
 
   <string name="label_prefs_about">About</string>
   <string name="label_prefs_build">Build</string>
@@ -212,7 +214,7 @@
   <!-- vvv dji vvv -->
   <string name="event_dji_sdk_registering">Registering Dji SDK...</string>
   <string name="event_dji_sdk_registered">Dji SDK registered.</string>
-
+  <string name="event_dji_payload_listened">Listen on payload %1$s.</string>">
   <string name="event_dji_payload_offline">Payload %1$s is offline.</string>
   <string name="event_dji_payload_send_error">Error sending to payload %1$s.</string>
 
@@ -264,8 +266,14 @@
   <string name="enum_mountable_type_dummy">Dummy</string>
 
   <string name="enum_mock_module_alpha">Alpha</string>
+  <string name="enum_mock_module_tdd">Alpha-TDD</string>
+  <string name="enum_mock_module_fdd">Alpha-FDD</string>
   <string name="enum_mock_module_beta">Beta</string>
   <string name="enum_mock_module_unspecified">Disabled</string>
+
+  <string name="enum_mock_mode_disabled">Disabled</string>
+  <string name="enum_mock_mode_simulation">Simulation</string>
+  <string name="enum_mock_mode_cheat">Cheat</string>
 
   <string name="event_device_connected">Device [%1$s] connected.</string>
   <string name="event_device_lic_requested">Checking device license…</string>

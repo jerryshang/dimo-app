@@ -26,16 +26,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.module.ModuleAdaptor
-import com.wanontech.dimo.module.ModuleConfig
-import com.wanontech.dimo.module.ModuleMode
+import com.wanontech.dimo.module.MockMode
+import com.wanontech.dimo.module.ModuleProvider
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_engineering
 import com.wanontech.dimo.resources.label_prefs_engineering_enabled
 import com.wanontech.dimo.resources.label_prefs_floating_enabled
+import com.wanontech.dimo.resources.label_prefs_mock_mode
 import com.wanontech.dimo.resources.label_prefs_simulation
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
+import com.wanontech.dimo.resources.prompt_prefs_mock_mode
 import com.wanontech.dimo.resources.prompt_prefs_simulation
 import com.wanontech.dimo.ui.LocalModuleConfig
 import com.wanontech.dimo.ui.LocalUnlimit
@@ -112,60 +113,83 @@ fun EngineeringPrefsEdit(
       PrefPrompt(text = stringResource(Res.string.prompt_prefs_engineering_enabled))
     }
 
-    Column {
-      Row(
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "simulation" },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        PrefLabel(text = stringResource(Res.string.label_prefs_simulation))
+    Row(
+      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      PrefLabel(text = stringResource(Res.string.label_prefs_mock_mode))
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-          ModuleMode.mockable.forEachIndexed { index, item ->
-            SegmentedButton(
-              selected = moduleConfig.mode == item,
-              onClick = {
-                updateModuleConfig(
-                  ModuleConfig(
-                    adaptor = if (item == ModuleMode.Unspecified) ModuleAdaptor.Idle else ModuleAdaptor.Mock,
-                    mode = item,
-                  ),
-                )
-              },
-              shape =
-                SegmentedButtonDefaults.itemShape(
-                  index = index,
-                  count = ModuleType.selectableForMock.size,
-                  baseShape = RoundedCornerShape(size = spacing02),
-                ),
-              modifier = Modifier.width(100.dp),
-            ) {
-              Text(text = stringResource(item.stringRes()))
-            }
+      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+        MockMode.entries.forEachIndexed { index, item ->
+          SegmentedButton(
+            selected = moduleConfig.mock == item,
+            onClick = { updateModuleConfig(moduleConfig.copy(mock = item)) },
+            shape =
+              SegmentedButtonDefaults.itemShape(
+                index = index,
+                count = MockMode.entries.size,
+                baseShape = RoundedCornerShape(size = spacing02),
+              ),
+            modifier = Modifier.width(100.dp),
+          ) {
+            Text(text = stringResource(item.stringRes()))
           }
         }
       }
-      PrefPrompt(text = stringResource(Res.string.prompt_prefs_simulation))
     }
+    PrefPrompt(text = stringResource(Res.string.prompt_prefs_mock_mode))
+  }
 
-    Column {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        PrefLabel(
-          text = stringResource(Res.string.label_prefs_floating_enabled),
-        )
-        Switch(
-          checked = prefs.engineering.floatingEnabled,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(engineering = prefs.engineering.copy(floatingEnabled = it)))
-          },
-          modifier = Modifier.padding(horizontal = 8.dp),
-        )
+  Column {
+    Row(
+      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "module mode" },
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      PrefLabel(text = stringResource(Res.string.label_prefs_simulation))
+
+      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+        ModuleProvider.mockable.forEachIndexed { index, item ->
+          SegmentedButton(
+            enabled = moduleConfig.mock != MockMode.Disabled,
+            selected = prefs.engineering.moduleProvider == item,
+            onClick = {
+              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(moduleProvider = item)))
+            },
+            shape =
+              SegmentedButtonDefaults.itemShape(
+                index = index,
+                count = ModuleType.selectableForMock.size,
+                baseShape = RoundedCornerShape(size = spacing02),
+              ),
+            modifier = Modifier.width(100.dp),
+          ) {
+            Text(text = stringResource(item.stringRes()))
+          }
+        }
       }
-      PrefPrompt(text = stringResource(Res.string.prompt_prefs_floating_enabled))
     }
+    PrefPrompt(text = stringResource(Res.string.prompt_prefs_simulation))
+  }
+
+  Column {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      PrefLabel(
+        text = stringResource(Res.string.label_prefs_floating_enabled),
+      )
+      Switch(
+        checked = prefs.engineering.floatingEnabled,
+        onCheckedChange = {
+          updatePrefs(prefs.copy(engineering = prefs.engineering.copy(floatingEnabled = it)))
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+      )
+    }
+    PrefPrompt(text = stringResource(Res.string.prompt_prefs_floating_enabled))
   }
 }

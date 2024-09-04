@@ -7,6 +7,7 @@ import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.cloud.DEF_CLOUD_URL
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.DuplexMode
+import com.wanontech.dimo.module.ModuleProvider
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_SOURCE
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_TDD
@@ -87,6 +88,7 @@ data class UserPreferences(
 
   data class Engineering(
     val engineeringEnabled: Boolean = false,
+    val moduleProvider: ModuleProvider = ModuleProvider.Unspecified,
     val floatingEnabled: Boolean = false,
   )
 
@@ -131,6 +133,7 @@ data class UserPreferences(
 
     // engineering
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")
+    val PREFS_MODULE_MODE = stringPreferencesKey("module_mode")
     val PREFS_FLOATING = booleanPreferencesKey("floating")
   }
 

@@ -10,10 +10,9 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.module.ModuleAdaptor
 import com.wanontech.dimo.module.ModuleConfig
-import com.wanontech.dimo.module.ModuleMode
-import com.wanontech.dimo.simulation.AlphaSimulator
 import com.wanontech.helper.log
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import fmtHex
@@ -89,21 +88,18 @@ open class MessageHandler(
         }.collect { (packedMessage, moduleConfig) ->
           Napier.v(
             "module: ${moduleConfig.adaptor}, " +
-              "mode: ${moduleConfig.mode}, " +
+              "mode: ${moduleConfig.type}, " +
               "message: ${packedMessage.encode().fmtHex()}",
           )
           val bytes = packedMessage.encode()
-          if (moduleConfig.adaptor is ModuleAdaptor.Dji) {
+          if (moduleConfig.adaptor is ModuleAdaptor.Dji &&
+            moduleConfig.mock != MockMode.Demonstration
+          ) {
             val payloadPosition = moduleConfig.adaptor.payloadPosition
             log(LM_DJI_SEND, "  sent bytes: ${bytes.fmtHex()}")
 
             DjiDataSender(em, payloadPosition).send(bytes)
           } else if (moduleConfig.adaptor == ModuleAdaptor.Mock) {
-            if (moduleConfig.mode is ModuleMode.Alpha) {
-              AlphaSimulator.send(bytes)
-            } else if (moduleConfig.mode is ModuleMode.Beta) {
-              // TODO
-            }
           }
         }
     }

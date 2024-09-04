@@ -23,6 +23,7 @@ import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.Connector
 import com.wanontech.dimo.module.DirectMessageProcessor
+import com.wanontech.dimo.module.ModuleConfig
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.alpha.AlphaConnector
@@ -71,6 +72,7 @@ fun main() =
     val rawOutStream = MutableSharedFlow<ByteArray>()
     val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
     val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
+    val moduleConfigStream: MutableStateFlow<ModuleConfig> = MutableStateFlow(ModuleConfig.default)
     val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
@@ -85,6 +87,7 @@ fun main() =
         rawOutStream = rawOutStream,
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
+        moduleConfigStream = moduleConfigStream,
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,

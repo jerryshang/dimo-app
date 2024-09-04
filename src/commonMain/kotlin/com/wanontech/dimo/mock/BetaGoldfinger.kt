@@ -1,8 +1,8 @@
-package com.wanontech.dimo.simulation
+package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.device.DataSender
 
-object AlphaSimulator : DataSender, ModuleSimulator {
+object BetaGoldfinger : DataSender, Simulator {
   init {
     // TODO
   }
