@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class EventManagerTest {
   @Test
   fun appendEvents_lessThanFive_shouldOk() {
-    val events = listOf(Event("msg1"), Event("msg2"))
+    val events = listOf(Event(message = "msg1"), Event("msg2"))
     val event = Event("msg1")
 
     val all = events.append(event)

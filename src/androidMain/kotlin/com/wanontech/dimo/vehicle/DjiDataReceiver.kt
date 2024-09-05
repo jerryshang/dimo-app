@@ -1,9 +1,9 @@
 package com.wanontech.dimo.vehicle
 
 import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.helper.log
 import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
 import fmtHex
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -13,14 +13,14 @@ class DjiDataReceiver(
   private val scope: CoroutineScope,
 ) : PayloadDataListener {
   override fun onDataFromPayloadUpdate(bytes: ByteArray) {
-    scope.launch {
-      try {
-        log(LM_DJI_CALLBACK, "bytes: ${bytes.fmtHex()}")
-        val pm = PackedMessage.decode(bytes)
+    try {
+      Napier.v("recv bytes: ${bytes.fmtHex()}")
+      val pm = PackedMessage.decode(bytes)
+      scope.launch {
         inStream.emit(pm)
-      } catch (e: Exception) {
-        e.printStackTrace()
       }
+    } catch (e: Exception) {
+      e.printStackTrace()
     }
   }
 }

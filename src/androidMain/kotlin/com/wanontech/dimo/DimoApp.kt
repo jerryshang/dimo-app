@@ -32,9 +32,10 @@ import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registering
 import com.wanontech.dimo.vehicle.DjiCallback
+import com.wanontech.dimo.vehicle.DjiDataReceiver
 import com.wanontech.dimo.vehicle.MessageHandler
 import com.wanontech.dimo.vehicle.clearPayloadListeners
-import com.wanontech.dimo.vehicle.feedFromPayload
+import com.wanontech.dimo.vehicle.listenOnPayload
 import dji.v5.manager.SDKManager
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
@@ -179,6 +180,7 @@ class DimoApp :
     // init dji msdk
     eventManager.post(res = Res.string.event_dji_sdk_registering)
     SDKManager.getInstance().init(this, DjiCallback(eventManager, prefsStream, moduleConfigStream))
+    val receiver = DjiDataReceiver(inStream, applicationScope)
 
     val messageHandler =
       MessageHandler(
@@ -205,8 +207,7 @@ class DimoApp :
             simulator = null
 
             if (cfg.adaptor is ModuleAdaptor.Dji) {
-              clearPayloadListeners()
-              inStream.feedFromPayload(cfg.adaptor.payloadPosition, eventManager)
+              listenOnPayload(cfg.adaptor.payloadPosition, eventManager, receiver)
             }
           }
 
@@ -215,7 +216,7 @@ class DimoApp :
             simulator = null
 
             if (cfg.adaptor is ModuleAdaptor.Dji) {
-              clearPayloadListeners()
+              clearPayloadListeners(eventManager)
             }
             Napier.v("demonstrator, type: ${moduleConfigStream.value.type}")
             simulator =
@@ -250,9 +251,9 @@ class DimoApp :
                 ModuleProvider.Alpha -> NilSimulator
                 ModuleProvider.Unspecified -> NilSimulator
               }.apply { start() }
+
             if (cfg.adaptor is ModuleAdaptor.Dji) {
-              clearPayloadListeners()
-              inStream.feedFromPayload(cfg.adaptor.payloadPosition, eventManager)
+              listenOnPayload(cfg.adaptor.payloadPosition, eventManager, receiver)
             }
           }
         }
@@ -270,8 +271,7 @@ class DimoApp :
           }
 
           is ModuleAdaptor.Dji -> {
-            clearPayloadListeners()
-            inStream.feedFromPayload(it.payloadPosition, eventManager)
+            listenOnPayload(it.payloadPosition, eventManager, receiver)
           }
 
           else -> {
@@ -306,7 +306,7 @@ class DimoApp :
   ) {
     when (cfg.mock) {
       MockMode.Demonstration -> {
-        clearPayloadListeners()
+        clearPayloadListeners(eventManager)
         val sim =
           when (cfg.type) {
             ModuleProvider.Fdd ->

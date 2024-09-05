@@ -81,7 +81,7 @@ fun EventsPane(modifier: Modifier = Modifier) {
             )
           },
     ) {
-      items(events, { event -> event.t.toEpochMilliseconds() }) {
+      items(events, { event -> event.id.toString() }) {
         EventItem(it, modifier = Modifier.fillMaxWidth())
       }
     }

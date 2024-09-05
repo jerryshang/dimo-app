@@ -2,22 +2,24 @@ package com.wanontech.dimo
 
 import com.wanontech.dimo.Event.Type
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.time.Duration.Companion.seconds
 
 class EventManager {
   val eventsStream = MutableStateFlow(listOf<Event>())
+  private val scope = CoroutineScope(Executors.newSingleThreadExecutor().asCoroutineDispatcher())
 
   fun post(
     type: Type = Type.Info,
     res: StringResource,
     vararg params: Any,
-  ) = CoroutineScope(Dispatchers.Default).launch {
+  ) = scope.launch {
     val msg =
       getString(
         res,
@@ -34,14 +36,15 @@ class EventManager {
             }.toTypedArray()
         ),
       )
-    eventsStream.value = eventsStream.value.append(Event(msg, type = type))
+    post(type, msg)
+//    eventsStream.value = eventsStream.value.append(Event(message = msg, type = type))
   }
 
   fun post(
     type: Type = Type.Info,
     msg: String,
-  ) {
-    eventsStream.value = eventsStream.value.append(Event(msg, type = type))
+  ) = scope.launch {
+    eventsStream.value = eventsStream.value.append(Event(message = msg, type = type))
   }
 
   fun success(
