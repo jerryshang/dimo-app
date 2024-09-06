@@ -110,7 +110,7 @@ class LegacyMock(
         scope.launch {
           mockDeviceFlow()
             .collect {
-              Napier.v("mock device for $tag")
+//              Napier.v("mock device for $tag")
               _deviceStream.emit(it)
             }
         }

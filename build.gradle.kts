@@ -41,17 +41,20 @@ kotlin {
     // expect/actual **classes** is not encouraged
     freeCompilerArgs.add("-Xexpect-actual-classes")
     apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+    progressiveMode = true
   }
 
   androidTarget {
     compilations.all {
-      kotlinOptions {
-        jvmTarget = "1.8"
-      }
+      kotlinOptions.jvmTarget = "11"
     }
   }
 
-  jvm("desktop")
+  jvm("desktop") {
+    compilations.all {
+      kotlinOptions.jvmTarget = "11"
+    }
+  }
 
   sourceSets {
     val commonMain by getting {
@@ -232,8 +235,8 @@ android {
     }
   }
   compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
 
     isCoreLibraryDesugaringEnabled = true
   }
