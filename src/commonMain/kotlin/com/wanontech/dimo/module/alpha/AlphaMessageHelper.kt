@@ -11,6 +11,7 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvUpdateImsiLib
 import com.wanontech.dimo.module.alpha.enb.MessageSendUeInfo
+import com.wanontech.helper.dummySsi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -115,16 +116,18 @@ fun MessageSendUeInfo.ssi(
         ModuleType.FDD -> cfg.alpha.ssiFdd
         else -> DEF_ALPHA_SSI_MAX
       },
-    )
+    ).let { if (it.isNaN()) dummySsi else it }
 
 fun MessageSendUeInfo.ssiDl(): Float =
   ueDlPwr
     .slice(0 until ueDlPwrNo)
     .average()
     .toFloat()
+    .let { if (it.isNaN()) dummySsi else it }
 
 fun MessageSendUeInfo.ssiUl(): Float =
   ueUlPwr
     .slice(0 until ueUlPwrNo)
     .average()
     .toFloat()
+    .let { if (it.isNaN()) dummySsi else it }

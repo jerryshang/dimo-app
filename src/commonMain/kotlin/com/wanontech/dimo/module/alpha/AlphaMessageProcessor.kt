@@ -85,6 +85,8 @@ class AlphaMessageProcessor(
   private val subjectsStream: StateFlow<List<Subject>>,
   private val omStream: StateFlow<Obstruction>,
 ) {
+  private val json = Json { allowSpecialFloatingPointValues = true }
+
   init {
     CoroutineScope(Dispatchers.Default).launch {
       log(LM_ALPHA_PROC_INIT, "Handling module changing")
@@ -363,7 +365,7 @@ class AlphaMessageProcessor(
             ein = ueInfo.ueImsi,
             ssi = ssi,
             moduleExt =
-              Json.encodeToString(
+              json.encodeToString(
                 ModuleExt(
                   type = pack.srcModuleType,
                   earfcn = ueInfo.earfcn,
