@@ -10,4 +10,4 @@ fun createDataStore(producePath: () -> String): DataStore<Preferences> =
     produceFile = { producePath().toPath() },
   )
 
-internal const val DATASTORE_FILE = "$DB_FILE.preferences_pb"
+internal const val DATASTORE_FILE = "$BASE_NAME.preferences_pb"

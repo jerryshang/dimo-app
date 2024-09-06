@@ -57,8 +57,6 @@ kotlin {
     val commonMain by getting {
       kotlin.srcDir("build/generated/source/constants/commonMain/kotlin")
     }
-    getByName("desktopMain").dependsOn(commonMain)
-    getByName("androidMain").dependsOn(commonMain)
 
     commonMain.dependencies {
       implementation(compose.runtime)
@@ -97,6 +95,8 @@ kotlin {
       implementation(libs.ktor.server.test.host)
     }
 
+    val androidMain by getting
+    androidMain.dependsOn(commonMain)
     androidMain.dependencies {
       implementation(libs.compose.ui.tooling.preview)
       implementation(libs.androidx.activity.compose)
@@ -106,6 +106,7 @@ kotlin {
     }
 
     val desktopMain by getting
+    desktopMain.dependsOn(commonMain)
     desktopMain.dependencies {
       implementation(compose.desktop.currentOs)
       implementation(libs.kotlinx.coroutines.swing)
@@ -115,10 +116,8 @@ kotlin {
 
     val androidUnitTest by getting
     androidUnitTest.dependencies {
-//      commonMain
       implementation(libs.junit)
     }
-//    getByName("androidTest").dependsOn(commonMain)
   }
 }
 
@@ -156,7 +155,6 @@ android {
         pickFirsts +=
           setOf(
             "lib/arm64-v8a/libc++_shared.so",
-//            "lib/armeabi-v7a/libc++_shared.so",
           )
         keepDebugSymbols +=
           setOf(
@@ -271,6 +269,17 @@ android {
       resValue("string", "title_notification", "QY2023-DW")
       resValue("string", "name_notification_channel", "QY2023-DW")
       buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
+    }
+  }
+  androidComponents {
+    beforeVariants { variantBuilder ->
+      if (variantBuilder.buildType == "release") {
+        variantBuilder.enable = false
+      }
+
+      if (variantBuilder.productFlavors.containsAll(listOf("customer" to "wanon"))) {
+        variantBuilder.enable = false
+      }
     }
   }
 

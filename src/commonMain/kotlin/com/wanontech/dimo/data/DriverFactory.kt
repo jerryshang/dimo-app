@@ -1,6 +1,9 @@
 package com.wanontech.dimo.data
 
 import app.cash.sqldelight.db.SqlDriver
+import com.wanontech.dimo.BASE_NAME
+
+const val DATABASE_FILE = "$BASE_NAME.db"
 
 expect class DriverFactory {
   fun createDriver(): SqlDriver
@@ -9,12 +12,6 @@ expect class DriverFactory {
 fun createDatabase(driverFactory: DriverFactory): Database {
   val driver = driverFactory.createDriver()
   val database = Database(driver)
-
-  Database.Schema.migrate(
-    driver = driver,
-    oldVersion = 0,
-    newVersion = 1,
-  )
 
   return database
 }
