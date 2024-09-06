@@ -12,4 +12,5 @@ data class Actions(
   val deliverSubjects: (List<Subject>) -> Unit,
   val vacuumData: () -> Unit,
   val sendHex: (String) -> Unit,
+  val saveMetric: (Metric) -> Unit,
 )

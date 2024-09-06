@@ -74,9 +74,9 @@ class UserPreferencesRepository(
       prefs.module.run {
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
         preferences[PREFS_AUTO_TARGETING] = autoTargeting
-        preferences[PREFS_ARFCNS] = Json.encodeToString(arfcns)
+        preferences[PREFS_ARFCNS] = json.encodeToString(arfcns)
         preferences[PREFS_MODULE_EARFCNS] =
-          Json.encodeToString(earfcns.mapValues { (_, v) -> v.filterNot { it.band == Band.Unspecified } })
+          json.encodeToString(earfcns.mapValues { (_, v) -> v.filterNot { it.band == Band.Unspecified } })
         preferences[PREFS_SSI_SCALE] = ssiScale.name
         preferences[PREFS_ALPHA_SSI_SOURCE] = alpha.ssiSource.name
         preferences[PREFS_ALPHA_SSI_TDD] = alpha.ssiTdd

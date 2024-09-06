@@ -11,13 +11,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.json
+import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.ui.theme.spacing03
+import com.wanontech.helper.dummyEin
+import com.wanontech.helper.dummyOlcString8
+import com.wanontech.helper.dummyUuid
+import com.wanontech.helper.id
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.Message
+import compose.icons.tablericons.Wifi
+import kotlinx.datetime.Clock.System.now
+import kotlinx.serialization.encodeToString
 
 @Composable
-fun DebugPanel(modifier: Modifier = Modifier) {
+fun FloatingDebugPanel(modifier: Modifier = Modifier) {
   val actions = LocalActions.current
   Row(
     modifier =
@@ -46,6 +57,37 @@ fun DebugPanel(modifier: Modifier = Modifier) {
     ) {
       Icon(
         imageVector = TablerIcons.Message,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.inverseOnSurface,
+      )
+    }
+    IconButton(
+      onClick = {
+        actions.saveMetric(
+          Metric(
+            id = id(),
+            missionId = dummyUuid,
+            t = now(),
+            latitude = Float.NaN,
+            longitude = Float.NaN,
+            altitude = Float.NaN,
+            olc = dummyOlcString8,
+            ein = dummyEin,
+            ssi = Float.NaN,
+            moduleExt =
+              json.encodeToString(
+                ModuleExt(
+                  type = ModuleType.Mock,
+                  earfcn = 1650,
+                  ssi = Float.NaN,
+                ),
+              ),
+          ),
+        )
+      },
+    ) {
+      Icon(
+        imageVector = TablerIcons.Wifi,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.inverseOnSurface,
       )

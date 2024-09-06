@@ -108,7 +108,7 @@ actual fun MainArea(
             .align(Alignment.BottomCenter)
             .padding(bottom = spacing06),
       ) {
-        DebugPanel()
+        FloatingDebugPanel()
       }
     }
   }

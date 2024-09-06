@@ -14,6 +14,7 @@ import com.dokar.sonner.Toaster
 import com.dokar.sonner.rememberToasterState
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.data.SubjectRepository
+import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.history.HistoryScreen
 import com.wanontech.dimo.ui.history.HistoryViewModel
@@ -21,6 +22,7 @@ import com.wanontech.dimo.ui.home.HomeScreen
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
+import io.github.aakira.napier.Napier
 
 @Composable
 fun App(
@@ -46,6 +48,10 @@ fun App(
       deliverSubjects = vm::deliverSubjects,
       vacuumData = { vm.db.functionalQueries.vacuumDataExceptSubjects() },
       sendHex = vm::enqueueRawOutStream,
+      saveMetric = {
+        Napier.v("metric: $it.saveable()")
+        vm.db.metricQueries.insert(it.saveable())
+      },
     )
 
   CompositionLocalProvider(

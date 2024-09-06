@@ -16,6 +16,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.json
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.module.ModuleSettingKey
@@ -94,7 +95,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.StringResource
 import kotlin.random.Random
 
@@ -224,7 +224,7 @@ class BetaMessageProcessor(
             ein = msg.imsi,
             ssi = dummySsi,
             moduleExt =
-              Json.encodeToString(
+              json.encodeToString(
                 ModuleExt(
                   type = ModuleType.BETA,
                   earfcn = currentModule.arfcnState.current,
@@ -265,7 +265,7 @@ class BetaMessageProcessor(
             ein = msg.imsi,
             ssi = ssi,
             moduleExt =
-              Json.encodeToString(
+              json.encodeToString(
                 ModuleExt(
                   type = ModuleType.BETA,
                   earfcn = currentModule.arfcnState.current,

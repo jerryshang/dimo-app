@@ -369,7 +369,7 @@ class AlphaMessageProcessor(
                 ModuleExt(
                   type = pack.srcModuleType,
                   earfcn = ueInfo.earfcn,
-                  ssi = ueInfo.ssi(prefs.value.module, pack.srcModuleType),
+                  ssi = ssi,
                   ssiDl = ueInfo.ssiDl(),
                   ssiUl = ueInfo.ssiUl(),
                 ),

@@ -10,7 +10,7 @@ CREATE TABLE Metric (
 , altitude REAL
 , olc TEXT NOT NULL DEFAULT '22222222+22'
 , ein TEXT NOT NULL DEFAULT '000000000000000'
-, ssi REAL NOT NULL DEFAULT -1.0
+, ssi REAL
 , vehicle_ext TEXT
 , device_ext TEXT
 , module_ext TEXT

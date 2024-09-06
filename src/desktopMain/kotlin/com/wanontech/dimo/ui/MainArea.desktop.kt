@@ -62,7 +62,7 @@ actual fun MainArea(
     Spacer(modifier = Modifier.weight(1f))
 
     if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
-      DebugPanel(modifier = Modifier.fillMaxWidth())
+      FloatingDebugPanel(modifier = Modifier.fillMaxWidth())
     }
 
     MeasurePanel(

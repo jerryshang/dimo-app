@@ -1,0 +1,42 @@
+CREATE TABLE Metric_dg_tmp (
+  id TEXT NOT NULL PRIMARY KEY
+, t INTEGER NOT NULL
+, mission_id TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'
+, segment_id TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'
+, segment_state TEXT NOT NULL DEFAULT 'STANDBY'
+, device_id TEXT NOT NULL DEFAULT '00:00:00:00:00:00'
+, latitude REAL
+, longitude REAL
+, altitude REAL
+, olc TEXT NOT NULL DEFAULT '22222222+22'
+, ein TEXT NOT NULL DEFAULT '000000000000000'
+, ssi REAL
+, vehicle_ext TEXT
+, device_ext  TEXT
+, module_ext  TEXT
+);
+
+INSERT INTO Metric_dg_tmp
+  (id, mission_id, t, latitude, longitude, altitude, olc, ein, ssi
+  , vehicle_ext, device_ext, module_ext)
+SELECT id, mission_id, t, latitude, longitude, altitude, olc, ein, ssi
+  , vehicle_ext, device_ext, module_ext
+  FROM Metric;
+
+DROP INDEX idx_metric__olc_ein;
+DROP INDEX idx_metric__segment;
+DROP INDEX idx_metric__t_ein;
+DROP TABLE Metric;
+
+ALTER TABLE Metric_dg_tmp
+    RENAME TO Metric;
+
+CREATE INDEX idx_metric__olc_ein
+    ON Metric (olc, ein);
+
+CREATE INDEX idx_metric__segment
+    ON Metric (segment_id);
+
+CREATE INDEX idx_metric__t_ein
+    ON Metric (t, ein);
+

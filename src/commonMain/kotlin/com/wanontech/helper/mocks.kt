@@ -10,6 +10,7 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.json
 import com.wanontech.dimo.module.ModuleExt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock.System.now
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -58,7 +58,7 @@ suspend fun runMockUeDetectionFlow(
             ein = ein,
             ssi = Random.nextFloat() * 60.0f + 40.0f,
             moduleExt =
-              Json.encodeToString(
+              json.encodeToString(
                 ModuleExt(
                   type = ModuleType.Mock,
                   earfcn = 1650,
