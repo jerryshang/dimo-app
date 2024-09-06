@@ -1,0 +1,40 @@
+CREATE TABLE SyncLog (
+  id TEXT PRIMARY KEY NOT NULL
+, metric_id TEXT NOT NULL
+, dest TEXT NOT NULL DEFAULT 'DIMO'
+, state TEXT NOT NULL DEFAULT 'DONE'
+, t INTEGER NOT NULL
+);
+
+CREATE INDEX idx_sync_log__metric_dest ON SyncLog(metric_id, dest);
+
+insert:
+INSERT INTO SyncLog
+  (id, metric_id, dest, state, t)
+VALUES ?
+;
+
+updateState:
+UPDATE SyncLog
+   SET state = :state
+ WHERE metric_id = :metricId
+   AND dest = :dest
+;
+
+deleteAll:
+DELETE FROM SyncLog;
+
+upsert {
+UPDATE SyncLog
+   SET state = :state
+     , t = :t
+ WHERE metric_id = :metricId
+   AND dest = :dest
+;
+
+INSERT OR IGNORE INTO SyncLog
+  (id, metric_id, dest, state, t)
+VALUES
+  (:id, :metricId, :dest, :state, :t)
+;
+}

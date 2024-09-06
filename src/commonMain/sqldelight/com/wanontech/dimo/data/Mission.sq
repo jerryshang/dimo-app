@@ -1,0 +1,45 @@
+CREATE TABLE Mission (
+  id TEXT PRIMARY KEY NOT NULL
+, t INTEGER NOT NULL
+);
+
+selectAll:
+SELECT *
+  FROM Mission
+ WHERE id <> '00000000-0000-0000-0000-000000000000'
+;
+
+selectAllSummaries:
+SELECT m.*, coalesce(s.min_t, m.t) t_min, coalesce(s.max_t, m.t) t_max, coalesce(s.cnt, 0) total
+  FROM Mission m
+  LEFT JOIN (
+    SELECT mission_id, min(t) min_t, max(t) max_t, count(*) cnt
+      FROM Metric
+     WHERE ein <> '000000000000000'
+     GROUP BY mission_id
+  ) s
+    ON m.id = s.mission_id
+ ORDER BY m.t DESC
+;
+
+selectOne:
+SELECT *
+  FROM Mission
+ WHERE id = :id
+;
+
+insert:
+INSERT INTO Mission
+  (id, t)
+VALUES ?
+;
+
+delete {
+DELETE FROM Mission
+WHERE id = :id
+;
+
+DELETE FROM Metric
+ WHERE mission_id = :id
+;
+}

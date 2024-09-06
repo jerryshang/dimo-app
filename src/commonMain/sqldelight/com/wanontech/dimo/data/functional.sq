@@ -1,0 +1,12 @@
+vacuumData {
+DELETE FROM Metric;
+DELETE FROM Mission WHERE id <> '00000000-0000-0000-0000-000000000000';
+DELETE FROM Subject WHERE source <> 'managed';
+DELETE FROM SyncLog;
+}
+
+vacuumDataExceptSubjects {
+DELETE FROM Metric;
+DELETE FROM Mission WHERE id <> '00000000-0000-0000-0000-000000000000';
+DELETE FROM SyncLog;
+}

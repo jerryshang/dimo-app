@@ -1,6 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
@@ -9,6 +8,7 @@ plugins {
   alias(libs.plugins.jetbrainsCompose)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlinSerialization)
+  alias(libs.plugins.sqldelight)
 }
 
 abstract class GenerateCommonConstantsTask : DefaultTask() {
@@ -44,9 +44,10 @@ kotlin {
   }
 
   androidTarget {
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    compilerOptions {
-      jvmTarget.set(JvmTarget.JVM_1_8)
+    compilations.all {
+      kotlinOptions {
+        jvmTarget = "1.8"
+      }
     }
   }
 
@@ -72,6 +73,7 @@ kotlin {
       implementation(libs.composeIcons.fontAwesome)
       implementation(libs.composeIcons.tablerIcons)
       implementation(libs.kotlinx.datetime)
+      implementation(libs.sqldelight.runtime)
       implementation(libs.sqldelight.coroutines)
       implementation(libs.uuid)
       implementation(libs.ulid)
@@ -100,6 +102,7 @@ kotlin {
       implementation(libs.androidx.activity.compose)
       implementation(libs.koin.android)
       implementation(libs.napier)
+      implementation(libs.sqldelight.driver.android)
     }
 
     val desktopMain by getting
@@ -107,6 +110,7 @@ kotlin {
       implementation(compose.desktop.currentOs)
       implementation(libs.kotlinx.coroutines.swing)
       implementation(libs.napier)
+      implementation(libs.sqldelight.driver.jvm)
     }
 
     val androidUnitTest by getting
@@ -324,4 +328,15 @@ compose.desktop {
 
 tasks.withType<Test>().configureEach {
   useJUnitPlatform()
+}
+
+sqldelight {
+  databases {
+    create("Database") {
+      packageName.set("com.wanontech.dimo.data")
+      schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+      verifyMigrations.set(true)
+      version = 2
+    }
+  }
 }

@@ -1,0 +1,15 @@
+INSERT INTO Metric
+  (id, t, ein)
+VALUES
+  ('018d2707-b538-c913-78b7-06950a6599d9', 1706177884933, '460005784602157')
+;
+
+INSERT INTO Subject
+  (id, ein, note, active, source)
+VALUES
+  ('018c722d-1ab6-67d5-d3a4-34fd411d1b0f', '460005784602157', 'mock', 1, 'local')
+, ('018f912d-bd69-20f1-04ae-a6ab1607edb7', '460000060783501', 'jerry-5616', 0, 'local')
+, ('018f912f-086c-90c7-a24c-798ec91275a7', '460110405170775', 'ben-2596', 0, 'local')
+, ('018f9175-a763-5bff-df8d-2cbb82df547a', '460115030676257', 'jerry-0724', 0, 'local')
+;
+

@@ -23,7 +23,7 @@ class DjiCallback(
     event: DJISDKInitEvent?,
     totalProcess: Int,
   ) {
-    Napier.v("onInitProcess")
+    Napier.v("onInitProcess: ")
     if (event == DJISDKInitEvent.INITIALIZE_COMPLETE) {
       SDKManager.getInstance().registerApp()
     }

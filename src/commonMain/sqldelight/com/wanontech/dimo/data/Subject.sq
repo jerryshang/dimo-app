@@ -1,0 +1,89 @@
+CREATE TABLE Subject (
+  id TEXT PRIMARY KEY NOT NULL
+, ein TEXT NOT NULL
+, note TEXT
+, active INTEGER NOT NULL DEFAULT 0
+, source TEXT NOT NULL DEFAULT 'local'
+);
+
+CREATE UNIQUE INDEX unq_subject_ein ON Subject(ein);
+
+selectAll:
+SELECT *
+  FROM Subject;
+
+insert:
+INSERT INTO Subject (id, ein, note, active, source)
+VALUES ?
+;
+
+safeInsert:
+INSERT OR IGNORE INTO Subject (id, ein, note, active, source)
+VALUES ?
+;
+
+update:
+UPDATE Subject SET
+  ein = :ein
+, note = :note
+, active = :active
+ WHERE id = :id
+;
+
+upsert {
+UPDATE Subject SET
+  ein = :ein
+, note = :note
+, active = :active
+ WHERE id = :id
+;
+
+INSERT OR IGNORE INTO Subject
+  (id, ein, note, active, source)
+VALUES
+  (:id, :ein, :note, :active, :source)
+;
+}
+
+delete:
+DELETE FROM Subject
+ WHERE id IN ?
+;
+
+deleteByEin:
+DELETE FROM Subject
+ WHERE ein = :ein
+;
+
+deactivateAll:
+UPDATE Subject SET
+  active = 0
+;
+
+summarizeSubjectsByMissions:
+SELECT t.id t_id, t.ein t_ein, t.note t_note, t.active t_active, t.source t_source, m.*
+  FROM Subject t
+  LEFT JOIN Metric m
+    ON m.ein = t.ein
+   AND m.mission_id IN :missionIds
+;
+
+lastActiveDetectionsByMission:
+SELECT t.id t_id, t.ein t_ein, t.note t_note, t.active t_active, t.source t_source, m.*
+  FROM Subject t
+  LEFT JOIN (
+    SELECT m1.*
+      FROM Metric m1
+      JOIN (
+        SELECT ein, max(t) AS max_t
+          FROM Metric
+         WHERE mission_id = :missionId
+         GROUP BY ein
+      ) m2
+        ON m1.ein = m2.ein
+       AND m1.t = m2.max_t
+  ) m
+    ON t.ein = m.ein
+ WHERE t.active > 0
+;
+
