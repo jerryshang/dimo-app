@@ -15,6 +15,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,7 +76,7 @@ fun BandConfigInput(
           onExpandedChange = { expanded = !expanded },
         ) {
           OutlinedTextField(
-            modifier = Modifier.menuAnchor().width(120.dp),
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable, true).width(120.dp),
             label = {
               Text(
                 text = stringResource(Res.string.label_band),
@@ -115,7 +116,9 @@ fun BandConfigInput(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           singleLine = true,
           modifier =
-            Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp)
+            Modifier
+              .requiredWidth(100.dp)
+              .padding(horizontal = 4.dp)
               .onFocusChanged {
                 if (!it.isFocused) {
                   updateBandCfg(cfg.copy(earfcn = cfg.earfcn ?: 0))

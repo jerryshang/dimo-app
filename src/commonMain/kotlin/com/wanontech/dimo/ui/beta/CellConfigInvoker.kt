@@ -18,6 +18,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -495,7 +496,7 @@ fun BandwidthSelect(
       OutlinedTextField(
         value = selected.note,
         onValueChange = {},
-        modifier = Modifier.menuAnchor(),
+        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable, true),
         readOnly = true,
         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
         shape = MaterialTheme.shapes.extraSmall,
@@ -542,7 +543,7 @@ fun BandSelect(
       OutlinedTextField(
         value = selected.note,
         onValueChange = {},
-        modifier = Modifier.menuAnchor(),
+        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable, enabled),
         enabled = enabled,
         readOnly = true,
         label = {

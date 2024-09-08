@@ -82,6 +82,7 @@ kotlin {
       implementation(libs.androidx.datastore.preferences)
       implementation(libs.kotlinx.serialization.json)
       implementation(libs.androidx.lifecycle.viewmodel)
+      implementation(libs.androidx.lifecycle.runtime.compose)
       implementation(libs.openlocationcode)
       implementation(libs.humanReadble)
       implementation(libs.qrose)
