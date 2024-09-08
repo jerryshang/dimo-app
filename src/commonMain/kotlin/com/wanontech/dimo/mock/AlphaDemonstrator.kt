@@ -1,7 +1,7 @@
 package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.device.DataSender
-import com.wanontech.dimo.module.ModuleProvider
+import com.wanontech.dimo.module.BoardType
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -9,7 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class AlphaDemonstrator(
-  private val mode: ModuleProvider,
+  private val mode: BoardType,
   private val legacyMock: LegacyMock,
 ) : DataSender,
   Simulator {

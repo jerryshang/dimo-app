@@ -5,18 +5,18 @@ import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
 import fmtHex
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
-class DjiDataReceiver(
+class DjiDataListener(
   private val inStream: MutableSharedFlow<PackedMessage>,
-  private val scope: CoroutineScope,
 ) : PayloadDataListener {
   override fun onDataFromPayloadUpdate(bytes: ByteArray) {
     try {
       Napier.v("recv bytes: ${bytes.fmtHex()}")
       val pm = PackedMessage.decode(bytes)
-      scope.launch {
+      CoroutineScope(SupervisorJob()).launch {
         inStream.emit(pm)
       }
     } catch (e: Exception) {

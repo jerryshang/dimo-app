@@ -185,15 +185,15 @@
   <string name="prompt_prefs_upload_enabled">上传数据到服务器。</string>
   <string name="prompt_prefs_sync_config">第三方同步配置</string>
 
-  <string name="label_prefs_engineering">工程模式</string>
+  <string name="label_prefs_engineering">工程及调试</string>
   <string name="label_prefs_engineering_enabled">工程模式</string>
-  <string name="prompt_prefs_engineering_enabled">显示模块高级指令菜单，以及更详尽的系统日志。</string>
-  <string name="label_prefs_simulation">数据模拟</string>
-  <string name="prompt_prefs_simulation">模拟飞行轨迹及采集数据。</string>
+  <string name="prompt_prefs_engineering_enabled">显示业务板高级指令菜单，以及更详尽的系统日志。</string>
+  <string name="label_prefs_mock_mode">数据模拟</string>
+  <string name="prompt_prefs_mock_mode">演示模式：模拟飞行轨迹和上号；增强模式：仅模拟上号，支持用户调整。</string>
+  <string name="label_prefs_board_type">模拟业务板</string>
+  <string name="prompt_prefs_board_type">要模拟的业务板及制式。</string>
   <string name="label_prefs_floating_enabled">浮动按钮</string>
   <string name="prompt_prefs_floating_enabled">显示用于开发调试的浮动按钮。</string>
-  <string name="label_prefs_mock_mode">模拟模式</string>
-  <string name="prompt_prefs_mock_mode">演示模式生成位置和采集数据；增强模式仅生成采集数据，支持用户调整。</string>
 
   <string name="label_prefs_about">关于</string>
   <string name="label_prefs_build">版本号</string>
@@ -272,8 +272,8 @@
   <string name="enum_mock_module_unspecified">关闭</string>
 
   <string name="enum_mock_mode_disabled">不启用</string>
-  <string name="enum_mock_mode_simulation">演示</string>
-  <string name="enum_mock_mode_cheat">增强</string>
+  <string name="enum_mock_mode_demonstration">演示</string>
+  <string name="enum_mock_mode_goldfinger">增强</string>
 
   <string name="event_device_connected">设备已连接。</string>
   <string name="event_device_lic_requested">获取设备授权…</string>

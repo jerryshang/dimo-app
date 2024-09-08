@@ -6,8 +6,8 @@ import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.module.ModuleConfig
-import com.wanontech.dimo.module.ModuleProvider
+import com.wanontech.dimo.module.BoardConfig
+import com.wanontech.dimo.module.BoardType
 import com.wanontech.dimo.module.type
 import com.wanontech.helper.MockType
 import com.wanontech.helper.mockDeviceFlow
@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 
 class LegacyMock(
   val prefsStream: StateFlow<UserPreferences>,
-  val _moduleConfigStream: StateFlow<ModuleConfig>,
+  val _boardConfigStream: StateFlow<BoardConfig>,
   val _moduleStream: MutableStateFlow<Module>,
   val db: Database,
   val _locationStream: MutableStateFlow<Location>,
@@ -43,9 +43,9 @@ class LegacyMock(
   }
 
   fun start(tag: String) {
-    val cfg = _moduleConfigStream.value
-    when (val type = cfg.type) {
-      ModuleProvider.Tdd, ModuleProvider.Fdd -> {
+    val cfg = _boardConfigStream.value
+    when (val type = cfg.boardType) {
+      BoardType.Tdd, BoardType.Fdd -> {
         Napier.v("job alpha: ${mockJobs[MockType.MODULE_ALPHA]?.key}")
         if (mockJobs[MockType.MODULE_ALPHA] == null) {
           mockJobs[MockType.MODULE_ALPHA] =
@@ -61,7 +61,7 @@ class LegacyMock(
         }
       }
 
-      ModuleProvider.Beta -> {
+      BoardType.Beta -> {
         Napier.v("mock job beta: ${mockJobs[MockType.MODULE_BETA]?.key}")
         if (mockJobs[MockType.MODULE_BETA] == null) {
           mockJobs[MockType.MODULE_BETA] =

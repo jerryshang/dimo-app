@@ -2,8 +2,8 @@ package com.wanontech.dimo.vehicle
 
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.module.ModuleAdaptor
-import com.wanontech.dimo.module.ModuleConfig
+import com.wanontech.dimo.module.BoardAdaptor
+import com.wanontech.dimo.module.BoardConfig
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registered
 import dji.v5.common.error.IDJIError
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 class DjiCallback(
   private val em: EventManager,
   private val prefsStream: StateFlow<UserPreferences>,
-  private val moduleConfigStream: MutableStateFlow<ModuleConfig>,
+  private val boardConfigStream: MutableStateFlow<BoardConfig>,
 ) : SDKManagerCallback {
   override fun onInitProcess(
     event: DJISDKInitEvent?,
@@ -32,8 +32,8 @@ class DjiCallback(
   override fun onRegisterSuccess() {
     Napier.v("onRegisterSuccess")
     em.post(res = Res.string.event_dji_sdk_registered)
-    moduleConfigStream.value =
-      moduleConfigStream.value.copy(adaptor = ModuleAdaptor.Dji(prefsStream.value.module.payloadPosition))
+    boardConfigStream.value =
+      boardConfigStream.value.copy(adaptor = BoardAdaptor.Dji(prefsStream.value.module.payloadPosition))
   }
 
   override fun onRegisterFailure(error: IDJIError?) {

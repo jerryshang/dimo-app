@@ -9,7 +9,7 @@ import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
-import com.wanontech.dimo.module.ModuleConfig
+import com.wanontech.dimo.module.BoardConfig
 
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
@@ -30,5 +30,5 @@ val LocalActions = compositionLocalOf<Actions> { error("") }
 val LocalLimitedEnabled = compositionLocalOf<Boolean> { error("") }
 val LocalUnlimit = compositionLocalOf<() -> Unit> { error("") }
 
-val LocalModuleConfig = compositionLocalOf<ModuleConfig> { error("") }
-val LocalUpdateModuleConfig = compositionLocalOf<(ModuleConfig) -> Unit> { error("") }
+val LocalBoardConfig = compositionLocalOf<BoardConfig> { error("") }
+val LocalUpdateBoardConfig = compositionLocalOf<(BoardConfig) -> Unit> { error("") }

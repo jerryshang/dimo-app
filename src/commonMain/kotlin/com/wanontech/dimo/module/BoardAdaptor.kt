@@ -2,14 +2,14 @@ package com.wanontech.dimo.module
 
 import com.wanontech.dimo.domain.PayloadPosition
 
-sealed interface ModuleAdaptor {
+sealed interface BoardAdaptor {
   /**
    * System determined
    */
-  data object Idle : ModuleAdaptor
+  data object Idle : BoardAdaptor
 
-  sealed interface Payload : ModuleAdaptor {
-    companion object : ModuleAdaptor
+  sealed interface Payload : BoardAdaptor {
+    companion object : BoardAdaptor
   }
 
   /**
@@ -22,10 +22,10 @@ sealed interface ModuleAdaptor {
   /**
    * tcp connect, for desktop app
    */
-  data object Direct : ModuleAdaptor
+  data object Direct : BoardAdaptor
 
   /**
    * mock from user preferences
    */
-  data object Mock : ModuleAdaptor
+  data object Mock : BoardAdaptor
 }

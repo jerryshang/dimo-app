@@ -34,7 +34,7 @@ fun App(
   val toaster = rememberToasterState()
   Toaster(state = toaster)
   val limitedEnabled by vm.limitedEnabledStream.collectAsState()
-  val moduleConfig by vm.moduleConfigStream.collectAsState()
+  val boardConfig by vm.boardConfigStream.collectAsState()
 
   val prefs by vm.prefsStream.collectAsState()
   val events by vm.eventsStream.collectAsState()
@@ -65,8 +65,8 @@ fun App(
     LocalActions provides actions,
     LocalLimitedEnabled provides limitedEnabled,
     LocalUnlimit provides { vm.limitedEnabledStream.value = false },
-    LocalModuleConfig provides moduleConfig,
-    LocalUpdateModuleConfig provides { vm.moduleConfigStream.value = it },
+    LocalBoardConfig provides boardConfig,
+    LocalUpdateBoardConfig provides { vm.boardConfigStream.value = it },
   ) {
     AppTheme(prefs.ui.theme) {
       Obstruction(vm = vm)

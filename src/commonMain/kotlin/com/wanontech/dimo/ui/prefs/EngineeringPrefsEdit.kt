@@ -26,21 +26,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.module.BoardType
 import com.wanontech.dimo.module.MockMode
-import com.wanontech.dimo.module.ModuleProvider
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_engineering
 import com.wanontech.dimo.resources.label_prefs_engineering_enabled
 import com.wanontech.dimo.resources.label_prefs_floating_enabled
 import com.wanontech.dimo.resources.label_prefs_mock_mode
-import com.wanontech.dimo.resources.label_prefs_simulation
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
 import com.wanontech.dimo.resources.prompt_prefs_mock_mode
-import com.wanontech.dimo.resources.prompt_prefs_simulation
-import com.wanontech.dimo.ui.LocalModuleConfig
+import com.wanontech.dimo.ui.LocalBoardConfig
 import com.wanontech.dimo.ui.LocalUnlimit
-import com.wanontech.dimo.ui.LocalUpdateModuleConfig
+import com.wanontech.dimo.ui.LocalUpdateBoardConfig
 import com.wanontech.dimo.ui.theme.spacing02
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -62,8 +60,8 @@ fun EngineeringPrefsEdit(
   val job = remember { mutableStateOf<Job?>(null) }
   val unlimit = LocalUnlimit.current
 
-  val moduleConfig = LocalModuleConfig.current
-  val updateModuleConfig = LocalUpdateModuleConfig.current
+  val boardConfig = LocalBoardConfig.current
+  val updateBoardConfig = LocalUpdateBoardConfig.current
 
   Column(
     modifier = modifier.semantics { contentDescription = "engineering" },
@@ -123,8 +121,8 @@ fun EngineeringPrefsEdit(
       SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
         MockMode.entries.forEachIndexed { index, item ->
           SegmentedButton(
-            selected = moduleConfig.mock == item,
-            onClick = { updateModuleConfig(moduleConfig.copy(mock = item)) },
+            selected = boardConfig.mockMode == item,
+            onClick = { updateBoardConfig(boardConfig.copy(mockMode = item)) },
             shape =
               SegmentedButtonDefaults.itemShape(
                 index = index,
@@ -143,19 +141,19 @@ fun EngineeringPrefsEdit(
 
   Column {
     Row(
-      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "module mode" },
+      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      PrefLabel(text = stringResource(Res.string.label_prefs_simulation))
+      PrefLabel(text = stringResource(Res.string.label_prefs_mock_mode))
 
       SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-        ModuleProvider.mockable.forEachIndexed { index, item ->
+        BoardType.mockable.forEachIndexed { index, item ->
           SegmentedButton(
-            enabled = moduleConfig.mock != MockMode.Disabled,
-            selected = prefs.engineering.moduleProvider == item,
+            enabled = boardConfig.mockMode != MockMode.Disabled,
+            selected = prefs.engineering.boardType == item,
             onClick = {
-              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(moduleProvider = item)))
+              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(boardType = item)))
             },
             shape =
               SegmentedButtonDefaults.itemShape(
@@ -170,7 +168,7 @@ fun EngineeringPrefsEdit(
         }
       }
     }
-    PrefPrompt(text = stringResource(Res.string.prompt_prefs_simulation))
+    PrefPrompt(text = stringResource(Res.string.prompt_prefs_mock_mode))
   }
 
   Column {

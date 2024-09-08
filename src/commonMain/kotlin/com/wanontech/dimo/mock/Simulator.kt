@@ -1,7 +1,7 @@
 package com.wanontech.dimo.mock
 
 interface Simulator {
-  fun start(): Unit
+  fun start()
 
-  fun stop(): Unit
+  fun stop()
 }

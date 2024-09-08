@@ -33,8 +33,8 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_VACUUM_MODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VIBRATION
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.BoardType
 import com.wanontech.dimo.module.DuplexMode
-import com.wanontech.dimo.module.ModuleProvider
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_TDD
 import com.wanontech.dimo.module.beta.DEF_BETA_SSI_FDD
@@ -103,7 +103,7 @@ class UserPreferencesRepository(
       }
       prefs.engineering.run {
         preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
-        preferences[PREFS_MODULE_MODE] = moduleProvider.name
+        preferences[PREFS_MODULE_MODE] = boardType.name
         preferences[PREFS_FLOATING] = floatingEnabled
       }
     }
@@ -179,7 +179,7 @@ class UserPreferencesRepository(
       engineering =
         UserPreferences.Engineering(
           engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
-          moduleProvider = ModuleProvider.of(preferences[PREFS_MODULE_MODE]),
+          boardType = BoardType.of(preferences[PREFS_MODULE_MODE]),
           floatingEnabled = preferences[PREFS_FLOATING] ?: false,
         ),
     )

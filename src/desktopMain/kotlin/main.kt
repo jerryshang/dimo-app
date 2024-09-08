@@ -13,7 +13,7 @@ import com.wanontech.dimo.UserPreferencesRepository
 import com.wanontech.dimo.createDataStore
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
-import com.wanontech.dimo.di.appModule
+import com.wanontech.dimo.di.appModules
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
@@ -21,9 +21,10 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.mock.mock
+import com.wanontech.dimo.module.BoardConfig
 import com.wanontech.dimo.module.Connector
 import com.wanontech.dimo.module.DirectMessageProcessor
-import com.wanontech.dimo.module.ModuleConfig
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.alpha.AlphaConnector
@@ -41,21 +42,21 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 
 fun main() =
   application {
     Napier.base(DebugAntilog())
-    Napier.d("desktop.main")
 
     startKoin {
-      modules(appModule())
+      modules(appModules())
     }
 
     val applicationScope = CoroutineScope(SupervisorJob())
 
     val database = createDatabase(DriverFactory())
-    val eventManager = EventManager()
+    val eventManager: EventManager = GlobalContext.get().get()
     val prefsRepo = UserPreferencesRepository(createDataStore())
     val prefsStream =
       prefsRepo
@@ -72,7 +73,7 @@ fun main() =
     val rawOutStream = MutableSharedFlow<ByteArray>()
     val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
     val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
-    val moduleConfigStream: MutableStateFlow<ModuleConfig> = MutableStateFlow(ModuleConfig.default)
+    val boardConfigStream: MutableStateFlow<BoardConfig> = MutableStateFlow(BoardConfig.default)
     val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
@@ -82,12 +83,11 @@ fun main() =
     val viewModel =
       AppViewModel(
         db = database,
-        em = eventManager,
         _outStream = outStream,
         rawOutStream = rawOutStream,
         _deviceStream = deviceStream,
         _moduleStream = moduleStream,
-        moduleConfigStream = moduleConfigStream,
+        boardConfigStream = boardConfigStream,
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
@@ -153,6 +153,11 @@ fun main() =
           start()
         }
       }
+    }
+
+    // simulation
+    applicationScope.launch {
+      mock(viewModel)
     }
 
     Window(

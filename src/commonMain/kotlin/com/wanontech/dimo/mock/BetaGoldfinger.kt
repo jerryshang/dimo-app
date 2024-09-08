@@ -1,6 +1,7 @@
 package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.device.DataSender
+import io.github.aakira.napier.Napier
 
 object BetaGoldfinger : DataSender, Simulator {
   init {
@@ -8,10 +9,11 @@ object BetaGoldfinger : DataSender, Simulator {
   }
 
   override fun start() {
+    Napier.v("BetaGoldfinger.start")
   }
 
   override fun stop() {
-    TODO("Not yet implemented")
+    Napier.v("BetaGoldfinger.stop")
   }
 
   override fun send(bytes: ByteArray) {

@@ -20,9 +20,9 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.LegacyMock
+import com.wanontech.dimo.module.BoardAdaptor
+import com.wanontech.dimo.module.BoardConfig
 import com.wanontech.dimo.module.MockMode
-import com.wanontech.dimo.module.ModuleAdaptor
-import com.wanontech.dimo.module.ModuleConfig
 import com.wanontech.dimo.module.ModuleSettingKey
 import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PollingState
@@ -47,9 +47,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -69,12 +67,11 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(
   val db: Database,
-  val em: EventManager,
   private val _outStream: MutableSharedFlow<MessageContent>,
   private val rawOutStream: MutableSharedFlow<ByteArray>,
   private val _deviceStream: MutableStateFlow<Device>,
   private val _moduleStream: MutableStateFlow<Module>,
-  val moduleConfigStream: MutableStateFlow<ModuleConfig>,
+  val boardConfigStream: MutableStateFlow<BoardConfig>,
   private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
   val prefsStream: StateFlow<UserPreferences>,
   private val prefsRepo: UserPreferencesRepository,
@@ -84,24 +81,7 @@ class AppViewModel(
   val missionStream: MutableStateFlow<Mission>,
 ) : ViewModel(),
   KoinComponent {
-  private val platform: Platform by inject()
-  val platformName = platform.name
-
-  //  val moduleConfigStream = MutableStateFlow(ModuleConfig.default)
-  val moduleConfigShiftStream =
-    moduleConfigStream
-      .combine(
-        prefsStream
-          .map { it.module.payloadPosition }
-          .distinctUntilChanged(),
-      ) { moduleConfig, payloadPosition ->
-        moduleConfig.copy(
-          adaptor = ModuleAdaptor.Dji(payloadPosition),
-        )
-      }.scan(
-        StateShift(ModuleConfig.default, ModuleConfig.default),
-      ) { shift, current -> StateShift(shift.current, current) }
-
+  val em by inject<EventManager>()
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
 
@@ -136,7 +116,7 @@ class AppViewModel(
   val legacyMock =
     LegacyMock(
       prefsStream = prefsStream,
-      _moduleConfigStream = moduleConfigStream,
+      _boardConfigStream = boardConfigStream,
       _moduleStream = _moduleStream,
       db = db,
       _locationStream = _locationStream,
@@ -377,18 +357,22 @@ class AppViewModel(
     // engineering
     // propagate to module config
     viewModelScope.launch {
-      prefsStream.map { it.engineering.moduleProvider }.distinctUntilChanged().collect {
-        moduleConfigStream.emit(moduleConfigStream.value.copy(type = it))
-      }
+      prefsStream
+        .map { it.engineering.boardType }
+        .distinctUntilChanged()
+        .collect {
+          val cfg = boardConfigStream.value
+          boardConfigStream.emit(cfg.copy(boardType = it))
+        }
     }
     // update payload position
     viewModelScope.launch {
       prefsStream
         .map { it.module.payloadPosition }
         .collect {
-          val cfg = moduleConfigStream.value
-          if (cfg.adaptor is ModuleAdaptor.Dji) {
-            moduleConfigStream.emit(cfg.copy(adaptor = cfg.adaptor.copy(payloadPosition = it)))
+          val cfg = boardConfigStream.value
+          if (cfg.adaptor is BoardAdaptor.Dji) {
+            boardConfigStream.emit(cfg.copy(adaptor = cfg.adaptor.copy(payloadPosition = it)))
           }
         }
     }
@@ -398,7 +382,7 @@ class AppViewModel(
         .map { it.engineering.engineeringEnabled }
         .collect {
           if (!it) {
-            moduleConfigStream.emit(moduleConfigStream.value.copy(mock = MockMode.Disabled))
+            boardConfigStream.emit(boardConfigStream.value.copy(mockMode = MockMode.Disabled))
           }
         }
     }

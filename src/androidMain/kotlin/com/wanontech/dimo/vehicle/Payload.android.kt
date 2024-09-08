@@ -9,43 +9,24 @@ import com.wanontech.dimo.ui.device.stringRes
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import io.github.aakira.napier.Napier
-import kotlinx.coroutines.coroutineScope
+import org.koin.core.context.GlobalContext
 
-suspend fun feedFromAllPayload(
-  em: EventManager,
-  listener: DjiDataReceiver,
-) = coroutineScope {
-  PayloadIndexType.entries.forEach { payloadIndexType ->
-    PayloadCenter
-      .getInstance()
-      .payloadManager[payloadIndexType]
-      ?.addPayloadDataListener(listener)
-      ?.also {
-        Napier
-          .v("Registered listener on ${payloadIndexType.name}")
-      }
-    em.post(Event.Type.Info, "registered listener on all payloads.")
-  }
-}
-
-suspend fun listenOnPayload(
-  position: PayloadPosition,
-  em: EventManager,
-  listener: DjiDataReceiver,
-) = coroutineScope {
-  clearPayloadListeners(em)
+actual suspend fun reListenOn(position: PayloadPosition) {
+  val listener: DjiDataListener = GlobalContext.get().get()
+  val em: EventManager = GlobalContext.get().get()
+  clearPayloadListeners()
   PayloadCenter
     .getInstance()
     .payloadManager[position.djiPayloadIndexType()]
     ?.addPayloadDataListener(listener)
     ?.also {
       em.post(Event.Type.Info, Res.string.event_dji_payload_listened, position.stringRes())
-      Napier
-        .v("Registered listener on ${position.name}")
+      Napier.v("Registered listener on ${position.name}")
     }
 }
 
-fun clearPayloadListeners(em: EventManager) {
+actual fun clearPayloadListeners() {
+  val em: EventManager = GlobalContext.get().get()
   Napier.v("Cleared all listeners on each payload location.")
   PayloadIndexType.entries.forEach { payloadIndexType ->
     PayloadCenter

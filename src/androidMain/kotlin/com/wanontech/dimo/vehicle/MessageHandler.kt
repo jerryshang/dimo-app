@@ -10,9 +10,9 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.module.BoardAdaptor
+import com.wanontech.dimo.module.BoardConfig
 import com.wanontech.dimo.module.MockMode
-import com.wanontech.dimo.module.ModuleAdaptor
-import com.wanontech.dimo.module.ModuleConfig
 import com.wanontech.helper.log
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import fmtHex
@@ -45,7 +45,7 @@ open class MessageHandler(
   rawOutStream: MutableSharedFlow<ByteArray>,
   private val deviceStream: StateFlow<Device>,
   private val moduleStream: StateFlow<Module>,
-  private val moduleConfigStream: StateFlow<ModuleConfig>,
+  private val boardConfigStream: StateFlow<BoardConfig>,
   private val em: EventManager,
 ) {
   // merge out and raw stream for sending
@@ -80,26 +80,23 @@ open class MessageHandler(
   suspend fun handle() =
     coroutineScope {
       packedMessageStream
-        .combine(moduleConfigStream) { packedMessage, moduleConfig ->
-          Pair(
-            packedMessage,
-            moduleConfig,
-          )
-        }.collect { (packedMessage, moduleConfig) ->
+        .combine(boardConfigStream) { packedMessage, boardConfig ->
+          Pair(packedMessage, boardConfig)
+        }.collect { (packedMessage, cfg) ->
           Napier.v(
-            "module: ${moduleConfig.adaptor}, " +
-              "mode: ${moduleConfig.type}, " +
+            "module: ${cfg.adaptor}, " +
+              "mode: ${cfg.boardType}, " +
               "message: ${packedMessage.encode().fmtHex()}",
           )
           val bytes = packedMessage.encode()
-          if (moduleConfig.adaptor is ModuleAdaptor.Dji &&
-            moduleConfig.mock != MockMode.Demonstration
+          if (cfg.adaptor is BoardAdaptor.Dji &&
+            cfg.mockMode != MockMode.Demonstration
           ) {
-            val payloadPosition = moduleConfig.adaptor.payloadPosition
+            val payloadPosition = cfg.adaptor.payloadPosition
             log(LM_DJI_SEND, "  sent bytes: ${bytes.fmtHex()}")
 
             DjiDataSender(em, payloadPosition).send(bytes)
-          } else if (moduleConfig.adaptor == ModuleAdaptor.Mock) {
+          } else if (cfg.adaptor == BoardAdaptor.Mock) {
           }
         }
     }
