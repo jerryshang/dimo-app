@@ -30,7 +30,9 @@ import dji.v5.manager.SDKManager
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -168,7 +170,12 @@ class DimoApp :
     // init data channel
     // init dji msdk
     eventManager.post(res = Res.string.event_dji_sdk_registering)
-    SDKManager.getInstance().init(this, DjiCallback(eventManager, prefsStream, boardConfigStream))
+    CoroutineScope(Dispatchers.Main).launch {
+      delay(3000)
+      SDKManager
+        .getInstance()
+        .init(this@DimoApp, DjiCallback(eventManager, prefsStream, boardConfigStream))
+    }
 
     val messageHandler =
       MessageHandler(
