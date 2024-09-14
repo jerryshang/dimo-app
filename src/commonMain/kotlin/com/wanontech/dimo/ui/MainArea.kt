@@ -32,5 +32,5 @@ expect fun MainArea(
   actions: Actions,
   modifier: Modifier = Modifier,
   savedState: Any? = null,
-  mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
+  mapViewModel: MapViewModel,
 )

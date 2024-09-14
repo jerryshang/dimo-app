@@ -1,7 +1,6 @@
 package com.wanontech.dimo.ui
 
 import android.os.Bundle
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +58,7 @@ actual fun MainArea(
 
   BoxWithConstraints(modifier = modifier) {
     val areaHeight = with(LocalDensity.current) { constraints.maxHeight.toDp() }
+    val areaWidth = with(LocalDensity.current) { constraints.maxWidth.toDp() }
 
     MapBoard(
       terminalLocation = center,
@@ -88,14 +87,9 @@ actual fun MainArea(
       modifier =
         Modifier
           .heightIn(max = Sizes.subjectIndicatorMaxHeight)
-          .padding(8.dp)
-          .align(Alignment.BottomStart)
-          .offset(x = 0.dp, y = (-0).dp)
-          .requiredWidth(Sizes.subjectIndicatorWidth)
-          .background(
-            MaterialTheme.colorScheme.surfaceContainerLow,
-            MaterialTheme.shapes.extraSmall,
-          ),
+          .align(Alignment.BottomCenter)
+          .requiredWidth(areaWidth.div(2))
+          .padding(8.dp),
     )
 
     if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {

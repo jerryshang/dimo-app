@@ -42,8 +42,10 @@ object Colors {
     val information = Color(0xFF0043CE)
   }
 
-  val topBar: Color = Grey.colorGrey100.copy(alpha = 0.8f)
+  val topBar: Color = Grey.colorGrey100.copy(alpha = 0.95f)
+  val divider: Color = Grey.colorGrey70
   val widget: Color = Grey.colorGrey100.copy(alpha = 0.7f)
+  val bar: Color = Neutral.layerEven
   val dialog: Color = Neutral.layerOdd
 }
 
