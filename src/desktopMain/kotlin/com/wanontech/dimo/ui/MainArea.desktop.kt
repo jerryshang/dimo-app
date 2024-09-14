@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
@@ -45,19 +46,22 @@ actual fun MainArea(
   savedState: Any?,
   mapViewModel: MapViewModel,
 ) {
+  val layout = LocalUiState.current
   Column(
-    modifier = Modifier.fillMaxSize().padding(spacing03),
+    modifier = Modifier.background(Color.White).fillMaxSize().padding(spacing03),
   ) {
-    EventsPane(
-      modifier =
-        Modifier
-          .padding(8.dp)
-          .fillMaxWidth()
-          .background(
-            MaterialTheme.colorScheme.surfaceContainerLow,
-            MaterialTheme.shapes.extraSmall,
-          ),
-    )
+    if (layout.events == EventsLayoutMode.Floating) {
+      EventsPane(
+        modifier =
+          Modifier
+            .padding(8.dp)
+            .fillMaxWidth()
+            .background(
+              MaterialTheme.colorScheme.surfaceContainerLow,
+              MaterialTheme.shapes.extraSmall,
+            ),
+      )
+    }
     Spacer(modifier = Modifier.weight(1f))
 
     if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {

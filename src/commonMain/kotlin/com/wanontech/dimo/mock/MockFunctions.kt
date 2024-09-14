@@ -6,6 +6,7 @@ import com.wanontech.dimo.module.BoardType
 import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.vehicle.clearPayloadListeners
 import com.wanontech.dimo.vehicle.reListenOn
+import com.wanontech.helper.ObjectHolder
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged

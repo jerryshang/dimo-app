@@ -28,14 +28,18 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
 import com.wanontech.dimo.resources.title_events
+import com.wanontech.dimo.ui.EventsLayoutMode
 import com.wanontech.dimo.ui.LocalEvents
 import com.wanontech.dimo.ui.LocalEventsHolder
+import com.wanontech.dimo.ui.LocalUpdateUiState
 import compose.icons.TablerIcons
+import compose.icons.tablericons.Minus
 import compose.icons.tablericons.Trash
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun EventsPane(modifier: Modifier = Modifier) {
+  val updateLayout = LocalUpdateUiState.current
   val events = LocalEvents.current
   val eventsHolder = LocalEventsHolder.current
 
@@ -65,6 +69,16 @@ fun EventsPane(modifier: Modifier = Modifier) {
         contentDescription = stringResource(Res.string.aria_history),
         tint = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.size(24.dp).clickable { eventsHolder.reset() }.padding(2.dp),
+      )
+      Icon(
+        imageVector = TablerIcons.Minus,
+        contentDescription = stringResource(Res.string.aria_history),
+        tint = MaterialTheme.colorScheme.onSurface,
+        modifier =
+          Modifier
+            .size(24.dp)
+            .clickable { updateLayout(EventsLayoutMode.Fixed) }
+            .padding(2.dp),
       )
     }
 

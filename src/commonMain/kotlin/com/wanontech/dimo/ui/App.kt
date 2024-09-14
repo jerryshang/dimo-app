@@ -38,6 +38,7 @@ fun App(
 
   val prefs by vm.prefsStream.collectAsState()
   val events by vm.eventsStream.collectAsState()
+  val uiState by vm.uiStateStream.collectAsState()
 
   val actions =
     Actions(
@@ -67,6 +68,8 @@ fun App(
     LocalUnlimit provides { vm.limitedEnabledStream.value = false },
     LocalBoardConfig provides boardConfig,
     LocalUpdateBoardConfig provides { vm.boardConfigStream.value = it },
+    LocalUiState provides uiState,
+    LocalUpdateUiState provides vm::updateUiState,
   ) {
     AppTheme(prefs.ui.theme) {
       Obstruction(vm = vm)

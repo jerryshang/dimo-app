@@ -34,6 +34,8 @@ import com.wanontech.dimo.module.beta.updateBetaSubjects
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
+import com.wanontech.dimo.ui.EventsLayoutMode
+import com.wanontech.dimo.ui.UiState
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
@@ -80,6 +82,15 @@ class AppViewModel(
 ) : ViewModel(),
   KoinComponent {
   val em by inject<EventManager>()
+
+  private val _uiStateStream = MutableStateFlow(UiState.Default)
+  val uiStateStream: StateFlow<UiState> get() = _uiStateStream
+
+  fun updateUiState(mode: UiState.Mode) =
+    viewModelScope.launch {
+      _uiStateStream.emit(uiStateStream.value.update(mode))
+    }
+
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
 
@@ -196,6 +207,8 @@ class AppViewModel(
         }
     }
 
+  val eventsViewModeStream: MutableStateFlow<EventsLayoutMode> =
+    MutableStateFlow(EventsLayoutMode.Fixed)
   private val _eventsStream: MutableStateFlow<List<Event>> = em.eventsStream
 
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream

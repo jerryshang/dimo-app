@@ -1,6 +1,7 @@
 package com.wanontech.dimo.ui
 
 import DevicePanel
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
@@ -26,7 +28,9 @@ import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
+import com.wanontech.dimo.ui.events.EventsBar
 import com.wanontech.dimo.ui.prefs.PreferencesEditInvoker
+import com.wanontech.dimo.ui.theme.colorGrey100
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Stack
 import kotlinx.coroutines.flow.StateFlow
@@ -50,8 +54,14 @@ fun TopBar(
 ) {
   val device by deviceStream.collectAsState()
   val module by moduleStream.collectAsState()
+
+  val layout = LocalUiState.current
+
   Row(
-    modifier = modifier.fillMaxWidth(),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .background(colorGrey100, shape = RectangleShape),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -70,7 +80,11 @@ fun TopBar(
 
     DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(160.dp))
 
-    Spacer(Modifier.weight(1f))
+    if (layout.events == EventsLayoutMode.Fixed) {
+      EventsBar(Modifier.weight(1f))
+    } else {
+      Spacer(Modifier.weight(1f))
+    }
 
     ModulePanel(
       module = module,

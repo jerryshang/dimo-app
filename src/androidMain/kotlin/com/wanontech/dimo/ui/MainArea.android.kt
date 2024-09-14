@@ -55,6 +55,7 @@ actual fun MainArea(
   mapViewModel: MapViewModel,
 ) {
   val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
+  val layout = LocalUiState.current
 
   BoxWithConstraints(
     modifier = Modifier.fillMaxSize(),
@@ -69,19 +70,21 @@ actual fun MainArea(
       vm = mapViewModel,
     )
 
-    EventsPane(
-      modifier =
-        Modifier
-          .heightIn(max = (areaHeight - subjectIndicatorMaxHeight))
-          .padding(8.dp)
-          .align(Alignment.TopStart)
-          .offset(x = 0.dp, y = 0.dp)
-          .requiredWidth(eventsPaneWidth)
-          .background(
-            MaterialTheme.colorScheme.surfaceContainerLow,
-            MaterialTheme.shapes.extraSmall,
-          ),
-    )
+    if (layout.events == EventsLayoutMode.Floating) {
+      EventsPane(
+        modifier =
+          Modifier
+            .heightIn(max = (areaHeight - subjectIndicatorMaxHeight))
+            .padding(8.dp)
+            .align(Alignment.TopStart)
+            .offset(x = 0.dp, y = 0.dp)
+            .requiredWidth(eventsPaneWidth)
+            .background(
+              MaterialTheme.colorScheme.surfaceContainerLow,
+              MaterialTheme.shapes.extraSmall,
+            ),
+      )
+    }
 
     MeasurePanel(
       subjectSummaries = subjectSummaries,

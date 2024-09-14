@@ -134,7 +134,7 @@ fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
                 .weight(1.0f),
             verticalArrangement = Arrangement.spacedBy(spacing05),
           ) {
-            UiPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+//            UiPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
             ModulePrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
             FunctionPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
             SecurityPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())

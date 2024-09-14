@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.wanontech.dimo.ui
 
 import androidx.compose.runtime.compositionLocalOf
@@ -13,6 +11,9 @@ import com.wanontech.dimo.module.BoardConfig
 
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
+
+// val LocalEventsViewMode = compositionLocalOf<EventsLayoutMode> { error("") }
+// val LocalUpdateEventsViewMode = compositionLocalOf<(EventsLayoutMode) -> Unit> { error("") }
 val LocalToaster = compositionLocalOf<ToasterState> { error("") }
 
 val LocalSwitchScreen = compositionLocalOf<(ScreenState) -> Unit> { error("") }
@@ -32,3 +33,6 @@ val LocalUnlimit = compositionLocalOf<() -> Unit> { error("") }
 
 val LocalBoardConfig = compositionLocalOf<BoardConfig> { error("") }
 val LocalUpdateBoardConfig = compositionLocalOf<(BoardConfig) -> Unit> { error("") }
+
+val LocalUiState = compositionLocalOf<UiState> { error("") }
+val LocalUpdateUiState = compositionLocalOf<(UiState.Mode) -> Unit> { error("") }
