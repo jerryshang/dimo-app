@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -30,7 +29,7 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.aria_history
 import com.wanontech.dimo.ui.events.EventsBar
 import com.wanontech.dimo.ui.prefs.PreferencesEditInvoker
-import com.wanontech.dimo.ui.theme.colorGrey100
+import com.wanontech.dimo.ui.theme.Colors
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Stack
 import kotlinx.coroutines.flow.StateFlow
@@ -58,10 +57,7 @@ fun TopBar(
   val layout = LocalUiState.current
 
   Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .background(colorGrey100, shape = RectangleShape),
+    modifier = modifier.background(Colors.topBar, shape = RectangleShape),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {

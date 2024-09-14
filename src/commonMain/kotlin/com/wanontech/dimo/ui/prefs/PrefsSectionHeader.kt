@@ -8,7 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.ui.theme.spacing03
+import com.wanontech.dimo.ui.theme.Spacings
 
 @Composable
 fun PrefsSectionHeader(
@@ -16,7 +16,7 @@ fun PrefsSectionHeader(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = modifier.padding(vertical = spacing03),
+    modifier = modifier.padding(vertical = Spacings.spacing03),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.Start,
   ) {

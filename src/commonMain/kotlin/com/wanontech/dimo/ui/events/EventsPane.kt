@@ -1,5 +1,6 @@
 package com.wanontech.dimo.ui.events
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +34,8 @@ import com.wanontech.dimo.ui.EventsLayoutMode
 import com.wanontech.dimo.ui.LocalEvents
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Minus
 import compose.icons.tablericons.Trash
@@ -52,7 +56,13 @@ fun EventsPane(modifier: Modifier = Modifier) {
     }
   }
 
-  Column(verticalArrangement = Arrangement.Top, modifier = modifier.padding(4.dp)) {
+  Column(
+    verticalArrangement = Arrangement.Top,
+    modifier =
+      modifier
+        .background(Colors.widget, RoundedCornerShape(Sizes.cornerRadius))
+        .padding(8.dp),
+  ) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.padding(bottom = 4.dp),
@@ -60,20 +70,20 @@ fun EventsPane(modifier: Modifier = Modifier) {
       Text(
         text = stringResource(Res.string.title_events),
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = Colors.Neutral.elementActive,
       )
       Spacer(Modifier.weight(1.0f))
       CopyInvoker(events = events)
       Icon(
         imageVector = TablerIcons.Trash,
         contentDescription = stringResource(Res.string.aria_history),
-        tint = MaterialTheme.colorScheme.onSurface,
+        tint = Colors.Neutral.elementActive,
         modifier = Modifier.size(24.dp).clickable { eventsHolder.reset() }.padding(2.dp),
       )
       Icon(
         imageVector = TablerIcons.Minus,
         contentDescription = stringResource(Res.string.aria_history),
-        tint = MaterialTheme.colorScheme.onSurface,
+        tint = Colors.Neutral.elementActive,
         modifier =
           Modifier
             .size(24.dp)

@@ -21,8 +21,8 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.events.EventsPane
-import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
+import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.theme.spacing03
 
 @Composable

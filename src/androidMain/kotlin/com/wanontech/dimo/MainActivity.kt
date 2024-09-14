@@ -22,7 +22,7 @@ import com.wanontech.dimo.resources.event_location_failed
 import com.wanontech.dimo.resources.event_location_permission_not_granted
 import com.wanontech.dimo.resources.event_location_waiting
 import com.wanontech.dimo.ui.App
-import com.wanontech.dimo.ui.home.MapViewModel
+import com.wanontech.dimo.ui.map.MapViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map

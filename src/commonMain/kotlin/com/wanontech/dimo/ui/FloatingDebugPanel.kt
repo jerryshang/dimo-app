@@ -15,7 +15,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.json
 import com.wanontech.dimo.module.ModuleExt
-import com.wanontech.dimo.ui.theme.spacing03
+import com.wanontech.dimo.ui.theme.Spacings
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString8
 import com.wanontech.helper.dummyUuid
@@ -33,7 +33,7 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
   Row(
     modifier =
       modifier
-        .padding(spacing03)
+        .padding(Spacings.spacing03)
         .background(
           color = Color.Black.copy(alpha = 0.3f),
           shape = MaterialTheme.shapes.extraSmall,

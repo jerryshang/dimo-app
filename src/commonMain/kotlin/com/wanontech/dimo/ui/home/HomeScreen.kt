@@ -1,17 +1,14 @@
 package com.wanontech.dimo.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
@@ -23,12 +20,12 @@ import com.wanontech.dimo.ui.LocalModule
 import com.wanontech.dimo.ui.MainArea
 import com.wanontech.dimo.ui.ScreenState
 import com.wanontech.dimo.ui.TopBar
-import com.wanontech.dimo.ui.topBarHeight
+import com.wanontech.dimo.ui.theme.Sizes
 
 @Composable
 fun HomeScreen(
   vm: AppViewModel,
-  mapViewModel: MapViewModel,
+  mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
   prefs: UserPreferences,
   actions: Actions,
   updateModuleType: (ModuleType) -> Unit,
@@ -54,32 +51,9 @@ fun HomeScreen(
     LocalFocusOnEin provides vm::updateFocusedEin,
     LocalModule provides module,
   ) {
-    Column(
+    Box(
       modifier = modifier,
-      horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      TopBar(
-        deviceStream = vm.deviceStream,
-        moduleStream = vm.moduleStream,
-        updateModule = vm::updateModule,
-        enqueue = vm::enqueueOutStream,
-        enqueueRaw = vm::enqueueRawOutStream,
-        postString = vm::postString,
-        prefs = prefs,
-        updatePrefs = vm::updatePrefs,
-        pollingState = pollingState,
-        updatePollingState = vm::updatePollingState,
-        updateModuleType = updateModuleType,
-        navigate = navigateTo,
-        modifier =
-          Modifier
-            .requiredHeight(topBarHeight)
-            .background(
-              MaterialTheme.colorScheme.primaryContainer,
-              shape = RectangleShape,
-            ),
-      )
-
       MainArea(
         enqueue = vm::enqueueOutStream,
         postEvent = { vm.postString(Event.Type.Info, it) },
@@ -96,9 +70,25 @@ fun HomeScreen(
         terminalLocation = terminalLocation,
         mission = mission,
         actions = actions,
-        modifier = Modifier.weight(1f).fillMaxWidth(),
+        modifier = Modifier.fillMaxSize(),
         savedState = savedState,
         mapViewModel = mapViewModel,
+      )
+
+      TopBar(
+        deviceStream = vm.deviceStream,
+        moduleStream = vm.moduleStream,
+        updateModule = vm::updateModule,
+        enqueue = vm::enqueueOutStream,
+        enqueueRaw = vm::enqueueRawOutStream,
+        postString = vm::postString,
+        prefs = prefs,
+        updatePrefs = vm::updatePrefs,
+        pollingState = pollingState,
+        updatePollingState = vm::updatePollingState,
+        updateModuleType = updateModuleType,
+        navigate = navigateTo,
+        modifier = Modifier.fillMaxWidth().requiredHeight(Sizes.topBarHeight),
       )
     }
   }

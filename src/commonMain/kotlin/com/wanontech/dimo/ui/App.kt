@@ -19,7 +19,7 @@ import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.history.HistoryScreen
 import com.wanontech.dimo.ui.history.HistoryViewModel
 import com.wanontech.dimo.ui.home.HomeScreen
-import com.wanontech.dimo.ui.home.MapViewModel
+import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
 import io.github.aakira.napier.Napier
@@ -27,7 +27,7 @@ import io.github.aakira.napier.Napier
 @Composable
 fun App(
   vm: AppViewModel,
-  mapViewModel: MapViewModel,
+  mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
   updateModuleType: (ModuleType) -> Unit,
 ) {
   var currentScreen by remember { mutableStateOf<ScreenState>(ScreenState.Home) }

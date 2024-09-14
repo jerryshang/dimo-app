@@ -30,7 +30,7 @@ import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
-import com.wanontech.dimo.ui.home.MapViewModel
+import com.wanontech.dimo.ui.map.MapViewModel
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope

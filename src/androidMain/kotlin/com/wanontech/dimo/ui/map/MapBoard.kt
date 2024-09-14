@@ -38,7 +38,6 @@ import com.wanontech.dimo.R
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.module.VehicleExt
-import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.theme.colorMapIconBackground
 import com.wanontech.dimo.ui.theme.colorMapLine
 import com.wanontech.helper.dummyEin

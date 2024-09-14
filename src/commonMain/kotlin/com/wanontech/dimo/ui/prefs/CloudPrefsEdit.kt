@@ -30,7 +30,7 @@ import com.wanontech.dimo.resources.label_prefs_cloud_url
 import com.wanontech.dimo.resources.label_prefs_upload_enabled
 import com.wanontech.dimo.resources.prompt_prefs_upload_enabled
 import com.wanontech.dimo.ui.components.SlimTextField
-import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Checks
 import org.jetbrains.compose.resources.stringResource
@@ -43,7 +43,7 @@ fun CloudPrefsEdit(
 ) {
   Column(
     modifier = modifier.semantics { contentDescription = "cloud" },
-    verticalArrangement = Arrangement.spacedBy(spacing02),
+    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
     PrefsSectionHeader(text = stringResource(Res.string.label_prefs_cloud))
 

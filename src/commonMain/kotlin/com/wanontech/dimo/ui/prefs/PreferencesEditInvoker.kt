@@ -38,9 +38,7 @@ import com.wanontech.dimo.resources.title_dialog_prefs
 import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
-import com.wanontech.dimo.ui.theme.spacing02
-import com.wanontech.dimo.ui.theme.spacing03
-import com.wanontech.dimo.ui.theme.spacing05
+import com.wanontech.dimo.ui.theme.Spacings
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Power
 import compose.icons.tablericons.Settings
@@ -95,15 +93,15 @@ fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
               Modifier
                 .fillMaxWidth()
                 .background(color = MaterialTheme.colorScheme.surfaceContainer)
-                .padding(vertical = spacing03)
-                .padding(start = spacing05)
+                .padding(vertical = Spacings.spacing03)
+                .padding(start = Spacings.spacing05)
                 .requiredHeight(headerHeight),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Icon(
               imageVector = TablerIcons.Settings,
               contentDescription = stringResource(Res.string.desc_prefs),
-              modifier = Modifier.size(28.dp).padding(end = spacing02),
+              modifier = Modifier.size(28.dp).padding(end = Spacings.spacing02),
             )
             Text(
               text = stringResource(Res.string.title_dialog_prefs),
@@ -129,10 +127,10 @@ fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
             modifier =
               Modifier
                 .fillMaxWidth()
-                .padding(spacing05)
+                .padding(Spacings.spacing05)
                 .verticalScroll(rememberScrollState())
                 .weight(1.0f),
-            verticalArrangement = Arrangement.spacedBy(spacing05),
+            verticalArrangement = Arrangement.spacedBy(Spacings.spacing05),
           ) {
 //            UiPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
             ModulePrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())

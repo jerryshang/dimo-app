@@ -28,10 +28,11 @@ import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.events.EventsPane
-import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
 import com.wanontech.dimo.ui.map.MapBoard
-import com.wanontech.dimo.ui.theme.spacing06
+import com.wanontech.dimo.ui.map.MapViewModel
+import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Spacings
 
 @Composable
 actual fun MainArea(
@@ -57,9 +58,7 @@ actual fun MainArea(
   val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
   val layout = LocalUiState.current
 
-  BoxWithConstraints(
-    modifier = Modifier.fillMaxSize(),
-  ) {
+  BoxWithConstraints(modifier = modifier) {
     val areaHeight = with(LocalDensity.current) { constraints.maxHeight.toDp() }
 
     MapBoard(
@@ -74,15 +73,11 @@ actual fun MainArea(
       EventsPane(
         modifier =
           Modifier
-            .heightIn(max = (areaHeight - subjectIndicatorMaxHeight))
-            .padding(8.dp)
+            .heightIn(max = (areaHeight - Sizes.subjectIndicatorMaxHeight - Sizes.topBarHeight))
             .align(Alignment.TopStart)
-            .offset(x = 0.dp, y = 0.dp)
-            .requiredWidth(eventsPaneWidth)
-            .background(
-              MaterialTheme.colorScheme.surfaceContainerLow,
-              MaterialTheme.shapes.extraSmall,
-            ),
+            .offset(x = 0.dp, y = Sizes.topBarHeight)
+            .requiredWidth(Sizes.eventsPaneWidth)
+            .padding(8.dp),
       )
     }
 
@@ -92,11 +87,11 @@ actual fun MainArea(
       actions = actions,
       modifier =
         Modifier
-          .heightIn(max = subjectIndicatorMaxHeight)
+          .heightIn(max = Sizes.subjectIndicatorMaxHeight)
           .padding(8.dp)
           .align(Alignment.BottomStart)
           .offset(x = 0.dp, y = (-0).dp)
-          .requiredWidth(subjectIndicatorWidth)
+          .requiredWidth(Sizes.subjectIndicatorWidth)
           .background(
             MaterialTheme.colorScheme.surfaceContainerLow,
             MaterialTheme.shapes.extraSmall,
@@ -108,7 +103,7 @@ actual fun MainArea(
         modifier =
           Modifier
             .align(Alignment.BottomCenter)
-            .padding(bottom = spacing06),
+            .padding(bottom = Spacings.spacing06),
       ) {
         FloatingDebugPanel()
       }

@@ -20,7 +20,7 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_theme
 import com.wanontech.dimo.resources.label_prefs_ui
-import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -31,7 +31,7 @@ fun UiPrefsEdit(
 ) {
   Column(
     modifier = modifier.semantics { contentDescription = "ui" },
-    verticalArrangement = Arrangement.spacedBy(spacing02),
+    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
     PrefsSectionHeader(text = stringResource(Res.string.label_prefs_ui))
 
@@ -50,7 +50,7 @@ fun UiPrefsEdit(
               SegmentedButtonDefaults.itemShape(
                 index = index,
                 count = UserPreferences.Theme.entries.size,
-                baseShape = RoundedCornerShape(size = spacing02),
+                baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
               ),
           ) {
             Text(text = stringResource(selected.stringRes()))

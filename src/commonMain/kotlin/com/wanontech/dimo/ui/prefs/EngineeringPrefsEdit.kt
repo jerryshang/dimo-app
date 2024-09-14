@@ -39,7 +39,7 @@ import com.wanontech.dimo.resources.prompt_prefs_mock_mode
 import com.wanontech.dimo.ui.LocalBoardConfig
 import com.wanontech.dimo.ui.LocalUnlimit
 import com.wanontech.dimo.ui.LocalUpdateBoardConfig
-import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.Sizes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -65,7 +65,7 @@ fun EngineeringPrefsEdit(
 
   Column(
     modifier = modifier.semantics { contentDescription = "engineering" },
-    verticalArrangement = Arrangement.spacedBy(spacing02),
+    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
     PrefsSectionHeader(text = stringResource(Res.string.label_prefs_engineering))
 
@@ -127,7 +127,7 @@ fun EngineeringPrefsEdit(
               SegmentedButtonDefaults.itemShape(
                 index = index,
                 count = MockMode.entries.size,
-                baseShape = RoundedCornerShape(size = spacing02),
+                baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
               ),
             modifier = Modifier.width(100.dp),
           ) {
@@ -159,7 +159,7 @@ fun EngineeringPrefsEdit(
               SegmentedButtonDefaults.itemShape(
                 index = index,
                 count = ModuleType.selectableForMock.size,
-                baseShape = RoundedCornerShape(size = spacing02),
+                baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
               ),
             modifier = Modifier.width(100.dp),
           ) {

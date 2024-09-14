@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.ui.theme.Colors
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Copy
 import kotlinx.datetime.TimeZone
@@ -31,6 +32,7 @@ actual fun CopyInvoker(
   Icon(
     imageVector = TablerIcons.Copy,
     contentDescription = null,
+    tint = Colors.Neutral.elementActive,
     modifier =
       Modifier
         .size(24.dp)

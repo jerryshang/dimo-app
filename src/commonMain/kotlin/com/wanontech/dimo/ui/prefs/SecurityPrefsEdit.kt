@@ -24,7 +24,7 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_security
 import com.wanontech.dimo.resources.label_prefs_vacuum_mode
 import com.wanontech.dimo.resources.prompt_prefs_vacuum_mode
-import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,7 +36,7 @@ fun SecurityPrefsEdit(
 ) {
   Column(
     modifier = modifier.semantics { contentDescription = "security" },
-    verticalArrangement = Arrangement.spacedBy(spacing02),
+    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
     PrefsSectionHeader(text = stringResource(Res.string.label_prefs_security))
     Column {
@@ -55,7 +55,7 @@ fun SecurityPrefsEdit(
                 SegmentedButtonDefaults.itemShape(
                   index = index,
                   count = UserPreferences.VacuumMode.entries.size,
-                  baseShape = RoundedCornerShape(size = spacing02),
+                  baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
                 ),
               modifier = Modifier.width(100.dp),
             ) {

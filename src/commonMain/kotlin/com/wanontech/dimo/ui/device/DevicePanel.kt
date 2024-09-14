@@ -20,8 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.device.DeviceLicenseStateRequest
@@ -36,7 +34,9 @@ import com.wanontech.dimo.resources.title_app
 import com.wanontech.dimo.resources.title_device
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
+import com.wanontech.dimo.ui.device.color
 import com.wanontech.dimo.ui.device.stringRes
+import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AlertOctagon
 import compose.icons.tablericons.Checks
@@ -61,16 +61,10 @@ fun DevicePanel(
   ) {
     Text(
       text = defaults.appTitle ?: stringResource(Res.string.title_app),
-      style = MaterialTheme.typography.headlineSmall,
-      fontWeight = FontWeight.ExtraBold,
-      fontFamily = FontFamily.SansSerif,
-      color =
-        if (device.state == Device.DeviceState.Active) {
-          MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-          MaterialTheme.colorScheme.outline
-        },
+      style = Types.title,
+      color = device.state.color(),
     )
+    // fixme: if expired, should be warning examination mark
     if (device.state == Device.DeviceState.Active &&
       device.licenseState != Device.LicenseState.Valid
     ) {

@@ -1,0 +1,76 @@
+package com.wanontech.dimo.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// carbon palette
+// colors for texts and icons, on grey100
+object Grey {
+  val colorWhite = Color(0xFFFFFFFF)
+  val colorGrey10 = Color(0xFFF4F4F4)
+  val colorGrey20 = Color(0xFFE0E0E0)
+  val colorGrey30 = Color(0xFFC6C6C6)
+  val colorGrey40 = Color(0xFFA8A8A8)
+  val colorGrey50 = Color(0xFF8D8D8D)
+
+  // colors for texts and icons, on grey10
+  val colorGrey60 = Color(0xFF6F6F6F)
+  val colorGrey70 = Color(0xFF525252)
+  val colorGrey80 = Color(0xFF393939)
+  val colorGrey90 = Color(0xFF262626)
+
+  // for top bar only, light/dark mode
+  val colorGrey100 = Color(0xFF161616)
+}
+
+object Colors {
+  object Neutral {
+    val layerOdd = Grey.colorWhite
+    val layerEven = Grey.colorGrey10
+
+    // on grey 100
+    val elementActive = Grey.colorGrey10
+    val elementInactive = Grey.colorGrey50
+    val elementEmphasized = Grey.colorWhite
+
+    val success = Color(0xFF42BE65)
+    val error = Color(0xFFDA1E28)
+    val warning = Color(0xFFF1C21B)
+    val information = Color(0xFF0043CE)
+  }
+
+  val topBar: Color = Grey.colorGrey100.copy(alpha = 0.8f)
+  val widget: Color = Grey.colorGrey100.copy(alpha = 0.7f)
+  val dialog: Color = Neutral.layerOdd
+}
+
+object Types {
+  val title = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+}
+
+// screen dp
+// dji pm430 (pro enterprise): 768 * 432
+// dji rm700 768 * 480
+
+object Sizes {
+  val topBarHeight = 40.dp
+  val subjectIndicatorMaxHeight = 200.dp
+  val eventsPaneWidth = 280.dp
+  val subjectIndicatorWidth = 280.dp
+  val cornerRadius = Spacings.spacing02
+  val rowGutter = Spacings.spacing02
+}
+
+object Spacings {
+  val spacingBase = 2.dp
+  val spacing01 = spacingBase * 1
+  val spacing02 = spacingBase * 2
+  val spacing03 = spacingBase * 4
+  val spacing04 = spacingBase * 6
+  val spacing05 = spacingBase * 8
+  val spacing06 = spacingBase * 12
+  val spacing07 = spacingBase * 16
+}

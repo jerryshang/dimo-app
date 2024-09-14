@@ -11,7 +11,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
-import com.wanontech.dimo.ui.home.MapViewModel
+import com.wanontech.dimo.ui.map.MapViewModel
 
 @Composable
 expect fun MainArea(
@@ -32,5 +32,5 @@ expect fun MainArea(
   actions: Actions,
   modifier: Modifier = Modifier,
   savedState: Any? = null,
-  mapViewModel: MapViewModel,
+  mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
 )

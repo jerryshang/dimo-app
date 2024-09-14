@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui.home
+package com.wanontech.dimo.ui.map
 
 import androidx.lifecycle.ViewModel
 import com.wanontech.dimo.UserPreferences
