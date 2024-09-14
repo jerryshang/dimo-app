@@ -128,7 +128,7 @@ class MainActivity : ComponentActivity() {
       app.viewModel.prefsStream
         .map {
           it.function.vibrationEnabled
-        }.combine(app.viewModel.newDetectionStream) { enabled, _ ->
+        }.combine(app.viewModel.beingDetectedStream) { enabled, _ ->
           if (enabled) {
             if (Build.VERSION.SDK_INT >= 26) {
               vibrator.vibrate(VibrationEffect.createOneShot(vibrateMillis, DEFAULT_AMPLITUDE))

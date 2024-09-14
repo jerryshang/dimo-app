@@ -10,6 +10,7 @@ data class MetricSummary(
   val lastT: Instant,
   val lastSsi: Float,
   val avgSsi: Float,
+  val lastBoardExt: String? = null,
 ) {
   companion object {
     val None = MetricSummary(0, Instant.DISTANT_PAST, dummySsi, dummySsi)

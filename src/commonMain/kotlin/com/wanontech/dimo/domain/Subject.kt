@@ -15,7 +15,7 @@ data class Subject(
   val note: String?,
   val active: Boolean = false,
   val source: Source = Source.Unknown,
-  val lastMetric: Metric = Metric.None,
+//  val lastMetric: Metric = Metric.None,
 ) {
   enum class Source {
     /**

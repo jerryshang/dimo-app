@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.helper.gtZeroOrEmpty
 import com.wanontech.dimo.helper.positiveOrEmpty
 import com.wanontech.dimo.module.ModuleExt
@@ -31,23 +31,25 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.theme.colorDetectMode
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
-import com.wanontech.helper.epoch
 import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun SubjectMetricItem(
-  subject: Subject,
+  subjectSummary: SubjectSummary,
   modifier: Modifier = Modifier,
 ) {
+  val subject = subjectSummary.subject
+  val summary = subjectSummary.summaries.values.first()
   val prefs = LocalPrefs.current
-  val expired = subject.lastMetric.id.epoch() + 1000 < Clock.System.now().toEpochMilliseconds()
+  val expired = summary.lastT < Clock.System.now() - 1.seconds
   val ssi =
-    if (expired) 0.0f else subject.lastMetric.ssi / UserPreferences.SsiScale.BASE * prefs.module.ssiScale.max
+    if (expired) 0.0f else summary.lastSsi / UserPreferences.SsiScale.BASE * prefs.module.ssiScale.max
 
   val ext =
-    subject.lastMetric.moduleExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
+    summary.lastBoardExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
 
   val focusedEin = LocalFocusedEin.current
   val focusOnEin = LocalFocusOnEin.current
@@ -103,7 +105,7 @@ fun SubjectMetricItem(
       }
       LinearProgressIndicator(
         progress = { ssi / prefs.module.ssiScale.max },
-        color = colorDetectMode.copy(alpha = subject.lastMetric.ssi.toAlpha()),
+        color = colorDetectMode.copy(alpha = summary.lastSsi.toAlpha()),
         modifier = Modifier.fillMaxWidth().requiredHeight(16.dp),
       )
     }
@@ -117,13 +119,13 @@ fun SubjectMetricItem(
           text = ext.earfcn.gtZeroOrEmpty(),
           style = MaterialTheme.typography.labelSmall,
           fontFamily = FontFamily.SansSerif,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = if (expired) Color.LightGray else MaterialTheme.colorScheme.onSurface,
         )
         Text(
           text = ext.ssi.gtZeroOrEmpty(),
           style = MaterialTheme.typography.labelSmall,
           fontFamily = FontFamily.SansSerif,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = if (expired) Color.LightGray else MaterialTheme.colorScheme.onSurface,
         )
       }
     }

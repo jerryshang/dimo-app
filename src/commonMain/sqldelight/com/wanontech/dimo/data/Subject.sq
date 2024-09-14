@@ -68,22 +68,34 @@ SELECT t.id t_id, t.ein t_ein, t.note t_note, t.active t_active, t.source t_sour
    AND m.mission_id IN :missionIds
 ;
 
-lastActiveDetectionsByMission:
-SELECT t.id t_id, t.ein t_ein, t.note t_note, t.active t_active, t.source t_source, m.*
-  FROM Subject t
-  LEFT JOIN (
-    SELECT m1.*
-      FROM Metric m1
+activeSubjectsOfMission:
+WITH LastMetric AS (
+    SELECT m.ein, m.mission_id, m.t AS last_t, m.ssi, m.module_ext
+      FROM Metric m
       JOIN (
-        SELECT ein, max(t) AS max_t
+        SELECT ein, mission_id, MAX(t) AS max_t
           FROM Metric
-         WHERE mission_id = :missionId
-         GROUP BY ein
-      ) m2
-        ON m1.ein = m2.ein
-       AND m1.t = m2.max_t
-  ) m
-    ON t.ein = m.ein
- WHERE t.active > 0
+         WHERE ssi >= 0
+         GROUP BY ein, mission_id
+    ) latest
+        ON m.ein = latest.ein
+       AND m.mission_id = latest.mission_id
+       AND m.t = latest.max_t
+     WHERE ssi >= 0
+)
+, MetricCount AS (
+    SELECT ein, mission_id, COUNT(*) AS cnt
+      FROM Metric
+     WHERE ssi >= 0
+     GROUP BY ein, mission_id
+)
+SELECT s.id, s.ein, s.note, lm.ssi, COALESCE(mc.cnt, 0) AS hits
+  , COALESCE(lm.last_t, 0) AS last_seen
+  , lm.module_ext AS ext
+  FROM Subject s
+  LEFT JOIN LastMetric lm
+    ON s.ein = lm.ein AND lm.mission_id = :missionId
+  LEFT JOIN MetricCount mc
+    ON s.ein = mc.ein AND mc.mission_id = :missionId
+ WHERE active
 ;
-

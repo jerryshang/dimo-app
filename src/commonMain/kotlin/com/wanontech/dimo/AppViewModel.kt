@@ -10,15 +10,16 @@ import com.wanontech.dimo.cloud.handleUpload
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.data.saveable
-import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.MetricSummary
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.mock.LegacyMock
 import com.wanontech.dimo.module.BoardAdaptor
 import com.wanontech.dimo.module.BoardConfig
@@ -34,9 +35,6 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
 import com.wanontech.helper.dummyEin
-import com.wanontech.helper.dummyOlcString10
-import com.wanontech.helper.dummySsi
-import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
 import hexToBytes
@@ -45,6 +43,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -61,7 +60,6 @@ import kotlinx.datetime.Instant
 import org.jetbrains.compose.resources.StringResource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -129,61 +127,41 @@ class AppViewModel(
       _moduleStream.emit(module)
     }
 
-  val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
-    missionStream.flatMapLatest {
-      db.metricQueries
-        .summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, ssi: Double? ->
-          Pair(
-            ein,
-            AreaSummary(
-              olc = olc ?: dummyOlcString10,
-              ein = ein,
-              ssi = ssi?.toFloat() ?: dummySsi,
-              total = -1,
-            ),
+  val subjectSummariesStream: Flow<List<SubjectSummary>> =
+    missionStream.flatMapLatest { mission ->
+      db.subjectQueries
+        .activeSubjectsOfMission(mission.id.toString()) { id, ein, note, ssi, hits, lastSeen, ext ->
+          SubjectSummary(
+            subject = Subject(id = Uuid.fromString(id), ein = ein, note = note),
+            summaries =
+              mapOf(
+                mission.id to
+                  MetricSummary(
+                    total = hits.toInt(),
+                    lastT = Instant.fromEpochMilliseconds(lastSeen),
+                    lastSsi = ssi?.toFloat() ?: Float.NaN,
+                    avgSsi = Float.NaN,
+                    lastBoardExt = ext,
+                  ),
+              ),
           )
         }.asFlow()
         .mapToList(Dispatchers.IO)
-        .map { list ->
-          list.groupBy({ it.first }) { it.second }
-        }
     }
 
-  val activeDetectionsStream: Flow<List<Subject>> =
-    missionStream.flatMapLatest { mission ->
-      db.subjectQueries
-        .lastActiveDetectionsByMission(mission.id.toString())
-        .asFlow()
-        .mapToList(Dispatchers.IO)
-        .map { list ->
-          list.map { r ->
-            Subject(
-              id = Uuid.fromString(r.t_id),
-              ein = r.t_ein,
-              note = r.t_note,
-              active = r.t_active != 0L,
-              source = Subject.Source.of(r.t_source),
-              lastMetric =
-                Metric(
-                  id = r.id?.let { UUID.fromString(it) } ?: dummyUuid,
-                  missionId = r.mission_id?.let { UUID.fromString(it) } ?: dummyUuid,
-                  t = r.t?.let { Instant.fromEpochMilliseconds(it) } ?: Instant.DISTANT_PAST,
-                  latitude = r.latitude?.toFloat() ?: Float.NaN,
-                  longitude = r.longitude?.toFloat() ?: Float.NaN,
-                  altitude = r.altitude?.toFloat() ?: Float.NaN,
-                  olc = r.olc ?: dummyOlcString10,
-                  ein = r.ein ?: r.t_ein,
-                  ssi = r.ssi?.toFloat() ?: dummySsi,
-                  vehicleExt = r.vehicle_ext,
-                  deviceExt = r.device_ext,
-                  moduleExt = r.module_ext,
-                ),
-            )
-          }
+  val beingDetectedStream: SharedFlow<Instant> =
+    subjectSummariesStream
+      .map { subjectSummaries ->
+        subjectSummaries.associate {
+          it.subject.ein to (
+            it.summaries.values
+              .firstOrNull()
+              ?.lastT ?: Instant.DISTANT_PAST
+          )
         }
-    }
-
-  val newDetectionStream: MutableSharedFlow<Boolean> = MutableSharedFlow()
+      }.distinctUntilChanged()
+      .map { Clock.System.now() }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, Instant.DISTANT_PAST)
 
   val capturesStream: Flow<List<EinSummary>> =
     missionStream.flatMapLatest { mission ->
@@ -316,21 +294,6 @@ class AppViewModel(
           }
         }
       }
-    }
-
-    viewModelScope.launch(Dispatchers.IO) {
-      activeDetectionsStream
-        .scan(listOf<Subject>()) { prev, curr ->
-          newDetectionStream.emit(
-            curr.none { new ->
-              prev.any { old ->
-                old.ein == new.ein &&
-                  old.lastMetric.id == new.lastMetric.id
-              }
-            },
-          )
-          curr
-        }.collect {}
     }
 
     viewModelScope.launch(Dispatchers.IO) {

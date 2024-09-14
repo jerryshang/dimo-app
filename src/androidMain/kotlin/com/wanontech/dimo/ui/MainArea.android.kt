@@ -20,13 +20,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.events.EventsPane
 import com.wanontech.dimo.ui.home.MapViewModel
 import com.wanontech.dimo.ui.home.MeasurePanel
@@ -38,8 +38,7 @@ actual fun MainArea(
   enqueue: (MessageContent) -> Unit,
   postEvent: (String) -> Unit,
   capturingSummaries: List<EinSummary>,
-  detections: List<Subject>,
-  activeSummaries: Map<String, List<AreaSummary>>,
+  subjectSummaries: List<SubjectSummary>,
   prefs: UserPreferences,
   module: Module,
   subjects: List<Subject>,
@@ -85,7 +84,7 @@ actual fun MainArea(
     )
 
     MeasurePanel(
-      activeSubjects = detections,
+      subjectSummaries = subjectSummaries,
       captures = capturingSummaries,
       actions = actions,
       modifier =

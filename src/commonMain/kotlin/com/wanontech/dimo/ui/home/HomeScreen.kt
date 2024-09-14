@@ -39,10 +39,9 @@ fun HomeScreen(
   val modalState by vm.modalStateStream.collectAsState()
   val module by vm.moduleStream.collectAsState()
   val subjects by vm.subjectsStream.collectAsState(listOf())
+  val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
 
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
-  val activeDetections by vm.activeDetectionsStream.collectAsState(listOf())
-  val activeSummaries by vm.activeSummariesStream.collectAsState(mapOf())
   val pollingState by vm.pollingStateStream.collectAsState()
 
   val terminalLocation by vm.terminalLocationStream.collectAsState()
@@ -85,8 +84,7 @@ fun HomeScreen(
         enqueue = vm::enqueueOutStream,
         postEvent = { vm.postString(Event.Type.Info, it) },
         capturingSummaries = capturingSummaries,
-        detections = activeDetections,
-        activeSummaries = activeSummaries,
+        subjectSummaries = subjectSummaries,
         prefs = prefs,
         module = module,
         subjects = subjects,

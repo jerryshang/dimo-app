@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.EinSummary
-import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalModule
@@ -40,7 +40,7 @@ import compose.icons.tablericons.RotateRectangle
 
 @Composable
 fun MeasurePanel(
-  activeSubjects: List<Subject>,
+  subjectSummaries: List<SubjectSummary>,
   captures: List<EinSummary>,
   actions: Actions,
   modifier: Modifier = Modifier,
@@ -48,10 +48,10 @@ fun MeasurePanel(
   val module = LocalModule.current
   val switchScreen = LocalSwitchScreen.current
 
-  var detecting by remember(activeSubjects, module) {
+  var detecting by remember(subjectSummaries, module) {
     mutableStateOf(
       module.functionMode == FunctionMode.Detect ||
-        activeSubjects.isNotEmpty(),
+        subjectSummaries.isNotEmpty(),
     )
   }
 
@@ -59,13 +59,13 @@ fun MeasurePanel(
     modifier = modifier.padding(4.dp).verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    if (detecting && activeSubjects.isNotEmpty()) {
+    if (detecting && subjectSummaries.isNotEmpty()) {
       LazyColumn(
         modifier = Modifier.heightIn(min = 0.dp, max = 96.dp),
       ) {
-        items(activeSubjects) {
+        items(subjectSummaries) {
           SubjectMetricItem(
-            subject = it,
+            subjectSummary = it,
             modifier =
               Modifier
                 .requiredHeight(48.dp)
