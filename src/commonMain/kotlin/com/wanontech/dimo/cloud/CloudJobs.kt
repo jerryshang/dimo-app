@@ -11,6 +11,7 @@ import com.wanontech.dimo.domain.SyncLog
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_network_error
 import com.wanontech.dimo.resources.event_upload_failed
+import com.wanontech.dimo.ui.CloudState
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
 import com.wanontech.helper.log
@@ -44,6 +45,7 @@ suspend fun handleUpload(
   prefsStream: StateFlow<UserPreferences>,
   db: Database,
   postEvent: (type: Type, res: StringResource, params: Any) -> Unit,
+  updateCloudState: (CloudState) -> Unit,
 ) = coroutineScope {
   var uploadJob: Job? = null
 
@@ -74,6 +76,7 @@ suspend fun handleUpload(
                     val resp =
                       cloudService.uploadMetrics(prefs.cloudUrl, metrics)
                     if (resp.status == HttpStatusCode.Created) {
+                      updateCloudState(CloudState.Uploading)
                       db.syncLogQueries.transaction {
                         metrics.forEach {
                           db.syncLogQueries
@@ -87,6 +90,7 @@ suspend fun handleUpload(
                         }
                       }
                     } else {
+                      updateCloudState(CloudState.Error)
                       if (resp.status != HttpStatusCode.BadRequest) {
                         postEvent(
                           Type.Failed,
@@ -116,6 +120,7 @@ suspend fun handleUpload(
                       }
                     }
                   } catch (e: Exception) {
+                    updateCloudState(CloudState.Error)
                     log("handleUpload", "caught exception: $e")
                     val message: Any =
                       when (e) {

@@ -1,7 +1,6 @@
 package com.wanontech.dimo.ui.prefs
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
@@ -37,7 +35,10 @@ import com.wanontech.dimo.resources.desc_prefs
 import com.wanontech.dimo.resources.title_dialog_prefs
 import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdatePrefs
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.theme.Spacings
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Power
@@ -46,28 +47,15 @@ import compose.icons.tablericons.X
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
-  val showDialog = remember { MutableTransitionState(false) }
-  IconButton(
-    onClick = { showDialog.targetState = true },
-    modifier = modifier,
-  ) {
-    Icon(
-      imageVector = TablerIcons.Settings,
-      contentDescription = stringResource(Res.string.desc_prefs),
-      modifier = Modifier.size(24.dp),
-      tint = MaterialTheme.colorScheme.onPrimaryContainer,
-    )
-  }
-
+fun PreferencesEdit() {
+  val dialog = LocalUiState.current.modal
+  val updateUi = LocalUpdateUiState.current
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
 
-  AnimatedVisibility(showDialog) {
+  AnimatedVisibility(dialog == Modal.Prefs) {
     Dialog(
-      onDismissRequest = {
-        showDialog.targetState = false
-      },
+      onDismissRequest = { updateUi(Modal.None) },
       properties =
         DialogProperties(
           dismissOnBackPress = true,
@@ -109,7 +97,7 @@ fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.weight(1.0f))
             IconButton(
-              onClick = { showDialog.targetState = false },
+              onClick = { updateUi(Modal.None) },
             ) {
               Icon(
                 imageVector = TablerIcons.X,

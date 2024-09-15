@@ -3,11 +3,14 @@ package com.wanontech.dimo.ui
 data class UiState(
   val events: EventsLayoutMode = EventsLayoutMode.Floating,
   val engineeringFloating: Boolean = false,
+  val screen: Screen = Screen.Home,
+  val modal: Modal = Modal.None,
 ) {
   fun update(mode: Mode) =
     when (mode) {
       is EventsLayoutMode -> copy(events = mode)
-      else -> TODO()
+      is Modal -> copy(modal = mode)
+      is Screen -> copy(screen = mode)
     }
 
   companion object {
@@ -18,13 +21,28 @@ data class UiState(
 }
 
 enum class EventsLayoutMode : UiState.Mode {
-  /**
-   * fixed at top bar
-   */
   Fixed,
-
-  /**
-   * floating at left center
-   */
   Floating,
+}
+
+enum class Modal : UiState.Mode {
+  None,
+  Prefs,
+  Subjects,
+}
+
+sealed class Screen : UiState.Mode {
+  data object Landing : Screen()
+
+  data object Home : Screen()
+
+  data object Prefs : Screen()
+
+  data object Subjects : Screen()
+
+  data class History(
+    val currentOnly: Boolean,
+    // as popup when switch to detect mode
+    val popup: Boolean = false,
+  ) : Screen()
 }

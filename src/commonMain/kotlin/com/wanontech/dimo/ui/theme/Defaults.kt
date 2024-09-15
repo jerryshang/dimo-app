@@ -42,15 +42,18 @@ object Colors {
     val information = Color(0xFF0043CE)
   }
 
+  val background: Color = Neutral.layerOdd
   val topBar: Color = Grey.colorGrey100.copy(alpha = 0.95f)
   val divider: Color = Grey.colorGrey70
   val widget: Color = Grey.colorGrey100.copy(alpha = 0.7f)
   val bar: Color = Neutral.layerEven
-  val dialog: Color = Neutral.layerOdd
+  val dialog: Color = Neutral.layerEven
 }
 
 object Types {
   val title = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+  val body = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal)
+  val bold = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal)
 }
 
 // screen dp
@@ -58,16 +61,20 @@ object Types {
 // dji rm700 768 * 480
 
 object Sizes {
+  val interactive = 32.dp
+  val icon = 20.dp
   val topBarHeight = 40.dp
   val subjectIndicatorMaxHeight = 200.dp
   val eventsPaneWidth = 280.dp
   val subjectIndicatorWidth = 280.dp
   val cornerRadius = Spacings.spacing02
   val rowGutter = Spacings.spacing02
+  val colGutter = Spacings.spacing02
+  val barGutter = Spacings.spacing04
 }
 
 object Spacings {
-  val spacingBase = 2.dp
+  private val spacingBase = 2.dp
   val spacing01 = spacingBase * 1
   val spacing02 = spacingBase * 2
   val spacing03 = spacingBase * 4

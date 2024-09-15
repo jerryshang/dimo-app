@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo.ui.home
 
 import android.os.Bundle
 import androidx.compose.foundation.layout.Box
@@ -25,8 +25,11 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
+import com.wanontech.dimo.ui.Actions
+import com.wanontech.dimo.ui.EventsLayoutMode
+import com.wanontech.dimo.ui.FloatingDebugPanel
+import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.events.EventsPane
-import com.wanontech.dimo.ui.home.MeasurePanel
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.theme.Sizes

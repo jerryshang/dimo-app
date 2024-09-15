@@ -32,6 +32,8 @@ import com.wanontech.dimo.resources.label_license
 import com.wanontech.dimo.resources.label_update_license
 import com.wanontech.dimo.resources.title_app
 import com.wanontech.dimo.resources.title_device
+import com.wanontech.dimo.ui.LocalDevice
+import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.device.color
@@ -43,11 +45,9 @@ import compose.icons.tablericons.Checks
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun DevicePanel(
-  device: Device,
-  enqueue: (MessageContent) -> Unit,
-  modifier: Modifier = Modifier,
-) {
+fun DevicePanel(modifier: Modifier = Modifier) {
+  val device = LocalDevice.current
+  val enqueue: (MessageContent) -> Unit = LocalEnqueue.current
   val showDialog = remember { MutableTransitionState(false) }
 
   Row(

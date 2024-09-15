@@ -5,18 +5,18 @@ import com.dokar.sonner.ToasterState
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.BoardConfig
 
+val LocalUiState = compositionLocalOf<UiState> { error("") }
+val LocalUpdateUiState = compositionLocalOf<(UiState.Mode) -> Unit> { error("") }
+
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
 
-// val LocalEventsViewMode = compositionLocalOf<EventsLayoutMode> { error("") }
-// val LocalUpdateEventsViewMode = compositionLocalOf<(EventsLayoutMode) -> Unit> { error("") }
 val LocalToaster = compositionLocalOf<ToasterState> { error("") }
-
-val LocalSwitchScreen = compositionLocalOf<(ScreenState) -> Unit> { error("") }
 
 val LocalFocusedEin = compositionLocalOf<String> { error("") }
 val LocalFocusOnEin = compositionLocalOf<(String) -> Unit> { error("") }
@@ -34,5 +34,5 @@ val LocalUnlimit = compositionLocalOf<() -> Unit> { error("") }
 val LocalBoardConfig = compositionLocalOf<BoardConfig> { error("") }
 val LocalUpdateBoardConfig = compositionLocalOf<(BoardConfig) -> Unit> { error("") }
 
-val LocalUiState = compositionLocalOf<UiState> { error("") }
-val LocalUpdateUiState = compositionLocalOf<(UiState.Mode) -> Unit> { error("") }
+val LocalDevice = compositionLocalOf<Device> { error("") }
+val LocalCloudState = compositionLocalOf<CloudState> { error("") }

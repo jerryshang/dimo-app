@@ -32,8 +32,8 @@ import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalModule
-import com.wanontech.dimo.ui.LocalSwitchScreen
-import com.wanontech.dimo.ui.ScreenState
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.components.SlimSwitcher
 import com.wanontech.dimo.ui.components.SwitchAnchor
 import com.wanontech.dimo.ui.theme.Colors
@@ -49,7 +49,7 @@ fun MeasurePanel(
   modifier: Modifier = Modifier,
 ) {
   val module = LocalModule.current
-  val switchScreen = LocalSwitchScreen.current
+  val updateUi = LocalUpdateUiState.current
 
   var detecting by remember(subjectSummaries, module) {
     mutableStateOf(
@@ -97,7 +97,7 @@ fun MeasurePanel(
         updateAnchor = {
           detecting = it.detecting()
           if (it.detecting()) {
-            switchScreen(ScreenState.History(currentOnly = true, popup = true))
+            updateUi(Screen.History(currentOnly = true, popup = true))
           } else {
             actions.deactivateSubjects()
             actions.deliverSubjects(listOf())

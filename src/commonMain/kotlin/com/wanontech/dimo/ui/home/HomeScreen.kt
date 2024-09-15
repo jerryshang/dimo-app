@@ -20,9 +20,7 @@ import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalModule
-import com.wanontech.dimo.ui.MainArea
-import com.wanontech.dimo.ui.ScreenState
-import com.wanontech.dimo.ui.TopBar
+import com.wanontech.dimo.ui.prefs.PreferencesEdit
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 
@@ -34,7 +32,6 @@ fun HomeScreen(
   actions: Actions,
   updateModuleType: (ModuleType) -> Unit,
   savedState: Any? = null,
-  navigateTo: (ScreenState) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val modalState by vm.modalStateStream.collectAsState()
@@ -55,6 +52,8 @@ fun HomeScreen(
     LocalFocusOnEin provides vm::updateFocusedEin,
     LocalModule provides module,
   ) {
+    PreferencesEdit()
+
     Box(
       modifier = modifier,
     ) {
@@ -81,7 +80,6 @@ fun HomeScreen(
 
       Column(modifier = Modifier.fillMaxWidth()) {
         TopBar(
-          deviceStream = vm.deviceStream,
           moduleStream = vm.moduleStream,
           updateModule = vm::updateModule,
           enqueue = vm::enqueueOutStream,
@@ -92,7 +90,6 @@ fun HomeScreen(
           pollingState = pollingState,
           updatePollingState = vm::updatePollingState,
           updateModuleType = updateModuleType,
-          navigate = navigateTo,
           modifier = Modifier.fillMaxWidth().requiredHeight(Sizes.topBarHeight),
         )
         HorizontalDivider(

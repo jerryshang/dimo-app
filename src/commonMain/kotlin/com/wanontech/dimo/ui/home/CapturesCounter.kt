@@ -12,21 +12,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.EinSummary
-import com.wanontech.dimo.ui.LocalSwitchScreen
-import com.wanontech.dimo.ui.ScreenState
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Screen
 
 @Composable
 fun CapturesCounter(
   captures: List<EinSummary>,
   modifier: Modifier = Modifier,
 ) {
-  val switchScreen = LocalSwitchScreen.current
+  val updateUi = LocalUpdateUiState.current
 
   Row(
     modifier =
       modifier
         .requiredHeight(28.dp)
-        .clickable { switchScreen(ScreenState.History(true)) },
+        .clickable { updateUi(Screen.History(true)) },
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.End,
   ) {

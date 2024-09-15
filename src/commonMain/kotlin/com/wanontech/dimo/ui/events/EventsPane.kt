@@ -36,6 +36,7 @@ import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Spacings
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Minus
 import compose.icons.tablericons.Trash
@@ -61,11 +62,11 @@ fun EventsPane(modifier: Modifier = Modifier) {
     modifier =
       modifier
         .background(Colors.widget, RoundedCornerShape(Sizes.cornerRadius))
-        .padding(8.dp),
+        .padding(Spacings.spacing04),
   ) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.padding(bottom = 4.dp),
+      modifier = Modifier.padding(bottom = Sizes.rowGutter),
     ) {
       Text(
         text = stringResource(Res.string.title_events),

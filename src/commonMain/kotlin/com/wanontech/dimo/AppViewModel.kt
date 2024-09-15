@@ -34,6 +34,7 @@ import com.wanontech.dimo.module.beta.updateBetaSubjects
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
+import com.wanontech.dimo.ui.CloudState
 import com.wanontech.dimo.ui.EventsLayoutMode
 import com.wanontech.dimo.ui.UiState
 import com.wanontech.helper.dummyEin
@@ -89,6 +90,14 @@ class AppViewModel(
   fun updateUiState(mode: UiState.Mode) =
     viewModelScope.launch {
       _uiStateStream.emit(uiStateStream.value.update(mode))
+    }
+
+  private val _cloudStateStream = MutableStateFlow(CloudState.Idle)
+  val cloudStateStream: StateFlow<CloudState> get() = _cloudStateStream
+
+  private fun updateCloudState(state: CloudState) =
+    viewModelScope.launch {
+      _cloudStateStream.emit(state)
     }
 
   private val _focusedEinStream = MutableStateFlow(dummyEin)
@@ -322,7 +331,12 @@ class AppViewModel(
     }
 
     viewModelScope.launch(Dispatchers.IO) {
-      handleUpload(prefsStream = prefsStream, db = db, postEvent = em::post)
+      handleUpload(
+        prefsStream = prefsStream,
+        db = db,
+        postEvent = em::post,
+        updateCloudState = ::updateCloudState,
+      )
     }
 
     viewModelScope.launch {

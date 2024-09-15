@@ -1,15 +1,15 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ModalState
 import com.wanontech.dimo.UserPreferences
@@ -20,10 +20,15 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
+import com.wanontech.dimo.ui.Actions
+import com.wanontech.dimo.ui.EventsLayoutMode
+import com.wanontech.dimo.ui.FloatingDebugPanel
+import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.events.EventsPane
-import com.wanontech.dimo.ui.home.MeasurePanel
 import com.wanontech.dimo.ui.map.MapViewModel
-import com.wanontech.dimo.ui.theme.spacing03
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Spacings
 
 @Composable
 actual fun MainArea(
@@ -48,24 +53,26 @@ actual fun MainArea(
 ) {
   val layout = LocalUiState.current
   Column(
-    modifier = Modifier.background(Color.White).fillMaxSize().padding(spacing03),
+    modifier =
+      Modifier
+        .background(Colors.background)
+        .fillMaxSize()
+        .padding(Spacings.spacing03),
   ) {
     if (layout.events == EventsLayoutMode.Floating) {
       EventsPane(
         modifier =
           Modifier
-            .padding(8.dp)
+            .weight(1.0f)
             .fillMaxWidth()
-            .background(
-              MaterialTheme.colorScheme.surfaceContainerLow,
-              MaterialTheme.shapes.extraSmall,
-            ),
+            .offset(x = 0.dp, y = Sizes.topBarHeight)
+            .padding(Spacings.spacing03),
       )
     }
     Spacer(modifier = Modifier.weight(1f))
 
     if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
-      FloatingDebugPanel(modifier = Modifier.fillMaxWidth())
+      FloatingDebugPanel(modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 
     MeasurePanel(
@@ -74,11 +81,7 @@ actual fun MainArea(
       actions = actions,
       modifier =
         Modifier
-          .fillMaxWidth()
-          .background(
-            MaterialTheme.colorScheme.surfaceContainerLow,
-            MaterialTheme.shapes.extraSmall,
-          ),
+          .fillMaxWidth(),
     )
   }
 }
