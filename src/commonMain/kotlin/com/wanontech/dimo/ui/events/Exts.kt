@@ -5,10 +5,10 @@ import com.wanontech.dimo.Event
 import com.wanontech.dimo.ui.theme.Colors
 
 @Composable
-fun Event.Type.color() =
+fun Event.Level.color() =
   when (this) {
-    Event.Type.Success -> Colors.active
-    Event.Type.Info -> Colors.emphasized
-    Event.Type.Warning -> Colors.warning
-    Event.Type.Failed -> Colors.error
+    Event.Level.Success -> Colors.active
+    Event.Level.Info -> Colors.emphasized
+    Event.Level.Warning -> Colors.warning
+    Event.Level.Failed -> Colors.error
   }

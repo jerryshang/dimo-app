@@ -24,9 +24,10 @@ import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import compose.icons.TablerIcons
+import compose.icons.tablericons.Database
 import compose.icons.tablericons.Dots
 import compose.icons.tablericons.DotsVertical
-import compose.icons.tablericons.News
+import compose.icons.tablericons.Receipt
 import compose.icons.tablericons.Settings
 
 @Composable
@@ -62,15 +63,20 @@ fun MainMenu(modifier: Modifier = Modifier) {
           updateUi(Modal.Prefs)
         }
 
-        SlimIconButton(icon = TablerIcons.News, tint = Colors.Dark.active) {
-          expanded = false
-          updateUi(Screen.History(currentOnly = false))
-        }
-
 //        SlimIconButton(icon = TablerIcons.Users) {
 //          expanded = false
 //          switch(ScreenState.Subjects)
 //        }
+
+        SlimIconButton(icon = TablerIcons.Database, tint = Colors.Dark.active) {
+          expanded = false
+          updateUi(Screen.History(currentOnly = false))
+        }
+
+        SlimIconButton(icon = TablerIcons.Receipt, tint = Colors.Dark.active) {
+          expanded = false
+          updateUi(Modal.Events)
+        }
       }
     }
 

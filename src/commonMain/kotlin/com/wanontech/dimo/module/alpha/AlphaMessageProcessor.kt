@@ -153,7 +153,7 @@ class AlphaMessageProcessor(
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
           log(LM_ALPHA_PROC_PROCESS, "${msgBody.cnfType}, ${msgBody.success}")
           em.post(
-            type = if (msgBody.success) Event.Type.Info else Event.Type.Failed,
+            level = if (msgBody.success) Event.Level.Info else Event.Level.Failed,
             res = Res.string.event_recv_0x03_send_req_cnf,
             "${msgBody.cnfType}",
             if (msgBody.success) Res.string.enum_successful else Res.string.enum_failed,
@@ -164,7 +164,7 @@ class AlphaMessageProcessor(
       // 0x07
       SendPktType.SendDevVersion -> {
         val msgBody = msg.body as MessageSendDevVersion
-        em.post(Event.Type.Info, Res.string.event_recv_0x07_send_dev_version, msgBody.toString())
+        em.post(Event.Level.Info, Res.string.event_recv_0x07_send_dev_version, msgBody.toString())
         log(LM_ALPHA_PROC_PROCESS, "DevVersion: $msgBody")
       }
 
@@ -178,7 +178,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendDevState
         moduleStream.emit(currentModule.copy(temperature = msgBody.temperature))
         if (msgBody.temperature > temperatureThreshold) {
-          em.post(Event.Type.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp)
+          em.post(Event.Level.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp)
         }
       }
 
@@ -192,7 +192,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWorkModeConfig
         moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
         em.post(
-          type = Event.Type.Info,
+          level = Event.Level.Info,
           res = Res.string.event_recv_0xd4_send_work_config,
           msgBody.syncMode.stringRes(),
         )
@@ -219,7 +219,7 @@ class AlphaMessageProcessor(
           ),
         )
         em.post(
-          type = if (msgBody.syncResult) Event.Type.Info else Event.Type.Failed,
+          level = if (msgBody.syncResult) Event.Level.Info else Event.Level.Failed,
           res = Res.string.event_recv_0xd5_send_sync_result,
           msgBody.syncMode.stringRes(),
           if (msgBody.syncResult) Res.string.enum_successful else Res.string.enum_failed,
@@ -231,7 +231,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post(type = Event.Type.Warning, res = Res.string.event_recv_0xe0_send_warning, it)
+            em.post(level = Event.Level.Warning, res = Res.string.event_recv_0xe0_send_warning, it)
 //            if (it.startsWith("10#")) {
 //              if (currentModule.workMode?.syncMode == SyncMode.Gps) {
 //                em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)

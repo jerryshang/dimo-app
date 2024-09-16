@@ -2,10 +2,10 @@ package com.wanontech.dimo.ui.events
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Badge
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,6 +15,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.helper.ts
 
 @Composable
@@ -23,33 +26,37 @@ fun EventItem(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = modifier.fillMaxWidth(),
+    modifier = modifier.padding(horizontal = Sizes.colGutter, vertical = Sizes.rowGutter),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    val targetColor = event.type.color()
+    val targetColor = event.level.color()
     Text(
       text = event.t.ts,
       color = targetColor,
-      style = MaterialTheme.typography.labelSmall,
+      style = Types.body,
       textAlign = TextAlign.Start,
-      lineHeight = 12.sp,
+//      lineHeight = 12.sp,
       letterSpacing = 0.sp,
       fontFamily = FontFamily.Monospace,
-      modifier = Modifier.requiredWidth(84.dp),
+      modifier = Modifier.requiredWidth(120.dp),
     )
 
-    Spacer(Modifier.requiredWidth(4.dp))
+    Spacer(Modifier.width(Sizes.colGutter))
+
     Text(
       text = event.message,
       color = targetColor,
-      style = MaterialTheme.typography.labelSmall,
-      lineHeight = 12.sp,
+      style = Types.body,
+//      lineHeight = 12.sp,
       fontFamily = FontFamily.SansSerif,
     )
 
-    Spacer(Modifier.weight(1.0f))
+    Spacer(Modifier.width(Sizes.colGutter))
+
     if (event.repeats > 1) {
-      Badge(containerColor = MaterialTheme.colorScheme.surfaceContainer) { Text(text = event.repeats.toString()) }
+      Badge(containerColor = Colors.tag) {
+        Text(text = event.repeats.toString())
+      }
     }
   }
 }

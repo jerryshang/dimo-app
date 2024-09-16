@@ -2,7 +2,7 @@ package com.wanontech.dimo.cloud
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import com.wanontech.dimo.Event.Type
+import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
@@ -46,7 +46,7 @@ const val DEF_CLOUD_TOKEN = "tFklHeiEpJLN4Aob"
 suspend fun handleUpload(
   prefsStream: StateFlow<UserPreferences>,
   db: Database,
-  postEvent: (type: Type, res: StringResource, params: Any) -> Unit,
+  postEvent: (level: Level, res: StringResource, params: Any) -> Unit,
   updatePushState: (PushState) -> Unit,
 ) = coroutineScope {
   var uploadJob: Job? = null
@@ -100,7 +100,7 @@ suspend fun handleUpload(
                     updatePushState(PushState.Error(resp.status.value))
                     if (resp.status != HttpStatusCode.BadRequest) {
                       postEvent(
-                        Type.Failed,
+                        Level.Failed,
                         Res.string.event_upload_failed,
                         resp.status,
                       )
@@ -137,7 +137,7 @@ suspend fun handleUpload(
                       else -> e.message ?: e.toString()
                     }
                   postEvent(
-                    Type.Failed,
+                    Level.Failed,
                     Res.string.event_upload_failed,
                     message,
                   )

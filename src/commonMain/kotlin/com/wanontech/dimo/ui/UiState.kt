@@ -28,6 +28,7 @@ enum class EventsLayoutMode : UiState.Mode {
 enum class Modal : UiState.Mode {
   None,
   Prefs,
+  Events,
   Subjects,
 }
 

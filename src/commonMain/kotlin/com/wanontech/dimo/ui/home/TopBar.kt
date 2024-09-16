@@ -23,10 +23,8 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
-import com.wanontech.dimo.ui.EventsLayoutMode
 import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.ModulePanel
-import com.wanontech.dimo.ui.events.EventsBar
 import com.wanontech.dimo.ui.theme.Colors
 import kotlinx.coroutines.flow.StateFlow
 
@@ -36,7 +34,7 @@ fun TopBar(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
-  postString: (Event.Type, String) -> Unit,
+  postString: (Event.Level, String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
@@ -55,11 +53,7 @@ fun TopBar(
   ) {
     MainMenu(modifier = Modifier.width(200.dp))
 
-    if (layout.events == EventsLayoutMode.Fixed) {
-      EventsBar(Modifier.weight(1f))
-    } else {
-      Spacer(Modifier.weight(1f))
-    }
+    Spacer(Modifier.weight(1.0f))
 
     // 768-200-160-120 = 288
     ModulePanel(
@@ -67,7 +61,7 @@ fun TopBar(
       updateModule = updateModule,
       enqueue = enqueue,
       enqueueRaw = enqueueRaw,
-      postEvent = { postString(Event.Type.Info, it) },
+      postEvent = { postString(Event.Level.Info, it) },
       prefs = prefs,
       updatePrefs = updatePrefs,
       pollingState = pollingState,

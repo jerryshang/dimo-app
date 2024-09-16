@@ -13,13 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalModule
+import com.wanontech.dimo.ui.events.EventsScreen
 import com.wanontech.dimo.ui.prefs.PreferencesEdit
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -31,12 +31,9 @@ fun HomeScreen(
   prefs: UserPreferences,
   actions: Actions,
   updateModuleType: (ModuleType) -> Unit,
-  savedState: Any? = null,
   modifier: Modifier = Modifier,
 ) {
-  val modalState by vm.modalStateStream.collectAsState()
   val module by vm.moduleStream.collectAsState()
-  val subjects by vm.subjectsStream.collectAsState(listOf())
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
 
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
@@ -44,37 +41,26 @@ fun HomeScreen(
 
   val terminalLocation by vm.terminalLocationStream.collectAsState()
 
-  val mission by vm.missionStream.collectAsState()
-
   val focusedEin by vm.focusedEinStream.collectAsState()
+
   CompositionLocalProvider(
     LocalFocusedEin provides focusedEin,
     LocalFocusOnEin provides vm::updateFocusedEin,
     LocalModule provides module,
   ) {
     PreferencesEdit()
+    EventsScreen()
 
     Box(
       modifier = modifier,
     ) {
       MainArea(
-        enqueue = vm::enqueueOutStream,
-        postEvent = { vm.postString(Event.Type.Info, it) },
         capturingSummaries = capturingSummaries,
         subjectSummaries = subjectSummaries,
         prefs = prefs,
-        module = module,
-        subjects = subjects,
-        saveSubject = vm::saveSubject,
-        deleteSubject = vm::deleteSubject,
-        deactivateSubject = vm::deactivateSubjects,
-        modalState = modalState,
-        updateModalState = vm::updateModalState,
         terminalLocation = terminalLocation,
-        mission = mission,
         actions = actions,
         modifier = Modifier.fillMaxSize(),
-        savedState = savedState,
         mapViewModel = mapViewModel,
       )
 

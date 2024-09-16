@@ -1,7 +1,7 @@
 package com.wanontech.dimo.module.beta
 
 import androidx.compose.ui.util.fastAny
-import com.wanontech.dimo.Event.Type
+import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
@@ -118,7 +118,7 @@ suspend fun handlePolling(
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   postEvent: (
-    type: Type,
+    level: Level,
     res: StringResource,
     params: Any,
   ) -> Unit,
@@ -177,7 +177,7 @@ suspend fun handlePolling(
           pollingJob =
             launch {
               postEvent(
-                Type.Info,
+                Level.Info,
                 Res.string.event_start_polling,
                 arfcns.joinToString(", ") { it.dlEarfcn.toString() },
               )

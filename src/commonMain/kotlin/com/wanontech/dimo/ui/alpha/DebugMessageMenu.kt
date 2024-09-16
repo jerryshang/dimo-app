@@ -115,7 +115,7 @@ fun DebugMessagesMenu(
               enqueueRaw(it)
 
               eventsHolder.post(
-                Event.Type.Info,
+                Event.Level.Info,
                 "sent tdd raw: ${
                   RecvPktType.of(
                     it.hexToBytes().segment(2, 2).toInt(),
@@ -146,7 +146,7 @@ fun DebugMessagesMenu(
             fddMessages.forEach {
               enqueueRaw(it)
               eventsHolder.post(
-                Event.Type.Info,
+                Event.Level.Info,
                 "sent fdd raw: ${
                   RecvPktType.of(
                     it.hexToBytes().segment(2, 2).toInt(),

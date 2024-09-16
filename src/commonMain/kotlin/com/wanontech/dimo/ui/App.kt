@@ -3,12 +3,15 @@ package com.wanontech.dimo.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.benasher44.uuid.Uuid
+import com.dokar.sonner.Toast
 import com.dokar.sonner.Toaster
+import com.dokar.sonner.listenMany
 import com.dokar.sonner.rememberToasterState
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.data.SubjectRepository
@@ -21,6 +24,7 @@ import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
 import io.github.aakira.napier.Napier
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun App(
@@ -28,7 +32,15 @@ fun App(
   mapViewModel: MapViewModel,
   updateModuleType: (ModuleType) -> Unit,
 ) {
-  val toaster = rememberToasterState()
+  val toaster =
+    rememberToasterState {
+      vm.em.read(Uuid.fromString(it.id.toString()))
+    }
+  LaunchedEffect(vm, toaster) {
+    val toastsFlow =
+      vm.em.eventsStream.map { it.map { Toast(id = it.id.toString(), message = it.message) } }
+    toaster.listenMany(toastsFlow)
+  }
   Toaster(state = toaster)
 
   val limitedEnabled by vm.limitedEnabledStream.collectAsState()

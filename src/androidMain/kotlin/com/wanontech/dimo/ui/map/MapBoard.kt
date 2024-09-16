@@ -35,9 +35,9 @@ import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.MarkerOptions
 import com.amap.api.maps.model.PolylineOptions
 import com.wanontech.dimo.R
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.module.VehicleExt
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.theme.colorMapIconBackground
 import com.wanontech.dimo.ui.theme.colorMapLine
 import com.wanontech.helper.dummyEin
@@ -49,15 +49,15 @@ import kotlinx.coroutines.launch
 
 @Suppress("RememberReturnType")
 @Composable
-fun MapBoard(
-  terminalLocation: Location,
-  prefs: UserPreferences,
-  modifier: Modifier = Modifier,
-  savedState: Bundle?,
+actual fun MapBoard(
   vm: MapViewModel,
+  terminalLocation: Location,
+  modifier: Modifier,
 ) {
   val ctx = LocalContext.current
   val scope = rememberCoroutineScope()
+
+  val prefs = LocalPrefs.current
 
   val viewMode by vm.mapViewModeStream.collectAsState()
   val focusedEin by vm.focusedEinStream.collectAsState()
@@ -65,7 +65,7 @@ fun MapBoard(
 
   val amap by vm.amap
 
-  val savedInstanceState = remember { savedState ?: Bundle() }
+  val savedInstanceState = remember { Bundle() }
 
   Box(modifier = modifier) {
     AndroidView(

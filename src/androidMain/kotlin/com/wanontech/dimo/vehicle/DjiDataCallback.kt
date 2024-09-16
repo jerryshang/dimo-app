@@ -18,7 +18,7 @@ class DjiDataCallback(
   }
 
   override fun onFailure(error: IDJIError) {
-    em.post(Event.Type.Warning, Res.string.event_dji_payload_send_error, position.stringRes())
+    em.post(Event.Level.Warning, Res.string.event_dji_payload_send_error, position.stringRes())
     log("payload error: " + "${error.errorCode()}, ${error.description() ?: ""}")
   }
 }

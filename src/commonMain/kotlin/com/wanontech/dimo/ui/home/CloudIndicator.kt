@@ -22,8 +22,8 @@ import com.wanontech.dimo.ui.PushState
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Cloud
 import compose.icons.tablericons.CloudOff
+import compose.icons.tablericons.CloudUpload
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -74,7 +74,7 @@ fun CloudIndicator(modifier: Modifier = Modifier) {
     Crossfade(targetState = cloudState.enabled) { enabled ->
       if (enabled) {
         Icon(
-          imageVector = TablerIcons.Cloud,
+          imageVector = TablerIcons.CloudUpload,
           contentDescription = null,
           tint = colorAnimation.value,
           modifier = Modifier.size(Sizes.icon),

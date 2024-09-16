@@ -39,7 +39,8 @@ object Colors {
   val divider: Color = Grey.colorGrey70
   val widget: Color = Grey.colorGrey100.copy(alpha = 0.7f)
   val bar: Color = layerEven
-  val dialog: Color = layerEven
+  val dialog: Color = layerEven.copy(alpha = 0.9f)
+  val tag: Color = layerEven
 
   object Dark {
     val background: Color = Grey.colorGrey100.copy(alpha = 0.95f)
@@ -72,13 +73,21 @@ object Sizes {
   val interactive = 32.dp
   val icon = 20.dp
   val topBarHeight = 40.dp
-  val subjectIndicatorMaxHeight = 200.dp
-  val eventsPaneWidth = 280.dp
-  val subjectIndicatorWidth = 280.dp
+  val dialogBarHeight = 32.dp
+
   val cornerRadius = Spacings.spacing02
   val rowGutter = Spacings.spacing02
   val colGutter = Spacings.spacing02
   val barGutter = Spacings.spacing04
+
+  val containerPadding = Spacings.spacing04
+  val widgetPadding = Spacings.spacing03
+
+  val dialogMaxWidth = 600.dp
+  val dialogMaxHeight = 320.dp
+
+  val subjectIndicatorMaxHeight = 200.dp
+  val subjectIndicatorWidth = 280.dp
 }
 
 object Spacings {

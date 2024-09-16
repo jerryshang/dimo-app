@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
-import com.wanontech.dimo.Event.Type
+import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.cloud.handleUpload
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
@@ -233,15 +233,15 @@ class AppViewModel(
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream
 
   fun postString(
-    type: Type = Type.Info,
+    level: Level = Level.Info,
     msg: String,
-  ) = em.post(type, msg)
+  ) = em.post(level, msg)
 
   fun postEvent(
-    type: Type = Type.Info,
+    level: Level = Level.Info,
     res: StringResource,
     vararg params: Any,
-  ) = em.post(type, res, params)
+  ) = em.post(level, res, params)
 
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 
@@ -411,9 +411,9 @@ class AppViewModel(
         }
 
         if (subjects.isEmpty()) {
-          em.post(Type.Info, Res.string.event_cleared_subjects)
+          em.post(Level.Info, Res.string.event_cleared_subjects)
         } else {
-          em.post(Type.Info, Res.string.event_pushed_subjects)
+          em.post(Level.Info, Res.string.event_pushed_subjects)
         }
       }
     }

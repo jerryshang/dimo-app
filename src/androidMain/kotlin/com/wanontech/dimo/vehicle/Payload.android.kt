@@ -20,7 +20,7 @@ actual suspend fun reListenOn(position: PayloadPosition) {
     .payloadManager[position.djiPayloadIndexType()]
     ?.addPayloadDataListener(listener)
     ?.also {
-      em.post(Event.Type.Info, Res.string.event_dji_payload_listened, position.stringRes())
+      em.post(Event.Level.Info, Res.string.event_dji_payload_listened, position.stringRes())
       Napier.v("Registered listener on ${position.name}")
     }
 }
