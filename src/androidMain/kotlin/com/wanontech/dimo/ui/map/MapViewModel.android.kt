@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui.home
+package com.wanontech.dimo.ui.map
 
 import android.content.Context
 import android.os.Bundle
@@ -25,12 +25,6 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.ui.map.MapViewMode
-import com.wanontech.dimo.ui.map.asGcj02
-import com.wanontech.dimo.ui.map.defaultCameraPosition
-import com.wanontech.dimo.ui.map.predictions
-import com.wanontech.dimo.ui.map.toLatLng
-import com.wanontech.dimo.ui.map.toLatLngs
 import com.wanontech.dimo.ui.theme.colorMapLine
 import com.wanontech.dimo.ui.theme.colorMapText
 import com.wanontech.dimo.ui.theme.colorMapTextBackground
@@ -133,6 +127,7 @@ actual class MapViewModel actual constructor(
           map.apply {
             mapType = MAP_TYPE_SATELLITE
             showMapText(true)
+//            isTrafficEnabled = true
           }
       }
     }

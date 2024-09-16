@@ -1,14 +1,14 @@
 package com.wanontech.dimo.ui.events
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.ui.theme.Colors
 
 @Composable
-fun Event.Type.color() =
+fun Event.Level.color() =
   when (this) {
-    Event.Type.Success -> MaterialTheme.colorScheme.primary
-    Event.Type.Info -> MaterialTheme.colorScheme.onSurfaceVariant
-    Event.Type.Warning -> MaterialTheme.colorScheme.error
-    Event.Type.Failed -> MaterialTheme.colorScheme.error
+    Event.Level.Success -> Colors.active
+    Event.Level.Info -> Colors.emphasized
+    Event.Level.Warning -> Colors.warning
+    Event.Level.Failed -> Colors.error
   }

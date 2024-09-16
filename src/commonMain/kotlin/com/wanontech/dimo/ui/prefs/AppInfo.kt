@@ -24,7 +24,7 @@ import com.wanontech.dimo.resources.label_prefs_about
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_copyright
 import com.wanontech.dimo.ui.LocalLimitedEnabled
-import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.Sizes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -46,7 +46,7 @@ fun AppInfo(
 
   Column(
     modifier = modifier.semantics { contentDescription = "app info" },
-    verticalArrangement = Arrangement.spacedBy(spacing02),
+    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
     PrefsSectionHeader(text = stringResource(Res.string.label_prefs_about))
     Row(

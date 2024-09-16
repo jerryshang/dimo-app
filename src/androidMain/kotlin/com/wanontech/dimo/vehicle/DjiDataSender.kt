@@ -24,7 +24,7 @@ class DjiDataSender(
       )
       ?: let {
         em.post(
-          type = Event.Type.Warning,
+          level = Event.Level.Warning,
           res = Res.string.event_dji_payload_offline,
           payloadPosition.stringRes(),
         )

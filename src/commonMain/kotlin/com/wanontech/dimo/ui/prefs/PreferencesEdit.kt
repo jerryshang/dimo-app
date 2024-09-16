@@ -1,7 +1,6 @@
 package com.wanontech.dimo.ui.prefs
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
@@ -37,10 +35,11 @@ import com.wanontech.dimo.resources.desc_prefs
 import com.wanontech.dimo.resources.title_dialog_prefs
 import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdatePrefs
-import com.wanontech.dimo.ui.theme.spacing02
-import com.wanontech.dimo.ui.theme.spacing03
-import com.wanontech.dimo.ui.theme.spacing05
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Modal
+import com.wanontech.dimo.ui.theme.Spacings
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Power
 import compose.icons.tablericons.Settings
@@ -48,28 +47,15 @@ import compose.icons.tablericons.X
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
-  val showDialog = remember { MutableTransitionState(false) }
-  IconButton(
-    onClick = { showDialog.targetState = true },
-    modifier = modifier,
-  ) {
-    Icon(
-      imageVector = TablerIcons.Settings,
-      contentDescription = stringResource(Res.string.desc_prefs),
-      modifier = Modifier.size(24.dp),
-      tint = MaterialTheme.colorScheme.onPrimaryContainer,
-    )
-  }
-
+fun PreferencesEdit() {
+  val dialog = LocalUiState.current.modal
+  val updateUi = LocalUpdateUiState.current
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
 
-  AnimatedVisibility(showDialog) {
+  AnimatedVisibility(dialog == Modal.Prefs) {
     Dialog(
-      onDismissRequest = {
-        showDialog.targetState = false
-      },
+      onDismissRequest = { updateUi(Modal.None) },
       properties =
         DialogProperties(
           dismissOnBackPress = true,
@@ -95,15 +81,15 @@ fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
               Modifier
                 .fillMaxWidth()
                 .background(color = MaterialTheme.colorScheme.surfaceContainer)
-                .padding(vertical = spacing03)
-                .padding(start = spacing05)
+                .padding(vertical = Spacings.spacing03)
+                .padding(start = Spacings.spacing05)
                 .requiredHeight(headerHeight),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Icon(
               imageVector = TablerIcons.Settings,
               contentDescription = stringResource(Res.string.desc_prefs),
-              modifier = Modifier.size(28.dp).padding(end = spacing02),
+              modifier = Modifier.size(28.dp).padding(end = Spacings.spacing02),
             )
             Text(
               text = stringResource(Res.string.title_dialog_prefs),
@@ -111,7 +97,7 @@ fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.weight(1.0f))
             IconButton(
-              onClick = { showDialog.targetState = false },
+              onClick = { updateUi(Modal.None) },
             ) {
               Icon(
                 imageVector = TablerIcons.X,
@@ -129,12 +115,12 @@ fun PreferencesEditInvoker(modifier: Modifier = Modifier) {
             modifier =
               Modifier
                 .fillMaxWidth()
-                .padding(spacing05)
+                .padding(Spacings.spacing05)
                 .verticalScroll(rememberScrollState())
                 .weight(1.0f),
-            verticalArrangement = Arrangement.spacedBy(spacing05),
+            verticalArrangement = Arrangement.spacedBy(Spacings.spacing05),
           ) {
-            UiPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+//            UiPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
             ModulePrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
             FunctionPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
             SecurityPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())

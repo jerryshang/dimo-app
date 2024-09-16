@@ -1,83 +1,67 @@
-package com.wanontech.dimo.ui
+package com.wanontech.dimo.ui.home
 
-import DevicePanel
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.requiredWidthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
-import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.aria_history
-import com.wanontech.dimo.ui.prefs.PreferencesEditInvoker
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Stack
+import com.wanontech.dimo.ui.LocalUiState
+import com.wanontech.dimo.ui.ModulePanel
+import com.wanontech.dimo.ui.theme.Colors
 import kotlinx.coroutines.flow.StateFlow
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TopBar(
-  deviceStream: StateFlow<Device>,
   moduleStream: StateFlow<Module>,
   updateModule: (Module) -> Unit,
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
-  postString: (Event.Type, String) -> Unit,
+  postString: (Event.Level, String) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
   updateModuleType: (ModuleType) -> Unit,
-  navigate: (ScreenState) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val device by deviceStream.collectAsState()
   val module by moduleStream.collectAsState()
+
+  val layout = LocalUiState.current
+
   Row(
-    modifier = modifier.fillMaxWidth(),
+    modifier = modifier.background(Colors.Dark.background, shape = RectangleShape),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    PreferencesEditInvoker(modifier = Modifier)
+    MainMenu(modifier = Modifier.width(200.dp))
 
-    IconButton(
-      onClick = { navigate(ScreenState.History(false)) },
-    ) {
-      Icon(
-        imageVector = TablerIcons.Stack,
-        contentDescription = stringResource(Res.string.aria_history),
-        modifier = Modifier.size(24.dp),
-        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-      )
-    }
+    Spacer(Modifier.weight(1.0f))
 
-    DevicePanel(device = device, enqueue = enqueue, modifier = Modifier.requiredWidth(160.dp))
-
-    Spacer(Modifier.weight(1f))
-
+    // 768-200-160-120 = 288
     ModulePanel(
       module = module,
       updateModule = updateModule,
       enqueue = enqueue,
       enqueueRaw = enqueueRaw,
-      postEvent = { postString(Event.Type.Info, it) },
+      postEvent = { postString(Event.Level.Info, it) },
       prefs = prefs,
       updatePrefs = updatePrefs,
       pollingState = pollingState,
@@ -85,5 +69,11 @@ fun TopBar(
       updateModuleType = updateModuleType,
       modifier = Modifier.padding(horizontal = 8.dp),
     )
+
+    CloudIndicator(modifier = Modifier.requiredWidthIn(max = 160.dp))
+
+    VerticalDivider(thickness = 1.dp, color = Colors.divider, modifier = Modifier.height(28.dp))
+
+    ClockBar(modifier = Modifier.fillMaxHeight().requiredWidthIn(max = 120.dp))
   }
 }

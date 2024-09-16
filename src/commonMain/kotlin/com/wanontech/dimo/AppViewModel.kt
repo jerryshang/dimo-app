@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
-import com.wanontech.dimo.Event.Type
+import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.cloud.handleUpload
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
@@ -34,6 +34,9 @@ import com.wanontech.dimo.module.beta.updateBetaSubjects
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
+import com.wanontech.dimo.ui.CloudState
+import com.wanontech.dimo.ui.EventsLayoutMode
+import com.wanontech.dimo.ui.UiState
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
@@ -80,6 +83,33 @@ class AppViewModel(
 ) : ViewModel(),
   KoinComponent {
   val em by inject<EventManager>()
+
+  private val _uiStateStream = MutableStateFlow(UiState.Default)
+  val uiStateStream: StateFlow<UiState> get() = _uiStateStream
+
+  fun updateUiState(mode: UiState.Mode) =
+    viewModelScope.launch {
+      _uiStateStream.emit(uiStateStream.value.update(mode))
+    }
+
+  private val _cloudStateStream = MutableStateFlow(CloudState.Default)
+  val cloudStateStream: StateFlow<CloudState> get() = _cloudStateStream
+
+  fun updateCloudState(state: CloudState) =
+    viewModelScope.launch {
+      _cloudStateStream.emit(state)
+    }
+
+  init {
+    viewModelScope.launch {
+      prefsStream
+        .map { it.cloud.uploadEnabled }
+        .collect {
+          updateCloudState(CloudState.Default.copy(enabled = it))
+        }
+    }
+  }
+
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
 
@@ -196,20 +226,22 @@ class AppViewModel(
         }
     }
 
+  val eventsViewModeStream: MutableStateFlow<EventsLayoutMode> =
+    MutableStateFlow(EventsLayoutMode.Fixed)
   private val _eventsStream: MutableStateFlow<List<Event>> = em.eventsStream
 
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream
 
   fun postString(
-    type: Type = Type.Info,
+    level: Level = Level.Info,
     msg: String,
-  ) = em.post(type, msg)
+  ) = em.post(level, msg)
 
   fun postEvent(
-    type: Type = Type.Info,
+    level: Level = Level.Info,
     res: StringResource,
     vararg params: Any,
-  ) = em.post(type, res, params)
+  ) = em.post(level, res, params)
 
   val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
 
@@ -309,7 +341,12 @@ class AppViewModel(
     }
 
     viewModelScope.launch(Dispatchers.IO) {
-      handleUpload(prefsStream = prefsStream, db = db, postEvent = em::post)
+      handleUpload(
+        prefsStream = prefsStream,
+        db = db,
+        postEvent = em::post,
+        updatePushState = { updateCloudState(cloudStateStream.value.copy(pushState = it)) },
+      )
     }
 
     viewModelScope.launch {
@@ -374,9 +411,9 @@ class AppViewModel(
         }
 
         if (subjects.isEmpty()) {
-          em.post(Type.Info, Res.string.event_cleared_subjects)
+          em.post(Level.Info, Res.string.event_cleared_subjects)
         } else {
-          em.post(Type.Info, Res.string.event_pushed_subjects)
+          em.post(Level.Info, Res.string.event_pushed_subjects)
         }
       }
     }

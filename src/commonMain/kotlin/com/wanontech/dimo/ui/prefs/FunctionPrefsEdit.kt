@@ -19,7 +19,7 @@ import com.wanontech.dimo.resources.label_prefs_probability
 import com.wanontech.dimo.resources.label_prefs_vibration
 import com.wanontech.dimo.resources.prompt_prefs_probability
 import com.wanontech.dimo.resources.prompt_prefs_vibration
-import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -30,7 +30,7 @@ fun FunctionPrefsEdit(
 ) {
   Column(
     modifier = modifier.semantics { contentDescription = "function" },
-    verticalArrangement = Arrangement.spacedBy(spacing02),
+    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
     PrefsSectionHeader(text = stringResource(Res.string.label_prefs_function))
 

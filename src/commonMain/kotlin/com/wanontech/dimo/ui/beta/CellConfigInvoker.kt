@@ -155,7 +155,7 @@ fun CellConfigInvoker(
         showDialog.targetState = false
 
         eventsHolder.post(
-          type = Event.Type.Info,
+          level = Event.Level.Info,
           res = Res.string.event_sent_secondary_plmns_set,
           module.sysMode.plmn().second,
         )
@@ -187,7 +187,7 @@ fun CellConfigInvoker(
           updatePollingState(PollingState.PollingStatus.On)
         } else {
           eventsHolder.post(
-            Event.Type.Info,
+            Event.Level.Info,
             Res.string.event_polling_stopped,
             snapshotConfig.dlEarfcn,
           )

@@ -1,6 +1,7 @@
 package com.wanontech.dimo
 
-import com.wanontech.dimo.Event.Type
+import com.benasher44.uuid.Uuid
+import com.wanontech.dimo.Event.Level
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,7 @@ class EventManager {
   private val scope = CoroutineScope(Executors.newSingleThreadExecutor().asCoroutineDispatcher())
 
   fun post(
-    type: Type = Type.Info,
+    level: Level = Level.Info,
     res: StringResource,
     vararg params: Any,
   ) = scope.launch {
@@ -36,36 +37,40 @@ class EventManager {
             }.toTypedArray()
         ),
       )
-    post(type, msg)
+    post(level, msg)
 //    eventsStream.value = eventsStream.value.append(Event(message = msg, type = type))
   }
 
   fun post(
-    type: Type = Type.Info,
+    level: Level = Level.Info,
     msg: String,
   ) = scope.launch {
-    eventsStream.value = eventsStream.value.append(Event(message = msg, type = type))
+    eventsStream.value = eventsStream.value.append(Event(message = msg, level = level))
+  }
+
+  fun read(id: Uuid) {
+    eventsStream.value = eventsStream.value.map { if (it.id == id) it.copy(state = Event.State.Read) else it }
   }
 
   fun success(
     res: StringResource,
     vararg params: Any,
-  ) = post(Type.Success, res, params)
+  ) = post(Level.Success, res, params)
 
   fun info(
     res: StringResource,
     vararg params: Any,
-  ) = post(Type.Info, res, params)
+  ) = post(Level.Info, res, params)
 
   fun warning(
     res: StringResource,
     vararg params: Any,
-  ) = post(Type.Warning, res, params)
+  ) = post(Level.Warning, res, params)
 
   fun failed(
     res: StringResource,
     vararg params: Any,
-  ) = post(Type.Failed, res, params)
+  ) = post(Level.Failed, res, params)
 
   fun reset() {
     eventsStream.value = listOf()

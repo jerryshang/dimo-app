@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +32,12 @@ import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalModule
-import com.wanontech.dimo.ui.LocalSwitchScreen
-import com.wanontech.dimo.ui.ScreenState
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.components.SlimSwitcher
 import com.wanontech.dimo.ui.components.SwitchAnchor
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.RotateRectangle
 
@@ -46,7 +49,7 @@ fun MeasurePanel(
   modifier: Modifier = Modifier,
 ) {
   val module = LocalModule.current
-  val switchScreen = LocalSwitchScreen.current
+  val updateUi = LocalUpdateUiState.current
 
   var detecting by remember(subjectSummaries, module) {
     mutableStateOf(
@@ -56,7 +59,11 @@ fun MeasurePanel(
   }
 
   Column(
-    modifier = modifier.padding(4.dp).verticalScroll(rememberScrollState()),
+    modifier =
+      modifier
+        .padding(8.dp)
+        .background(color = Colors.bar, shape = RoundedCornerShape(size = Sizes.cornerRadius))
+        .verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     if (detecting && subjectSummaries.isNotEmpty()) {
@@ -90,7 +97,7 @@ fun MeasurePanel(
         updateAnchor = {
           detecting = it.detecting()
           if (it.detecting()) {
-            switchScreen(ScreenState.History(currentOnly = true, popup = true))
+            updateUi(Screen.History(currentOnly = true, popup = true))
           } else {
             actions.deactivateSubjects()
             actions.deliverSubjects(listOf())

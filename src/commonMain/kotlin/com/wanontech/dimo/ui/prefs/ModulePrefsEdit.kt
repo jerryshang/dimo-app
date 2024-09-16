@@ -32,7 +32,7 @@ import com.wanontech.dimo.resources.prompt_prefs_auto_targeting
 import com.wanontech.dimo.resources.prompt_prefs_payload_position
 import com.wanontech.dimo.resources.prompt_prefs_ssi_scale
 import com.wanontech.dimo.ui.device.stringRes
-import com.wanontech.dimo.ui.theme.spacing02
+import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +47,7 @@ fun ModulePrefsEdit(
       modifier.semantics {
         contentDescription = "module"
       },
-    verticalArrangement = Arrangement.spacedBy(spacing02),
+    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
     PrefsSectionHeader(text = stringResource(Res.string.label_prefs_module))
 
@@ -67,7 +67,7 @@ fun ModulePrefsEdit(
                 SegmentedButtonDefaults.itemShape(
                   index = index,
                   count = PayloadPosition.selectable().size,
-                  baseShape = RoundedCornerShape(size = spacing02),
+                  baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
                 ),
               modifier = Modifier.width(100.dp),
             ) {
@@ -127,7 +127,7 @@ fun ModulePrefsEdit(
                 SegmentedButtonDefaults.itemShape(
                   index = index,
                   count = UserPreferences.SsiScale.entries.size,
-                  baseShape = RoundedCornerShape(size = spacing02),
+                  baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
                 ),
               modifier = Modifier.width(100.dp),
             ) {
@@ -175,7 +175,7 @@ fun ModulePrefsEdit(
                   SegmentedButtonDefaults.itemShape(
                     index = index,
                     count = UserPreferences.SsiScale.entries.size,
-                    baseShape = RoundedCornerShape(size = spacing02),
+                    baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
                   ),
                 modifier = Modifier.width(100.dp),
               ) {
