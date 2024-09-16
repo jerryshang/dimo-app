@@ -22,6 +22,7 @@ import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.components.SlimIconButton
+import com.wanontech.dimo.ui.theme.Colors
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Dots
 import compose.icons.tablericons.DotsVertical
@@ -56,12 +57,12 @@ fun MainMenu(modifier: Modifier = Modifier) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        SlimIconButton(TablerIcons.Settings) {
+        SlimIconButton(TablerIcons.Settings, tint = Colors.Dark.active) {
           expanded = false
           updateUi(Modal.Prefs)
         }
 
-        SlimIconButton(icon = TablerIcons.News) {
+        SlimIconButton(icon = TablerIcons.News, tint = Colors.Dark.active) {
           expanded = false
           updateUi(Screen.History(currentOnly = false))
         }

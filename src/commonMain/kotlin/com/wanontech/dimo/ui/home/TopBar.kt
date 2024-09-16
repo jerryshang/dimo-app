@@ -49,7 +49,7 @@ fun TopBar(
   val layout = LocalUiState.current
 
   Row(
-    modifier = modifier.background(Colors.topBar, shape = RectangleShape),
+    modifier = modifier.background(Colors.Dark.background, shape = RectangleShape),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -76,7 +76,7 @@ fun TopBar(
       modifier = Modifier.padding(horizontal = 8.dp),
     )
 
-    DeviceBar(modifier = Modifier.fillMaxHeight().requiredWidthIn(max = 160.dp))
+    CloudIndicator(modifier = Modifier.requiredWidthIn(max = 160.dp))
 
     VerticalDivider(thickness = 1.dp, color = Colors.divider, modifier = Modifier.height(28.dp))
 

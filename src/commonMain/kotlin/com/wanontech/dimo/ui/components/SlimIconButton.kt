@@ -15,7 +15,7 @@ import com.wanontech.dimo.ui.theme.Sizes
 @Composable
 fun SlimIconButton(
   icon: ImageVector,
-  tint: Color = Colors.Neutral.elementActive,
+  tint: Color = Colors.active,
   contentDescription: String? = null,
   onClick: () -> Unit,
 ) {

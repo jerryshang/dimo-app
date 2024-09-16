@@ -92,13 +92,23 @@ class AppViewModel(
       _uiStateStream.emit(uiStateStream.value.update(mode))
     }
 
-  private val _cloudStateStream = MutableStateFlow(CloudState.Idle)
+  private val _cloudStateStream = MutableStateFlow(CloudState.Default)
   val cloudStateStream: StateFlow<CloudState> get() = _cloudStateStream
 
-  private fun updateCloudState(state: CloudState) =
+  fun updateCloudState(state: CloudState) =
     viewModelScope.launch {
       _cloudStateStream.emit(state)
     }
+
+  init {
+    viewModelScope.launch {
+      prefsStream
+        .map { it.cloud.uploadEnabled }
+        .collect {
+          updateCloudState(CloudState.Default.copy(enabled = it))
+        }
+    }
+  }
 
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
@@ -335,7 +345,7 @@ class AppViewModel(
         prefsStream = prefsStream,
         db = db,
         postEvent = em::post,
-        updateCloudState = ::updateCloudState,
+        updatePushState = { updateCloudState(cloudStateStream.value.copy(pushState = it)) },
       )
     }
 

@@ -16,39 +16,53 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.ui.CloudState
 import com.wanontech.dimo.ui.LocalCloudState
-import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdateCloudState
+import com.wanontech.dimo.ui.PushState
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Cloud
 import compose.icons.tablericons.CloudOff
+import kotlinx.coroutines.delay
+import kotlinx.datetime.Clock
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
-fun DeviceBar(modifier: Modifier = Modifier) {
-  val prefs = LocalPrefs.current
-  val cloudEnabled = prefs.cloud.uploadEnabled
+fun CloudIndicator(modifier: Modifier = Modifier) {
   val cloudState = LocalCloudState.current
+  val updateCloudState = LocalUpdateCloudState.current
+  val idleSeconds = 3.seconds
 
-  val colorAnimation = remember { Animatable(Colors.Neutral.elementActive) }
+  val colorAnimation = remember { Animatable(Colors.Dark.active) }
 
   LaunchedEffect(cloudState) {
-    when (cloudState) {
-      CloudState.Uploading ->
+    when (cloudState.pushState) {
+      is PushState.Uploading -> {
+        colorAnimation.snapTo(Colors.Dark.active)
         colorAnimation.animateTo(
-          targetValue = Colors.Neutral.success,
+          targetValue = Colors.success,
           animationSpec =
             infiniteRepeatable(
               animation = tween(durationMillis = 1000, easing = LinearEasing),
               repeatMode = RepeatMode.Reverse,
             ),
         )
+      }
 
-      CloudState.Offline -> colorAnimation.snapTo(Colors.Neutral.elementInactive)
-      CloudState.Idle -> colorAnimation.snapTo(Colors.Neutral.elementActive)
-      CloudState.Error -> colorAnimation.snapTo(Colors.Neutral.error)
-      CloudState.Disabled -> TODO()
+      PushState.Offline -> colorAnimation.snapTo(Colors.Dark.disabled)
+      PushState.Idle -> colorAnimation.snapTo(Colors.Dark.idle)
+      is PushState.Error -> colorAnimation.snapTo(Colors.error)
+    }
+  }
+
+  LaunchedEffect(cloudState) {
+    while (cloudState.pushState is PushState.Uploading) {
+      delay(1000)
+      if (Clock.System.now() - cloudState.pushState.t > idleSeconds) {
+        updateCloudState(cloudState.copy(pushState = PushState.Idle))
+        break
+      }
     }
   }
 
@@ -57,7 +71,7 @@ fun DeviceBar(modifier: Modifier = Modifier) {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Sizes.colGutter),
   ) {
-    Crossfade(targetState = cloudEnabled) { enabled ->
+    Crossfade(targetState = cloudState.enabled) { enabled ->
       if (enabled) {
         Icon(
           imageVector = TablerIcons.Cloud,
@@ -69,7 +83,7 @@ fun DeviceBar(modifier: Modifier = Modifier) {
         Icon(
           imageVector = TablerIcons.CloudOff,
           contentDescription = null,
-          tint = Colors.Neutral.elementInactive,
+          tint = Colors.Dark.idle,
           modifier = Modifier.size(Sizes.icon),
         )
       }

@@ -71,6 +71,7 @@ fun App(
     LocalUpdateUiState provides vm::updateUiState,
     LocalDevice provides device,
     LocalCloudState provides cloudState,
+    LocalUpdateCloudState provides vm::updateCloudState,
   ) {
     AppTheme(prefs.ui.theme) {
       Obstruction(vm = vm)

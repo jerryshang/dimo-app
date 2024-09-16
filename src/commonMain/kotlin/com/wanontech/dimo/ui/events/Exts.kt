@@ -7,8 +7,8 @@ import com.wanontech.dimo.ui.theme.Colors
 @Composable
 fun Event.Type.color() =
   when (this) {
-    Event.Type.Success -> Colors.Neutral.elementActive
-    Event.Type.Info -> Colors.Neutral.elementEmphasized
-    Event.Type.Warning -> Colors.Neutral.warning
-    Event.Type.Failed -> Colors.Neutral.error
+    Event.Type.Success -> Colors.active
+    Event.Type.Info -> Colors.emphasized
+    Event.Type.Warning -> Colors.warning
+    Event.Type.Failed -> Colors.error
   }

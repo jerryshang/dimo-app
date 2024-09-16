@@ -27,27 +27,35 @@ object Grey {
 }
 
 object Colors {
-  object Neutral {
-    val layerOdd = Grey.colorWhite
-    val layerEven = Grey.colorGrey10
+  private val layerOdd = Grey.colorWhite
+  private val layerEven = Grey.colorGrey10
 
-    // on grey 100
-    val elementActive = Grey.colorGrey10
-    val elementInactive = Grey.colorGrey50
-    val elementEmphasized = Grey.colorWhite
+  val success = Color(0xFF42BE65)
+  val error = Color(0xFFDA1E28)
+  val warning = Color(0xFFF1C21B)
+  val information = Color(0xFF0043CE)
 
-    val success = Color(0xFF42BE65)
-    val error = Color(0xFFDA1E28)
-    val warning = Color(0xFFF1C21B)
-    val information = Color(0xFF0043CE)
-  }
-
-  val background: Color = Neutral.layerOdd
-  val topBar: Color = Grey.colorGrey100.copy(alpha = 0.95f)
+  val background: Color = layerOdd
   val divider: Color = Grey.colorGrey70
   val widget: Color = Grey.colorGrey100.copy(alpha = 0.7f)
-  val bar: Color = Neutral.layerEven
-  val dialog: Color = Neutral.layerEven
+  val bar: Color = layerEven
+  val dialog: Color = layerEven
+
+  object Dark {
+    val background: Color = Grey.colorGrey100.copy(alpha = 0.95f)
+
+    // on grey 100/90
+    val emphasized = Grey.colorWhite
+    val active = Grey.colorGrey10
+    val idle = Grey.colorGrey30
+    val disabled = Grey.colorGrey70
+  }
+
+  // on grey 0/10
+  val emphasized = Grey.colorGrey90
+  val active = Grey.colorGrey70
+  val idle = Grey.colorGrey50
+  val disabled = Grey.colorGrey20
 }
 
 object Types {

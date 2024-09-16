@@ -32,7 +32,7 @@ actual fun CopyInvoker(
   Icon(
     imageVector = TablerIcons.Copy,
     contentDescription = null,
-    tint = Colors.Neutral.elementActive,
+    tint = Colors.active,
     modifier =
       Modifier
         .size(24.dp)

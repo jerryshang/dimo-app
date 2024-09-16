@@ -71,20 +71,20 @@ fun EventsPane(modifier: Modifier = Modifier) {
       Text(
         text = stringResource(Res.string.title_events),
         style = MaterialTheme.typography.titleMedium,
-        color = Colors.Neutral.elementActive,
+        color = Colors.active,
       )
       Spacer(Modifier.weight(1.0f))
       CopyInvoker(events = events)
       Icon(
         imageVector = TablerIcons.Trash,
         contentDescription = stringResource(Res.string.aria_history),
-        tint = Colors.Neutral.elementActive,
+        tint = Colors.active,
         modifier = Modifier.size(24.dp).clickable { eventsHolder.reset() }.padding(2.dp),
       )
       Icon(
         imageVector = TablerIcons.Minus,
         contentDescription = stringResource(Res.string.aria_history),
-        tint = Colors.Neutral.elementActive,
+        tint = Colors.active,
         modifier =
           Modifier
             .size(24.dp)

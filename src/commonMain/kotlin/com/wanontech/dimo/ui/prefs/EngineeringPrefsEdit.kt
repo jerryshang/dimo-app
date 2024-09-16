@@ -141,7 +141,7 @@ fun EngineeringPrefsEdit(
 
   Column {
     Row(
-      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
+      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock board" },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {

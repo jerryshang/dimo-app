@@ -1,9 +1,26 @@
 package com.wanontech.dimo.ui
 
-enum class CloudState {
-  Disabled,
-  Offline,
-  Idle,
-  Uploading,
-  Error,
+import kotlinx.datetime.Instant
+
+data class CloudState(
+  val enabled: Boolean,
+  val pushState: PushState,
+) {
+  companion object {
+    val Default = CloudState(enabled = false, pushState = PushState.Idle)
+  }
+}
+
+sealed interface PushState {
+  data object Offline : PushState
+
+  data object Idle : PushState
+
+  data class Uploading(
+    val t: Instant,
+  ) : PushState
+
+  data class Error(
+    val code: Int = 0,
+  ) : PushState
 }

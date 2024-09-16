@@ -33,7 +33,7 @@ fun ClockBar(modifier: Modifier = Modifier) {
     text = currentTime,
     fontFamily = FontFamily.Monospace,
     style = Types.bold,
-    color = Colors.Neutral.elementActive,
+    color = Colors.Dark.emphasized,
     textAlign = TextAlign.Right,
     modifier = modifier.padding(Sizes.barGutter),
   )

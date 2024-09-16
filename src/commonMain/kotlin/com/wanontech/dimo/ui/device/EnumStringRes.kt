@@ -35,7 +35,7 @@ fun PayloadPosition.stringRes() =
 @Composable
 fun Device.DeviceState.color() =
   when (this) {
-    Device.DeviceState.Active -> Colors.Neutral.elementEmphasized
-    Device.DeviceState.Inactive -> Colors.Neutral.elementInactive
-    Device.DeviceState.Unknown -> Colors.Neutral.elementInactive
+    Device.DeviceState.Active -> Colors.Dark.emphasized
+    Device.DeviceState.Inactive -> Colors.Dark.idle
+    Device.DeviceState.Unknown -> Colors.Dark.disabled
   }
