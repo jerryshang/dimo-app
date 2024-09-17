@@ -2,6 +2,7 @@ package com.wanontech.dimo
 
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.Event.Level
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,21 +10,64 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.util.concurrent.Executors
-import kotlin.math.max
 import kotlin.time.Duration.Companion.seconds
 
 class EventManager {
   val eventsStream = MutableStateFlow(listOf<Event>())
   private val scope = CoroutineScope(Executors.newSingleThreadExecutor().asCoroutineDispatcher())
 
+  private suspend fun Array<*>.unwrap(): Array<String> =
+    map {
+      Napier.v("param: $it")
+      val para =
+        when (it) {
+          is String -> it
+          is StringResource -> getString(it)
+          is Array<*> -> it.unwrap().joinToString()
+          else -> it.toString()
+        }
+      para
+    }.toTypedArray()
+
+  // FXIME not working after extracted here
+  private suspend fun localize(
+    message: StringResource,
+    vararg params: Any,
+  ): String =
+    getString(message, params.unwrap()).also {
+      Napier.v("params: $params")
+    }
+
   fun post(
     level: Level = Level.Info,
-    res: StringResource,
+    message: String,
+    detail: String? = null,
+    mode: Event.Mode = Event.Mode.Both,
+    mergeable: Boolean = false,
+  ) = scope.launch {
+    eventsStream.value =
+      eventsStream.value.plus(
+        Event(
+          message = message,
+          level = level,
+          detail = detail,
+          mode = mode,
+          mergeable = mergeable,
+        ),
+      )
+  }
+
+  fun post(
+    level: Level = Level.Info,
+    message: StringResource,
     vararg params: Any,
+    detail: String? = null,
+    mode: Event.Mode = Event.Mode.Both,
+    mergeable: Boolean = false,
   ) = scope.launch {
     val msg =
       getString(
-        res,
+        message,
         *(
           params
             .map {
@@ -37,63 +81,140 @@ class EventManager {
             }.toTypedArray()
         ),
       )
-    post(level, msg)
-//    eventsStream.value = eventsStream.value.append(Event(message = msg, type = type))
+    post(level, msg, detail, mode, mergeable)
   }
 
-  fun post(
+  fun notify(
     level: Level = Level.Info,
-    msg: String,
+    message: String,
+    mergeable: Boolean = false,
   ) = scope.launch {
-    eventsStream.value = eventsStream.value.append(Event(message = msg, level = level))
+    post(
+      level = level,
+      message = message,
+      mode = Event.Mode.Transient,
+      mergeable = mergeable,
+    )
   }
 
-  fun read(id: Uuid) {
-    eventsStream.value = eventsStream.value.map { if (it.id == id) it.copy(state = Event.State.Read) else it }
+  /**
+   * toaster only
+   */
+  fun notify(
+    level: Level = Level.Info,
+    message: StringResource,
+    vararg params: Any,
+    mergeable: Boolean = false,
+  ) = scope.launch {
+    val localized =
+      getString(
+        message,
+        *(
+          params
+            .map {
+              val para =
+                when (it) {
+                  is String -> it
+                  is StringResource -> getString(it)
+                  else -> it.toString()
+                }
+              para
+            }.toTypedArray()
+        ),
+      )
+    notify(level = level, message = localized, mergeable = mergeable)
   }
 
-  fun success(
-    res: StringResource,
-    vararg params: Any,
-  ) = post(Level.Success, res, params)
+  fun log(
+    level: Level = Level.Debug,
+    message: String,
+  ) = scope.launch {
+    post(message = message, mode = Event.Mode.Silent, level = level)
+  }
 
-  fun info(
-    res: StringResource,
+  /**
+   * log only
+   */
+  fun log(
+    level: Level = Level.Debug,
+    message: StringResource,
     vararg params: Any,
-  ) = post(Level.Info, res, params)
+  ) = scope.launch {
+    val localized =
+      getString(
+        message,
+        *(
+          params
+            .map {
+              val para =
+                when (it) {
+                  is String -> it
+                  is StringResource -> getString(it)
+                  else -> it.toString()
+                }
+              para
+            }.toTypedArray()
+        ),
+      )
+    log(level, localized)
+  }
 
-  fun warning(
-    res: StringResource,
+  /**
+   * error, message for toast, all for log
+   */
+  fun error(
+    message: StringResource,
     vararg params: Any,
-  ) = post(Level.Warning, res, params)
+    detail: String? = null,
+  ) = scope.launch {
+    post(
+      level = Level.Error,
+      message = message,
+      params = params,
+      detail = detail,
+      mergeable = true,
+    )
+  }
 
-  fun failed(
-    res: StringResource,
-    vararg params: Any,
-  ) = post(Level.Failed, res, params)
+  fun markRead(id: Uuid) {
+    eventsStream.value =
+      eventsStream.value.map { if (it.id == id) it.copy(state = Event.State.Read) else it }
+  }
 
   fun reset() {
     eventsStream.value = listOf()
   }
 }
 
-fun List<Event>.append(event: Event): List<Event> {
-  val idxSplit = max(0, size - 5)
-  val leftPart = this.take(idxSplit)
-  val rightPart = this.takeLast(size - idxSplit)
-  val idxSame =
-    rightPart.indexOfLast { event.message == it.message && event.t.minus(it.t) < 3.seconds }
-  return leftPart +
-    if (idxSame > -1) {
-      rightPart
-        .mapIndexed { idx, evt ->
-          if (idx == idxSame) {
-            evt.copy(t = event.t, repeats = evt.repeats + 1)
-          } else {
-            evt
-          }
-        }.sortedBy { it.t }
-    } else {
-      rightPart + listOf(event)
+fun List<Event>.append(event: Event): List<Event> = this + event
+
+val List<Event>.merged: List<Event>
+  get() {
+    if (isEmpty()) return emptyList()
+
+    val result = mutableListOf<Event>()
+    var merged: Event? = null
+
+    for (event in this) {
+      if (merged == null) {
+        merged = event.copy()
+      } else if (merged.mergeable &&
+        event.mergeable &&
+        event.message == merged.message &&
+        event.t - merged.t <= 1.seconds
+      ) {
+        merged =
+          merged.copy(
+            id = event.id,
+            occurs = merged.occurs + 1,
+          )
+      } else {
+        result.add(merged)
+        merged = event.copy()
+      }
     }
-}
+
+    merged?.let { result.add(it) }
+
+    return result
+  }

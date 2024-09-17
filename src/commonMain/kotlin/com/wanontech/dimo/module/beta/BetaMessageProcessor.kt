@@ -124,7 +124,7 @@ class BetaMessageProcessor(
           ) {
             current as Module.ModuleBeta
             log(LM_BETA_PROC_INIT, "First connect, query cell info")
-            em.post(res = Res.string.event_sent_query_cell_info)
+            em.post(message = Res.string.event_sent_query_cell_info)
             outStream.emit(MessageGetArfcn())
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
             delay(50)
@@ -133,7 +133,7 @@ class BetaMessageProcessor(
             delay(50)
             em.post(
               level = Event.Level.Info,
-              res = Res.string.event_sent_secondary_plmns_set,
+              message = Res.string.event_sent_secondary_plmns_set,
               current.sysMode.plmn().second,
             )
             outStream.emit(MessageSecondaryPlmnSet(listOf(current.sysMode.plmn().second)))
@@ -183,8 +183,8 @@ class BetaMessageProcessor(
       // every reboot/power on of the cell
       is MessageStateInd -> {
         em.post(
-          level = if (msg.enbState.isFailed) Event.Level.Failed else Event.Level.Info,
-          res = Res.string.event_recv_cell_state,
+          level = if (msg.enbState.isFailed) Event.Level.Error else Event.Level.Info,
+          message = Res.string.event_recv_cell_state,
           msg.enbState.stringRes(),
         )
       }
@@ -280,7 +280,7 @@ class BetaMessageProcessor(
         if (msg.result == 0) {
           em.post(
             level = Event.Level.Info,
-            res = Res.string.event_result_sys_arfcn_mod,
+            message = Res.string.event_result_sys_arfcn_mod,
             currentModule.arfcnState.next ?: -1,
             Res.string.enum_successful,
           )
@@ -306,8 +306,8 @@ class BetaMessageProcessor(
           }
         } else {
           em.post(
-            level = Event.Level.Failed,
-            res = Res.string.event_result_sys_arfcn_mod,
+            level = Event.Level.Error,
+            message = Res.string.event_result_sys_arfcn_mod,
             currentModule.arfcnState.next ?: -1,
             Res.string.enum_failed,
           )
@@ -319,7 +319,7 @@ class BetaMessageProcessor(
       // ack for 0xf003
       is MessageSysArfcnAck -> {
         if (msg.result == 0) {
-          em.post(res = Res.string.event_succ_cfg_arfcn)
+          em.post(message = Res.string.event_succ_cfg_arfcn)
           if (currentModule.arfcnState.next != null &&
             ((currentModule.arfcnState.timeout?.compareTo(Clock.System.now()) ?: 1) > 0)
           ) {
@@ -337,7 +337,7 @@ class BetaMessageProcessor(
             moduleStream.emit(currentModule.copy(lastSeen = Clock.System.now()))
           }
         } else {
-          em.post(level = Event.Level.Failed, res = Res.string.event_fail_cfg_arfcn)
+          em.post(level = Event.Level.Error, message = Res.string.event_fail_cfg_arfcn)
           moduleStream.emit(currentModule.copy(lastSeen = Clock.System.now()))
         }
       }
@@ -345,41 +345,41 @@ class BetaMessageProcessor(
       // ack for config command
       is MessageSysModeAck -> {
         if (msg.result == 0) {
-          em.post(res = Res.string.event_succ_cfg_sys_mode)
+          em.post(message = Res.string.event_succ_cfg_sys_mode)
           outStream.emit(MessageRebootCfg())
         } else {
-          em.post(level = Event.Level.Failed, res = Res.string.event_fail_cfg_sys_mode)
+          em.post(level = Event.Level.Error, message = Res.string.event_fail_cfg_sys_mode)
         }
       }
 
       is MessageMeasUeAck -> {
         if (msg.result == 0) {
-          em.post(res = Res.string.event_succ_cfg_meas)
+          em.post(message = Res.string.event_succ_cfg_meas)
         } else {
-          em.post(level = Event.Level.Failed, res = Res.string.event_fail_cfg_meas)
+          em.post(level = Event.Level.Error, message = Res.string.event_fail_cfg_meas)
         }
       }
 
       is MessageSetAdminStateAck -> {
         if (msg.result == 0) {
-          em.post(res = Res.string.event_sent_set_admin_state)
+          em.post(message = Res.string.event_sent_set_admin_state)
         } else {
-          em.post(level = Event.Level.Failed, res = Res.string.event_fail_set_admin_state)
+          em.post(level = Event.Level.Error, message = Res.string.event_fail_set_admin_state)
         }
       }
 
       is MessageRebootAck -> {
         if (msg.result == 0) {
-          em.post(res = Res.string.event_sent_reboot)
+          em.post(message = Res.string.event_sent_reboot)
           moduleStream.emit(Module.ModuleBeta.None)
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
         } else {
-          em.post(level = Event.Level.Failed, res = Res.string.event_fail_reboot)
+          em.post(level = Event.Level.Error, message = Res.string.event_fail_reboot)
         }
       }
 
       is MessageControlUeListCfgAck -> {
-        em.post(level = Event.Level.Info, res = Res.string.event_cfg_ctrl_ue_list, "${msg.result}")
+        em.post(level = Event.Level.Info, message = Res.string.event_cfg_ctrl_ue_list, "${msg.result}")
         log(LM_BETA_PROC_PROCESS, "MessageControlUeListCfgAck: $msg")
       }
 
@@ -413,9 +413,9 @@ class BetaMessageProcessor(
 
       is MessageRemModeCfgAck -> {
         if (msg.result == 0) {
-          em.post(res = Res.string.event_sent_rem_mode)
+          em.post(message = Res.string.event_sent_rem_mode)
         } else {
-          em.post(level = Event.Level.Failed, res = Res.string.event_fail_rem_mode)
+          em.post(level = Event.Level.Error, message = Res.string.event_fail_rem_mode)
         }
       }
 
@@ -423,7 +423,7 @@ class BetaMessageProcessor(
         val cfg = msg.measUeCfg
         em.post(
           level = Event.Level.Info,
-          res = Res.string.event_meas_cfg,
+          message = Res.string.event_meas_cfg,
           cfg.workMode.stringRes(),
           cfg.redirectSubMode,
           cfg.capturePeriod,
@@ -448,13 +448,13 @@ class BetaMessageProcessor(
         if (msg.result == 0) {
           em.post(
             level = Event.Level.Info,
-            res = Res.string.event_result_multi_band_power_decrease,
+            message = Res.string.event_result_multi_band_power_decrease,
             Res.string.enum_successful,
           )
         } else {
           em.post(
-            level = Event.Level.Failed,
-            res = Res.string.event_result_multi_band_power_decrease,
+            level = Event.Level.Error,
+            message = Res.string.event_result_multi_band_power_decrease,
             Res.string.enum_failed,
           )
         }
@@ -499,13 +499,13 @@ class BetaMessageProcessor(
     if (this == 0) {
       em.post(
         level = Event.Level.Info,
-        res = res,
+        message = res,
         Res.string.enum_successful,
       )
     } else {
       em.post(
-        level = Event.Level.Failed,
-        res = res,
+        level = Event.Level.Error,
+        message = res,
         Res.string.enum_failed,
       )
     }

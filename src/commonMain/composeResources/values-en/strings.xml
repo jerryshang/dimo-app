@@ -20,7 +20,6 @@
   <string name="prompt_module_mock">MOCK</string>
   <string name="prompt_no_data">No data</string>
   <string name="prompt_no_active_subjects">No active targets</string>
-  <string name="title_events">Events</string>
   <string name="label_mode_capture">Cpt.</string>
   <string name="label_mode_detect">Det.</string>
 
@@ -115,9 +114,14 @@
   <string name="title_delete_subject">Delete target</string>
   <string name="title_edit_subject">Target</string>
   <string name="prompt_delete_subject">Will you delete this target? Metrics related to it will be kept. </string>
+  <string name="prompt_error_download_subjects">Failed to download subjects.</string>
   <string name="title_history_criteria">Filter history</string>
   <string name="title_purge_metrics">Purge data</string>
   <string name="prompt_purge_metrics">All collected data will be purged, are you sure?</string>
+
+  <!-- events -->
+  <string name="title_events">应用日志</string>
+  <string name="prompt_event_copied">已复制到剪贴板。</string>">
 
   <!-- vvv events subjects vvv -->
   <string name="event_pushed_subjects">Targets updated to module.</string>
@@ -136,7 +140,7 @@
   <!-- ^^^ events device ^^^ -->
 
   <!-- vvv events cloud vvv -->
-  <string name="event_upload_failed">Data upload error: %1$s.</string>
+  <string name="event_upload_failed">Data upload error.</string>
   <string name="event_network_error">Network problem occurs</string>
   <!-- ^^^ events cloud ^^^ -->
 

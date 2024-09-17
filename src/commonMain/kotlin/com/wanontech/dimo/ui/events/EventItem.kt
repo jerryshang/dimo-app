@@ -35,7 +35,6 @@ fun EventItem(
       color = targetColor,
       style = Types.body,
       textAlign = TextAlign.Start,
-//      lineHeight = 12.sp,
       letterSpacing = 0.sp,
       fontFamily = FontFamily.Monospace,
       modifier = Modifier.requiredWidth(120.dp),
@@ -47,15 +46,14 @@ fun EventItem(
       text = event.message,
       color = targetColor,
       style = Types.body,
-//      lineHeight = 12.sp,
       fontFamily = FontFamily.SansSerif,
     )
 
-    Spacer(Modifier.width(Sizes.colGutter))
+    Spacer(Modifier.weight(1.0f))
 
-    if (event.repeats > 1) {
+    if (event.occurs > 1) {
       Badge(containerColor = Colors.tag) {
-        Text(text = event.repeats.toString())
+        Text(text = event.occurs.toString())
       }
     }
   }

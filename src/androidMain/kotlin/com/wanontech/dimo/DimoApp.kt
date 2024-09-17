@@ -169,7 +169,7 @@ class DimoApp :
 
     // init data channel
     // init dji msdk
-    eventManager.post(res = Res.string.event_dji_sdk_registering)
+    eventManager.post(message = Res.string.event_dji_sdk_registering)
     CoroutineScope(Dispatchers.Main).launch {
       delay(3000)
       SDKManager

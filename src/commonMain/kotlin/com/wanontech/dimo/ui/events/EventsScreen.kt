@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
@@ -28,14 +27,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.merged
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.prompt_event_copied
 import com.wanontech.dimo.resources.title_events
 import com.wanontech.dimo.ui.LocalEvents
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
-import com.wanontech.dimo.ui.components.ScreenDialog
+import com.wanontech.dimo.ui.components.ScreenModal
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -50,15 +51,15 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun EventsScreen() {
-  val dialog = LocalUiState.current.modal
+  val modal = LocalUiState.current.modal
   val updateUi = LocalUpdateUiState.current
-  val events = LocalEvents.current
+  val events = LocalEvents.current.filter { it.mode != Event.Mode.Transient }.merged
   val eventsHolder = LocalEventsHolder.current
 
   val clipboardManager = LocalClipboardManager.current
 
-  AnimatedVisibility(dialog == Modal.Events) {
-    ScreenDialog {
+  AnimatedVisibility(modal == Modal.Events) {
+    ScreenModal {
       Column(
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -75,19 +76,19 @@ fun EventsScreen() {
               },
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Spacer(Modifier.width(Sizes.colGutter))
           Icon(
             imageVector = TablerIcons.ClipboardList,
             contentDescription = null,
             tint = Colors.Dark.active,
-            modifier = Modifier.size(Sizes.icon),
+            modifier = Modifier.padding(Sizes.colGutter).size(Sizes.icon),
           )
-          Spacer(Modifier.width(Sizes.colGutter))
           Text(
             text = stringResource(Res.string.title_events),
-            style = Types.bold,
+            style = Types.dialog,
             color = Colors.Dark.active,
+            modifier = Modifier.padding(Sizes.colGutter),
           )
+
           Spacer(Modifier.weight(1.0f))
 
           SlimIconButton(
@@ -124,7 +125,7 @@ fun EventsScreen() {
                             append(text = event.message)
                           },
                       )
-                      eventsHolder.post(Event.Level.Info, "copied to clipboard")
+                      eventsHolder.notify(message = Res.string.prompt_event_copied)
                     },
                   ) {},
             )

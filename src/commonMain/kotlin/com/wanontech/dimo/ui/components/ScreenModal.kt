@@ -14,7 +14,7 @@ import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 
 @Composable
-fun ScreenDialog(content: @Composable () -> Unit) {
+fun ScreenModal(content: @Composable () -> Unit) {
   val updateUi = LocalUpdateUiState.current
   Dialog(
     onDismissRequest = { updateUi(Modal.None) },

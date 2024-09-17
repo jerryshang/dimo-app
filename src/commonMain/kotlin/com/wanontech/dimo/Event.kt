@@ -1,29 +1,54 @@
 package com.wanontech.dimo
 
 import com.benasher44.uuid.Uuid
-import com.benasher44.uuid.uuidOf
-import kotlinx.datetime.Clock
+import com.benasher44.uuid.bytes
+import com.wanontech.helper.id
 import kotlinx.datetime.Instant
 import ulid.ULID
 
 data class Event(
   val message: String,
-  val t: Instant = Clock.System.now(),
+  val id: Uuid = id(),
   val level: Level = Level.Info,
-  val repeats: Int = 1,
-  val id: Uuid = uuidOf(ULID.nextULID().toBytes()),
-  val state: State = State.New,
+  val detail: String? = null,
+  val mode: Mode = Mode.Both,
+  val mergeable: Boolean = false,
+  val state: State = State.None,
+  val occurs: Int = 1,
 ) {
+  val t: Instant
+    get() = Instant.fromEpochMilliseconds(ULID.fromBytes(id.bytes).timestamp)
+
   enum class Level {
-    Success,
+    Debug,
     Info,
     Warning,
-    Failed,
+    Error,
   }
 
+  /**
+   * for mode = Normal/Transient only
+   */
   enum class State {
     None,
-    New,
+    Unread,
     Read,
+  }
+
+  enum class Mode {
+    /**
+     * toast and log
+     */
+    Both,
+
+    /**
+     * toast only
+     */
+    Transient,
+
+    /**
+     * log only
+     */
+    Silent,
   }
 }

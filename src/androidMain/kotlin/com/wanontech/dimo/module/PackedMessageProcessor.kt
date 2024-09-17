@@ -157,10 +157,10 @@ class PackedMessageProcessor(
         val result = (pm.content as DeviceLicenseUpdateResult).success
         log("PackMessageProcessor.device_lic_update_result", "$msg")
         if (result) {
-          em.post(res = Res.string.event_lic_update_successfully)
+          em.post(message = Res.string.event_lic_update_successfully)
           outStream.emit(DeviceLicenseStateRequest())
         } else {
-          em.post(res = Res.string.event_lic_update_failed)
+          em.post(message = Res.string.event_lic_update_failed)
         }
       }
 

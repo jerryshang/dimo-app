@@ -46,7 +46,7 @@ const val DEF_CLOUD_TOKEN = "tFklHeiEpJLN4Aob"
 suspend fun handleUpload(
   prefsStream: StateFlow<UserPreferences>,
   db: Database,
-  postEvent: (level: Level, res: StringResource, params: Any) -> Unit,
+  postEvent: (level: Level, res: StringResource, params: Array<Any>, detail: String?) -> Unit,
   updatePushState: (PushState) -> Unit,
 ) = coroutineScope {
   var uploadJob: Job? = null
@@ -100,9 +100,10 @@ suspend fun handleUpload(
                     updatePushState(PushState.Error(resp.status.value))
                     if (resp.status != HttpStatusCode.BadRequest) {
                       postEvent(
-                        Level.Failed,
+                        Level.Error,
                         Res.string.event_upload_failed,
-                        resp.status,
+                        arrayOf(resp.status),
+                        null,
                       )
                     } else {
                       val requestBody = resp.request.content as? OutgoingContent.ByteArrayContent
@@ -137,9 +138,10 @@ suspend fun handleUpload(
                       else -> e.message ?: e.toString()
                     }
                   postEvent(
-                    Level.Failed,
+                    Level.Error,
                     Res.string.event_upload_failed,
-                    message,
+                    arrayOf(),
+                    message.toString(),
                   )
                   db.syncLogQueries.transaction {
                     metrics.forEach {

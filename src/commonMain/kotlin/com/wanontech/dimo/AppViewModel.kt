@@ -73,7 +73,6 @@ class AppViewModel(
   private val _deviceStream: MutableStateFlow<Device>,
   private val _moduleStream: MutableStateFlow<Module>,
   val boardConfigStream: MutableStateFlow<BoardConfig>,
-  private val _modalStateStream: MutableStateFlow<ModalState> = MutableStateFlow(ModalState.None),
   val prefsStream: StateFlow<UserPreferences>,
   private val prefsRepo: UserPreferencesRepository,
   private val _locationStream: MutableStateFlow<Location>,
@@ -243,13 +242,6 @@ class AppViewModel(
     vararg params: Any,
   ) = em.post(level, res, params)
 
-  val modalStateStream: StateFlow<ModalState> get() = _modalStateStream
-
-  fun updateModalState(state: ModalState) =
-    viewModelScope.launch {
-      _modalStateStream.emit(state)
-    }
-
   val metricsStream: Flow<List<Metric>> =
     db.metricQueries
       .selectAll()
@@ -344,7 +336,14 @@ class AppViewModel(
       handleUpload(
         prefsStream = prefsStream,
         db = db,
-        postEvent = em::post,
+        postEvent = {
+            level,
+            res,
+            params,
+            detail,
+          ->
+          em.post(level = level, message = res, params = params, detail = detail, mergeable = true)
+        },
         updatePushState = { updateCloudState(cloudStateStream.value.copy(pushState = it)) },
       )
     }

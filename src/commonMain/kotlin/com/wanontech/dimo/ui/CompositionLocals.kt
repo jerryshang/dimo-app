@@ -1,7 +1,6 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.runtime.compositionLocalOf
-import com.dokar.sonner.ToasterState
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
@@ -16,7 +15,7 @@ val LocalUpdateUiState = compositionLocalOf<(UiState.Mode) -> Unit> { error("") 
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
 
-val LocalToaster = compositionLocalOf<ToasterState> { error("") }
+// val LocalToaster = compositionLocalOf<ToasterState> { error("") }
 
 val LocalFocusedEin = compositionLocalOf<String> { error("") }
 val LocalFocusOnEin = compositionLocalOf<(String) -> Unit> { error("") }
