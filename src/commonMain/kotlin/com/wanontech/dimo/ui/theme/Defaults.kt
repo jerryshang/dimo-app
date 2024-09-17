@@ -60,7 +60,11 @@ object Colors {
 }
 
 object Types {
+  // top bar text
   val title = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+
+  // dialog title
+  val dialog = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
   val body = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal)
   val bold = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal)
 }

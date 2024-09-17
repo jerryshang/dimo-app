@@ -97,7 +97,7 @@ class AlphaMessageProcessor(
           ) {
             log(LM_ALPHA_PROC_INIT, "Send init messages when module changed to alpha")
 
-            em.post(res = Res.string.event_sent_init_queries)
+            em.post(message = Res.string.event_sent_init_queries)
             queryAlphaParas { launch { outStream.emit(it) } }
 
             moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
@@ -153,8 +153,8 @@ class AlphaMessageProcessor(
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
           log(LM_ALPHA_PROC_PROCESS, "${msgBody.cnfType}, ${msgBody.success}")
           em.post(
-            level = if (msgBody.success) Event.Level.Info else Event.Level.Failed,
-            res = Res.string.event_recv_0x03_send_req_cnf,
+            level = if (msgBody.success) Event.Level.Info else Event.Level.Error,
+            message = Res.string.event_recv_0x03_send_req_cnf,
             "${msgBody.cnfType}",
             if (msgBody.success) Res.string.enum_successful else Res.string.enum_failed,
           )
@@ -193,7 +193,7 @@ class AlphaMessageProcessor(
         moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
         em.post(
           level = Event.Level.Info,
-          res = Res.string.event_recv_0xd4_send_work_config,
+          message = Res.string.event_recv_0xd4_send_work_config,
           msgBody.syncMode.stringRes(),
         )
       }
@@ -219,8 +219,8 @@ class AlphaMessageProcessor(
           ),
         )
         em.post(
-          level = if (msgBody.syncResult) Event.Level.Info else Event.Level.Failed,
-          res = Res.string.event_recv_0xd5_send_sync_result,
+          level = if (msgBody.syncResult) Event.Level.Info else Event.Level.Error,
+          message = Res.string.event_recv_0xd5_send_sync_result,
           msgBody.syncMode.stringRes(),
           if (msgBody.syncResult) Res.string.enum_successful else Res.string.enum_failed,
         )
@@ -231,7 +231,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post(level = Event.Level.Warning, res = Res.string.event_recv_0xe0_send_warning, it)
+            em.post(level = Event.Level.Warning, message = Res.string.event_recv_0xe0_send_warning, it)
 //            if (it.startsWith("10#")) {
 //              if (currentModule.workMode?.syncMode == SyncMode.Gps) {
 //                em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)
@@ -278,7 +278,7 @@ class AlphaMessageProcessor(
             log(LM_ALPHA_PROC_PROCESS, "NowPara[function]: ${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
-              em.post(res = Res.string.event_recv_func_para)
+              em.post(message = Res.string.event_recv_func_para)
               if (prefs.value.module.autoTargeting) {
                 log(
                   LM_ALPHA_PROC_PROCESS,

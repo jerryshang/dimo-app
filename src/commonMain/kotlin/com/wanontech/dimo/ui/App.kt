@@ -9,10 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.benasher44.uuid.Uuid
-import com.dokar.sonner.Toast
-import com.dokar.sonner.Toaster
-import com.dokar.sonner.listenMany
-import com.dokar.sonner.rememberToasterState
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.data.saveable
@@ -24,7 +20,6 @@ import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
 import io.github.aakira.napier.Napier
-import kotlinx.coroutines.flow.map
 
 @Composable
 fun App(
@@ -32,17 +27,6 @@ fun App(
   mapViewModel: MapViewModel,
   updateModuleType: (ModuleType) -> Unit,
 ) {
-  val toaster =
-    rememberToasterState {
-      vm.em.read(Uuid.fromString(it.id.toString()))
-    }
-  LaunchedEffect(vm, toaster) {
-    val toastsFlow =
-      vm.em.eventsStream.map { it.map { Toast(id = it.id.toString(), message = it.message) } }
-    toaster.listenMany(toastsFlow)
-  }
-  Toaster(state = toaster)
-
   val limitedEnabled by vm.limitedEnabledStream.collectAsState()
   val boardConfig by vm.boardConfigStream.collectAsState()
 
@@ -70,7 +54,6 @@ fun App(
   CompositionLocalProvider(
     LocalEvents provides events,
     LocalEventsHolder provides vm.em,
-    LocalToaster provides toaster,
     LocalPrefs provides prefs,
     LocalUpdatePrefs provides vm::updatePrefs,
     LocalEnqueue provides vm::enqueueOutStream,
@@ -86,6 +69,10 @@ fun App(
     LocalUpdateCloudState provides vm::updateCloudState,
   ) {
     AppTheme(prefs.ui.theme) {
+      EventsToaster(
+        onRemoveMessage = { vm.em.markRead(Uuid.fromString(it)) },
+      )
+
       Obstruction(vm = vm)
       when (uiState.screen) {
         Screen.Home -> {
@@ -115,6 +102,7 @@ fun App(
                 SubjectViewModel(
                   subjectRepo = SubjectRepository(vm.db),
                   prefsStream = vm.prefsStream,
+                  eventsHolder = vm.em,
                 )
               },
             onBack = { vm.updateUiState(Screen.Home) },

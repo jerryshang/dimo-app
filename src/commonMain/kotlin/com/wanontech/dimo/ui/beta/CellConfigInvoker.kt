@@ -156,7 +156,7 @@ fun CellConfigInvoker(
 
         eventsHolder.post(
           level = Event.Level.Info,
-          res = Res.string.event_sent_secondary_plmns_set,
+          message = Res.string.event_sent_secondary_plmns_set,
           module.sysMode.plmn().second,
         )
         enqueue(MessageSecondaryPlmnSet(listOf(module.sysMode.plmn().second)))

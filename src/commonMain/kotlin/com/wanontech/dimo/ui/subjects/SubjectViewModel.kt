@@ -2,10 +2,14 @@ package com.wanontech.dimo.ui.subjects
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.cloud.CloudService
 import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.prompt_error_download_subjects
 import com.wanontech.helper.id
 import io.github.aakira.napier.Napier
 import io.ktor.client.call.body
@@ -19,12 +23,10 @@ import kotlinx.coroutines.launch
 class SubjectViewModel(
   private val subjectRepo: SubjectRepository,
   private val prefsStream: StateFlow<UserPreferences>,
+  private val eventsHolder: EventManager,
 ) : ViewModel() {
   private val _syncState = MutableStateFlow(SubjectSyncState.Idle)
   val syncState: StateFlow<SubjectSyncState> get() = _syncState.asStateFlow()
-
-  private val _result = MutableStateFlow<String?>(null)
-  val result: StateFlow<String?> get() = _result.asStateFlow()
 
   fun downloadSubjects() {
     viewModelScope.launch {
@@ -54,7 +56,11 @@ class SubjectViewModel(
           subjectRepo.createOrUpdateSubject(it)
         }
       } catch (e: Exception) {
-        _result.emit("Error: ${e.message}")
+        eventsHolder.post(
+          Event.Level.Error,
+          Res.string.prompt_error_download_subjects,
+          detail = "${e.message}",
+        )
         Napier.e("download subject error", e)
       } finally {
         _syncState.emit(SubjectSyncState.Idle)

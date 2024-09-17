@@ -13,6 +13,10 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -59,6 +63,8 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
   val events = LocalEventsHolder.current
 
   val actions = LocalActions.current
+
+  var seq by remember { mutableStateOf(0) }
   Row(
     modifier =
       modifier
@@ -76,18 +82,22 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
     SlimIconButton(
       onClick = { actions.vacuumData() },
       icon = TablerIcons.ClearAll,
+      tooltip = "Vacuum data",
     )
 
     SlimIconButton(
       onClick = { actions.sendHex("ffeeddccbbaa") },
       icon = TablerIcons.Message,
+      tooltip = "Send hex",
     )
 
     SlimIconButton(
       onClick = {
-        events.post(Event.Level.Info, "hello world")
+        val level = Event.Level.entries.random()
+        events.post(Event.Level.Info, "hello world", mergeable = true)
       },
       icon = TablerIcons.MessageReport,
+      tooltip = "Post event",
     )
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
@@ -221,6 +231,7 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
         )
       },
       icon = TablerIcons.Wifi,
+      tooltip = "Create metric",
     )
   }
 }

@@ -29,7 +29,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +52,6 @@ import com.wanontech.dimo.resources.label_subject_note
 import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.resources.title_edit_subject
 import com.wanontech.dimo.resources.title_subjects
-import com.wanontech.dimo.ui.LocalToaster
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.subjects.SubjectActions
 import com.wanontech.dimo.ui.subjects.SubjectSyncState
@@ -89,19 +87,10 @@ fun SubjectsPane(
     )
   }
 
-  val error by viewModel.result.collectAsState()
-  val toaster = LocalToaster.current
-  LaunchedEffect(error) {
-    error?.let { toaster.show(it) }
-  }
-
   val syncState by viewModel.syncState.collectAsState()
   if (syncState != SubjectSyncState.Idle) {
     Box(
-      modifier =
-        Modifier
-          .fillMaxSize(),
-//          .background(Color.Black.copy(alpha = 0.5f)),
+      modifier = Modifier.fillMaxSize(),
     ) {
       CircularProgressIndicator(
         modifier = Modifier.align(Alignment.Center),

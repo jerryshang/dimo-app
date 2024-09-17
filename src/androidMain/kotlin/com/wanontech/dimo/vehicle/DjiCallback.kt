@@ -31,7 +31,7 @@ class DjiCallback(
 
   override fun onRegisterSuccess() {
     Napier.v("onRegisterSuccess")
-    em.post(res = Res.string.event_dji_sdk_registered)
+    em.post(message = Res.string.event_dji_sdk_registered)
     boardConfigStream.value =
       boardConfigStream.value.copy(adaptor = BoardAdaptor.Dji(prefsStream.value.module.payloadPosition))
   }

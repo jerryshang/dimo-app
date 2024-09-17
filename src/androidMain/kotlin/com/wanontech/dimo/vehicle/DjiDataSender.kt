@@ -25,7 +25,7 @@ class DjiDataSender(
       ?: let {
         em.post(
           level = Event.Level.Warning,
-          res = Res.string.event_dji_payload_offline,
+          message = Res.string.event_dji_payload_offline,
           payloadPosition.stringRes(),
         )
         log(LM_DJI_SEND, "payload error: payload $payloadPosition not online")

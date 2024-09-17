@@ -149,7 +149,7 @@ fun PowerDecreaseDefMenuItem(
   DropdownMenuItem(
     text = { Text(text = stringResource(Res.string.label_power_defs)) },
     onClick = {
-      eventsHolder.info(Res.string.event_sent_query_power_defs)
+      eventsHolder.notify(message = Res.string.event_sent_query_power_defs)
       enqueue(MessageMultiBandPowerDecreaseQuery())
       showDialog()
       onClick()
