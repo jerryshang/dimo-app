@@ -50,7 +50,7 @@ fun SlimIconButton(
           .size(Sizes.interactive)
           .onGloballyPositioned { coordinates ->
             val position = coordinates.positionInParent()
-            offsetX = position.x.toInt()
+            offsetX = 0
             offsetY = position.y.toInt()
             iconHeight = coordinates.size.height
           }.hoverable(interactionSource),
@@ -63,7 +63,7 @@ fun SlimIconButton(
       )
       if (tooltip != null && showTooltip) {
         Popup(
-          offset = IntOffset(offsetX, offsetY + iconHeight + 12),
+          offset = IntOffset(offsetX, offsetY + iconHeight + 4),
           properties = PopupProperties(focusable = false),
         ) {
           Box(modifier = Modifier.background(Colors.widget).padding(Spacings.spacing02)) {

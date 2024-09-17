@@ -13,41 +13,26 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
-import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.json
 import com.wanontech.dimo.module.MockMode
-import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.helper.dummyEin
-import com.wanontech.helper.dummyOlcString8
-import com.wanontech.helper.dummyUuid
-import com.wanontech.helper.id
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.CloudOff
 import compose.icons.tablericons.CloudUpload
-import compose.icons.tablericons.CreditCard
-import compose.icons.tablericons.CreditCardOff
-import compose.icons.tablericons.Message
+import compose.icons.tablericons.FoldUp
 import compose.icons.tablericons.MessageReport
 import compose.icons.tablericons.Receipt
 import compose.icons.tablericons.ReceiptOff
 import compose.icons.tablericons.Wifi
-import kotlinx.datetime.Clock.System.now
-import kotlinx.serialization.encodeToString
+import compose.icons.tablericons.WifiOff
 
 @Composable
 fun FloatingDebugPanel(modifier: Modifier = Modifier) {
@@ -64,7 +49,6 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
 
   val actions = LocalActions.current
 
-  var seq by remember { mutableStateOf(0) }
   Row(
     modifier =
       modifier
@@ -87,13 +71,12 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
 
     SlimIconButton(
       onClick = { actions.sendHex("ffeeddccbbaa") },
-      icon = TablerIcons.Message,
+      icon = TablerIcons.FoldUp,
       tooltip = "Send hex",
     )
 
     SlimIconButton(
       onClick = {
-        val level = Event.Level.entries.random()
         events.post(Event.Level.Info, "hello world", mergeable = true)
       },
       icon = TablerIcons.MessageReport,
@@ -126,14 +109,14 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
           if (mode == MockMode.Disabled) {
             Icon(
               modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.ReceiptOff,
+              imageVector = TablerIcons.WifiOff,
               contentDescription = null,
               tint = Colors.idle,
             )
           } else {
             Icon(
               modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.Receipt,
+              imageVector = TablerIcons.Wifi,
               contentDescription = null,
               tint = Colors.active,
             )
@@ -190,14 +173,14 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
           if (enabled) {
             Icon(
               modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.CreditCardOff,
+              imageVector = TablerIcons.ReceiptOff,
               contentDescription = null,
               tint = Colors.active,
             )
           } else {
             Icon(
               modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.CreditCard,
+              imageVector = TablerIcons.Receipt,
               contentDescription = null,
               tint = Colors.idle,
             )
@@ -205,33 +188,5 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
         }
       }
     }
-
-    SlimIconButton(
-      onClick = {
-        actions.saveMetric(
-          Metric(
-            id = id(),
-            missionId = dummyUuid,
-            t = now(),
-            latitude = Float.NaN,
-            longitude = Float.NaN,
-            altitude = Float.NaN,
-            olc = dummyOlcString8,
-            ein = dummyEin,
-            ssi = Float.NaN,
-            moduleExt =
-              json.encodeToString(
-                ModuleExt(
-                  type = ModuleType.Mock,
-                  earfcn = 1650,
-                  ssi = Float.NaN,
-                ),
-              ),
-          ),
-        )
-      },
-      icon = TablerIcons.Wifi,
-      tooltip = "Create metric",
-    )
   }
 }
