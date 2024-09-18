@@ -16,8 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.CellState
 import com.wanontech.dimo.module.beta.SysMode
@@ -30,7 +30,7 @@ import compose.icons.tablericons.AccessPointOff
 
 @Composable
 fun ModuleBeta(
-  module: Module.ModuleBeta,
+  board: Board.BoardBeta,
   enqueue: (MessageContent) -> Unit = {},
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
@@ -44,40 +44,40 @@ fun ModuleBeta(
     modifier = modifier,
   ) {
     var cellActivated by remember(
-      module.active,
-      module.cellState,
-    ) { mutableStateOf(module.cellState == CellState.Activated) }
+      board.active,
+      board.cellState,
+    ) { mutableStateOf(board.cellState == CellState.Activated) }
 
     // engineering
     if (prefs.engineering.engineeringEnabled) {
       DebugMenu(
-        module = module,
+        board = board,
         enqueue = enqueue,
       )
     }
 
     // current band/arfcn
-    if (module.arfcnState.band.isActive()) {
+    if (board.arfcnState.band.isActive()) {
       Text(
-        text = "${module.arfcnState.band} ${module.arfcnState.current}",
-        color = if (cellActivated && module.active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.outline,
+        text = "${board.arfcnState.band} ${board.arfcnState.current}",
+        color = if (cellActivated && board.active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.outline,
         style = MaterialTheme.typography.labelMedium,
       )
     }
 
     // duplex mode
-    DuplexModeDialog(module = module, enqueue = enqueue)
+    DuplexModeDialog(board = board, enqueue = enqueue)
 
     // sync mode
     SyncModeSwitcher(
-      module = module,
-      syncMode = module.syncMode,
+      board = board,
+      syncMode = board.syncMode,
       enqueue = enqueue,
     )
 
     // arfcn/workmode
     CellConfigInvoker(
-      module = module,
+      board = board,
       enqueue = enqueue,
       prefs = prefs,
       updatePrefs = updatePrefs,
@@ -87,7 +87,7 @@ fun ModuleBeta(
 
     // rf
     IconToggleButton(
-      enabled = module.active,
+      enabled = board.active,
       checked = cellActivated,
       onCheckedChange = {
         cellActivated = !cellActivated
@@ -95,7 +95,7 @@ fun ModuleBeta(
           MessageSetAdminStateCfg(
             workAdminState =
               if (it) {
-                if (module.sysMode == SysMode.TDD) {
+                if (board.sysMode == SysMode.TDD) {
                   MessageSetAdminStateCfg.WorkAdminState.ActivationAndSync
                 } else {
                   MessageSetAdminStateCfg.WorkAdminState.Activation
@@ -108,8 +108,8 @@ fun ModuleBeta(
       },
     ) {
       Icon(
-        imageVector = if (cellActivated && module.active) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
-        tint = if (cellActivated && module.active) colorStateActive else MaterialTheme.colorScheme.outline,
+        imageVector = if (cellActivated && board.active) TablerIcons.AccessPoint else TablerIcons.AccessPointOff,
+        tint = if (cellActivated && board.active) colorStateActive else MaterialTheme.colorScheme.outline,
         contentDescription = null,
         modifier = Modifier.size(32.dp),
       )

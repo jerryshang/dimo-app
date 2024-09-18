@@ -33,7 +33,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.Bandwidth
 import com.wanontech.dimo.module.DuplexMode
@@ -68,7 +68,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CellConfigInvoker(
-  module: Module.ModuleBeta,
+  board: Board.BoardBeta,
   enqueue: (MessageBeta) -> Unit,
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
@@ -83,13 +83,13 @@ fun CellConfigInvoker(
   IconButton({
     enqueue(MessageGetArfcn())
     showDialog.targetState = true
-  }, enabled = module.configurable) {
+  }, enabled = board.configurable) {
     Icon(
       imageVector = TablerIcons.Adjustments,
       contentDescription = "cell",
       modifier = Modifier.size(24.dp),
       tint =
-        if (module.active) {
+        if (board.active) {
           MaterialTheme.colorScheme.onPrimaryContainer
         } else {
           MaterialTheme.colorScheme.outline
@@ -97,15 +97,15 @@ fun CellConfigInvoker(
     )
   }
 
-  var snapshotConfig by remember(module.cellCfg) {
+  var snapshotConfig by remember(board.cellCfg) {
     mutableStateOf(
-      module.cellCfg ?: ServingCellCfgInfo(),
+      board.cellCfg ?: ServingCellCfgInfo(),
     )
   }
 
-  var arfcnInputsList by remember(module.sysMode, prefs.module.earfcns) {
+  var arfcnInputsList by remember(board.sysMode, prefs.module.earfcns) {
     mutableStateOf(
-      (prefs.module.earfcns[module.sysMode.mode] ?: listOf()).map { arfcn ->
+      (prefs.module.earfcns[board.sysMode.mode] ?: listOf()).map { arfcn ->
         InputFields(
           holder =
             listOf(
@@ -157,9 +157,9 @@ fun CellConfigInvoker(
         eventsHolder.post(
           level = Event.Level.Info,
           message = Res.string.event_sent_secondary_plmns_set,
-          module.sysMode.plmn().second,
+          board.sysMode.plmn().second,
         )
-        enqueue(MessageSecondaryPlmnSet(listOf(module.sysMode.plmn().second)))
+        enqueue(MessageSecondaryPlmnSet(listOf(board.sysMode.plmn().second)))
 
         val arfcns =
           arfcnInputsList
@@ -167,7 +167,7 @@ fun CellConfigInvoker(
               SysArfcn(
                 ulEarfcn = it.holder["ulearfcn"]?.value() as Int,
                 dlEarfcn = it.holder["dlearfcn"]?.value() as Int,
-                plmn = module.sysMode.plmn().first,
+                plmn = board.sysMode.plmn().first,
                 band = it.holder["band"]?.value() as Band,
               )
             }.filterNot { it.band == Band.Unspecified }
@@ -175,7 +175,7 @@ fun CellConfigInvoker(
           prefs.copy(
             module =
               prefs.module.copy(
-                earfcns = prefs.module.earfcns + (module.sysMode.mode to arfcns),
+                earfcns = prefs.module.earfcns + (board.sysMode.mode to arfcns),
               ),
           ),
         )
@@ -199,7 +199,7 @@ fun CellConfigInvoker(
                 dlEarfcn = snapshotConfig.dlEarfcn,
                 band = snapshotConfig.band,
                 bandwidth = snapshotConfig.bandwidth,
-                plmn = module.sysMode.plmn().first,
+                plmn = board.sysMode.plmn().first,
               ),
             ),
           )
@@ -238,7 +238,7 @@ fun CellConfigInvoker(
         )
         BandSelect(
           enabled = !snapshotPollingStatus.active(),
-          duplexMode = module.sysMode.mode,
+          duplexMode = board.sysMode.mode,
           selected = snapshotConfig.band,
           modifier = Modifier.requiredWidth(120.dp),
         ) {
@@ -252,7 +252,7 @@ fun CellConfigInvoker(
               snapshotConfig =
                 snapshotConfig.copy(
                   dlEarfcn = it.toInt(),
-                  ulEarfcn = if (DuplexMode.FDD == module.sysMode.mode) it.toInt() + 18_000 else 255,
+                  ulEarfcn = if (DuplexMode.FDD == board.sysMode.mode) it.toInt() + 18_000 else 255,
                 )
             }
           },
@@ -268,7 +268,7 @@ fun CellConfigInvoker(
         )
         OutlinedTextField(
           enabled = !snapshotPollingStatus.active(),
-          value = if (DuplexMode.FDD == module.sysMode.mode) snapshotConfig.ulEarfcn.toString() else "255",
+          value = if (DuplexMode.FDD == board.sysMode.mode) snapshotConfig.ulEarfcn.toString() else "255",
           onValueChange = {},
           modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
           readOnly = true,
@@ -342,7 +342,7 @@ fun CellConfigInvoker(
         Column {
           arfcnInputsList.forEachIndexed { idx, fields ->
             ArfcnInputs(
-              duplexMode = module.sysMode.mode,
+              duplexMode = board.sysMode.mode,
               fields = fields,
               enabled = snapshotPollingStatus.active(),
             ) { name, value ->

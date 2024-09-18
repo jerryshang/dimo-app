@@ -3,10 +3,10 @@ package com.wanontech.dimo.vehicle
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.MAX_LEN__MSG_CONTENT
 import com.wanontech.dimo.device.MessageDevice
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.PayloadPosition
@@ -44,7 +44,7 @@ open class MessageHandler(
   outStream: SharedFlow<MessageContent>,
   rawOutStream: MutableSharedFlow<ByteArray>,
   private val deviceStream: StateFlow<Device>,
-  private val moduleStream: StateFlow<Module>,
+  private val boardStream: StateFlow<Board>,
   private val boardConfigStream: StateFlow<BoardConfig>,
   private val em: EventManager,
 ) {
@@ -58,7 +58,7 @@ open class MessageHandler(
             content = it,
             device = deviceStream.value,
             srcModuleType = ModuleType.TERMINAL,
-            dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else moduleStream.value.type,
+            dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else boardStream.value.type,
           )
         },
       rawOutStream
@@ -68,7 +68,7 @@ open class MessageHandler(
               MessagePack(
                 deviceId = deviceStream.value.id,
                 srcModuleType = ModuleType.TERMINAL,
-                dstModuleType = moduleStream.value.type,
+                dstModuleType = boardStream.value.type,
               ),
             bodyBytes = it,
           )

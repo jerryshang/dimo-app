@@ -14,11 +14,11 @@ import com.wanontech.dimo.createDataStore
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.di.appModules
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.mock
@@ -72,7 +72,7 @@ fun main() =
     val outStream = MutableSharedFlow<MessageContent>()
     val rawOutStream = MutableSharedFlow<ByteArray>()
     val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
-    val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
+    val boardStream: MutableStateFlow<Board> = MutableStateFlow(Board.BoardDummy)
     val boardConfigStream: MutableStateFlow<BoardConfig> = MutableStateFlow(BoardConfig.default)
     val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
@@ -86,7 +86,7 @@ fun main() =
         _outStream = outStream,
         rawOutStream = rawOutStream,
         _deviceStream = deviceStream,
-        _moduleStream = moduleStream,
+        _boardStream = boardStream,
         boardConfigStream = boardConfigStream,
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
@@ -111,7 +111,7 @@ fun main() =
         outStream = outStream,
         prefs = prefsStream,
         moduleSettingStates = moduleSettingStates,
-        moduleStream = moduleStream,
+        boardStream = boardStream,
         missionStream = missionStream,
         subjectsStream = subjectsStream,
         pollingStateStream = viewModel.pollingStateStream,
@@ -129,7 +129,7 @@ fun main() =
               inStream = inStream,
               outStream = outStream,
               deviceStream = deviceStream,
-              moduleStream = moduleStream,
+              boardStream = boardStream,
               rawOutStream = rawOutStream,
             )
           }
@@ -139,7 +139,7 @@ fun main() =
               inStream = inStream,
               outStream = outStream,
               deviceStream = deviceStream,
-              moduleStream = moduleStream,
+              boardStream = boardStream,
             )
 
           else ->
@@ -149,7 +149,7 @@ fun main() =
               }
             }
         }.run {
-          moduleStream.emit(Module.dummyOf(type))
+          boardStream.emit(Board.dummyOf(type))
           start()
         }
       }

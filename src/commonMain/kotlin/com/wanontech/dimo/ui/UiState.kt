@@ -29,6 +29,7 @@ enum class Modal : UiState.Mode {
   None,
   Prefs,
   Events,
+  License,
   Subjects,
   Metrics,
 }

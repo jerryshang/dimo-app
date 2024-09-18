@@ -31,8 +31,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.BandPowerDecrease
@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DebugMenu(
-  module: Module.ModuleBeta,
+  board: Board.BoardBeta,
   enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -65,13 +65,13 @@ fun DebugMenu(
   ) {
     IconButton(
       onClick = { expanded = true },
-      enabled = module.active,
+      enabled = board.active,
     ) {
       Icon(
         Icons.Default.MoreVert,
         contentDescription = null,
         tint =
-          if (module.active) {
+          if (board.active) {
             MaterialTheme.colorScheme.onPrimaryContainer
           } else {
             MaterialTheme.colorScheme.outline
@@ -104,7 +104,7 @@ fun DebugMenu(
 
     AnimatedVisibility(showDialog) {
       PowerDecreaseCfgEdit(
-        module = module,
+        board = board,
         enqueue = enqueue,
         hideDialog = { showDialog.targetState = false },
       )
@@ -173,7 +173,7 @@ fun PowerDecreaseDefMenuItem(
 
 @Composable
 fun PowerDecreaseCfgEdit(
-  module: Module.ModuleBeta,
+  board: Board.BoardBeta,
   enqueue: (MessageContent) -> Unit,
   hideDialog: () -> Unit,
 ) {
@@ -184,11 +184,11 @@ fun PowerDecreaseCfgEdit(
         .map { BandPowerDecrease(it, 0, text = "0") }
     }
 
-  var current by remember(module.powerDecreases) {
+  var current by remember(board.powerDecreases) {
     mutableStateOf(
       defaultDecreases.map { d ->
         val decrease =
-          module.powerDecreases.firstOrNull { it.band == d.band }?.powerDecrease
+          board.powerDecreases.firstOrNull { it.band == d.band }?.powerDecrease
             ?: 0
         d.copy(
           powerDecrease = decrease,

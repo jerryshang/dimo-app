@@ -3,8 +3,8 @@ package com.wanontech.dimo.module.beta
 import androidx.compose.ui.util.fastAny
 import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
@@ -114,8 +114,8 @@ suspend fun handlePolling(
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingStatus) -> Unit,
   prefsStream: StateFlow<UserPreferences>,
-  moduleStream: StateFlow<Module>,
-  updateModule: (Module) -> Unit,
+  boardStream: StateFlow<Board>,
+  updateModule: (Board) -> Unit,
   enqueue: (MessageContent) -> Unit,
   postEvent: (
     level: Level,
@@ -148,7 +148,7 @@ suspend fun handlePolling(
   pollingStateStream
     .combine(earfcnsChangeStream) { polling, earfcnsChange ->
       val duplexMode =
-        (moduleStream.value as? Module.ModuleBeta)?.sysMode?.mode ?: DuplexMode.Unknown
+        (boardStream.value as? Board.BoardBeta)?.sysMode?.mode ?: DuplexMode.Unknown
 
       Triple(
         polling,
@@ -163,7 +163,7 @@ suspend fun handlePolling(
     .collectLatest { (polling, prev, arfcns) ->
       log(LM_BETA_HELPER_POLLING, "arfcns: ${arfcns.size}")
       log(LM_BETA_HELPER_POLLING, "polling: ${polling.status.name}")
-      if (moduleStream.value !is Module.ModuleBeta) return@collectLatest
+      if (boardStream.value !is Board.BoardBeta) return@collectLatest
       when (polling.status) {
         PollingStatus.On -> {
 //          if (prev.same(arfcns)) {
@@ -183,16 +183,16 @@ suspend fun handlePolling(
               )
               tickerFlow(POLLING_INTERVAL_SECS.seconds).collect {
                 if (arfcns.isNotEmpty()) {
-                  val betaModule =
-                    moduleStream.value as? Module.ModuleBeta ?: Module.ModuleBeta.None
+                  val betaBoard =
+                    boardStream.value as? Board.BoardBeta ?: Board.BoardBeta.None
                   val idxNow = (idxArfcn++) % arfcns.size
                   enqueue(
                     MessageSysArfcnMod(
                       arfcns[idxNow].copy(
                         cellId =
-                          betaModule.cellCfg?.cellId
+                          betaBoard.cellCfg?.cellId
                             ?: Random.nextInt(65536),
-                        uePMax = betaModule.cellCfg?.uePMax ?: 23,
+                        uePMax = betaBoard.cellCfg?.uePMax ?: 23,
                       ),
                     ),
                   )
@@ -200,9 +200,9 @@ suspend fun handlePolling(
                   log(LM_BETA_HELPER_POLLING, "set arfcn: ${arfcns[idxNow].dlEarfcn}")
 
                   updateModule(
-                    betaModule.copy(
+                    betaBoard.copy(
                       arfcnState =
-                        betaModule.arfcnState.copy(
+                        betaBoard.arfcnState.copy(
                           next = arfcns[idxNow].dlEarfcn,
                           timeout = Clock.System.now().plus(ACK_TIMEOUT.milliseconds),
                         ),

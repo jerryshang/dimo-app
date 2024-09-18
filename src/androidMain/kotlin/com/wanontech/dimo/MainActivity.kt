@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
         permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) &&
           permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
           val start = Clock.System.now()
-          app.viewModel.postEvent(res = Res.string.event_location_waiting)
+          app.viewModel.eventManager.notify(message = Res.string.event_location_waiting)
           listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).forEach {
             if (lm.isProviderEnabled(it)) {
               lm.requestLocationUpdates(
@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
           lifecycleScope.launch {
             delay(LOCATION_WAIT_SECS.toDuration(DurationUnit.SECONDS))
             if (!located.get()) {
-              app.viewModel.postEvent(res = Res.string.event_location_failed)
+              app.viewModel.eventManager.notify(message = Res.string.event_location_failed)
               app.viewModel.updateTerminalLocation(
                 Location(
                   t = Clock.System.now(),
@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
         }
 
         else -> {
-          app.viewModel.postEvent(res = Res.string.event_location_permission_not_granted)
+          app.viewModel.eventManager.notify(message = Res.string.event_location_permission_not_granted)
           app.viewModel.updateTerminalLocation(
             Location(
               t = Clock.System.now(),

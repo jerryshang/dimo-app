@@ -1,6 +1,6 @@
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.runtime.Composable
-import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
@@ -13,8 +13,8 @@ import com.wanontech.dimo.ui.alpha.FuncPara
 fun PreviewRfPara() {
   ConfigDialog(
 //    duplexMode = DuplexMode.TDD,
-    module =
-      Module.ModuleAlpha.None.apply {
+    board =
+      Board.BoardAlpha.None.apply {
         rfPara =
           MessageRecvRfPara(
             eutraBand = Band.B1,
@@ -25,7 +25,6 @@ fun PreviewRfPara() {
         bandsPara = MessageRecvPollBand(interBandPollCfgs = listOf())
       },
     enqueue = {},
-    postEvent = {},
   )
 }
 

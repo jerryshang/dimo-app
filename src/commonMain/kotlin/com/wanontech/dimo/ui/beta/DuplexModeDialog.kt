@@ -20,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageSysModeCfg
@@ -35,12 +35,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DuplexModeDialog(
-  module: Module.ModuleBeta,
+  board: Board.BoardBeta,
   modifier: Modifier = Modifier,
   enqueue: (MessageBeta) -> Unit = {},
 ) {
   val sysMode: MessageSysModeCfg.SysMode =
-    when (module.sysMode) {
+    when (board.sysMode) {
       SysMode.TDD -> MessageSysModeCfg.SysMode.TDD
       SysMode.FDD -> MessageSysModeCfg.SysMode.FDD
       else -> MessageSysModeCfg.SysMode.HW
@@ -51,13 +51,13 @@ fun DuplexModeDialog(
   TextButton(
     { showDialog.targetState = true },
     modifier = modifier,
-    enabled = module.configurable,
+    enabled = board.configurable,
   ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(
-        text = stringResource(module.sysMode.stringRes()),
+        text = stringResource(board.sysMode.stringRes()),
         color =
-          if (module.active) {
+          if (board.active) {
             MaterialTheme.colorScheme.onPrimaryContainer
           } else {
             MaterialTheme.colorScheme.outline

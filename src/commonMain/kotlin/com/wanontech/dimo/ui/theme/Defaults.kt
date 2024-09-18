@@ -34,6 +34,7 @@ object Colors {
   val error = Color(0xFFDA1E28)
   val warning = Color(0xFFF1C21B)
   val information = Color(0xFF0043CE)
+  val highlight = Color.Blue
   val accent = Color(0xFFFF5733)
 
   val background: Color = layerOdd
@@ -64,7 +65,7 @@ object Colors {
 
 object Types {
   // top bar text
-  val title = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+  val title = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
 
   // dialog title
   val dialog = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -79,7 +80,7 @@ object Types {
 
 object Sizes {
   val interactive = 32.dp
-  val icon = 20.dp
+  val icon = 24.dp
   val buttonBigger = 60.dp
   val iconBigger = 42.dp
   val topBarHeight = 40.dp
@@ -89,10 +90,11 @@ object Sizes {
   val cornerRadius = Spacings.spacing02
   val rowGutter = Spacings.spacing02
   val colGutter = Spacings.spacing02
-  val barGutter = Spacings.spacing04
+  val barGutter = Spacings.spacing03
 
   val containerPadding = Spacings.spacing04
   val blockPadding = Spacings.spacing03
+  val barPadding = Spacings.spacing02
 
   val dialogMaxWidth = 600.dp
   val dialogMaxHeight = 320.dp

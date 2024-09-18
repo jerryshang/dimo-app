@@ -16,9 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.module.RfStatus
+import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalBoardConfig
 import com.wanontech.dimo.ui.LocalEventsHolder
-import com.wanontech.dimo.ui.LocalModule
 import com.wanontech.dimo.ui.LocalUpdateBoardConfig
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.theme.Colors
@@ -34,7 +34,7 @@ fun BoardActionsBar(modifier: Modifier = Modifier) {
   val boardConfig = LocalBoardConfig.current
   val updateBoardConfig = LocalUpdateBoardConfig.current
 
-  val module = LocalModule.current
+  val module = LocalBoard.current
 
   val updateUiState = LocalUpdateUiState.current
 

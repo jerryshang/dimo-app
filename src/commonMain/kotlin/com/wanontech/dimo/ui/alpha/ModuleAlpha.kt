@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -30,11 +30,10 @@ import compose.icons.tablericons.AccessPointOff
 
 @Composable
 fun ModuleAlpha(
-  module: Module.ModuleAlpha,
-  updateModule: (Module) -> Unit,
+  board: Board.BoardAlpha,
+  updateModule: (Board) -> Unit,
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
-  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val prefs = LocalPrefs.current
@@ -43,12 +42,12 @@ fun ModuleAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    val rfOn by remember(module) { derivedStateOf { module.rfStatus == RfStatus.On } }
+    val rfOn by remember(board) { derivedStateOf { board.rfStatus == RfStatus.On } }
 
     // engineering
     if (prefs.engineering.engineeringEnabled) {
       DebugMessagesMenu(
-        module = module,
+        board = board,
         enqueue = enqueue,
         enqueueRaw = enqueueRaw,
         updateModule = updateModule,
@@ -56,9 +55,9 @@ fun ModuleAlpha(
     }
 
     // current band/arfcn
-    if (module.arfcnState.band != Band.Unspecified && module.arfcnState.band != Band.Unknown) {
+    if (board.arfcnState.band != Band.Unspecified && board.arfcnState.band != Band.Unknown) {
       Text(
-        text = "${module.arfcnState.band} ${module.arfcnState.current}",
+        text = "${board.arfcnState.band} ${board.arfcnState.current}",
         color =
           if (rfOn) {
             MaterialTheme.colorScheme.onPrimaryContainer
@@ -72,16 +71,15 @@ fun ModuleAlpha(
     // duplex mode
     // arfcn/workmode
     ConfigDialog(
-      module = module,
+      board = board,
       enqueue = enqueue,
-      postEvent = postEvent,
       modifier = Modifier.padding(horizontal = 8.dp),
     )
 
     // sync mode
 //    if (module.active) {
     SyncModeSwitcher(
-      module = module,
+      board = board,
 //        workModeConfig = module.workMode ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Unknown),
       updateModule = updateModule,
       enqueue = enqueue,
@@ -91,7 +89,7 @@ fun ModuleAlpha(
 
     // rf
     IconToggleButton(
-      enabled = module.active,
+      enabled = board.active,
       checked = rfOn,
       onCheckedChange = {
         enqueue(MessageAlpha(RecvPktType.RecvStartRf, MessageRecvStartRf(rfEnable = it)))

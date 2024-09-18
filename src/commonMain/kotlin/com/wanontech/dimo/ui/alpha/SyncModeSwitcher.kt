@@ -32,8 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.alpha.GpsSyncState
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
@@ -58,24 +58,24 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SyncModeSwitcher(
-  module: Module.ModuleAlpha,
-  updateModule: (Module.ModuleAlpha) -> Unit,
+  board: Board.BoardAlpha,
+  updateModule: (Board.BoardAlpha) -> Unit,
   enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var showDropdown by remember { mutableStateOf(false) }
 
-  var currentSyncMode by remember(module.workMode) {
+  var currentSyncMode by remember(board.workMode) {
     mutableStateOf(
-      module.workMode?.syncMode ?: SyncMode.Unknown,
+      board.workMode?.syncMode ?: SyncMode.Unknown,
     )
   }
 
   val showDialog =
-    remember(module) {
+    remember(board) {
       MutableTransitionState(
-        module.workMode?.syncMode == SyncMode.Gps &&
-          module.gpsSyncState == GpsSyncState.Failed,
+        board.workMode?.syncMode == SyncMode.Gps &&
+          board.gpsSyncState == GpsSyncState.Failed,
       )
     }
 
@@ -138,8 +138,8 @@ fun SyncModeSwitcher(
             Spacer(modifier = Modifier.weight(1.0f))
             TextButton(
               onClick = {
-                updateModule(module.copy(gpsSyncState = GpsSyncState.Unknown))
-                module.workMode?.let {
+                updateModule(board.copy(gpsSyncState = GpsSyncState.Unknown))
+                board.workMode?.let {
                   enqueue(
                     MessageAlpha(
                       RecvPktType.RecvWorkModeConfig,
@@ -154,8 +154,8 @@ fun SyncModeSwitcher(
             }
             TextButton(
               onClick = {
-                updateModule(module.copy(gpsSyncState = GpsSyncState.Unknown))
-                module.workMode?.let {
+                updateModule(board.copy(gpsSyncState = GpsSyncState.Unknown))
+                board.workMode?.let {
                   enqueue(
                     MessageAlpha(
                       RecvPktType.RecvWorkModeConfig,
@@ -178,7 +178,7 @@ fun SyncModeSwitcher(
   ) {
     IconButton(
       onClick = { showDropdown = true },
-      enabled = module.active,
+      enabled = board.active,
     ) {
       Box(modifier = Modifier.requiredSize(36.dp)) {
         Icon(
@@ -186,22 +186,22 @@ fun SyncModeSwitcher(
           contentDescription = null,
           modifier = Modifier.requiredSize(24.dp).align(alignment = Alignment.Center),
           tint =
-            if (module.active) {
+            if (board.active) {
               MaterialTheme.colorScheme.onPrimaryContainer
             } else {
               MaterialTheme.colorScheme.outline
             },
         )
-        if (module.workMode?.syncMode == SyncMode.Gps) {
+        if (board.workMode?.syncMode == SyncMode.Gps) {
           Box(
             modifier = Modifier.requiredSize(16.dp).align(Alignment.TopEnd),
           ) {
             Icon(
-              imageVector = module.gpsSyncState.icon(),
+              imageVector = board.gpsSyncState.icon(),
               contentDescription = null,
               modifier = Modifier.requiredSize(12.dp).align(alignment = Alignment.Center),
               tint =
-                if (module.active) {
+                if (board.active) {
                   MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
                   MaterialTheme.colorScheme.outline
@@ -221,7 +221,7 @@ fun SyncModeSwitcher(
             text = { Text(text = stringResource(mode.stringRes())) },
             onClick = {
               currentSyncMode = mode
-              module.workMode?.let {
+              board.workMode?.let {
                 enqueue(
                   MessageAlpha(
                     RecvPktType.RecvWorkModeConfig,

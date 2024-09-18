@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.BandPowerDecrease
@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BandPowerInvoker(
-  module: Module.ModuleBeta,
+  board: Board.BoardBeta,
   enqueue: (MessageBeta) -> Unit,
   postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
@@ -48,13 +48,13 @@ fun BandPowerInvoker(
     postEvent("Fetching band power decrease")
     enqueue(MessageMultiBandPowerDecreaseQuery())
     showDialog.targetState = true
-  }, enabled = module.configurable) {
+  }, enabled = board.configurable) {
     Icon(
       imageVector = TablerIcons.Bolt,
       "power",
       modifier = Modifier.size(24.dp),
       tint =
-        if (module.active) {
+        if (board.active) {
           MaterialTheme.colorScheme.onPrimaryContainer
         } else {
           MaterialTheme.colorScheme.outline
@@ -69,11 +69,11 @@ fun BandPowerInvoker(
         .map { BandPowerDecrease(it, 0, text = "0") }
     }
 
-  var current by remember(module.powerDecreases) {
+  var current by remember(board.powerDecreases) {
     mutableStateOf(
       defaultDecreases.map { d ->
         val decrease =
-          module.powerDecreases.firstOrNull { it.band == d.band }?.powerDecrease
+          board.powerDecreases.firstOrNull { it.band == d.band }?.powerDecrease
             ?: 0
         d.copy(
           powerDecrease = decrease,

@@ -14,12 +14,12 @@ import com.wanontech.dimo.device.DeviceLicenseStateRequest
 import com.wanontech.dimo.device.DeviceLicenseStateResponse
 import com.wanontech.dimo.device.DeviceLicenseUpdateResult
 import com.wanontech.dimo.device.MessageDevice
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
@@ -51,7 +51,7 @@ class PackedMessageProcessor(
   prefs: StateFlow<UserPreferences>,
   private val inStream: SharedFlow<PackedMessage>,
   private val outStream: MutableSharedFlow<MessageContent>,
-  moduleStream: MutableStateFlow<Module>,
+  boardStream: MutableStateFlow<Board>,
   private val deviceStream: MutableStateFlow<Device>,
   private val missionStream: StateFlow<Mission>,
   private val locationStream: MutableStateFlow<Location>,
@@ -67,7 +67,7 @@ class PackedMessageProcessor(
       prefs = prefs,
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
-      moduleStream = moduleStream,
+      boardStream = boardStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
       pollingStateStream = pollingStateStream,
@@ -82,7 +82,7 @@ class PackedMessageProcessor(
       prefs = prefs,
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
-      moduleStream = moduleStream,
+      boardStream = boardStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
       omStream = omStream,

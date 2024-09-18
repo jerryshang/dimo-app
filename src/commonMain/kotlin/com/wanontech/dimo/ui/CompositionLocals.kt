@@ -4,9 +4,9 @@ import androidx.compose.runtime.compositionLocalOf
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.BoardConfig
 
 val LocalUiState = compositionLocalOf<UiState> { error("") }
@@ -21,7 +21,7 @@ val LocalFocusOnEin = compositionLocalOf<(String) -> Unit> { error("") }
 val LocalPrefs = compositionLocalOf<UserPreferences> { error("") }
 val LocalUpdatePrefs = compositionLocalOf<(UserPreferences) -> Unit> { error("") }
 
-val LocalModule = compositionLocalOf<Module> { error("") }
+val LocalBoard = compositionLocalOf<Board> { error("") }
 val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
 val LocalActions = compositionLocalOf<Actions> { error("") }
 

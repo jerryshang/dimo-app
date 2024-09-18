@@ -1,14 +1,13 @@
 package com.wanontech.dimo.ui.home
 
-import DevicePanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,19 +15,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.defaults
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.title_app
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Database
 import compose.icons.tablericons.Dots
 import compose.icons.tablericons.DotsVertical
 import compose.icons.tablericons.Receipt
 import compose.icons.tablericons.Settings
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MainMenu(modifier: Modifier = Modifier) {
@@ -46,7 +48,7 @@ fun MainMenu(modifier: Modifier = Modifier) {
       Icon(
         imageVector = if (expanded) TablerIcons.Dots else TablerIcons.DotsVertical,
         contentDescription = "More options",
-        tint = Color.White,
+        tint = Colors.Dark.idle,
       )
     }
 
@@ -85,7 +87,11 @@ fun MainMenu(modifier: Modifier = Modifier) {
       enter = expandHorizontally(animationSpec = tween(duration)),
       exit = shrinkHorizontally(animationSpec = tween(duration)),
     ) {
-      DevicePanel(modifier = Modifier.requiredWidth(160.dp))
+      Text(
+        text = defaults.appTitle ?: stringResource(Res.string.title_app),
+        style = Types.title,
+        color = Colors.Dark.idle,
+      )
     }
   }
 }

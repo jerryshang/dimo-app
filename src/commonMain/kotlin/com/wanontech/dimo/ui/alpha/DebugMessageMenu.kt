@@ -25,8 +25,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
@@ -73,10 +73,10 @@ val fddMessages: List<String> =
 
 @Composable
 fun DebugMessagesMenu(
-  module: Module,
+  board: Board,
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
-  updateModule: (Module) -> Unit,
+  updateModule: (Board) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val eventsHolder = LocalEventsHolder.current
@@ -87,13 +87,13 @@ fun DebugMessagesMenu(
   ) {
     IconButton(
       onClick = { expanded = true },
-      enabled = module.active,
+      enabled = board.active,
     ) {
       Icon(
         Icons.Default.MoreVert,
         contentDescription = null,
         tint =
-          if (module.active) {
+          if (board.active) {
             MaterialTheme.colorScheme.onPrimaryContainer
           } else {
             MaterialTheme.colorScheme.outline
@@ -204,7 +204,7 @@ fun DebugMessagesMenu(
         ).forEach {
           MessageMenuItem(it) { mc ->
             enqueue(mc)
-            updateModule(module.deactivate())
+            updateModule(board.deactivate())
             expanded = false
           }
         }

@@ -25,8 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
@@ -49,6 +49,7 @@ import com.wanontech.dimo.resources.label_power
 import com.wanontech.dimo.resources.label_power_high
 import com.wanontech.dimo.resources.label_power_low
 import com.wanontech.dimo.resources.title_config
+import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.components.FormDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -59,20 +60,21 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfigDialog(
-  module: Module.ModuleAlpha,
+  board: Board.BoardAlpha,
   enqueue: (MessageContent) -> Unit,
-  postEvent: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val eventHolder = LocalEventsHolder.current
+  val postEvent: (String) -> Unit = { eventHolder.log(message = it) }
   val showDialog = remember { MutableTransitionState(false) }
 
   TextButton({
-    if (module.active) showDialog.targetState = true
+    if (board.active) showDialog.targetState = true
   }, modifier = modifier) {
     Text(
-      text = module.type.name,
+      text = board.type.name,
       color =
-        if (module.active) {
+        if (board.active) {
           MaterialTheme.colorScheme.onPrimaryContainer
         } else {
           MaterialTheme.colorScheme.outline
@@ -82,15 +84,15 @@ fun ConfigDialog(
     )
   }
 
-  var currentOperator by remember(module.funcPara) {
-    mutableStateOf(ChinaOperator.ofMnc(module.funcPara?.mnc))
+  var currentOperator by remember(board.funcPara) {
+    mutableStateOf(ChinaOperator.ofMnc(board.funcPara?.mnc))
   }
 
   val currentBands =
-    remember(module.rfPara, module.bandsPara, currentOperator) {
+    remember(board.rfPara, board.bandsPara, currentOperator) {
       mutableStateListOf<BandConfig>().apply {
-        if (module.bandsPara?.boolPoll == true) {
-          module.bandsPara!!
+        if (board.bandsPara?.boolPoll == true) {
+          board.bandsPara!!
             .interBandPollCfgs
             .filter { it.dlEarfcns.isNotEmpty() }
             .map { cfg ->
@@ -101,7 +103,7 @@ fun ConfigDialog(
               )
             }.forEach { add(it) }
         } else {
-          module.rfPara?.let {
+          board.rfPara?.let {
             add(BandConfig(it.eutraBand, it.dlEarfcn, currentOperator.gpsOffset))
           }
         }
@@ -110,18 +112,18 @@ fun ConfigDialog(
         }
       }
     }
-  var currentPowerLevel by remember(module.rfPara) {
+  var currentPowerLevel by remember(board.rfPara) {
     mutableStateOf(
-      module.rfPara?.tx1PowerAttenuation?.toPowerLevel() ?: 10,
+      board.rfPara?.tx1PowerAttenuation?.toPowerLevel() ?: 10,
     )
   }
-  val currentRfPara by remember(module.rfPara) { mutableStateOf(module.rfPara) }
-  val currentFunPara by remember(module.funcPara) { mutableStateOf(module.funcPara) }
+  val currentRfPara by remember(board.rfPara) { mutableStateOf(board.rfPara) }
+  val currentFunPara by remember(board.funcPara) { mutableStateOf(board.funcPara) }
 
   AnimatedVisibility(showDialog) {
     FormDialog(
       stringResource(Res.string.title_config),
-      module.rfPara ?: MessageRecvRfPara.Default,
+      board.rfPara ?: MessageRecvRfPara.Default,
       action = {
         val main = currentBands[0]
 
@@ -277,7 +279,7 @@ fun ConfigDialog(
         val options =
           ChinaOperator.entries
             .filterNot { it == ChinaOperator.Unknown }
-            .filter { it.duplexMode == module.duplexMode() }
+            .filter { it.duplexMode == board.duplexMode() }
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
           options.forEachIndexed { index, selected ->
             SegmentedButton(

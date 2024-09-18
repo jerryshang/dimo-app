@@ -10,11 +10,11 @@ import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.di.appModules
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.mock
@@ -60,7 +60,7 @@ class DimoApp :
   private val outStream = MutableSharedFlow<MessageContent>()
   private val rawOutStream = MutableSharedFlow<ByteArray>()
   private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
-  private val moduleStream: MutableStateFlow<Module> = MutableStateFlow(Module.ModuleDummy)
+  private val boardStream: MutableStateFlow<Board> = MutableStateFlow(Board.BoardDummy)
   private val boardConfigStream: MutableStateFlow<BoardConfig> =
     MutableStateFlow(BoardConfig.default)
 
@@ -121,7 +121,7 @@ class DimoApp :
         _outStream = outStream,
         rawOutStream = rawOutStream,
         _deviceStream = deviceStream,
-        _moduleStream = moduleStream,
+        _boardStream = boardStream,
         boardConfigStream = boardConfigStream,
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
@@ -155,7 +155,7 @@ class DimoApp :
         inStream = combinedInStream,
         outStream = outStream,
         deviceStream = deviceStream,
-        moduleStream = moduleStream,
+        boardStream = boardStream,
         missionStream = missionStream,
         locationStream = locationStream,
         subjectsStream = subjectsStream,
@@ -182,7 +182,7 @@ class DimoApp :
         outStream,
         rawOutStream,
         deviceStream,
-        moduleStream,
+        boardStream,
         boardConfigStream,
         eventManager,
       )

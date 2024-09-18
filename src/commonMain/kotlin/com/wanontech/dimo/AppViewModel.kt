@@ -10,6 +10,7 @@ import com.wanontech.dimo.cloud.handleUpload
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.data.saveable
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
@@ -17,7 +18,6 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.MetricSummary
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.mock.LegacyMock
@@ -35,7 +35,6 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
 import com.wanontech.dimo.ui.CloudState
-import com.wanontech.dimo.ui.EventsLayoutMode
 import com.wanontech.dimo.ui.UiState
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
@@ -43,6 +42,7 @@ import com.wanontech.helper.tickerFlow
 import hexToBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,7 +60,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import org.jetbrains.compose.resources.StringResource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import kotlin.time.Duration.Companion.seconds
@@ -71,7 +70,7 @@ class AppViewModel(
   private val _outStream: MutableSharedFlow<MessageContent>,
   private val rawOutStream: MutableSharedFlow<ByteArray>,
   private val _deviceStream: MutableStateFlow<Device>,
-  private val _moduleStream: MutableStateFlow<Module>,
+  private val _boardStream: MutableStateFlow<Board>,
   val boardConfigStream: MutableStateFlow<BoardConfig>,
   val prefsStream: StateFlow<UserPreferences>,
   private val prefsRepo: UserPreferencesRepository,
@@ -81,7 +80,7 @@ class AppViewModel(
   val missionStream: MutableStateFlow<Mission>,
 ) : ViewModel(),
   KoinComponent {
-  val em by inject<EventManager>()
+  val eventManager by inject<EventManager>()
 
   private val _uiStateStream = MutableStateFlow(UiState.Default)
   val uiStateStream: StateFlow<UiState> get() = _uiStateStream
@@ -106,6 +105,22 @@ class AppViewModel(
         .collect {
           updateCloudState(CloudState.Default.copy(enabled = it))
         }
+    }
+  }
+
+  val deviceStream: StateFlow<Device> get() = _deviceStream
+
+  init {
+    viewModelScope.launch {
+      while (true) {
+        delay(1000)
+        val device = _deviceStream.value
+        if (device.lastSeen < Clock.System.now() - 3.seconds &&
+          device.state == Device.DeviceState.Active
+        ) {
+          _deviceStream.value = device.copy(state = Device.DeviceState.Inactive)
+        }
+      }
     }
   }
 
@@ -136,24 +151,22 @@ class AppViewModel(
 
   fun updateTerminalLocation(location: Location) = viewModelScope.launch { _terminalLocationStream.emit(location) }
 
-  val deviceStream: StateFlow<Device> get() = _deviceStream
-
-  val moduleStream: StateFlow<Module> get() = _moduleStream
+  val boardStream: StateFlow<Board> get() = _boardStream
 
   val legacyMock =
     LegacyMock(
       prefsStream = prefsStream,
       _boardConfigStream = boardConfigStream,
-      _moduleStream = _moduleStream,
+      _boardStream = _boardStream,
       db = db,
       _locationStream = _locationStream,
       _deviceStream = _deviceStream,
       missionStream = missionStream,
     )
 
-  fun updateModule(module: Module) =
+  fun updateModule(board: Board) =
     viewModelScope.launch {
-      _moduleStream.emit(module)
+      _boardStream.emit(board)
     }
 
   val subjectSummariesStream: Flow<List<SubjectSummary>> =
@@ -225,22 +238,8 @@ class AppViewModel(
         }
     }
 
-  val eventsViewModeStream: MutableStateFlow<EventsLayoutMode> =
-    MutableStateFlow(EventsLayoutMode.Fixed)
-  private val _eventsStream: MutableStateFlow<List<Event>> = em.eventsStream
-
+  private val _eventsStream: MutableStateFlow<List<Event>> = eventManager.eventsStream
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream
-
-  fun postString(
-    level: Level = Level.Info,
-    msg: String,
-  ) = em.post(level, msg)
-
-  fun postEvent(
-    level: Level = Level.Info,
-    res: StringResource,
-    vararg params: Any,
-  ) = em.post(level, res, params)
 
   val metricsStream: Flow<List<Metric>> =
     db.metricQueries
@@ -267,19 +266,6 @@ class AppViewModel(
       .map { list ->
         list.map { Subject.from(it) }
       }
-
-  fun saveSubject(subject: Subject) =
-    viewModelScope.launch {
-      db.subjectQueries.upsert(
-        id = subject.id.toString(),
-        ein = subject.ein,
-        note = subject.note ?: "",
-        active = if (subject.active) 1 else 0,
-        source = subject.source.name,
-      )
-    }
-
-  fun deleteSubject(subject: Subject) = db.subjectQueries.delete(setOf(subject.id.toString()))
 
   fun deactivateSubjects() = db.subjectQueries.deactivateAll()
 
@@ -311,8 +297,8 @@ class AppViewModel(
     // module timeout checker
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
-        if (Clock.System.now() - _moduleStream.value.lastSeen > 7.seconds) {
-          _moduleStream.emit(_moduleStream.value.deactivate())
+        if (Clock.System.now() - _boardStream.value.lastSeen > 7.seconds) {
+          _boardStream.emit(_boardStream.value.deactivate())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg]?.let {
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Obsoleted
           }
@@ -325,10 +311,10 @@ class AppViewModel(
         pollingStateStream = pollingStateStream,
         updatePollingState = ::updatePollingState,
         prefsStream = prefsStream,
-        moduleStream = moduleStream,
+        boardStream = boardStream,
         updateModule = ::updateModule,
         enqueue = ::enqueueOutStream,
-        postEvent = em::post,
+        postEvent = eventManager::post,
       )
     }
 
@@ -342,7 +328,13 @@ class AppViewModel(
             params,
             detail,
           ->
-          em.post(level = level, message = res, params = params, detail = detail, mergeable = true)
+          eventManager.post(
+            level = level,
+            message = res,
+            params = params,
+            detail = detail,
+            mergeable = true,
+          )
         },
         updatePushState = { updateCloudState(cloudStateStream.value.copy(pushState = it)) },
       )
@@ -385,23 +377,18 @@ class AppViewModel(
           }
         }
     }
-
-    // mocks
-    viewModelScope.launch(Dispatchers.Default) {
-//      legacyMock.simulate()
-    }
   }
 
   fun deliverSubjects(subjects: List<Subject> = listOf()) =
     viewModelScope.launch(Dispatchers.Default) {
-      val module = _moduleStream.value
+      val module = _boardStream.value
       if (module.active) {
         when (module) {
-          is Module.ModuleBeta -> {
+          is Board.BoardBeta -> {
             updateBetaSubjects(subjects, ::enqueueOutStream)
           }
 
-          is Module.ModuleAlpha -> {
+          is Board.BoardAlpha -> {
             updateAlphaSubjects(subjects, module.funcPara, ::enqueueOutStream)
           }
 
@@ -410,9 +397,9 @@ class AppViewModel(
         }
 
         if (subjects.isEmpty()) {
-          em.post(Level.Info, Res.string.event_cleared_subjects)
+          eventManager.post(Level.Info, Res.string.event_cleared_subjects)
         } else {
-          em.post(Level.Info, Res.string.event_pushed_subjects)
+          eventManager.post(Level.Info, Res.string.event_pushed_subjects)
         }
       }
     }

@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
-import com.wanontech.dimo.ui.LocalModule
+import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.home.widget.CounterBar
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -35,7 +35,7 @@ fun MeasurePanel(
   captureSummaries: List<EinSummary>,
   modifier: Modifier = Modifier,
 ) {
-  val module = LocalModule.current
+  val module = LocalBoard.current
 
   val detecting by remember(subjectSummaries, module) {
     mutableStateOf(

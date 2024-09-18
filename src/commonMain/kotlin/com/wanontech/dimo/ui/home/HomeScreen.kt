@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
-import com.wanontech.dimo.ui.LocalModule
-import com.wanontech.dimo.ui.events.EventsScreen
-import com.wanontech.dimo.ui.prefs.PrefsScreen
+import com.wanontech.dimo.ui.events.EventsModal
+import com.wanontech.dimo.ui.prefs.PrefsModal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 
@@ -29,7 +29,7 @@ fun HomeScreen(
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val module by vm.moduleStream.collectAsState()
+  val module by vm.boardStream.collectAsState()
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
 
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
@@ -42,10 +42,11 @@ fun HomeScreen(
   CompositionLocalProvider(
     LocalFocusedEin provides focusedEin,
     LocalFocusOnEin provides vm::updateFocusedEin,
-    LocalModule provides module,
+    LocalBoard provides module,
   ) {
-    PrefsScreen()
-    EventsScreen()
+    PrefsModal()
+    EventsModal()
+    LicenseModal()
 
     Box(
       modifier = modifier,
@@ -60,11 +61,10 @@ fun HomeScreen(
 
       Column(modifier = Modifier.fillMaxWidth()) {
         TopBar(
-          moduleStream = vm.moduleStream,
+          boardStream = vm.boardStream,
           updateModule = vm::updateModule,
           enqueue = vm::enqueueOutStream,
           enqueueRaw = vm::enqueueRawOutStream,
-          postString = vm::postString,
           updatePrefs = vm::updatePrefs,
           pollingState = pollingState,
           updatePollingState = vm::updatePollingState,

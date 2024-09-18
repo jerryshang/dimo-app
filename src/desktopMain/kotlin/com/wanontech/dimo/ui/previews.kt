@@ -5,7 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.ArfcnState
-import com.wanontech.dimo.domain.Module
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.ui.beta.CellConfigInvoker
 import com.wanontech.dimo.ui.beta.DuplexModeDialog
@@ -24,8 +24,8 @@ fun PreviewFormDialog() {
 @Preview
 fun PreviewServingCellCfgInfoDialog() {
   CellConfigInvoker(
-    module =
-      Module.ModuleBeta(
+    board =
+      Board.BoardBeta(
         active = false,
         lastSeen = Clock.System.now(),
         arfcnState = ArfcnState.None,
@@ -41,5 +41,5 @@ fun PreviewServingCellCfgInfoDialog() {
 @Composable
 @Preview
 fun PreviewDuplexModeDialog() {
-  DuplexModeDialog(module = Module.ModuleBeta.None)
+  DuplexModeDialog(board = Board.BoardBeta.None)
 }

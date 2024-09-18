@@ -52,7 +52,7 @@ fun App(
 
   CompositionLocalProvider(
     LocalEvents provides events,
-    LocalEventsHolder provides vm.em,
+    LocalEventsHolder provides vm.eventManager,
     LocalPrefs provides prefs,
     LocalUpdatePrefs provides vm::updatePrefs,
     LocalEnqueue provides vm::enqueueOutStream,
@@ -69,7 +69,7 @@ fun App(
   ) {
     AppTheme(prefs.ui.theme) {
       EventsToaster(
-        onRemoveMessage = { vm.em.markRead(Uuid.fromString(it)) },
+        onRemoveMessage = { vm.eventManager.markRead(Uuid.fromString(it)) },
       )
 
       Obstruction(vm = vm)
@@ -99,7 +99,7 @@ fun App(
                 SubjectViewModel(
                   subjectRepo = SubjectRepository(vm.db),
                   prefsStream = vm.prefsStream,
-                  eventsHolder = vm.em,
+                  eventsHolder = vm.eventManager,
                 )
               },
             onBack = { vm.updateUiState(Screen.Home) },

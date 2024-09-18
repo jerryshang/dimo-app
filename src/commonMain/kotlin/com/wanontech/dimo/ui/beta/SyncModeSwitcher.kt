@@ -19,8 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.beta.SyncMode
 import com.wanontech.dimo.module.beta.lmt.MessageRemModeCfg
 import compose.icons.FontAwesomeIcons
@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SyncModeSwitcher(
-  module: Module.ModuleBeta,
+  board: Board.BoardBeta,
   syncMode: SyncMode,
   enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
@@ -48,7 +48,7 @@ fun SyncModeSwitcher(
   ) {
     IconButton(
       onClick = { showDropdown = true },
-      enabled = module.configurable,
+      enabled = board.configurable,
     ) {
       Box(modifier = Modifier.requiredSize(36.dp)) {
         Icon(
@@ -56,7 +56,7 @@ fun SyncModeSwitcher(
           contentDescription = null,
           modifier = Modifier.requiredSize(24.dp).align(alignment = Alignment.Center),
           tint =
-            if (module.configurable) {
+            if (board.configurable) {
               MaterialTheme.colorScheme.onPrimaryContainer
             } else {
               MaterialTheme.colorScheme.outline
@@ -73,7 +73,7 @@ fun SyncModeSwitcher(
             contentDescription = null,
             modifier = Modifier.requiredSize(12.dp).align(alignment = Alignment.Center),
             tint =
-              if (module.active) {
+              if (board.active) {
                 MaterialTheme.colorScheme.onPrimaryContainer
               } else {
                 MaterialTheme.colorScheme.outline

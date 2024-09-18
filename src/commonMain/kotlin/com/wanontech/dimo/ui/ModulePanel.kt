@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.ui.alpha.ModuleAlpha
@@ -15,11 +15,10 @@ import com.wanontech.dimo.ui.beta.ModuleBeta
 
 @Composable
 fun ModulePanel(
-  module: Module,
-  updateModule: (Module) -> Unit,
+  board: Board,
+  updateModule: (Board) -> Unit,
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
-  postEvent: (String) -> Unit,
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
@@ -31,29 +30,28 @@ fun ModulePanel(
     horizontalArrangement = Arrangement.End,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    when (module) {
-      Module.ModuleDummy ->
+    when (board) {
+      Board.BoardDummy ->
         ModuleStandby(updateModuleType)
 
-      is Module.ModuleBeta ->
+      is Board.BoardBeta ->
         ModuleBeta(
-          module = module,
+          board = board,
           enqueue = enqueue,
           updatePrefs = updatePrefs,
           pollingState = pollingState,
           updatePollingState = updatePollingState,
         )
 
-      is Module.ModuleAlpha ->
+      is Board.BoardAlpha ->
         ModuleAlpha(
-          module = module,
+          board = board,
           updateModule = updateModule,
           enqueue = enqueue,
           enqueueRaw = enqueueRaw,
-          postEvent = postEvent,
         )
 
-      is Module.ModuleUnknown -> TODO()
+      is Board.BoardUnknown -> TODO()
     }
   }
 }

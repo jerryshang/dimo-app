@@ -22,8 +22,8 @@ import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.ui.LocalActions
+import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEventsHolder
-import com.wanontech.dimo.ui.LocalModule
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.theme.Colors
@@ -40,7 +40,7 @@ fun MissionActionsBar(
   subjectSummaries: List<SubjectSummary>,
   modifier: Modifier = Modifier,
 ) {
-  val module = LocalModule.current
+  val module = LocalBoard.current
   val updateUiState = LocalUpdateUiState.current
   val actions = LocalActions.current
   val eventsHolder = LocalEventsHolder.current

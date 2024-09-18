@@ -2,10 +2,10 @@ package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.BoardConfig
 import com.wanontech.dimo.module.BoardType
 import com.wanontech.dimo.module.type
@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 class LegacyMock(
   val prefsStream: StateFlow<UserPreferences>,
   val _boardConfigStream: StateFlow<BoardConfig>,
-  val _moduleStream: MutableStateFlow<Module>,
+  val _boardStream: MutableStateFlow<Board>,
   val db: Database,
   val _locationStream: MutableStateFlow<Location>,
   val _deviceStream: MutableStateFlow<Device>,
@@ -39,7 +39,7 @@ class LegacyMock(
   fun stop() {
     mockJobs.values.forEach(Job::cancel)
     mockJobs.clear()
-    _moduleStream.value = Module.ModuleDummy
+    _boardStream.value = Board.BoardDummy
   }
 
   fun start(tag: String) {
@@ -52,7 +52,7 @@ class LegacyMock(
             scope.launch {
               Napier.v("switched to mock job alpha")
               mockModuleFlow(type.type)
-                .collect { module -> _moduleStream.emit(module) }
+                .collect { module -> _boardStream.emit(module) }
             }
         }
         if (mockJobs[MockType.MODULE_BETA] != null) {
@@ -68,7 +68,7 @@ class LegacyMock(
             scope.launch {
               Napier.v("switched to mock job beta")
               mockModuleFlow(type.type)
-                .collect { module -> _moduleStream.emit(module) }
+                .collect { module -> _boardStream.emit(module) }
             }
         }
         if (mockJobs[MockType.MODULE_ALPHA] != null) {

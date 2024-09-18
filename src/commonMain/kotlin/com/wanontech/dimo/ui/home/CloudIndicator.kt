@@ -67,7 +67,7 @@ fun CloudIndicator(modifier: Modifier = Modifier) {
   }
 
   Row(
-    modifier = modifier.padding(horizontal = Sizes.barGutter),
+    modifier = modifier.padding(horizontal = Sizes.barPadding),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Sizes.colGutter),
   ) {

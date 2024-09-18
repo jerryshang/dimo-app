@@ -9,11 +9,11 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.ArfcnState
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.domain.ModuleType.Companion.isAlpha
 import com.wanontech.dimo.domain.Subject
@@ -80,7 +80,7 @@ class AlphaMessageProcessor(
   private val prefs: StateFlow<UserPreferences>,
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   private val outStream: MutableSharedFlow<MessageContent>,
-  private val moduleStream: MutableStateFlow<Module>,
+  private val boardStream: MutableStateFlow<Board>,
   private val missionStream: StateFlow<Mission>,
   private val subjectsStream: StateFlow<List<Subject>>,
   private val omStream: StateFlow<Obstruction>,
@@ -90,9 +90,9 @@ class AlphaMessageProcessor(
   init {
     CoroutineScope(Dispatchers.Default).launch {
       log(LM_ALPHA_PROC_INIT, "Handling module changing")
-      moduleStream
-        .scan<Module, Module>(Module.ModuleDummy) { previous, current ->
-          if ((previous == Module.ModuleDummy || !previous.active) &&
+      boardStream
+        .scan<Board, Board>(Board.BoardDummy) { previous, current ->
+          if ((previous == Board.BoardDummy || !previous.active) &&
             (current.type.isAlpha() && current.active)
           ) {
             log(LM_ALPHA_PROC_INIT, "Send init messages when module changed to alpha")
@@ -115,17 +115,17 @@ class AlphaMessageProcessor(
       return
     }
 
-    val currentModule =
-      if (moduleStream.value is Module.ModuleDummy) {
-        Module.ModuleAlpha.None
+    val currentBoard =
+      if (boardStream.value is Board.BoardDummy) {
+        Board.BoardAlpha.None
       } else {
-        val moduleAlpha = moduleStream.value as Module.ModuleAlpha
-        if (moduleAlpha.type != ModuleType.ALPHA) {
+        val boardAlpha = boardStream.value as Board.BoardAlpha
+        if (boardAlpha.type != ModuleType.ALPHA) {
           // already set, for desktop mode
-          moduleAlpha
+          boardAlpha
         } else {
           // update from agent
-          moduleAlpha.copy(type = pack.srcModuleType)
+          boardAlpha.copy(type = pack.srcModuleType)
         }
       }
 
@@ -135,8 +135,8 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendHeartBeat
 
         // update module's rf status
-        moduleStream.emit(
-          currentModule.copy(
+        boardStream.emit(
+          currentBoard.copy(
             active = true,
             lastSeen = Clock.System.now(),
             rfStatus = if (msgBody.rfEnable) RfStatus.On else RfStatus.Off,
@@ -176,7 +176,7 @@ class AlphaMessageProcessor(
       // 0x09
       SendPktType.SendDevState -> {
         val msgBody = msg.body as MessageSendDevState
-        moduleStream.emit(currentModule.copy(temperature = msgBody.temperature))
+        boardStream.emit(currentBoard.copy(temperature = msgBody.temperature))
         if (msgBody.temperature > temperatureThreshold) {
           em.post(Event.Level.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp)
         }
@@ -190,7 +190,7 @@ class AlphaMessageProcessor(
       // 0xd4
       SendPktType.SendWorkModeConfig -> {
         val msgBody = msg.body as MessageSendWorkModeConfig
-        moduleStream.emit(currentModule.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
+        boardStream.emit(currentBoard.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
         em.post(
           level = Event.Level.Info,
           message = Res.string.event_recv_0xd4_send_work_config,
@@ -212,9 +212,9 @@ class AlphaMessageProcessor(
       // 0xd5
       SendPktType.SendSyncResult -> {
         val msgBody = msg.body as MessageSendSyncResult
-        moduleStream.emit(
-          currentModule.copy(
-            workMode = currentModule.workMode?.copy(syncMode = msgBody.syncMode),
+        boardStream.emit(
+          currentBoard.copy(
+            workMode = currentBoard.workMode?.copy(syncMode = msgBody.syncMode),
             gpsSyncState = if (msgBody.syncResult) GpsSyncState.Success else GpsSyncState.Failed,
           ),
         )
@@ -247,7 +247,7 @@ class AlphaMessageProcessor(
       SendPktType.SendPollStatusReport -> {
         val msgBody = msg.body as MessageSendPollStatusReport
 //        em.post(Event.Type.Info, "poll: ${msgBody.band}, ${msgBody.dlEarfcn}")
-        moduleStream.emit(currentModule.copy(arfcnState = ArfcnState(current = msgBody.dlEarfcn)))
+        boardStream.emit(currentBoard.copy(arfcnState = ArfcnState(current = msgBody.dlEarfcn)))
       }
 
       SendPktType.SendGetPaLnaStatus -> {
@@ -263,8 +263,8 @@ class AlphaMessageProcessor(
         when (msgBody.nowType) {
           RecvPktType.RecvRfPara -> {
             val rfPara = msgBody.para as MessageRecvRfPara
-            moduleStream.emit(
-              currentModule.copy(
+            boardStream.emit(
+              currentBoard.copy(
                 rfPara = rfPara,
                 arfcnState = ArfcnState(current = rfPara.dlEarfcn),
               ),
@@ -274,7 +274,7 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvFunctionPara -> {
             val para = msgBody.para as MessageRecvFunctionPara
-            moduleStream.emit(currentModule.copy(funcPara = para))
+            boardStream.emit(currentBoard.copy(funcPara = para))
             log(LM_ALPHA_PROC_PROCESS, "NowPara[function]: ${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
@@ -309,7 +309,7 @@ class AlphaMessageProcessor(
                 }
               }",
             )
-            moduleStream.emit(currentModule.copy(bandsPara = actualBody))
+            boardStream.emit(currentBoard.copy(bandsPara = actualBody))
           }
 
           // we do NOT use this
@@ -319,7 +319,7 @@ class AlphaMessageProcessor(
 
           RecvPktType.RecvAlignGps -> {
             val actualBody = msgBody.para as MessageRecvAlignGps
-            moduleStream.emit(currentModule.copy(gpsOffset = actualBody.offset))
+            boardStream.emit(currentBoard.copy(gpsOffset = actualBody.offset))
           }
 
           RecvPktType.RecvAuthStatus,

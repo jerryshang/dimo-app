@@ -47,7 +47,7 @@ import compose.icons.tablericons.X
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun PrefsScreen() {
+fun PrefsModal() {
   val modal = LocalUiState.current.modal
   val updateUi = LocalUpdateUiState.current
   val prefs = LocalPrefs.current
