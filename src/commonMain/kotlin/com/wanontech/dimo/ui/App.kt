@@ -3,7 +3,6 @@ package com.wanontech.dimo.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -79,9 +78,7 @@ fun App(
           HomeScreen(
             vm = vm,
             mapViewModel = mapViewModel,
-            prefs = prefs,
             updateModuleType = updateModuleType,
-            actions = actions,
             modifier = Modifier.fillMaxSize(),
           )
         }

@@ -3,6 +3,7 @@ package com.wanontech.dimo.ui.home
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +29,9 @@ import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.theme.colorDetectMode
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
 import kotlinx.datetime.Clock
@@ -65,16 +68,24 @@ fun SubjectMetricItem(
           } else {
             focusOnEin(dummyEin)
           }
-        }.border(
-          1.dp,
-          if (focused) colorDetectMode else Color.Unspecified,
+        }.padding(Sizes.blockPadding)
+        .border(
+          2.dp,
+          if (focused) Colors.accent else Color.Unspecified,
           MaterialTheme.shapes.extraSmall,
-        ).padding(4.dp),
+        ),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Column(modifier = Modifier.weight(1.0f)) {
+    Box(modifier = Modifier.weight(1.0f), contentAlignment = Alignment.CenterStart) {
+      LinearProgressIndicator(
+        progress = { ssi / prefs.module.ssiScale.max },
+        trackColor = Colors.Dark.disabled,
+        color = Colors.accent.copy(alpha = summary.lastSsi.toAlpha()),
+        modifier = Modifier.fillMaxWidth().requiredHeight(32.dp),
+      )
       Row(
+        modifier = Modifier.padding(horizontal = Sizes.blockPadding),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom,
       ) {
@@ -89,27 +100,22 @@ fun SubjectMetricItem(
             } else {
               subject.note
             },
-          style = MaterialTheme.typography.labelLarge,
+          style = Types.bold,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = Colors.Dark.active,
         )
         Spacer(Modifier.weight(1f))
         Text(
           text = ssi.roundToInt().positiveOrEmpty(),
-          style = MaterialTheme.typography.labelMedium,
+          style = Types.body,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = Colors.Dark.active,
         )
       }
-      LinearProgressIndicator(
-        progress = { ssi / prefs.module.ssiScale.max },
-        color = colorDetectMode.copy(alpha = summary.lastSsi.toAlpha()),
-        modifier = Modifier.fillMaxWidth().requiredHeight(16.dp),
-      )
     }
-    if (prefs.engineering.engineeringEnabled) {
+    if (prefs.engineering.engineeringEnabled && false) {
       Column(
         modifier = Modifier.requiredWidth(48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

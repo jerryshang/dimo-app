@@ -2,7 +2,6 @@ package com.wanontech.dimo.ui.history
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -56,6 +55,9 @@ import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.subjects.SubjectActions
 import com.wanontech.dimo.ui.subjects.SubjectSyncState
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Download
 import compose.icons.tablericons.UserPlus
@@ -115,13 +117,12 @@ fun SubjectsPane(
       modifier =
         Modifier
           .requiredHeight(36.dp)
-          .padding(horizontal = 8.dp),
+          .padding(horizontal = Sizes.blockPadding),
     ) {
       Text(
         text = stringResource(Res.string.title_subjects),
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface,
+        style = Types.bold,
+        color = Colors.active,
       )
       Spacer(modifier = Modifier.weight(1.0f))
 
@@ -147,12 +148,9 @@ fun SubjectsPane(
       }
     }
 
-    Spacer(
-      modifier =
-        Modifier
-          .requiredHeight(2.dp)
-          .fillMaxWidth()
-          .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+    HorizontalDivider(
+      thickness = 1.dp,
+      color = Colors.divider,
     )
 
     if (summaries.isNotEmpty()) {

@@ -20,7 +20,6 @@ fun ModulePanel(
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
   postEvent: (String) -> Unit,
-  prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
@@ -40,7 +39,6 @@ fun ModulePanel(
         ModuleBeta(
           module = module,
           enqueue = enqueue,
-          prefs = prefs,
           updatePrefs = updatePrefs,
           pollingState = pollingState,
           updatePollingState = updatePollingState,
@@ -53,7 +51,6 @@ fun ModulePanel(
           enqueue = enqueue,
           enqueueRaw = enqueueRaw,
           postEvent = postEvent,
-          prefs = prefs,
         )
 
       is Module.ModuleUnknown -> TODO()

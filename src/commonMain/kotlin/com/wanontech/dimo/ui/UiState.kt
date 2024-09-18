@@ -30,6 +30,7 @@ enum class Modal : UiState.Mode {
   Prefs,
   Events,
   Subjects,
+  Metrics,
 }
 
 sealed class Screen : UiState.Mode {

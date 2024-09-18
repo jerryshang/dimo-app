@@ -3,24 +3,21 @@ package com.wanontech.dimo.ui.home
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.SubjectSummary
-import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.FloatingDebugPanel
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.home.widget.BoardActionsBar
+import com.wanontech.dimo.ui.home.widget.MissionActionsBar
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.theme.Sizes
@@ -30,17 +27,14 @@ import com.wanontech.dimo.ui.theme.Spacings
 fun MainArea(
   capturingSummaries: List<EinSummary>,
   subjectSummaries: List<SubjectSummary>,
-  prefs: UserPreferences,
   terminalLocation: Location,
-  actions: Actions,
-  modifier: Modifier,
   mapViewModel: MapViewModel,
+  modifier: Modifier,
 ) {
+  val prefs = LocalPrefs.current
   val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
 
   BoxWithConstraints(modifier = modifier) {
-    val areaWidth = with(LocalDensity.current) { constraints.maxWidth.toDp() }
-
     MapBoard(
       vm = mapViewModel,
       terminalLocation = center,
@@ -49,15 +43,30 @@ fun MainArea(
 
     MeasurePanel(
       subjectSummaries = subjectSummaries,
-      captures = capturingSummaries,
-      actions = actions,
+      captureSummaries = capturingSummaries,
       modifier =
         Modifier
-          .heightIn(max = Sizes.subjectIndicatorMaxHeight)
           .align(Alignment.BottomCenter)
-          .requiredWidth(areaWidth.div(2))
-          .padding(8.dp),
+          .offset(y = -Spacings.spacing06)
+          .requiredHeight(Sizes.bottomBarHeight),
     )
+
+    MissionActionsBar(
+      subjectSummaries = subjectSummaries,
+      modifier =
+        Modifier
+          .align(Alignment.BottomStart)
+          .offset(x = Spacings.spacing04, y = -Spacings.spacing06),
+    )
+
+    if (false) {
+      BoardActionsBar(
+        modifier =
+          Modifier
+            .align(Alignment.TopEnd)
+            .offset(x = -Spacings.spacing04, y = Sizes.topBarHeight + Spacings.spacing04),
+      )
+    }
 
     if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
       Box(

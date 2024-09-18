@@ -53,7 +53,7 @@ fun EventsToaster(
     background = { _ -> Brush.linearGradient(colors = listOf(Colors.widget, Colors.widget)) },
     border = { BorderStroke(0.dp, Colors.widget) },
     shape = { RectangleShape },
-    alignment = Alignment.TopEnd,
+    alignment = Alignment.TopCenter,
     offset = IntOffset(0, with(density) { Sizes.topBarHeight.toPx() }.toInt()),
     modifier = modifier,
   )

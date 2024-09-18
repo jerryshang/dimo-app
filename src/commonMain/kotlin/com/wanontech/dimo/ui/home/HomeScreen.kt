@@ -13,14 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalModule
 import com.wanontech.dimo.ui.events.EventsScreen
-import com.wanontech.dimo.ui.prefs.PreferencesEdit
+import com.wanontech.dimo.ui.prefs.PrefsScreen
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 
@@ -28,8 +26,6 @@ import com.wanontech.dimo.ui.theme.Sizes
 fun HomeScreen(
   vm: AppViewModel,
   mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
-  prefs: UserPreferences,
-  actions: Actions,
   updateModuleType: (ModuleType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -48,7 +44,7 @@ fun HomeScreen(
     LocalFocusOnEin provides vm::updateFocusedEin,
     LocalModule provides module,
   ) {
-    PreferencesEdit()
+    PrefsScreen()
     EventsScreen()
 
     Box(
@@ -57,9 +53,7 @@ fun HomeScreen(
       MainArea(
         capturingSummaries = capturingSummaries,
         subjectSummaries = subjectSummaries,
-        prefs = prefs,
         terminalLocation = terminalLocation,
-        actions = actions,
         modifier = Modifier.fillMaxSize(),
         mapViewModel = mapViewModel,
       )
@@ -71,7 +65,6 @@ fun HomeScreen(
           enqueue = vm::enqueueOutStream,
           enqueueRaw = vm::enqueueRawOutStream,
           postString = vm::postString,
-          prefs = prefs,
           updatePrefs = vm::updatePrefs,
           pollingState = pollingState,
           updatePollingState = vm::updatePollingState,

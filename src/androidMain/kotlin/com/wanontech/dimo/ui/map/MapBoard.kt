@@ -2,16 +2,17 @@ package com.wanontech.dimo.ui.map
 
 import android.os.Bundle
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,7 +39,9 @@ import com.wanontech.dimo.R
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.module.VehicleExt
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.theme.colorMapIconBackground
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Spacings
 import com.wanontech.dimo.ui.theme.colorMapLine
 import com.wanontech.helper.dummyEin
 import compose.icons.TablerIcons
@@ -74,15 +77,22 @@ actual fun MapBoard(
       update = { _ -> },
     )
 
-    if (focusedEin != dummyEin) {
-      Column(
-        modifier =
-          Modifier
-            .align(Alignment.TopEnd)
-            .offset(x = (-8).dp, y = 8.dp)
-            .background(colorMapIconBackground, RoundedCornerShape(2.dp)),
-        verticalArrangement = Arrangement.Top,
-      ) {
+    Column(
+      modifier =
+        Modifier
+          .align(Alignment.BottomEnd)
+          .offset(x = -Spacings.spacing04, y = -Spacings.spacing06)
+          .background(
+            color = Colors.container,
+            shape = MaterialTheme.shapes.extraSmall,
+          ).border(
+            width = 1.dp,
+            color = Colors.background,
+            shape = MaterialTheme.shapes.extraSmall,
+          ),
+      verticalArrangement = Arrangement.Top,
+    ) {
+      if (focusedEin != dummyEin) {
         IconToggleButton(
           checked = viewMode == MapViewMode.TileSignal,
           onCheckedChange = {
@@ -90,14 +100,16 @@ actual fun MapBoard(
               vm.mapViewModeStream.emit(if (it) MapViewMode.TileSignal else MapViewMode.Unspecified)
             }
           },
+          modifier = Modifier.size(Sizes.buttonBigger),
         ) {
           Icon(
             imageVector = TablerIcons.BoxPadding,
             contentDescription = null,
-            modifier = Modifier.size(32.dp),
+//            tint = Colors.active,
+            modifier = Modifier.size(Sizes.iconBigger),
           )
         }
-        if (prefs.engineering.engineeringEnabled) {
+        if (prefs.function.probabilityEnabled) {
           IconToggleButton(
             checked = viewMode == MapViewMode.TileProbability,
             onCheckedChange = {
@@ -105,34 +117,32 @@ actual fun MapBoard(
                 vm.mapViewModeStream.emit(if (it) MapViewMode.TileProbability else MapViewMode.Unspecified)
               }
             },
+            modifier = Modifier.size(Sizes.buttonBigger),
           ) {
             Icon(
               imageVector = TablerIcons.BoxMargin,
               contentDescription = null,
-              modifier = Modifier.size(32.dp),
+//              tint = Colors.active,
+              modifier = Modifier.size(Sizes.iconBigger),
             )
           }
         }
       }
-    }
-
-    IconButton(
-      onClick = {
-        if (movement.second != Location.None) {
-          amap?.center(movement.second.toLatLng().asGcj02())
-        }
-      },
-      modifier =
-        Modifier
-          .align(Alignment.BottomEnd)
-          .offset(x = (-8).dp, y = (-8).dp)
-          .background(colorMapIconBackground, RoundedCornerShape(2.dp)),
-    ) {
-      Icon(
-        imageVector = TablerIcons.LiveView,
-        contentDescription = null,
-        modifier = Modifier.size(32.dp),
-      )
+      IconButton(
+        onClick = {
+          if (movement.second != Location.None) {
+            amap?.center(movement.second.toLatLng().asGcj02())
+          }
+        },
+        modifier = Modifier.size(Sizes.buttonBigger),
+      ) {
+        Icon(
+          imageVector = TablerIcons.LiveView,
+          contentDescription = null,
+          tint = Colors.active,
+          modifier = Modifier.size(Sizes.iconBigger),
+        )
+      }
     }
   }
 

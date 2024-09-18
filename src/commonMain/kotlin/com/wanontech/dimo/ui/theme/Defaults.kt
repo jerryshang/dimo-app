@@ -28,17 +28,20 @@ object Grey {
 
 object Colors {
   private val layerOdd = Grey.colorWhite
-  private val layerEven = Grey.colorGrey10
+  private val layerEven = Grey.colorGrey20
 
   val success = Color(0xFF42BE65)
   val error = Color(0xFFDA1E28)
   val warning = Color(0xFFF1C21B)
   val information = Color(0xFF0043CE)
+  val accent = Color(0xFFFF5733)
 
   val background: Color = layerOdd
-  val divider: Color = Grey.colorGrey70
+  val divider: Color = Grey.colorGrey50
   val widget: Color = Grey.colorGrey100.copy(alpha = 0.7f)
-  val bar: Color = layerEven
+  val container: Color = layerEven
+  val locked: Color = Grey.colorGrey30
+  val block: Color = layerOdd
   val dialog: Color = layerEven.copy(alpha = 0.9f)
   val tag: Color = layerEven
 
@@ -66,7 +69,8 @@ object Types {
   // dialog title
   val dialog = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
   val body = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal)
-  val bold = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal)
+  val bold = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold)
+  val hud = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Light)
 }
 
 // screen dp
@@ -76,7 +80,10 @@ object Types {
 object Sizes {
   val interactive = 32.dp
   val icon = 20.dp
+  val buttonBigger = 60.dp
+  val iconBigger = 42.dp
   val topBarHeight = 40.dp
+  val bottomBarHeight = 60.dp
   val dialogBarHeight = 32.dp
 
   val cornerRadius = Spacings.spacing02
@@ -85,7 +92,7 @@ object Sizes {
   val barGutter = Spacings.spacing04
 
   val containerPadding = Spacings.spacing04
-  val widgetPadding = Spacings.spacing03
+  val blockPadding = Spacings.spacing03
 
   val dialogMaxWidth = 600.dp
   val dialogMaxHeight = 320.dp

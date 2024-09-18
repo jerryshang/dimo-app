@@ -23,7 +23,6 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.domain.ModuleType
 import com.wanontech.dimo.module.PollingState
-import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.ModulePanel
 import com.wanontech.dimo.ui.theme.Colors
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +34,6 @@ fun TopBar(
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
   postString: (Event.Level, String) -> Unit,
-  prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
@@ -43,8 +41,6 @@ fun TopBar(
   modifier: Modifier = Modifier,
 ) {
   val module by moduleStream.collectAsState()
-
-  val layout = LocalUiState.current
 
   Row(
     modifier = modifier.background(Colors.Dark.background, shape = RectangleShape),
@@ -62,7 +58,6 @@ fun TopBar(
       enqueue = enqueue,
       enqueueRaw = enqueueRaw,
       postEvent = { postString(Event.Level.Info, it) },
-      prefs = prefs,
       updatePrefs = updatePrefs,
       pollingState = pollingState,
       updatePollingState = updatePollingState,

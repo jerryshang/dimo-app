@@ -28,11 +28,11 @@ import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.CloudOff
 import compose.icons.tablericons.CloudUpload
 import compose.icons.tablericons.FoldUp
+import compose.icons.tablericons.Hexagon
+import compose.icons.tablericons.HexagonOff
 import compose.icons.tablericons.MessageReport
 import compose.icons.tablericons.Receipt
 import compose.icons.tablericons.ReceiptOff
-import compose.icons.tablericons.Wifi
-import compose.icons.tablericons.WifiOff
 
 @Composable
 fun FloatingDebugPanel(modifier: Modifier = Modifier) {
@@ -53,13 +53,13 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
     modifier =
       modifier
         .background(
-          color = Colors.bar,
+          color = Colors.container,
           shape = MaterialTheme.shapes.extraSmall,
         ).border(
           width = 1.dp,
           color = Color.White,
           shape = MaterialTheme.shapes.extraSmall,
-        ).padding(horizontal = Sizes.widgetPadding),
+        ).padding(horizontal = Sizes.blockPadding),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceAround,
   ) {
@@ -109,14 +109,14 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
           if (mode == MockMode.Disabled) {
             Icon(
               modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.WifiOff,
+              imageVector = TablerIcons.HexagonOff,
               contentDescription = null,
               tint = Colors.idle,
             )
           } else {
             Icon(
               modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.Wifi,
+              imageVector = TablerIcons.Hexagon,
               contentDescription = null,
               tint = Colors.active,
             )

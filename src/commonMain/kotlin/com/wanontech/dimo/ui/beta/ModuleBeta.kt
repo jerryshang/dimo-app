@@ -22,6 +22,7 @@ import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.CellState
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageSetAdminStateCfg
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.theme.colorStateActive
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AccessPoint
@@ -31,12 +32,12 @@ import compose.icons.tablericons.AccessPointOff
 fun ModuleBeta(
   module: Module.ModuleBeta,
   enqueue: (MessageContent) -> Unit = {},
-  prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
   Row(
     horizontalArrangement = Arrangement.End,
     verticalAlignment = Alignment.CenterVertically,

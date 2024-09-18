@@ -14,7 +14,10 @@ import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 
 @Composable
-fun ScreenModal(content: @Composable () -> Unit) {
+fun ScreenModal(
+  modifier: Modifier = Modifier,
+  content: @Composable () -> Unit,
+) {
   val updateUi = LocalUpdateUiState.current
   Dialog(
     onDismissRequest = { updateUi(Modal.None) },
@@ -27,7 +30,7 @@ fun ScreenModal(content: @Composable () -> Unit) {
   ) {
     Surface(
       modifier =
-        Modifier
+        modifier
           .widthIn(max = Sizes.dialogMaxWidth)
           .heightIn(max = Sizes.dialogMaxHeight),
       shape = RectangleShape,

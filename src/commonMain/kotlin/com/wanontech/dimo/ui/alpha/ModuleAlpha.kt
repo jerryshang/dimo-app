@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Module
 import com.wanontech.dimo.module.Band
@@ -23,6 +22,7 @@ import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.theme.colorStateActive
 import compose.icons.TablerIcons
 import compose.icons.tablericons.AccessPoint
@@ -35,9 +35,9 @@ fun ModuleAlpha(
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
   postEvent: (String) -> Unit,
-  prefs: UserPreferences,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
   Row(
     horizontalArrangement = Arrangement.End,
     verticalAlignment = Alignment.CenterVertically,
