@@ -12,22 +12,15 @@ selectAll:
 SELECT *
   FROM Subject;
 
-insert:
-INSERT INTO Subject (id, ein, note, active, source)
-VALUES ?
+selectAllActive:
+SELECT *
+  FROM Subject
+ WHERE active
 ;
 
 safeInsert:
 INSERT OR IGNORE INTO Subject (id, ein, note, active, source)
 VALUES ?
-;
-
-update:
-UPDATE Subject SET
-  ein = :ein
-, note = :note
-, active = :active
- WHERE id = :id
 ;
 
 upsert {
@@ -48,11 +41,6 @@ VALUES
 delete:
 DELETE FROM Subject
  WHERE id IN ?
-;
-
-deleteByEin:
-DELETE FROM Subject
- WHERE ein = :ein
 ;
 
 deactivateAll:

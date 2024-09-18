@@ -128,7 +128,6 @@ fun MissionActionsBar(
           updateUiState(Screen.History(currentOnly = true, popup = true))
         } else {
           actions.deactivateSubjects()
-          actions.deliverSubjects(listOf())
         }
       },
       modifier =

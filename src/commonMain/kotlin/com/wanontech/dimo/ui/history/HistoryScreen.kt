@@ -225,11 +225,6 @@ fun HistoryScreen(
 
         SlimIconButton(
           onClick = {
-            actions.deliverSubjects(
-              currentSubjectSummaries
-                .map { it.subject }
-                .filter { it.active },
-            )
             onBack()
           },
           icon = TablerIcons.X,

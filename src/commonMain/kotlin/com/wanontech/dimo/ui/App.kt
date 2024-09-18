@@ -41,7 +41,6 @@ fun App(
       deleteMission = vm::deleteMission,
       fetchMissionMetrics = vm::missionMetrics,
       deactivateSubjects = vm::deactivateSubjects,
-      deliverSubjects = vm::deliverSubjects,
       vacuumData = { vm.db.functionalQueries.vacuumDataExceptSubjects() },
       sendHex = vm::enqueueRawOutStream,
       saveMetric = {

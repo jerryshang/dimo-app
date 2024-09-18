@@ -62,7 +62,7 @@ fun HomeScreen(
       Column(modifier = Modifier.fillMaxWidth()) {
         TopBar(
           boardStream = vm.boardStream,
-          updateModule = vm::updateModule,
+          updateModule = vm::updateBoard,
           enqueue = vm::enqueueOutStream,
           enqueueRaw = vm::enqueueRawOutStream,
           updatePrefs = vm::updatePrefs,

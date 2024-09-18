@@ -40,6 +40,7 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
 import hexToBytes
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -49,7 +50,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -164,7 +168,7 @@ class AppViewModel(
       missionStream = missionStream,
     )
 
-  fun updateModule(board: Board) =
+  fun updateBoard(board: Board) =
     viewModelScope.launch {
       _boardStream.emit(board)
     }
@@ -312,7 +316,7 @@ class AppViewModel(
         updatePollingState = ::updatePollingState,
         prefsStream = prefsStream,
         boardStream = boardStream,
-        updateModule = ::updateModule,
+        updateModule = ::updateBoard,
         enqueue = ::enqueueOutStream,
         postEvent = eventManager::post,
       )
@@ -379,30 +383,42 @@ class AppViewModel(
     }
   }
 
-  fun deliverSubjects(subjects: List<Subject> = listOf()) =
-    viewModelScope.launch(Dispatchers.Default) {
-      val module = _boardStream.value
-      if (module.active) {
-        when (module) {
-          is Board.BoardBeta -> {
-            updateBetaSubjects(subjects, ::enqueueOutStream)
-          }
+  private val activeEins =
+    db.subjectQueries
+      .selectAllActive()
+      .asFlow()
+      .mapToList(Dispatchers.IO)
+      .map { row -> row.map { Subject.from(it) } }
+      .distinctUntilChanged()
 
-          is Board.BoardAlpha -> {
-            updateAlphaSubjects(subjects, module.funcPara, ::enqueueOutStream)
-          }
+  init {
+    viewModelScope.launch {
+      activeEins
+        .combine(boardStream.distinctUntilChangedBy { it.active }) { subjects, board ->
+          Napier.v("subjects: ${subjects.joinToString { it.ein }}")
+          if (board.active) {
+            when (board) {
+              is Board.BoardBeta -> {
+                updateBetaSubjects(subjects, ::enqueueOutStream)
+              }
 
-          else -> {
-          }
-        }
+              is Board.BoardAlpha -> {
+                updateAlphaSubjects(subjects, board.funcPara, ::enqueueOutStream)
+              }
 
-        if (subjects.isEmpty()) {
-          eventManager.post(Level.Info, Res.string.event_cleared_subjects)
-        } else {
-          eventManager.post(Level.Info, Res.string.event_pushed_subjects)
-        }
-      }
+              else -> {
+              }
+            }
+
+            if (subjects.isEmpty()) {
+              eventManager.post(Level.Info, Res.string.event_cleared_subjects)
+            } else {
+              eventManager.post(Level.Info, Res.string.event_pushed_subjects)
+            }
+          }
+        }.collect()
     }
+  }
 
   val limitedEnabledStream = MutableStateFlow(defaults.limitedEnabled)
   val omStream =
