@@ -6,7 +6,7 @@ import com.wanontech.dimo.device.DataSender
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_payload_offline
-import com.wanontech.dimo.ui.device.stringRes
+import com.wanontech.dimo.ui.home.stringRes
 import com.wanontech.helper.log
 import dji.v5.manager.aircraft.payload.PayloadCenter
 

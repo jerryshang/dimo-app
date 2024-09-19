@@ -25,8 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.module.BoardType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_engineering
@@ -148,17 +147,17 @@ fun EngineeringPrefsEdit(
       PrefLabel(text = stringResource(Res.string.label_prefs_mock_mode))
 
       SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-        BoardType.mockable.forEachIndexed { index, item ->
+        MountableType.mockable.forEachIndexed { index, item ->
           SegmentedButton(
             enabled = boardConfig.mockMode != MockMode.Disabled,
-            selected = prefs.engineering.boardType == item,
+            selected = prefs.engineering.mockMountable == item,
             onClick = {
-              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(boardType = item)))
+              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(mockMountable = item)))
             },
             shape =
               SegmentedButtonDefaults.itemShape(
                 index = index,
-                count = ModuleType.selectableForMock.size,
+                count = MountableType.selectableForMock.size,
                 baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
               ),
             modifier = Modifier.width(100.dp),

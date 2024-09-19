@@ -2,10 +2,10 @@ package com.wanontech.dimo.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 
 @Composable
 expect fun ModuleStandby(
-  updateModuleType: (ModuleType) -> Unit,
+  updateModuleType: (MountableType) -> Unit,
   modifier: Modifier = Modifier,
 )

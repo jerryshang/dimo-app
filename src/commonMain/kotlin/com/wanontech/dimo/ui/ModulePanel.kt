@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.ui.alpha.ModuleAlpha
 import com.wanontech.dimo.ui.beta.ModuleBeta
@@ -22,7 +22,7 @@ fun ModulePanel(
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
-  updateModuleType: (ModuleType) -> Unit,
+  updateModuleType: (MountableType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(

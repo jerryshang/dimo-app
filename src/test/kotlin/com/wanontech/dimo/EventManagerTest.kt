@@ -6,11 +6,11 @@ import kotlin.test.assertEquals
 
 class EventManagerTest {
   @Test
-  fun appendEvents_lessThanFive_shouldOk() {
-    val events = listOf(Event(message = "msg1"), Event("msg2"))
-    val event = Event("msg1")
+  fun mergeEvents_lessThanFive_shouldOk() {
+    val events = listOf(Event("msg2", mergeable = true), Event(message = "msg1", mergeable = true))
+    val event = Event("msg1", mergeable = true)
 
-    val all = events.append(event)
+    val all = events.append(event).merged
     assertEquals(2, all.size)
     assertEquals("msg1", all[1].message)
     assertEquals(2, all[1].occurs)

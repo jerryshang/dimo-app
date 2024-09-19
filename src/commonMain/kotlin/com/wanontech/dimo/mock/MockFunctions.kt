@@ -1,8 +1,9 @@
 package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.BoardAdaptor
-import com.wanontech.dimo.module.BoardType
 import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.vehicle.clearPayloadListeners
 import com.wanontech.dimo.vehicle.reListenOn
@@ -30,6 +31,7 @@ suspend fun mock(viewModel: AppViewModel) =
 suspend fun AppViewModel.onMockModeChanged(simulatorHolder: ObjectHolder<Simulator>) =
   coroutineScope {
     boardConfigStream.map { it.mockMode }.distinctUntilChanged().collect {
+      eventManager.post(Event.Level.Debug, "mock mode: $it")
       Napier.v("mock mode: $it")
       var simulator by simulatorHolder
       val cfg = boardConfigStream.value
@@ -61,13 +63,14 @@ suspend fun AppViewModel.onMockModeChanged(simulatorHolder: ObjectHolder<Simulat
           }
         }
       }
-      simulator = simulatorFor(cfg.mockMode, cfg.boardType, legacyMock)
+      simulator = simulatorFor(cfg.mockMode, cfg.mountableType, legacyMock)
     }
   }
 
 suspend fun AppViewModel.onAdaptorChanged(simulatorHolder: ObjectHolder<Simulator>) =
   coroutineScope {
     boardConfigStream.map { it.adaptor }.distinctUntilChanged().collect {
+      eventManager.post(Event.Level.Debug, "adaptor mode: $it")
       Napier.v("adaptor: $it")
       var simulator by simulatorHolder
       when (it) {
@@ -76,7 +79,7 @@ suspend fun AppViewModel.onAdaptorChanged(simulatorHolder: ObjectHolder<Simulato
           simulator?.stop()
           simulator = null
 
-          simulator = simulatorFor(cfg.mockMode, cfg.boardType, legacyMock)
+          simulator = simulatorFor(cfg.mockMode, cfg.mountableType, legacyMock)
         }
 
         is BoardAdaptor.Dji -> {
@@ -94,20 +97,21 @@ suspend fun AppViewModel.onAdaptorChanged(simulatorHolder: ObjectHolder<Simulato
 
 suspend fun AppViewModel.onBoardTypeChanged(simulatorHolder: ObjectHolder<Simulator>) =
   coroutineScope {
-    boardConfigStream.map { it.boardType }.distinctUntilChanged().collect {
+    boardConfigStream.map { it.mountableType }.distinctUntilChanged().collect {
+      eventManager.post(Event.Level.Debug, "board type: $it")
       Napier.v("board type: $it")
       var simulator by simulatorHolder
       if (boardConfigStream.value.mockMode != MockMode.Disabled) {
         val cfg = boardConfigStream.value
         simulator?.stop()
-        simulator = simulatorFor(cfg.mockMode, cfg.boardType, legacyMock)
+        simulator = simulatorFor(cfg.mockMode, cfg.mountableType, legacyMock)
       }
     }
   }
 
 fun simulatorFor(
   mockMode: MockMode,
-  mockType: BoardType,
+  mockType: MountableType,
   fallback: LegacyMock,
 ): Simulator =
   when (mockMode) {
@@ -117,31 +121,31 @@ fun simulatorFor(
 
     MockMode.Demonstration -> {
       when (mockType) {
-        BoardType.Fdd ->
+        MountableType.Fdd ->
           AlphaDemonstrator(
-            BoardType.Fdd,
+            MountableType.Fdd,
             legacyMock = fallback,
           )
 
-        BoardType.Tdd ->
+        MountableType.Tdd ->
           AlphaDemonstrator(
-            BoardType.Tdd,
+            MountableType.Tdd,
             legacyMock = fallback,
           )
 
-        BoardType.Beta -> BetaDemonstrator(legacyMock = fallback)
-        BoardType.Alpha -> NilSimulator
-        BoardType.Unspecified -> NilSimulator
+        MountableType.Beta -> BetaDemonstrator(legacyMock = fallback)
+        MountableType.Alpha -> NilSimulator
+        else -> NilSimulator
       }.apply { start() }
     }
 
     MockMode.Goldfinger -> {
       when (mockType) {
-        BoardType.Fdd -> AlphaGoldfinger(BoardType.Fdd)
-        BoardType.Tdd -> AlphaGoldfinger(BoardType.Tdd)
-        BoardType.Beta -> BetaGoldfinger
-        BoardType.Alpha -> NilSimulator
-        BoardType.Unspecified -> NilSimulator
+        MountableType.Fdd -> AlphaGoldfinger(MountableType.Fdd)
+        MountableType.Tdd -> AlphaGoldfinger(MountableType.Tdd)
+        MountableType.Beta -> BetaGoldfinger
+        MountableType.Alpha -> NilSimulator
+        else -> NilSimulator
       }.apply { start() }
     }
   }

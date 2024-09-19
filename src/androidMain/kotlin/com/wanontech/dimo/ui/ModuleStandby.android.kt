@@ -6,14 +6,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_no_module
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 actual fun ModuleStandby(
-  updateModuleType: (ModuleType) -> Unit,
+  updateModuleType: (MountableType) -> Unit,
   modifier: Modifier,
 ) {
   Text(

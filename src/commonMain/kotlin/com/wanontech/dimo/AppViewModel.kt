@@ -353,11 +353,11 @@ class AppViewModel(
     // propagate to module config
     viewModelScope.launch {
       prefsStream
-        .map { it.engineering.boardType }
+        .map { it.engineering.mockMountable }
         .distinctUntilChanged()
         .collect {
           val cfg = boardConfigStream.value
-          boardConfigStream.emit(cfg.copy(boardType = it))
+          boardConfigStream.emit(cfg.copy(mountableType = it))
         }
     }
     // update payload position

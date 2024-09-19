@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.ui.ModulePanel
 import com.wanontech.dimo.ui.theme.Colors
@@ -34,7 +34,7 @@ fun TopBar(
   updatePrefs: (UserPreferences) -> Unit,
   pollingState: PollingState,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
-  updateModuleType: (ModuleType) -> Unit,
+  updateModuleType: (MountableType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val module by boardStream.collectAsState()

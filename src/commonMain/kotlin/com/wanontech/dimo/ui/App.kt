@@ -11,7 +11,7 @@ import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.data.saveable
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.ui.history.HistoryScreen
 import com.wanontech.dimo.ui.history.HistoryViewModel
 import com.wanontech.dimo.ui.home.HomeScreen
@@ -24,7 +24,7 @@ import io.github.aakira.napier.Napier
 fun App(
   vm: AppViewModel,
   mapViewModel: MapViewModel,
-  updateModuleType: (ModuleType) -> Unit,
+  updateModuleType: (MountableType) -> Unit,
 ) {
   val limitedEnabled by vm.limitedEnabledStream.collectAsState()
   val boardConfig by vm.boardConfigStream.collectAsState()

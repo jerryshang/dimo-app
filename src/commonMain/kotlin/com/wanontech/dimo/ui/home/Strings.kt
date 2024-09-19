@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui.device
+package com.wanontech.dimo.ui.home
 
 import androidx.compose.runtime.Composable
 import com.wanontech.dimo.domain.Device

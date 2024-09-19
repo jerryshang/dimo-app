@@ -43,7 +43,6 @@ import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.components.ScreenModal
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.components.SlimTextField
-import com.wanontech.dimo.ui.device.stringRes
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Sizes.dialogBarHeight

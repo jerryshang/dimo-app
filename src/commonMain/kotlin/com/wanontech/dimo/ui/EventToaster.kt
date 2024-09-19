@@ -27,13 +27,16 @@ fun EventsToaster(
   onRemoveMessage: (id: String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
   val density = LocalDensity.current
   val toaster = rememberToasterState(onToastDismissed = { onRemoveMessage(it.id as String) })
 
   val events =
     LocalEvents.current
       .filter {
-        it.mode != Event.Mode.Silent &&
+        it.mode != Event.Mode.Silent
+      }.filter {
+        prefs.engineering.engineeringEnabled ||
           it.level != Event.Level.Debug
       }.merged
   val currentEvents by rememberUpdatedState(events)

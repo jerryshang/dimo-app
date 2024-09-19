@@ -99,6 +99,8 @@ object Sizes {
   val dialogMaxWidth = 600.dp
   val dialogMaxHeight = 320.dp
 
+  val label = 160.dp
+
   val subjectIndicatorMaxHeight = 200.dp
   val subjectIndicatorWidth = 280.dp
 }

@@ -14,8 +14,8 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.ModuleType
-import com.wanontech.dimo.domain.ModuleType.Companion.isAlpha
+import com.wanontech.dimo.domain.MountableType
+import com.wanontech.dimo.domain.MountableType.Companion.isAlpha
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.module.ModuleSettingKey
@@ -120,12 +120,12 @@ class AlphaMessageProcessor(
         Board.BoardAlpha.None
       } else {
         val boardAlpha = boardStream.value as Board.BoardAlpha
-        if (boardAlpha.type != ModuleType.ALPHA) {
+        if (boardAlpha.type != MountableType.Alpha) {
           // already set, for desktop mode
           boardAlpha
         } else {
           // update from agent
-          boardAlpha.copy(type = pack.srcModuleType)
+          boardAlpha.copy(type = pack.srcMountableType)
         }
       }
 
@@ -335,7 +335,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendUeInfo -> {
         val ueInfo = msg.body as MessageSendUeInfo
-        val ssi = ueInfo.ssi(prefs.value.module, pack.srcModuleType)
+        val ssi = ueInfo.ssi(prefs.value.module, pack.srcMountableType)
 
         if (omStream.value == Obstruction.Omit) {
           if (ssi == 0.0f) {
@@ -367,7 +367,7 @@ class AlphaMessageProcessor(
             moduleExt =
               json.encodeToString(
                 ModuleExt(
-                  type = pack.srcModuleType,
+                  type = pack.srcMountableType,
                   earfcn = ueInfo.earfcn,
                   ssi = ssi,
                   ssiDl = ueInfo.ssiDl(),

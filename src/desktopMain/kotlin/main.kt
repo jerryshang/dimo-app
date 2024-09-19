@@ -19,7 +19,7 @@ import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.mock
 import com.wanontech.dimo.module.BoardConfig
@@ -78,7 +78,7 @@ fun main() =
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
 
-    val moduleConnectorStream: MutableStateFlow<ModuleType> = MutableStateFlow(ModuleType.DUMMY)
+    val moduleConnectorStream: MutableStateFlow<MountableType> = MutableStateFlow(MountableType.Dummy)
 
     val viewModel =
       AppViewModel(
@@ -124,7 +124,7 @@ fun main() =
     applicationScope.launch {
       moduleConnectorStream.collect { type ->
         when (type) {
-          ModuleType.ALPHA, ModuleType.TDD, ModuleType.FDD -> {
+          MountableType.Alpha, MountableType.Tdd, MountableType.Fdd -> {
             AlphaConnector(
               inStream = inStream,
               outStream = outStream,
@@ -134,7 +134,7 @@ fun main() =
             )
           }
 
-          ModuleType.BETA ->
+          MountableType.Beta ->
             BetaConnector(
               inStream = inStream,
               outStream = outStream,

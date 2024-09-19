@@ -31,7 +31,7 @@ import com.wanontech.dimo.resources.prompt_prefs_alpha_ssi_source
 import com.wanontech.dimo.resources.prompt_prefs_auto_targeting
 import com.wanontech.dimo.resources.prompt_prefs_payload_position
 import com.wanontech.dimo.resources.prompt_prefs_ssi_scale
-import com.wanontech.dimo.ui.device.stringRes
+import com.wanontech.dimo.ui.home.stringRes
 import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 

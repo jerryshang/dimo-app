@@ -2,7 +2,7 @@ package com.wanontech.dimo.module.alpha
 
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara.ControlMode
@@ -106,13 +106,13 @@ fun updateAlphaSubjects(
 
 fun MessageSendUeInfo.ssi(
   cfg: UserPreferences.Module,
-  moduleType: ModuleType,
+  mountableType: MountableType,
 ): Float =
   (if (cfg.alpha.ssiSource == UserPreferences.SsiSource.Dl) ssiDl() else ssiUl())
     .div(
-      when (moduleType) {
-        ModuleType.TDD -> cfg.alpha.ssiTdd
-        ModuleType.FDD -> cfg.alpha.ssiFdd
+      when (mountableType) {
+        MountableType.Tdd -> cfg.alpha.ssiTdd
+        MountableType.Fdd -> cfg.alpha.ssiFdd
         else -> DEF_ALPHA_SSI_MAX
       },
     )

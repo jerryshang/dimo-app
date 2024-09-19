@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Flask
 
@@ -20,7 +21,7 @@ fun PrefLabel(
   experimental: Boolean = false,
 ) {
   Row(
-    modifier = modifier.widthIn(min = labelWidth),
+    modifier = modifier.widthIn(min = Sizes.label),
     verticalAlignment = Alignment.Bottom,
   ) {
     Text(

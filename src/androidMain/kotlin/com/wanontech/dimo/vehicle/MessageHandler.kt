@@ -7,7 +7,7 @@ import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.BoardAdaptor
@@ -57,8 +57,8 @@ open class MessageHandler(
           PackedMessage.pack(
             content = it,
             device = deviceStream.value,
-            srcModuleType = ModuleType.TERMINAL,
-            dstModuleType = if (it is MessageDevice.MessageDeviceOut) ModuleType.DEVICE else boardStream.value.type,
+            srcMountableType = MountableType.Terminal,
+            dstMountableType = if (it is MessageDevice.MessageDeviceOut) MountableType.Device else boardStream.value.type,
           )
         },
       rawOutStream
@@ -67,8 +67,8 @@ open class MessageHandler(
             pack =
               MessagePack(
                 deviceId = deviceStream.value.id,
-                srcModuleType = ModuleType.TERMINAL,
-                dstModuleType = boardStream.value.type,
+                srcMountableType = MountableType.Terminal,
+                dstMountableType = boardStream.value.type,
               ),
             bodyBytes = it,
           )
@@ -85,7 +85,7 @@ open class MessageHandler(
         }.collect { (packedMessage, cfg) ->
           Napier.v(
             "module: ${cfg.adaptor}, " +
-              "mode: ${cfg.boardType}, " +
+              "mode: ${cfg.mountableType}, " +
               "message: ${packedMessage.encode().fmtHex()}",
           )
           val bytes = packedMessage.encode()

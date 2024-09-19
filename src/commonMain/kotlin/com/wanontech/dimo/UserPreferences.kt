@@ -5,8 +5,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.cloud.DEF_CLOUD_URL
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
-import com.wanontech.dimo.module.BoardType
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_SOURCE
@@ -88,7 +88,7 @@ data class UserPreferences(
 
   data class Engineering(
     val engineeringEnabled: Boolean = false,
-    val boardType: BoardType = BoardType.Unspecified,
+    val mockMountable: MountableType = MountableType.Unspecified,
     val floatingEnabled: Boolean = false,
   )
 
@@ -133,7 +133,7 @@ data class UserPreferences(
 
     // engineering
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")
-    val PREFS_MODULE_MODE = stringPreferencesKey("module_mode")
+    val PREFS_MOCK_MOUNTABLE = stringPreferencesKey("mock_mountable")
     val PREFS_FLOATING = booleanPreferencesKey("floating")
   }
 

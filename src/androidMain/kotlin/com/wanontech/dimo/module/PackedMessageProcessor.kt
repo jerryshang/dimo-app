@@ -94,7 +94,7 @@ class PackedMessageProcessor(
       inStream.collect { pm ->
         log(
           "packmp, in",
-          "pm: ${pm.pack.srcModuleType}, " +
+          "pm: ${pm.pack.srcMountableType}, " +
             "device: ${pm.content is MessageDevice.MessageDeviceIn}, " +
             "alpha: ${pm.content is MessageAlpha}, " +
             "beta: ${pm.content is MessageEnb}, ",

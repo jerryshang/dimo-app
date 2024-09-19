@@ -8,15 +8,15 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 actual fun ModuleStandby(
-  updateModuleType: (ModuleType) -> Unit,
+  updateModuleType: (MountableType) -> Unit,
   modifier: Modifier,
 ) {
-  val types = setOf(ModuleType.TDD, ModuleType.FDD, ModuleType.BETA)
+  val types = setOf(MountableType.Tdd, MountableType.Fdd, MountableType.Beta)
   SingleChoiceSegmentedButtonRow(modifier = modifier) {
     types.forEachIndexed { index, selected ->
       SegmentedButton(

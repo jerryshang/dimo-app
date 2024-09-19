@@ -14,7 +14,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.json
 import com.wanontech.dimo.module.FunctionMode
@@ -120,7 +120,7 @@ class BetaMessageProcessor(
       boardStream
         .scan<Board, Board>(Board.BoardDummy) { previous, current ->
           if ((previous == Board.BoardBeta.None || previous == Board.BoardDummy || !previous.active) &&
-            (current.type == ModuleType.BETA && current.active)
+            (current.type == MountableType.Beta && current.active)
           ) {
             current as Board.BoardBeta
             log(LM_BETA_PROC_INIT, "First connect, query cell info")
@@ -226,7 +226,7 @@ class BetaMessageProcessor(
             moduleExt =
               json.encodeToString(
                 ModuleExt(
-                  type = ModuleType.BETA,
+                  type = MountableType.Beta,
                   earfcn = currentBoard.arfcnState.current,
                 ),
               ),
@@ -267,7 +267,7 @@ class BetaMessageProcessor(
             moduleExt =
               json.encodeToString(
                 ModuleExt(
-                  type = ModuleType.BETA,
+                  type = MountableType.Beta,
                   earfcn = currentBoard.arfcnState.current,
                   ssi = msg.measureValue.toFloat(),
                 ),

@@ -1,11 +1,11 @@
 package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.device.DataSender
-import com.wanontech.dimo.module.BoardType
+import com.wanontech.dimo.domain.MountableType
 import io.github.aakira.napier.Napier
 
 class AlphaGoldfinger(
-  private val mode: BoardType,
+  private val mode: MountableType,
 ) : DataSender,
   Simulator {
   init {

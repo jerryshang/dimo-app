@@ -5,7 +5,7 @@ import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_payload_listened
-import com.wanontech.dimo.ui.device.stringRes
+import com.wanontech.dimo.ui.home.stringRes
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import io.github.aakira.napier.Napier

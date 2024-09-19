@@ -9,7 +9,7 @@ import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.json
 import com.wanontech.dimo.module.ModuleExt
 import kotlinx.coroutines.coroutineScope
@@ -60,7 +60,7 @@ suspend fun runMockUeDetectionFlow(
             moduleExt =
               json.encodeToString(
                 ModuleExt(
-                  type = ModuleType.Mock,
+                  type = MountableType.Mock,
                   earfcn = 1650,
                 ),
               ),

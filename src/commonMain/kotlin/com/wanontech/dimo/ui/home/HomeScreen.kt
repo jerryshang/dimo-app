@@ -13,7 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.domain.ModuleType
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
@@ -26,7 +26,7 @@ import com.wanontech.dimo.ui.theme.Sizes
 fun HomeScreen(
   vm: AppViewModel,
   mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
-  updateModuleType: (ModuleType) -> Unit,
+  updateModuleType: (MountableType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val module by vm.boardStream.collectAsState()

@@ -6,14 +6,13 @@ import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.BoardConfig
-import com.wanontech.dimo.module.BoardType
-import com.wanontech.dimo.module.type
 import com.wanontech.helper.MockType
+import com.wanontech.helper.mockBoardFlow
 import com.wanontech.helper.mockDeviceFlow
 import com.wanontech.helper.mockJobs
 import com.wanontech.helper.mockLocationFlow
-import com.wanontech.helper.mockModuleFlow
 import com.wanontech.helper.runMockUeCaptureFlow
 import com.wanontech.helper.runMockUeDetectionFlow
 import io.github.aakira.napier.Napier
@@ -44,14 +43,13 @@ class LegacyMock(
 
   fun start(tag: String) {
     val cfg = _boardConfigStream.value
-    when (val type = cfg.boardType) {
-      BoardType.Tdd, BoardType.Fdd -> {
-        Napier.v("job alpha: ${mockJobs[MockType.MODULE_ALPHA]?.key}")
+    when (val type = cfg.mountableType) {
+      MountableType.Tdd, MountableType.Fdd -> {
         if (mockJobs[MockType.MODULE_ALPHA] == null) {
           mockJobs[MockType.MODULE_ALPHA] =
             scope.launch {
               Napier.v("switched to mock job alpha")
-              mockModuleFlow(type.type)
+              mockBoardFlow(type)
                 .collect { module -> _boardStream.emit(module) }
             }
         }
@@ -61,13 +59,13 @@ class LegacyMock(
         }
       }
 
-      BoardType.Beta -> {
+      MountableType.Beta -> {
         Napier.v("mock job beta: ${mockJobs[MockType.MODULE_BETA]?.key}")
         if (mockJobs[MockType.MODULE_BETA] == null) {
           mockJobs[MockType.MODULE_BETA] =
             scope.launch {
               Napier.v("switched to mock job beta")
-              mockModuleFlow(type.type)
+              mockBoardFlow(type)
                 .collect { module -> _boardStream.emit(module) }
             }
         }
