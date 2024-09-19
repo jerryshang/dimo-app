@@ -2,6 +2,7 @@ package com.wanontech.dimo.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -21,6 +22,7 @@ object Grey {
   val colorGrey70 = Color(0xFF525252)
   val colorGrey80 = Color(0xFF393939)
   val colorGrey90 = Color(0xFF262626)
+  val colorBlack = Color(0xFF000000)
 
   // for top bar only, light/dark mode
   val colorGrey100 = Color(0xFF161616)
@@ -57,21 +59,21 @@ object Colors {
   }
 
   // on grey 0/10
-  val emphasized = Grey.colorGrey90
-  val active = Grey.colorGrey70
+  val emphasized = Grey.colorBlack
+  val active = Grey.colorGrey90
   val idle = Grey.colorGrey50
   val disabled = Grey.colorGrey20
 }
 
 object Types {
   // top bar text
-  val title = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+  val title = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Normal, fontFamily = FontFamily.Monospace)
 
   // dialog title
   val dialog = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
   val body = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal)
   val bold = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold)
-  val hud = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Light)
+  val hud = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
 }
 
 // screen dp
@@ -81,8 +83,9 @@ object Types {
 object Sizes {
   val interactive = 32.dp
   val icon = 24.dp
-  val buttonBigger = 60.dp
-  val iconBigger = 42.dp
+  val sub = 16.dp
+  val buttonBigger = 48.dp
+  val iconBigger = 36.dp
   val topBarHeight = 40.dp
   val bottomBarHeight = 60.dp
   val dialogBarHeight = 32.dp

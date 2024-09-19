@@ -5,6 +5,10 @@ import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.Obstruction
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.ModuleSettingKey
+import com.wanontech.dimo.board.ModuleSettingState
+import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
+import com.wanontech.dimo.board.beta.BetaMessageProcessor
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.device.DeviceHeartBeat
@@ -22,9 +26,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.module.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.module.alpha.MessageAlpha
-import com.wanontech.dimo.module.beta.BetaMessageProcessor
 import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_lic_update_failed

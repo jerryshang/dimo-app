@@ -48,7 +48,7 @@ fun MainMenu(modifier: Modifier = Modifier) {
       Icon(
         imageVector = if (expanded) TablerIcons.Dots else TablerIcons.DotsVertical,
         contentDescription = "More options",
-        tint = Colors.Dark.idle,
+        tint = Colors.Dark.active,
       )
     }
 
@@ -90,7 +90,7 @@ fun MainMenu(modifier: Modifier = Modifier) {
       Text(
         text = defaults.appTitle ?: stringResource(Res.string.title_app),
         style = Types.title,
-        color = Colors.Dark.idle,
+        color = Colors.Dark.active,
       )
     }
   }

@@ -1,0 +1,343 @@
+package com.wanontech.dimo.ui.beta
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.board.beta.POLLING_INTERVAL_SECS
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.DuplexMode
+import com.wanontech.dimo.module.PollingState
+import com.wanontech.dimo.module.beta.ServingCellCfgInfo
+import com.wanontech.dimo.module.beta.SysArfcn
+import com.wanontech.dimo.module.beta.lmt.MessageSecondaryPlmnSet
+import com.wanontech.dimo.module.beta.lmt.MessageSysArfcnCfg
+import com.wanontech.dimo.module.beta.plmn
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.event_polling_stopped
+import com.wanontech.dimo.resources.event_sent_secondary_plmns_set
+import com.wanontech.dimo.resources.label_arfcn
+import com.wanontech.dimo.resources.label_arfcns
+import com.wanontech.dimo.resources.label_bandwidth
+import com.wanontech.dimo.resources.label_dlearfcn
+import com.wanontech.dimo.resources.label_ulearfcn
+import com.wanontech.dimo.resources.prompt_bands_polling
+import com.wanontech.dimo.resources.title_config
+import com.wanontech.dimo.ui.LocalEnqueue
+import com.wanontech.dimo.ui.LocalEventsHolder
+import com.wanontech.dimo.ui.LocalPolling
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdatePolling
+import com.wanontech.dimo.ui.LocalUpdatePrefs
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Modal
+import com.wanontech.dimo.ui.beta.config.ArfcnInputs
+import com.wanontech.dimo.ui.beta.config.BandSelect
+import com.wanontech.dimo.ui.beta.config.BandwidthSelect
+import com.wanontech.dimo.ui.components.FormDialog
+import com.wanontech.dimo.ui.shared.InputField
+import com.wanontech.dimo.ui.shared.InputFields
+import org.jetbrains.compose.resources.stringResource
+import kotlin.reflect.jvm.internal.impl.types.TypeCheckerState.SupertypesPolicy.None
+
+@Composable
+fun ConfigModal(
+  board: Board.BoardBeta,
+  modifier: Modifier = Modifier,
+) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
+  val updateUi = LocalUpdateUiState.current
+  val eventsHolder = LocalEventsHolder.current
+  val enqueue = LocalEnqueue.current
+  val polling = LocalPolling.current
+  val updatePolling = LocalUpdatePolling.current
+
+  var snapshotConfig by remember(board.cellCfg) {
+    mutableStateOf(
+      board.cellCfg ?: ServingCellCfgInfo(),
+    )
+  }
+
+  var arfcnInputsList by remember(board.sysMode, prefs.module.earfcns) {
+    mutableStateOf(
+      (prefs.module.earfcns[board.sysMode.mode] ?: listOf()).map { arfcn ->
+        InputFields(
+          holder =
+            listOf(
+              InputField(
+                name = "band",
+                value = arfcn.band.note,
+                rule = { it != Band.Unspecified },
+                fromString = { Band.of(it) ?: Band.Unspecified },
+                toString = Band::note,
+              ),
+              InputField(
+                name = "ulearfcn",
+                value = arfcn.ulEarfcn.toString(),
+                rule = { true },
+                fromString = { it.filter(Char::isDigit).padStart(1, '0').toInt() },
+                toString = { it.toString() },
+              ),
+              InputField(
+                name = "dlearfcn",
+                value = arfcn.dlEarfcn.toString(),
+                rule = { true },
+                fromString = { it.filter(Char::isDigit).padStart(1, '0').toInt() },
+                toString = { it.toString() },
+              ),
+//              InputField(
+//                name = "plmn",
+//                value = arfcn.plmn,
+//                rule = { true },
+//                fromString = { it },
+//                toString = { it },
+//              ),
+            ).associateBy { it.name },
+          rule = { true },
+        )
+      },
+    )
+  }
+
+  // status on -> pause does not trigger changes
+  var snapshotPollingStatus by remember(polling.status.active()) { mutableStateOf(polling.status) }
+
+  FormDialog(
+    title = stringResource(Res.string.title_config),
+    initial = snapshotConfig,
+    action = {
+      updateUi(Modal.None)
+
+      eventsHolder.post(
+        level = Event.Level.Info,
+        message = Res.string.event_sent_secondary_plmns_set,
+        board.sysMode.plmn().second,
+      )
+      enqueue(MessageSecondaryPlmnSet(listOf(board.sysMode.plmn().second)))
+
+      val arfcns =
+        arfcnInputsList
+          .map {
+            SysArfcn(
+              ulEarfcn = it.holder["ulearfcn"]?.value() as Int,
+              dlEarfcn = it.holder["dlearfcn"]?.value() as Int,
+              plmn = board.sysMode.plmn().first,
+              band = it.holder["band"]?.value() as Band,
+            )
+          }.filterNot { it.band == Band.Unspecified }
+      updatePrefs(
+        prefs.copy(
+          module =
+            prefs.module.copy(
+              earfcns = prefs.module.earfcns + (board.sysMode.mode to arfcns),
+            ),
+        ),
+      )
+      if (snapshotPollingStatus.active() && arfcns.isNotEmpty()) {
+//          eventsHolder.post(
+//            Event.Type.Info,
+//            Res.string.event_polling_started,
+//          )
+        updatePolling(PollingState.PollingStatus.On)
+      } else {
+        eventsHolder.post(
+          Event.Level.Info,
+          Res.string.event_polling_stopped,
+          snapshotConfig.dlEarfcn,
+        )
+        // force set the arfcn back
+        enqueue(
+          MessageSysArfcnCfg(
+            ServingCellCfgInfo().copy(
+              ulEarfcn = snapshotConfig.ulEarfcn,
+              dlEarfcn = snapshotConfig.dlEarfcn,
+              band = snapshotConfig.band,
+              bandwidth = snapshotConfig.bandwidth,
+              plmn = board.sysMode.plmn().first,
+            ),
+          ),
+        )
+        updatePolling(PollingState.PollingStatus.Off)
+        snapshotPollingStatus = PollingState.PollingStatus.Off
+      }
+    },
+    cancel = {
+      updateUi(Modal.None)
+    },
+    modifier = modifier,
+  ) {
+    // bandwidth
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = stringResource(Res.string.label_bandwidth),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleMedium,
+      )
+      BandwidthSelect(snapshotConfig.bandwidth) {
+        snapshotConfig = snapshotConfig.copy(bandwidth = it)
+      }
+    }
+    // arfcn
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = stringResource(Res.string.label_arfcn),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleMedium,
+      )
+      BandSelect(
+        enabled = !snapshotPollingStatus.active(),
+        duplexMode = board.sysMode.mode,
+        selected = snapshotConfig.band,
+        modifier = Modifier.requiredWidth(120.dp),
+      ) {
+        snapshotConfig = snapshotConfig.copy(band = it)
+      }
+      OutlinedTextField(
+        enabled = !snapshotPollingStatus.active(),
+        value = snapshotConfig.dlEarfcn.toString(),
+        onValueChange = {
+          if (it.isNotBlank()) {
+            snapshotConfig =
+              snapshotConfig.copy(
+                dlEarfcn = it.toInt(),
+                ulEarfcn = if (DuplexMode.FDD == board.sysMode.mode) it.toInt() + 18_000 else 255,
+              )
+          }
+        },
+        modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
+        label = {
+          Text(
+            text = stringResource(Res.string.label_dlearfcn),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+      )
+      OutlinedTextField(
+        enabled = !snapshotPollingStatus.active(),
+        value = if (DuplexMode.FDD == board.sysMode.mode) snapshotConfig.ulEarfcn.toString() else "255",
+        onValueChange = {},
+        modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
+        readOnly = true,
+        label = {
+          Text(
+            text = stringResource(Res.string.label_ulearfcn),
+            style = MaterialTheme.typography.labelSmall,
+          )
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+      )
+//        OutlinedTextField(
+//          enabled = !snapshotPollingStatus.active(),
+//          value = snapshotConfig.plmn,
+//          onValueChange = {
+//            snapshotConfig = snapshotConfig.copy(plmn = it)
+//          },
+//          modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
+//          label = {
+//            Text(
+//              text = stringResource(Res.string.label_plmn),
+//              style = MaterialTheme.typography.labelSmall,
+//            )
+//          },
+//          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+//          singleLine = true,
+//        )
+    }
+
+    // polling bands
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = stringResource(Res.string.label_arfcns),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleMedium,
+      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Switch(
+          checked = snapshotPollingStatus.active(),
+          onCheckedChange = { checked ->
+            if (!checked) {
+              snapshotPollingStatus = PollingState.PollingStatus.Off
+            } else {
+              if (!snapshotPollingStatus.active()) {
+                snapshotPollingStatus = PollingState.PollingStatus.On
+              }
+            }
+          },
+          modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        Text(
+          text = stringResource(Res.string.prompt_bands_polling, POLLING_INTERVAL_SECS),
+          style = MaterialTheme.typography.labelMedium,
+        )
+      }
+    }
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+      verticalAlignment = Alignment.Top,
+    ) {
+      Text(
+        text = "",
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleMedium,
+      )
+
+      Column {
+        arfcnInputsList.forEachIndexed { idx, fields ->
+          ArfcnInputs(
+            duplexMode = board.sysMode.mode,
+            fields = fields,
+            enabled = snapshotPollingStatus.active(),
+          ) { name, value ->
+            arfcnInputsList =
+              arfcnInputsList.mapIndexed { index, arfcnInputs ->
+                if (idx == index) {
+                  arfcnInputs.copy(
+                    holder =
+                      arfcnInputs.holder.mapValues { e ->
+                        if (e.key == name) {
+                          e.value.copy(value = value)
+                        } else {
+                          e.value
+                        }
+                      },
+                  )
+                } else {
+                  arfcnInputs
+                }
+              }
+          }
+        }
+      }
+    }
+  }
+}

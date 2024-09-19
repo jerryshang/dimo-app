@@ -24,7 +24,7 @@ import io.github.aakira.napier.Napier
 fun App(
   vm: AppViewModel,
   mapViewModel: MapViewModel,
-  updateModuleType: (MountableType) -> Unit,
+  setBoardType: (MountableType) -> Unit = {},
 ) {
   val limitedEnabled by vm.limitedEnabledStream.collectAsState()
   val boardConfig by vm.boardConfigStream.collectAsState()
@@ -65,6 +65,7 @@ fun App(
     LocalDevice provides device,
     LocalCloudState provides cloudState,
     LocalUpdateCloudState provides vm::updateCloudState,
+    LocalSetBoardType provides setBoardType,
   ) {
     AppTheme(prefs.ui.theme) {
       EventsToaster(
@@ -77,7 +78,6 @@ fun App(
           HomeScreen(
             vm = vm,
             mapViewModel = mapViewModel,
-            updateModuleType = updateModuleType,
             modifier = Modifier.fillMaxSize(),
           )
         }

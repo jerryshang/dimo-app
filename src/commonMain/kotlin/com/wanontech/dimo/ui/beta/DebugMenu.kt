@@ -10,12 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -46,69 +42,65 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_sent_query_power_defs
 import com.wanontech.dimo.resources.label_power_defs
 import com.wanontech.dimo.resources.title_power
+import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.components.FormDialog
+import com.wanontech.dimo.ui.components.SlimIconButton
+import com.wanontech.dimo.ui.theme.Colors
+import compose.icons.TablerIcons
+import compose.icons.tablericons.CaretDown
+import compose.icons.tablericons.CaretLeft
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DebugMenu(
   board: Board.BoardBeta,
-  enqueue: (MessageContent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var expanded by remember { mutableStateOf(false) }
+  val enqueue = LocalEnqueue.current
 
+  var expanded by remember { mutableStateOf(false) }
   val showDialog = remember { MutableTransitionState(false) }
 
   Box(
     modifier = modifier.wrapContentSize(Alignment.TopStart),
   ) {
-    IconButton(
+    SlimIconButton(
       onClick = { expanded = true },
-      enabled = board.active,
+      icon = if (expanded) TablerIcons.CaretDown else TablerIcons.CaretLeft,
+      tint = Colors.Dark.active,
+    )
+  }
+  AnimatedVisibility(expanded) {
+    DropdownMenu(
+      expanded = expanded,
+      onDismissRequest = { expanded = false },
+      modifier = Modifier,
     ) {
-      Icon(
-        Icons.Default.MoreVert,
-        contentDescription = null,
-        tint =
-          if (board.active) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-          } else {
-            MaterialTheme.colorScheme.outline
-          },
+      PowerDecreaseDefMenuItem(
+        enqueue = enqueue,
+        onClick = { expanded = false },
+        showDialog = { showDialog.targetState = true },
       )
-    }
-    AnimatedVisibility(expanded) {
-      DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false },
-        modifier = Modifier,
-      ) {
-        PowerDecreaseDefMenuItem(
-          enqueue = enqueue,
-          onClick = { expanded = false },
-          showDialog = { showDialog.targetState = true },
-        )
-        mapOf(
-          MessageTypeLmt.LmtToEnbMeasUeCfgQuery to MessageMeasUeCfgQuery(),
-          MessageTypeLmt.LmtToEnbSelfCfgArfcnQuery to MessageSelfCfgArfcnQuery(),
-          MessageTypeLmt.LmtToEnbSecondaryPlmnsQuery to MessageSecondaryPlmnsQuery(),
-        ).forEach {
-          MessageMenuItem(it.key) {
-            enqueue(it.value)
-            expanded = false
-          }
+      mapOf(
+        MessageTypeLmt.LmtToEnbMeasUeCfgQuery to MessageMeasUeCfgQuery(),
+        MessageTypeLmt.LmtToEnbSelfCfgArfcnQuery to MessageSelfCfgArfcnQuery(),
+        MessageTypeLmt.LmtToEnbSecondaryPlmnsQuery to MessageSecondaryPlmnsQuery(),
+      ).forEach {
+        MessageMenuItem(it.key) {
+          enqueue(it.value)
+          expanded = false
         }
       }
     }
+  }
 
-    AnimatedVisibility(showDialog) {
-      PowerDecreaseCfgEdit(
-        board = board,
-        enqueue = enqueue,
-        hideDialog = { showDialog.targetState = false },
-      )
-    }
+  AnimatedVisibility(showDialog) {
+    PowerDecreaseCfgEdit(
+      board = board,
+      enqueue = enqueue,
+      hideDialog = { showDialog.targetState = false },
+    )
   }
 }
 

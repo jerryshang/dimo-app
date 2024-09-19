@@ -6,6 +6,15 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.Event.Level
+import com.wanontech.dimo.board.BoardAdaptor
+import com.wanontech.dimo.board.BoardConfig
+import com.wanontech.dimo.board.MockMode
+import com.wanontech.dimo.board.ModuleSettingKey
+import com.wanontech.dimo.board.ModuleSettingState
+import com.wanontech.dimo.board.alpha.updateAlphaSubjects
+import com.wanontech.dimo.board.beta.handlePolling
+import com.wanontech.dimo.board.beta.next
+import com.wanontech.dimo.board.beta.updateBetaSubjects
 import com.wanontech.dimo.cloud.handleUpload
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
@@ -21,16 +30,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.mock.LegacyMock
-import com.wanontech.dimo.module.BoardAdaptor
-import com.wanontech.dimo.module.BoardConfig
-import com.wanontech.dimo.module.MockMode
-import com.wanontech.dimo.module.ModuleSettingKey
-import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PollingState
-import com.wanontech.dimo.module.alpha.updateAlphaSubjects
-import com.wanontech.dimo.module.beta.handlePolling
-import com.wanontech.dimo.module.beta.next
-import com.wanontech.dimo.module.beta.updateBetaSubjects
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
@@ -353,7 +353,7 @@ class AppViewModel(
     // propagate to module config
     viewModelScope.launch {
       prefsStream
-        .map { it.engineering.mockMountable }
+        .map { it.engineering.mockBoardType }
         .distinctUntilChanged()
         .collect {
           val cfg = boardConfigStream.value

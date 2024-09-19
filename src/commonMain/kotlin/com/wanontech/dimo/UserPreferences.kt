@@ -3,16 +3,16 @@ package com.wanontech.dimo
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
+import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_SOURCE
+import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
+import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
+import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.cloud.DEF_CLOUD_URL
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.DuplexMode
-import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_FDD
-import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_SOURCE
-import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_TDD
-import com.wanontech.dimo.module.beta.DEF_BETA_SSI_FDD
-import com.wanontech.dimo.module.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_dl
@@ -88,7 +88,7 @@ data class UserPreferences(
 
   data class Engineering(
     val engineeringEnabled: Boolean = false,
-    val mockMountable: MountableType = MountableType.Unspecified,
+    val mockBoardType: MountableType = MountableType.Unspecified,
     val floatingEnabled: Boolean = false,
   )
 
@@ -133,7 +133,7 @@ data class UserPreferences(
 
     // engineering
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")
-    val PREFS_MOCK_MOUNTABLE = stringPreferencesKey("mock_mountable")
+    val PREFS_MOCK_BOARD_TYPE = stringPreferencesKey("mock_board_type")
     val PREFS_FLOATING = booleanPreferencesKey("floating")
   }
 

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.LocalBoard
-import com.wanontech.dimo.ui.home.widget.CounterBar
+import com.wanontech.dimo.ui.home.widget.CapturesIndicator
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Types
@@ -55,13 +55,13 @@ fun MeasurePanel(
     horizontalArrangement = Arrangement.spacedBy(Sizes.colGutter),
   ) {
     if (!detecting) {
-      CounterBar(
+      CapturesIndicator(
         captures = captureSummaries,
         modifier = Modifier.requiredWidth(160.dp),
         style = Types.hud,
       )
     } else {
-      CounterBar(
+      CapturesIndicator(
         captures = captureSummaries,
         modifier = Modifier.requiredWidth(100.dp),
         style = Types.body,

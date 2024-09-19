@@ -5,6 +5,9 @@ import android.content.Context
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.wanontech.dimo.board.BoardConfig
+import com.wanontech.dimo.board.ModuleSettingKey
+import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
@@ -18,9 +21,6 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.mock
-import com.wanontech.dimo.module.BoardConfig
-import com.wanontech.dimo.module.ModuleSettingKey
-import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registering

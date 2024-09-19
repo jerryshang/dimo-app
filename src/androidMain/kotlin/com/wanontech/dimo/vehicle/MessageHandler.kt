@@ -2,6 +2,9 @@ package com.wanontech.dimo.vehicle
 
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.MAX_LEN__MSG_CONTENT
+import com.wanontech.dimo.board.BoardAdaptor
+import com.wanontech.dimo.board.BoardConfig
+import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.device.MessageDevice
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
@@ -10,9 +13,6 @@ import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.PayloadPosition
-import com.wanontech.dimo.module.BoardAdaptor
-import com.wanontech.dimo.module.BoardConfig
-import com.wanontech.dimo.module.MockMode
 import com.wanontech.helper.log
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import fmtHex

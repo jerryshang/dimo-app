@@ -2,7 +2,7 @@ package com.wanontech.dimo.ui.beta
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.module.beta.MessageBeta
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageSysModeCfg
 import com.wanontech.dimo.resources.Res
@@ -30,15 +28,19 @@ import com.wanontech.dimo.resources.enum_tdd
 import com.wanontech.dimo.resources.label_sys_mode
 import com.wanontech.dimo.resources.prompt_sys_mode
 import com.wanontech.dimo.resources.title_sys_mode
+import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.components.FormDialog
+import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Types
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DuplexModeDialog(
   board: Board.BoardBeta,
   modifier: Modifier = Modifier,
-  enqueue: (MessageBeta) -> Unit = {},
 ) {
+  val enqueue = LocalEnqueue.current
+
   val sysMode: MessageSysModeCfg.SysMode =
     when (board.sysMode) {
       SysMode.TDD -> MessageSysModeCfg.SysMode.TDD
@@ -48,25 +50,13 @@ fun DuplexModeDialog(
   var current by remember(sysMode) { mutableStateOf(sysMode) }
   val showDialog = remember { MutableTransitionState(false) }
 
-  TextButton(
-    { showDialog.targetState = true },
-    modifier = modifier,
-    enabled = board.configurable,
-  ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      Text(
-        text = stringResource(board.sysMode.stringRes()),
-        color =
-          if (board.active) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-          } else {
-            MaterialTheme.colorScheme.outline
-          },
-        style = MaterialTheme.typography.titleLarge,
-        fontFamily = FontFamily.SansSerif,
-      )
-    }
-  }
+  Text(
+    text = stringResource(board.sysMode.stringRes()),
+    color = if (board.active) Colors.Dark.emphasized else Colors.Dark.disabled,
+    style = Types.hud,
+    fontFamily = FontFamily.SansSerif,
+    modifier = modifier.clickable(enabled = board.configurable) { showDialog.targetState = true },
+  )
 
   AnimatedVisibility(showDialog) {
     FormDialog(

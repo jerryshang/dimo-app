@@ -22,10 +22,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.helper.gtZeroOrEmpty
 import com.wanontech.dimo.helper.positiveOrEmpty
-import com.wanontech.dimo.module.ModuleExt
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalPrefs

@@ -25,13 +25,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.domain.MountableType
-import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_prefs_board_type
 import com.wanontech.dimo.resources.label_prefs_engineering
 import com.wanontech.dimo.resources.label_prefs_engineering_enabled
 import com.wanontech.dimo.resources.label_prefs_floating_enabled
 import com.wanontech.dimo.resources.label_prefs_mock_mode
+import com.wanontech.dimo.resources.prompt_prefs_board_type
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
 import com.wanontech.dimo.resources.prompt_prefs_mock_mode
@@ -144,30 +146,29 @@ fun EngineeringPrefsEdit(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      PrefLabel(text = stringResource(Res.string.label_prefs_mock_mode))
+      PrefLabel(text = stringResource(Res.string.label_prefs_board_type))
 
       SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-        MountableType.mockable.forEachIndexed { index, item ->
+        MountableType.selectable.forEachIndexed { index, item ->
           SegmentedButton(
-            enabled = boardConfig.mockMode != MockMode.Disabled,
-            selected = prefs.engineering.mockMountable == item,
+            selected = prefs.engineering.mockBoardType == item,
             onClick = {
-              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(mockMountable = item)))
+              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(mockBoardType = item)))
             },
             shape =
               SegmentedButtonDefaults.itemShape(
                 index = index,
-                count = MountableType.selectableForMock.size,
+                count = MountableType.selectable.size,
                 baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
               ),
             modifier = Modifier.width(100.dp),
           ) {
-            Text(text = stringResource(item.stringRes()))
+            Text(text = stringResource(item.stringForMock()))
           }
         }
       }
     }
-    PrefPrompt(text = stringResource(Res.string.prompt_prefs_mock_mode))
+    PrefPrompt(text = stringResource(Res.string.prompt_prefs_board_type))
   }
 
   Column {

@@ -10,6 +10,9 @@ import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.UserPreferencesRepository
+import com.wanontech.dimo.board.BoardConfig
+import com.wanontech.dimo.board.ModuleSettingKey
+import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.createDataStore
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
@@ -22,11 +25,8 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.mock
-import com.wanontech.dimo.module.BoardConfig
 import com.wanontech.dimo.module.Connector
 import com.wanontech.dimo.module.DirectMessageProcessor
-import com.wanontech.dimo.module.ModuleSettingKey
-import com.wanontech.dimo.module.ModuleSettingState
 import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
 import com.wanontech.dimo.ui.App
@@ -149,7 +149,7 @@ fun main() =
               }
             }
         }.run {
-          boardStream.emit(Board.dummyOf(type))
+          boardStream.emit(Board.template(type))
           start()
         }
       }
@@ -184,9 +184,10 @@ fun main() =
               locationStream = viewModel.locationStream,
             )
           },
-        updateModuleType = {
+        setBoardType = {
           applicationScope.launch {
             moduleConnectorStream.emit(it)
+            boardStream.emit(Board.template(it))
           }
         },
       )

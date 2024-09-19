@@ -4,6 +4,7 @@ package com.wanontech.helper
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.OLC_DIGITS
+import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Location
@@ -11,7 +12,6 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.json
-import com.wanontech.dimo.module.ModuleExt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow

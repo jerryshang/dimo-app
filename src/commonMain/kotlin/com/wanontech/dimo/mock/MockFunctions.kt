@@ -2,9 +2,9 @@ package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.Event
+import com.wanontech.dimo.board.BoardAdaptor
+import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.domain.MountableType
-import com.wanontech.dimo.module.BoardAdaptor
-import com.wanontech.dimo.module.MockMode
 import com.wanontech.dimo.vehicle.clearPayloadListeners
 import com.wanontech.dimo.vehicle.reListenOn
 import com.wanontech.helper.ObjectHolder
@@ -98,10 +98,11 @@ suspend fun AppViewModel.onAdaptorChanged(simulatorHolder: ObjectHolder<Simulato
 suspend fun AppViewModel.onBoardTypeChanged(simulatorHolder: ObjectHolder<Simulator>) =
   coroutineScope {
     boardConfigStream.map { it.mountableType }.distinctUntilChanged().collect {
-      eventManager.post(Event.Level.Debug, "board type: $it")
-      Napier.v("board type: $it")
       var simulator by simulatorHolder
       if (boardConfigStream.value.mockMode != MockMode.Disabled) {
+        Napier.v("board type: $it")
+        eventManager.post(Event.Level.Debug, "mock board type: $it")
+
         val cfg = boardConfigStream.value
         simulator?.stop()
         simulator = simulatorFor(cfg.mockMode, cfg.mountableType, legacyMock)

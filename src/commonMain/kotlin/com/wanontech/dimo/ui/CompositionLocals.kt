@@ -4,33 +4,56 @@ import androidx.compose.runtime.compositionLocalOf
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.module.BoardConfig
+import com.wanontech.dimo.domain.MountableType
+import com.wanontech.dimo.module.PollingState
 
+// send message to board and device
+val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
+
+// grouped common actions
+val LocalActions = compositionLocalOf<Actions> { error("") }
+
+// modal, layout, etc.
 val LocalUiState = compositionLocalOf<UiState> { error("") }
 val LocalUpdateUiState = compositionLocalOf<(UiState.Mode) -> Unit> { error("") }
 
+// events for notification and/or log
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }
 val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
 
-val LocalFocusedEin = compositionLocalOf<String> { error("") }
-val LocalFocusOnEin = compositionLocalOf<(String) -> Unit> { error("") }
-
+// user preferences
 val LocalPrefs = compositionLocalOf<UserPreferences> { error("") }
 val LocalUpdatePrefs = compositionLocalOf<(UserPreferences) -> Unit> { error("") }
 
+// focused subject, shared between indicator and map
+val LocalFocusedEin = compositionLocalOf<String> { error("") }
+val LocalFocusOnEin = compositionLocalOf<(String) -> Unit> { error("") }
+
+// board runtime state and config(for mock mostly)
 val LocalBoard = compositionLocalOf<Board> { error("") }
-val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
-val LocalActions = compositionLocalOf<Actions> { error("") }
-
-val LocalLimitedEnabled = compositionLocalOf<Boolean> { error("") }
-val LocalUnlimit = compositionLocalOf<() -> Unit> { error("") }
-
+val LocalUpdateBoard = compositionLocalOf<(Board) -> Unit> { error("") }
 val LocalBoardConfig = compositionLocalOf<BoardConfig> { error("") }
 val LocalUpdateBoardConfig = compositionLocalOf<(BoardConfig) -> Unit> { error("") }
 
+// device state
 val LocalDevice = compositionLocalOf<Device> { error("") }
+
+// cloud for data uploading
 val LocalCloudState = compositionLocalOf<CloudState> { error("") }
 val LocalUpdateCloudState = compositionLocalOf<(CloudState) -> Unit> { error("") }
+
+// others
+// board beta
+val LocalPolling = compositionLocalOf<PollingState> { error("") }
+val LocalUpdatePolling = compositionLocalOf<(PollingState.PollingStatus) -> Unit> { error("") }
+
+// desktop
+val LocalSetBoardType = compositionLocalOf<(MountableType) -> Unit> { error("") }
+
+// TODO remove it
+val LocalLimitedEnabled = compositionLocalOf<Boolean> { error("") }
+val LocalUnlimit = compositionLocalOf<() -> Unit> { error("") }

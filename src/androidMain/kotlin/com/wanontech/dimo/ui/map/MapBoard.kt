@@ -36,8 +36,8 @@ import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.MarkerOptions
 import com.amap.api.maps.model.PolylineOptions
 import com.wanontech.dimo.R
+import com.wanontech.dimo.board.VehicleExt
 import com.wanontech.dimo.domain.Location
-import com.wanontech.dimo.module.VehicleExt
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes

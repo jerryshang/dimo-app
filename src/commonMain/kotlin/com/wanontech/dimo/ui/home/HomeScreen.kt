@@ -13,10 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
+import com.wanontech.dimo.ui.LocalPolling
+import com.wanontech.dimo.ui.LocalUpdateBoard
+import com.wanontech.dimo.ui.LocalUpdatePolling
+import com.wanontech.dimo.ui.board.ConfigModal
 import com.wanontech.dimo.ui.events.EventsModal
 import com.wanontech.dimo.ui.prefs.PrefsModal
 import com.wanontech.dimo.ui.theme.Colors
@@ -26,10 +29,9 @@ import com.wanontech.dimo.ui.theme.Sizes
 fun HomeScreen(
   vm: AppViewModel,
   mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
-  updateModuleType: (MountableType) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val module by vm.boardStream.collectAsState()
+  val board by vm.boardStream.collectAsState()
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
 
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
@@ -42,11 +44,15 @@ fun HomeScreen(
   CompositionLocalProvider(
     LocalFocusedEin provides focusedEin,
     LocalFocusOnEin provides vm::updateFocusedEin,
-    LocalBoard provides module,
+    LocalBoard provides board,
+    LocalUpdateBoard provides vm::updateBoard,
+    LocalPolling provides pollingState,
+    LocalUpdatePolling provides vm::updatePollingState,
   ) {
     PrefsModal()
     EventsModal()
     LicenseModal()
+    ConfigModal()
 
     Box(
       modifier = modifier,
@@ -61,14 +67,7 @@ fun HomeScreen(
 
       Column(modifier = Modifier.fillMaxWidth()) {
         TopBar(
-          boardStream = vm.boardStream,
-          updateModule = vm::updateBoard,
-          enqueue = vm::enqueueOutStream,
           enqueueRaw = vm::enqueueRawOutStream,
-          updatePrefs = vm::updatePrefs,
-          pollingState = pollingState,
-          updatePollingState = vm::updatePollingState,
-          updateModuleType = updateModuleType,
           modifier = Modifier.fillMaxWidth().requiredHeight(Sizes.topBarHeight),
         )
         HorizontalDivider(

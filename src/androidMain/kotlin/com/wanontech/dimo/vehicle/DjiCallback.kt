@@ -2,8 +2,8 @@ package com.wanontech.dimo.vehicle
 
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.module.BoardAdaptor
-import com.wanontech.dimo.module.BoardConfig
+import com.wanontech.dimo.board.BoardAdaptor
+import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registered
 import dji.v5.common.error.IDJIError

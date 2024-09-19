@@ -150,7 +150,6 @@ class MainActivity : ComponentActivity() {
             focusedEinStream = app.viewModel.focusedEinStream,
             locationStream = app.viewModel.locationStream,
           ),
-        updateModuleType = {},
       )
     }
   }

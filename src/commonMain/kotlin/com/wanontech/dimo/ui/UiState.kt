@@ -30,6 +30,7 @@ enum class Modal : UiState.Mode {
   Prefs,
   Events,
   License,
+  BoardConfig,
   Subjects,
   Metrics,
 }

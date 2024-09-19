@@ -1,13 +1,13 @@
 package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
-import com.wanontech.dimo.module.BoardConfig
 import com.wanontech.helper.MockType
 import com.wanontech.helper.mockBoardFlow
 import com.wanontech.helper.mockDeviceFlow

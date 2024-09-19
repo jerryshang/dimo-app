@@ -5,7 +5,7 @@ import android.view.Gravity.CENTER_HORIZONTAL
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.wanontech.dimo.R
-import com.wanontech.dimo.module.VehicleExt
+import com.wanontech.dimo.board.VehicleExt
 
 class VehicleView(
   context: Context,

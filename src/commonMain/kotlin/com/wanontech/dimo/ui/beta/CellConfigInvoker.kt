@@ -3,22 +3,13 @@ package com.wanontech.dimo.ui.beta
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -32,14 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
-import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.beta.POLLING_INTERVAL_SECS
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
-import com.wanontech.dimo.module.Bandwidth
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.PollingState
-import com.wanontech.dimo.module.beta.MessageBeta
-import com.wanontech.dimo.module.beta.POLLING_INTERVAL_SECS
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
@@ -51,51 +39,51 @@ import com.wanontech.dimo.resources.event_polling_stopped
 import com.wanontech.dimo.resources.event_sent_secondary_plmns_set
 import com.wanontech.dimo.resources.label_arfcn
 import com.wanontech.dimo.resources.label_arfcns
-import com.wanontech.dimo.resources.label_band
 import com.wanontech.dimo.resources.label_bandwidth
 import com.wanontech.dimo.resources.label_dlearfcn
 import com.wanontech.dimo.resources.label_ulearfcn
 import com.wanontech.dimo.resources.prompt_bands_polling
 import com.wanontech.dimo.resources.title_config
+import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEventsHolder
+import com.wanontech.dimo.ui.LocalPolling
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdatePolling
+import com.wanontech.dimo.ui.LocalUpdatePrefs
+import com.wanontech.dimo.ui.beta.config.ArfcnInputs
+import com.wanontech.dimo.ui.beta.config.BandSelect
+import com.wanontech.dimo.ui.beta.config.BandwidthSelect
 import com.wanontech.dimo.ui.components.FormDialog
+import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.shared.InputField
 import com.wanontech.dimo.ui.shared.InputFields
+import com.wanontech.dimo.ui.theme.Colors
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Adjustments
-import compose.icons.tablericons.Trash
+import compose.icons.tablericons.AdjustmentsHorizontal
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CellConfigInvoker(
   board: Board.BoardBeta,
-  enqueue: (MessageBeta) -> Unit,
-  prefs: UserPreferences,
-  updatePrefs: (UserPreferences) -> Unit,
-  pollingState: PollingState,
-  updatePollingState: (PollingState.PollingStatus) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
   val eventsHolder = LocalEventsHolder.current
+  val enqueue = LocalEnqueue.current
+  val pollingState = LocalPolling.current
+  val updatePollingState = LocalUpdatePolling.current
 
   val showDialog = remember { MutableTransitionState(false) }
 
-  IconButton({
-    enqueue(MessageGetArfcn())
-    showDialog.targetState = true
-  }, enabled = board.configurable) {
-    Icon(
-      imageVector = TablerIcons.Adjustments,
-      contentDescription = "cell",
-      modifier = Modifier.size(24.dp),
-      tint =
-        if (board.active) {
-          MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-          MaterialTheme.colorScheme.outline
-        },
-    )
-  }
+  SlimIconButton(
+    onClick = {
+      enqueue(MessageGetArfcn())
+      showDialog.targetState = true
+    },
+    icon = TablerIcons.AdjustmentsHorizontal,
+    tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
+  )
 
   var snapshotConfig by remember(board.cellCfg) {
     mutableStateOf(
@@ -365,209 +353,6 @@ fun CellConfigInvoker(
                 }
             }
           }
-        }
-      }
-    }
-  }
-}
-
-@Suppress("UNCHECKED_CAST")
-inline fun <reified T> Map<String, InputField<out Any>>.getTyped(key: String): InputField<T> = this[key] as InputField<T>
-
-@Composable
-private fun ArfcnInputs(
-  duplexMode: DuplexMode,
-  fields: InputFields,
-  enabled: Boolean,
-  updateField: (String, String) -> Unit,
-) {
-  val fieldBand: InputField<Band> = fields.holder.getTyped("band")
-  val fieldDlearfcn: InputField<Int> = fields.holder.getTyped("dlearfcn")
-  val fieldUlearfcn: InputField<Int> = fields.holder.getTyped("ulearfcn")
-//  val fieldPlmn: InputField<String> = fields.holder.getTyped("plmn")
-
-  Row(verticalAlignment = Alignment.CenterVertically) {
-    BandSelect(
-      duplexMode = duplexMode,
-      selected = fieldBand.fromString(fieldBand.value)!!,
-      enabled = enabled,
-      modifier = Modifier.requiredWidth(120.dp),
-    ) {
-      updateField("band", it.toString())
-    }
-
-    OutlinedTextField(
-      value = fieldDlearfcn.value,
-      onValueChange = {
-        updateField("dlearfcn", it)
-        updateField(
-          "ulearfcn",
-          (
-            if (DuplexMode.FDD == duplexMode) {
-              ("0" + it.filter(Char::isDigit)).toInt() + 18_000
-            } else {
-              255
-            }
-          ).toString(),
-        )
-      },
-      modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
-      enabled = enabled,
-      label = {
-        Text(
-          text = stringResource(Res.string.label_dlearfcn),
-          style = MaterialTheme.typography.labelSmall,
-        )
-      },
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      singleLine = true,
-    )
-
-    OutlinedTextField(
-      value = fieldUlearfcn.value,
-      onValueChange = {},
-      modifier = Modifier.requiredWidth(120.dp).padding(horizontal = 4.dp),
-      label = {
-        Text(
-          text = stringResource(Res.string.label_ulearfcn),
-          style = MaterialTheme.typography.labelSmall,
-        )
-      },
-      enabled = enabled,
-      readOnly = true,
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      singleLine = true,
-    )
-
-//    OutlinedTextField(
-//      value = fieldPlmn.value,
-//      onValueChange = {
-//        updateField("plmn", it)
-//      },
-//      modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
-//      enabled = enabled,
-//      label = {
-//        Text(
-//          text = stringResource(Res.string.label_plmn),
-//          style = MaterialTheme.typography.labelSmall,
-//        )
-//      },
-//      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-//      singleLine = true,
-//    )
-
-    IconButton(
-      {
-        updateField("band", Band.Unspecified.name)
-        updateField("dlearfcn", "0")
-        updateField("ulearfcn", "0")
-//        updateField("plmn", "")
-      },
-      modifier = Modifier,
-      enabled = enabled,
-    ) {
-      Icon(
-        imageVector = TablerIcons.Trash,
-        "reset",
-        modifier = Modifier.size(24.dp),
-      )
-    }
-  }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun BandwidthSelect(
-  selected: Bandwidth,
-  modifier: Modifier = Modifier,
-  onSelect: (Bandwidth) -> Unit,
-) {
-  Row(
-    modifier = modifier,
-    horizontalArrangement = Arrangement.Start,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-      expanded = expanded,
-      onExpandedChange = { expanded = !expanded },
-    ) {
-      OutlinedTextField(
-        value = selected.note,
-        onValueChange = {},
-        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable, true),
-        readOnly = true,
-        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-        shape = MaterialTheme.shapes.extraSmall,
-      )
-      ExposedDropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false },
-      ) {
-        Bandwidth.entries.forEach {
-          DropdownMenuItem(
-            text = { Text(it.note) },
-            onClick = {
-              expanded = false
-              onSelect(it)
-            },
-            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-          )
-        }
-      }
-    }
-  }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun BandSelect(
-  duplexMode: DuplexMode,
-  selected: Band,
-  enabled: Boolean,
-  modifier: Modifier = Modifier,
-  onSelect: (Band) -> Unit,
-) {
-  Row(
-    modifier = modifier,
-    horizontalArrangement = Arrangement.Start,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-      expanded = expanded,
-      onExpandedChange = { expanded = !expanded },
-    ) {
-      OutlinedTextField(
-        value = selected.note,
-        onValueChange = {},
-        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable, enabled),
-        enabled = enabled,
-        readOnly = true,
-        label = {
-          Text(
-            text = stringResource(Res.string.label_band),
-            style = MaterialTheme.typography.labelSmall,
-          )
-        },
-        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-        shape = MaterialTheme.shapes.extraSmall,
-      )
-      ExposedDropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false },
-      ) {
-        Band.selectable().filter { it.mode == duplexMode }.forEach {
-          DropdownMenuItem(
-            text = { Text(it.note) },
-            onClick = {
-              expanded = false
-              onSelect(it)
-            },
-            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-          )
         }
       }
     }

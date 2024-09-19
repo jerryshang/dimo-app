@@ -194,7 +194,7 @@
   <string name="prompt_prefs_engineering_enabled">Support advanced module messages, and more detailed log.</string>
   <string name="label_prefs_mock_mode">Mock mode</string>
   <string name="prompt_prefs_mock_mode">Simulation: locations and data; Goldfinger: ein data only, supports user operation.</string>
-  <string name="label_prefs_board_type">Mock board</string>
+  <string name="label_prefs_board_type">Mock board type</string>
   <string name="prompt_prefs_board_type">Mock board type and/or duplex mode.</string>
   <string name="label_prefs_floating_enabled">Floating buttons</string>
   <string name="prompt_prefs_floating_enabled">Show floating buttons for debug.</string>

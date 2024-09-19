@@ -16,8 +16,8 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.FloatingDebugPanel
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.home.widget.BoardActionsBar
-import com.wanontech.dimo.ui.home.widget.MissionActionsBar
+import com.wanontech.dimo.ui.home.widget.BoardActions
+import com.wanontech.dimo.ui.home.widget.MissionActions
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.theme.Sizes
@@ -51,7 +51,7 @@ fun MainArea(
           .requiredHeight(Sizes.bottomBarHeight),
     )
 
-    MissionActionsBar(
+    MissionActions(
       subjectSummaries = subjectSummaries,
       modifier =
         Modifier
@@ -59,14 +59,12 @@ fun MainArea(
           .offset(x = Spacings.spacing04, y = -Spacings.spacing06),
     )
 
-    if (false) {
-      BoardActionsBar(
-        modifier =
-          Modifier
-            .align(Alignment.TopEnd)
-            .offset(x = -Spacings.spacing04, y = Sizes.topBarHeight + Spacings.spacing04),
-      )
-    }
+    BoardActions(
+      modifier =
+        Modifier
+          .align(Alignment.TopEnd)
+          .offset(x = -Spacings.spacing04, y = Sizes.topBarHeight + Spacings.spacing04),
+    )
 
     if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
       Box(

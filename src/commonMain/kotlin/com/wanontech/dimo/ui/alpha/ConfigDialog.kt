@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -25,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.board.alpha.queryAlphaParas
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.module.Band
@@ -40,7 +40,6 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand.Companion.TOTAL_IN
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
 import com.wanontech.dimo.module.alpha.duplexMode
 import com.wanontech.dimo.module.alpha.powerLevels
-import com.wanontech.dimo.module.alpha.queryAlphaParas
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.resources.Res
@@ -57,7 +56,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfigDialog(
   board: Board.BoardAlpha,

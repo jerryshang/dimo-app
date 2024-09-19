@@ -5,13 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +29,10 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
 import com.wanontech.dimo.ui.LocalEventsHolder
+import com.wanontech.dimo.ui.LocalUpdateBoard
+import com.wanontech.dimo.ui.components.SlimIconButton
+import compose.icons.TablerIcons
+import compose.icons.tablericons.CaretLeft
 import hexToBytes
 import segment
 import toInt
@@ -76,30 +76,26 @@ fun DebugMessagesMenu(
   board: Board,
   enqueue: (MessageContent) -> Unit,
   enqueueRaw: (String) -> Unit,
-  updateModule: (Board) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val updateBoard = LocalUpdateBoard.current
   val eventsHolder = LocalEventsHolder.current
+
   var expanded by remember { mutableStateOf(false) }
 
   Box(
     modifier = modifier.wrapContentSize(Alignment.TopStart),
   ) {
-    IconButton(
+    SlimIconButton(
       onClick = { expanded = true },
-      enabled = board.active,
-    ) {
-      Icon(
-        Icons.Default.MoreVert,
-        contentDescription = null,
-        tint =
-          if (board.active) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-          } else {
-            MaterialTheme.colorScheme.outline
-          },
-      )
-    }
+      icon = TablerIcons.CaretLeft,
+      tint =
+        if (board.active) {
+          MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+          MaterialTheme.colorScheme.outline
+        },
+    )
     AnimatedVisibility(expanded) {
       DropdownMenu(
         expanded = expanded,
@@ -204,7 +200,7 @@ fun DebugMessagesMenu(
         ).forEach {
           MessageMenuItem(it) { mc ->
             enqueue(mc)
-            updateModule(board.deactivate())
+            updateBoard(board.deactivate())
             expanded = false
           }
         }

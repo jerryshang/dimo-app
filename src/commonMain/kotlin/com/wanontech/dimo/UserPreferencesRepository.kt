@@ -17,7 +17,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LAYOUT
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_MOUNTABLE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_BOARD_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_EARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_OBSCURATION_MODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PASSCODE
@@ -31,14 +31,14 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_UPLOAD_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VACUUM_MODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VIBRATION
+import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
+import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
+import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
+import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
-import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_FDD
-import com.wanontech.dimo.module.alpha.DEF_ALPHA_SSI_TDD
-import com.wanontech.dimo.module.beta.DEF_BETA_SSI_FDD
-import com.wanontech.dimo.module.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
@@ -103,7 +103,7 @@ class UserPreferencesRepository(
       }
       prefs.engineering.run {
         preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
-        preferences[PREFS_MOCK_MOUNTABLE] = mockMountable.name
+        preferences[PREFS_MOCK_BOARD_TYPE] = mockBoardType.name
         preferences[PREFS_FLOATING] = floatingEnabled
       }
     }
@@ -179,7 +179,7 @@ class UserPreferencesRepository(
       engineering =
         UserPreferences.Engineering(
           engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
-          mockMountable = MountableType.from(preferences[PREFS_MOCK_MOUNTABLE]),
+          mockBoardType = MountableType.from(preferences[PREFS_MOCK_BOARD_TYPE]),
           floatingEnabled = preferences[PREFS_FLOATING] ?: false,
         ),
     )
