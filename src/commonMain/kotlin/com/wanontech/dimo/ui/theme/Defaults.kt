@@ -99,6 +99,9 @@ object Sizes {
   val blockPadding = Spacings.spacing03
   val barPadding = Spacings.spacing02
 
+  // for icon, keep same size with SlimIconButton
+  val iconPadding = Spacings.spacing02
+
   val dialogMaxWidth = 600.dp
   val dialogMaxHeight = 320.dp
 

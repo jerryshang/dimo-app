@@ -179,7 +179,12 @@ class AlphaMessageProcessor(
       // 0x09
       SendPktType.SendDevState -> {
         val msgBody = msg.body as MessageSendDevState
-        boardStream.emit(currentBoard.copy(temperature = msgBody.temperature))
+        boardStream.emit(
+          currentBoard.copy(
+            temperature = msgBody.temperature,
+            temperatureTime = Clock.System.now(),
+          ),
+        )
         if (msgBody.temperature > temperatureThreshold) {
           em.post(Event.Level.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp)
         }
@@ -234,7 +239,11 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post(level = Event.Level.Warning, message = Res.string.event_recv_0xe0_send_warning, it)
+            em.post(
+              level = Event.Level.Warning,
+              message = Res.string.event_recv_0xe0_send_warning,
+              it,
+            )
 //            if (it.startsWith("10#")) {
 //              if (currentModule.workMode?.syncMode == SyncMode.Gps) {
 //                em.post(type = Event.Type.Warning, res = Res.string.event_recv_warning, it)

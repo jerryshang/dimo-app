@@ -23,6 +23,7 @@ import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.GpsSyncState
 import com.wanontech.dimo.module.alpha.SyncMode
+import com.wanontech.dimo.module.alpha.temperatureThreshold
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.prefs.string
@@ -34,7 +35,10 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.Bolt
 import compose.icons.tablericons.BoltOff
 import compose.icons.tablericons.QuestionMark
+import compose.icons.tablericons.Temperature
+import kotlinx.datetime.Clock
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun BoardAlpha(
@@ -63,14 +67,14 @@ fun BoardAlpha(
     Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
       if (!state) {
         Icon(
-          modifier = Modifier.size(Sizes.icon),
+          modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
           imageVector = TablerIcons.BoltOff,
           contentDescription = null,
           tint = tint,
         )
       } else {
         Icon(
-          modifier = Modifier.size(Sizes.icon),
+          modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
           imageVector = TablerIcons.Bolt,
           contentDescription = null,
           tint = tint,
@@ -114,7 +118,7 @@ fun BoardAlpha(
 
     Box {
       Icon(
-        modifier = Modifier.size(Sizes.icon),
+        modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
         imageVector = board.workMode?.syncMode?.icon() ?: TablerIcons.QuestionMark,
         contentDescription = null,
         tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
@@ -141,6 +145,25 @@ fun BoardAlpha(
         )
       }
     }
+
+    val temperatureWarning =
+      (board.temperature ?: 0) > temperatureThreshold &&
+        board.temperatureTime > Clock.System.now() - 5.seconds
+    Icon(
+      modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
+      imageVector = TablerIcons.Temperature,
+      contentDescription = null,
+      tint =
+        if (board.active) {
+          if (temperatureWarning) {
+            Colors.error
+          } else {
+            Colors.Dark.active
+          }
+        } else {
+          Colors.Dark.disabled
+        },
+    )
 
     // engineering
     if (prefs.engineering.engineeringEnabled) {

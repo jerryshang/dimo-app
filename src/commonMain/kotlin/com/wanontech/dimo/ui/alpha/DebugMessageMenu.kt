@@ -33,7 +33,7 @@ import com.wanontech.dimo.ui.LocalUpdateBoard
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import compose.icons.TablerIcons
-import compose.icons.tablericons.CaretLeft
+import compose.icons.tablericons.CaretDown
 import hexToBytes
 import segment
 import toInt
@@ -89,13 +89,8 @@ fun DebugMessagesMenu(
   ) {
     SlimIconButton(
       onClick = { expanded = true },
-      icon = TablerIcons.CaretLeft,
-      tint =
-        if (board.active) {
-          Colors.Dark.active
-        } else {
-          Colors.Dark.disabled
-        },
+      icon = TablerIcons.CaretDown,
+      tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
     )
     AnimatedVisibility(expanded) {
       DropdownMenu(
