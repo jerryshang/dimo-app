@@ -360,6 +360,7 @@ class AlphaMessageProcessor(
         }
 
         log(LM_ALPHA_PROC_PROCESS, "ue: $ueInfo")
+        em.log(Event.Level.Debug, "imsi: ${ueInfo.ueImsi}, ssi: $ssi, raw: ${msg.raw?.fmtHex()}")
         db.metricQueries.insert(
           Metric(
             id = id(),

@@ -53,7 +53,11 @@ import org.jetbrains.compose.resources.stringResource
 fun EventsModal() {
   val modal = LocalUiState.current.modal
   val updateUi = LocalUpdateUiState.current
-  val events = LocalEvents.current.filter { it.mode != Event.Mode.Transient }.merged
+  val events =
+    LocalEvents.current
+      .filter { it.mode != Event.Mode.Transient }
+      .merged
+      .sortedByDescending { it.id }
   val eventsHolder = LocalEventsHolder.current
 
   val clipboardManager = LocalClipboardManager.current

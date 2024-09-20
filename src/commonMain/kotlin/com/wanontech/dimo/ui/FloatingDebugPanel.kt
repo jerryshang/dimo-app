@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.Event
 import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
@@ -27,12 +26,8 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.CloudOff
 import compose.icons.tablericons.CloudUpload
-import compose.icons.tablericons.FoldUp
 import compose.icons.tablericons.Hexagon
 import compose.icons.tablericons.HexagonOff
-import compose.icons.tablericons.MessageReport
-import compose.icons.tablericons.Receipt
-import compose.icons.tablericons.ReceiptOff
 
 @Composable
 fun FloatingDebugPanel(modifier: Modifier = Modifier) {
@@ -49,6 +44,7 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
 
   val actions = LocalActions.current
 
+  // vacuum data
   Row(
     modifier =
       modifier
@@ -69,20 +65,21 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
       tooltip = "Vacuum data",
     )
 
-    SlimIconButton(
-      onClick = { actions.sendHex("ffeeddccbbaa") },
-      icon = TablerIcons.FoldUp,
-      tooltip = "Send hex",
-    )
+//    SlimIconButton(
+//      onClick = { actions.sendHex("ffeeddccbbaa") },
+//      icon = TablerIcons.FoldUp,
+//      tooltip = "Send hex",
+//    )
 
-    SlimIconButton(
-      onClick = {
-        events.post(Event.Level.Info, "hello world", mergeable = true)
-      },
-      icon = TablerIcons.MessageReport,
-      tooltip = "Post event",
-    )
+//    SlimIconButton(
+//      onClick = {
+//        events.post(Event.Level.Info, "hello world", mergeable = true)
+//      },
+//      icon = TablerIcons.MessageReport,
+//      tooltip = "Post event",
+//    )
 
+    // toggle simulation
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
       IconButton(
         onClick = {
@@ -125,6 +122,7 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
       }
     }
 
+    // toggle upload
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
       IconButton(
         onClick = {
@@ -158,35 +156,35 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
       }
     }
 
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
-      IconButton(
-        onClick = {
-          updateUiState(if (uiState.modal != Modal.Events) Modal.Events else Modal.None)
-        },
-        modifier =
-          Modifier.size(Sizes.interactive).background(
-            color = if (uiState.modal != Modal.Events) Color.Unspecified else Colors.background,
-            shape = RectangleShape,
-          ),
-      ) {
-        Crossfade(targetState = uiState.modal == Modal.Events) { enabled ->
-          if (enabled) {
-            Icon(
-              modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.ReceiptOff,
-              contentDescription = null,
-              tint = Colors.active,
-            )
-          } else {
-            Icon(
-              modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.Receipt,
-              contentDescription = null,
-              tint = Colors.idle,
-            )
-          }
-        }
-      }
-    }
+//    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
+//      IconButton(
+//        onClick = {
+//          updateUiState(if (uiState.modal != Modal.Events) Modal.Events else Modal.None)
+//        },
+//        modifier =
+//          Modifier.size(Sizes.interactive).background(
+//            color = if (uiState.modal != Modal.Events) Color.Unspecified else Colors.background,
+//            shape = RectangleShape,
+//          ),
+//      ) {
+//        Crossfade(targetState = uiState.modal == Modal.Events) { enabled ->
+//          if (enabled) {
+//            Icon(
+//              modifier = Modifier.size(Sizes.icon),
+//              imageVector = TablerIcons.ReceiptOff,
+//              contentDescription = null,
+//              tint = Colors.active,
+//            )
+//          } else {
+//            Icon(
+//              modifier = Modifier.size(Sizes.icon),
+//              imageVector = TablerIcons.Receipt,
+//              contentDescription = null,
+//              tint = Colors.idle,
+//            )
+//          }
+//        }
+//      }
+//    }
   }
 }
