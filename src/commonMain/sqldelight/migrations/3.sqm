@@ -1,0 +1,15 @@
+CREATE INDEX idx_metric__mission
+    ON Metric (mission_id);
+
+CREATE INDEX idx_metric__ein_olc
+    ON Metric (ein, olc);
+
+CREATE INDEX idx_metric__ein_mission
+    ON Metric (ein, mission_id);
+
+CREATE INDEX idx_metric__mission_ein
+    ON Metric (mission_id, ein);
+
+DROP INDEX idx_metric__t_ein;
+
+DROP INDEX idx_metric__olc_ein;

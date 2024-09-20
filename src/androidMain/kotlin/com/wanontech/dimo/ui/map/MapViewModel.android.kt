@@ -76,9 +76,9 @@ actual class MapViewModel actual constructor(
 
   @OptIn(ExperimentalCoroutinesApi::class)
   val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
-    missionStream.flatMapLatest {
+    missionStream.flatMapLatest { mission ->
       db.metricQueries
-        .summarizeActiveDetectionsByMission(it.id.toString()) { ein: String, olc: String?, ssi: Double? ->
+        .summarizeActiveDetectionsByMission(mission.id.toString()) { ein: String, olc: String?, ssi: Double? ->
           Pair(
             ein,
             AreaSummary(
