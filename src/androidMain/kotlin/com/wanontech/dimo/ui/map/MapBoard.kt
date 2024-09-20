@@ -57,16 +57,14 @@ actual fun MapBoard(
   modifier: Modifier,
 ) {
   val ctx = LocalContext.current
+  val prefs = LocalPrefs.current
   val scope = rememberCoroutineScope()
 
-  val prefs = LocalPrefs.current
-
-  val viewMode by vm.mapViewModeStream.collectAsState()
+  val amap by vm.amap
+  val gridMode by vm.gridModeStream.collectAsState()
   val focusedEin by vm.focusedEinStream.collectAsState()
   val terminalLocation by vm.terminalLocationStream.collectAsState()
   val movement by vm.movementStream.collectAsState()
-
-  val amap by vm.amap
 
   val savedInstanceState = remember { Bundle() }
 
@@ -94,10 +92,10 @@ actual fun MapBoard(
     ) {
       if (focusedEin != dummyEin) {
         IconToggleButton(
-          checked = viewMode == MapViewMode.TileSignal,
+          checked = gridMode == GridMode.Strength,
           onCheckedChange = {
             scope.launch {
-              vm.mapViewModeStream.emit(if (it) MapViewMode.TileSignal else MapViewMode.Unspecified)
+              vm.gridModeStream.emit(if (it) GridMode.Strength else GridMode.Unspecified)
             }
           },
           modifier = Modifier.size(Sizes.buttonBigger),
@@ -111,10 +109,10 @@ actual fun MapBoard(
         }
         if (prefs.function.probabilityEnabled) {
           IconToggleButton(
-            checked = viewMode == MapViewMode.TileProbability,
+            checked = gridMode == GridMode.Probability,
             onCheckedChange = {
               scope.launch {
-                vm.mapViewModeStream.emit(if (it) MapViewMode.TileProbability else MapViewMode.Unspecified)
+                vm.gridModeStream.emit(if (it) GridMode.Probability else GridMode.Unspecified)
               }
             },
             modifier = Modifier.size(Sizes.buttonBigger),
@@ -191,10 +189,7 @@ actual fun MapBoard(
               MarkerOptions()
                 .icon(
                   BitmapDescriptorFactory.fromView(
-                    VehicleView(
-                      ctx,
-                      VehicleExt(height = movement.second.altitude),
-                    ),
+                    VehicleView(ctx, VehicleExt(height = movement.second.altitude)),
                   ),
                 ).position(movement.second.toLatLng().asGcj02()),
             ),
@@ -204,10 +199,7 @@ actual fun MapBoard(
             MarkerOptions()
               .icon(
                 BitmapDescriptorFactory.fromView(
-                  VehicleView(
-                    ctx,
-                    VehicleExt(height = movement.second.altitude),
-                  ),
+                  VehicleView(ctx, VehicleExt(height = movement.second.altitude)),
                 ),
               ).position(movement.second.toLatLng().asGcj02()),
           )

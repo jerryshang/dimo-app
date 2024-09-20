@@ -15,8 +15,14 @@ import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Position
+import com.wanontech.helper.EARTH_RADIUS_IN_METERS
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummySsi
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 const val MAX_RADIUS = 3
 
@@ -155,5 +161,24 @@ fun String.toLatLng() =
   OpenLocationCode.decode(this).let {
     LatLng(it.centerLatitude, it.centerLongitude)
   }
+
+fun haversine(
+  l1: Location,
+  l2: Location,
+): Double {
+  if (!l2.valid() || !l1.valid()) return Double.POSITIVE_INFINITY
+
+  val dLat = Math.toRadians((l2.latitude - l1.latitude).toDouble())
+  val dLon = Math.toRadians((l2.longitude - l1.longitude).toDouble())
+
+  val a =
+    sin(dLat / 2).pow(2) +
+      cos(Math.toRadians(l1.latitude.toDouble())) * cos(Math.toRadians(l2.latitude.toDouble())) *
+      sin(dLon / 2).pow(2)
+
+  val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+
+  return EARTH_RADIUS_IN_METERS * c
+}
 
 fun LatLng.asGcj02(): LatLng = CoordinateTransformUtils.wgs84ToGcj02(longitude, latitude).let { LatLng(it.lat, it.lng) }

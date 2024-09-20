@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
@@ -51,7 +52,7 @@ import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
-typealias Viz = Triple<String, Map<String, List<AreaSummary>>, MapViewMode>
+typealias Viz = Triple<String, Map<String, List<AreaSummary>>, GridMode>
 typealias Movement = Pair<Location, Location>
 
 actual class MapViewModel actual constructor(
@@ -62,7 +63,7 @@ actual class MapViewModel actual constructor(
   actual val locationStream: StateFlow<Location>,
   actual val terminalLocationStream: MutableStateFlow<Location>,
 ) : ViewModel() {
-  val mapViewModeStream = MutableStateFlow(MapViewMode.Unspecified)
+  val gridModeStream = MutableStateFlow(GridMode.Unspecified)
 
   fun updateTerminalLocation(location: Location) = viewModelScope.launch { terminalLocationStream.emit(location) }
 
@@ -131,16 +132,21 @@ actual class MapViewModel actual constructor(
           map.apply {
             mapType = MAP_TYPE_SATELLITE
             showMapText(true)
-//            isTrafficEnabled = true
           }
       }
     }
 
+  private var last: Location = Location.None
   val movementStream: StateFlow<Movement> =
     locationStream
-      .scan(Movement(Location.None, Location.None)) { prev, curr ->
-        Movement(prev.second, curr)
-      }.stateIn(
+      .map { curr ->
+        if (haversine(last, curr) > 1.0) {
+          Movement(last, curr)
+        } else {
+          Movement(Location.None, Location.None)
+        }.also { last = curr }
+      }.filter { it != Movement(Location.None, Location.None) }
+      .stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
         initialValue = Movement(Location.None, Location.None),
@@ -152,19 +158,19 @@ actual class MapViewModel actual constructor(
       combine(
         focusedEinStream,
         activeSummariesStream,
-        mapViewModeStream,
+        gridModeStream,
       ) { ein, summaries, viewMode ->
         Viz(
           ein,
           when (viewMode) {
-            MapViewMode.TileProbability -> summaries.mapValues { it.value.predictions() }
-            MapViewMode.TileSignal -> summaries
-            MapViewMode.Unspecified -> mapOf()
+            GridMode.Probability -> summaries.mapValues { it.value.predictions() }
+            GridMode.Strength -> summaries
+            GridMode.Unspecified -> mapOf()
           },
           viewMode,
         )
       }.scan(
-        Viz(dummyEin, mapOf(), MapViewMode.Unspecified),
+        Viz(dummyEin, mapOf(), GridMode.Unspecified),
       ) { previous, current ->
         val previousEin = previous.first
         val previousSummaries = previous.second
@@ -176,11 +182,6 @@ actual class MapViewModel actual constructor(
         val summaryTexts = summaryTextsStream.value
 
         val currentViewMode = current.third
-
-//        log(
-//          "combined viz",
-//          "viewMode: ${mapViewModeStream.value}, currentViewMode: $currentViewMode",
-//        )
 
         amap.value?.run {
           val prev =
@@ -195,12 +196,6 @@ actual class MapViewModel actual constructor(
           val keysToUpdate = prev.keys intersect curr.keys
           val keysToCreate = curr.keys - prev.keys
           val keysToRemove = prev.keys - curr.keys
-
-//          log("init", "viewMode: ${mapViewModeStream.value}")
-//          log("init", "prev: ${prev.keys.joinToString()}, curr: ${curr.keys.joinToString()}")
-//          log("init", "toUpdate: ${keysToUpdate.joinToString()}")
-//          log("init", "toCreate: ${keysToCreate.joinToString()}")
-//          log("init", "toRemove: ${keysToRemove.joinToString()}")
 
           // added
           val polygonsCreated =
@@ -217,7 +212,7 @@ actual class MapViewModel actual constructor(
                           .copy(
                             alpha =
                               (
-                                if (currentViewMode == MapViewMode.TileProbability) {
+                                if (currentViewMode == GridMode.Probability) {
                                   it.p * 100.0f
                                 } else {
                                   it.ssi
@@ -237,7 +232,7 @@ actual class MapViewModel actual constructor(
                       .text(
                         (
                           if (currentViewMode ==
-                            MapViewMode.TileProbability
+                            GridMode.Probability
                           ) {
                             (it.p * 100).roundToInt()
                           } else {
@@ -264,7 +259,7 @@ actual class MapViewModel actual constructor(
                         .copy(
                           alpha =
                             (
-                              if (currentViewMode == MapViewMode.TileProbability) {
+                              if (currentViewMode == GridMode.Probability) {
                                 it.p * 100.0f
                               } else {
                                 it.ssi
@@ -283,7 +278,7 @@ actual class MapViewModel actual constructor(
                     text =
                       (
                         if (currentViewMode ==
-                          MapViewMode.TileProbability
+                          GridMode.Probability
                         ) {
                           (it.p * 100).roundToInt()
                         } else {
@@ -296,10 +291,7 @@ actual class MapViewModel actual constructor(
           // removed
           if (keysToRemove.isNotEmpty()) {
             keysToRemove.forEach { key ->
-              summaryPolygons[key]
-                ?.remove()
-//                ?.also { log("remove", "removed by $key") }
-//                ?: log("remove", "cannot got by $key")
+              summaryPolygons[key]?.remove()
               summaryTexts[key]?.remove()
             }
           }

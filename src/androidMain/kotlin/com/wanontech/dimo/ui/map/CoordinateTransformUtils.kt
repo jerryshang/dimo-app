@@ -8,7 +8,10 @@ import kotlin.math.sqrt
 
 // / https://github.com/JourWon/coordinate-transform/blob/master/src/main/java/com/jourwon/util/CoordinateTransformUtils.java
 object CoordinateTransformUtils {
-  data class Point(val lng: Double, val lat: Double)
+  data class Point(
+    val lng: Double,
+    val lat: Double,
+  )
 
   // 圆周率π
   private const val PI: Double = 3.1415926535897932384626
@@ -110,9 +113,8 @@ object CoordinateTransformUtils {
   ): Point {
     val z = sqrt(lng * lng + lat * lat) + 0.00002 * sin(lat * X_PI)
     val theta = atan2(lat, lng) + 0.000003 * cos(lng * X_PI)
-    val bd_lng = z * cos(theta) + 0.0065
-    val bd_lat = z * sin(theta) + 0.006
-    return Point(bd_lng, bd_lat)
+
+    return Point(z * cos(theta) + 0.0065, z * sin(theta) + 0.006)
   }
 
   // BD09=>GCJ-02 百度坐标系=>火星坐标系
@@ -124,9 +126,8 @@ object CoordinateTransformUtils {
     val y = lat - 0.006
     val z = sqrt(x * x + y * y) - 0.00002 * sin(y * X_PI)
     val theta = atan2(y, x) - 0.000003 * cos(x * X_PI)
-    val gcj_lng = z * cos(theta)
-    val gcj_lat = z * sin(theta)
-    return Point(gcj_lng, gcj_lat)
+
+    return Point(z * cos(theta), z * sin(theta))
   }
 
   // WGS84=>BD09 地球坐标系=>百度坐标系
@@ -153,7 +154,7 @@ object CoordinateTransformUtils {
    * @param lat  纬度
    * @return
    */
-  fun outOfChina(
+  private fun outOfChina(
     lng: Double,
     lat: Double,
   ): Boolean {
@@ -195,7 +196,7 @@ object CoordinateTransformUtils {
   }
 
   // 偏移量
-  fun offset(
+  private fun offset(
     lng: Double,
     lat: Double,
   ): DoubleArray {
