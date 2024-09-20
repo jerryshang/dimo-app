@@ -26,6 +26,7 @@ import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.helper.gtZeroOrEmpty
 import com.wanontech.dimo.helper.positiveOrEmpty
+import com.wanontech.dimo.json
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalPrefs
@@ -34,8 +35,8 @@ import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
+import io.github.aakira.napier.Napier
 import kotlinx.datetime.Clock
-import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
@@ -52,7 +53,14 @@ fun SubjectMetricItem(
     if (expired) 0.0f else summary.lastSsi / UserPreferences.SsiScale.BASE * prefs.module.ssiScale.max
 
   val ext =
-    summary.lastBoardExt?.let { Json.decodeFromString<ModuleExt>(it) } ?: ModuleExt.None
+    summary.lastBoardExt?.let {
+      try {
+        json.decodeFromString<ModuleExt>(it)
+      } catch (e: Exception) {
+        Napier.e("SubjectMetricItem: $e")
+        null
+      }
+    } ?: ModuleExt.None
 
   val focusedEin = LocalFocusedEin.current
   val focusOnEin = LocalFocusOnEin.current
@@ -115,23 +123,23 @@ fun SubjectMetricItem(
         )
       }
     }
-    if (prefs.engineering.engineeringEnabled && false) {
+    if (prefs.engineering.engineeringEnabled) {
       Column(
         modifier = Modifier.requiredWidth(48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.Center,
       ) {
         Text(
-          text = ext.earfcn.gtZeroOrEmpty(),
+          text = ssi.gtZeroOrEmpty(),
           style = MaterialTheme.typography.labelSmall,
           fontFamily = FontFamily.SansSerif,
-          color = if (expired) Color.LightGray else MaterialTheme.colorScheme.onSurface,
+          color = if (expired) Colors.Dark.disabled else Colors.Dark.idle,
         )
         Text(
           text = ext.ssi.gtZeroOrEmpty(),
           style = MaterialTheme.typography.labelSmall,
           fontFamily = FontFamily.SansSerif,
-          color = if (expired) Color.LightGray else MaterialTheme.colorScheme.onSurface,
+          color = if (expired) Colors.Dark.disabled else Colors.Dark.idle,
         )
       }
     }

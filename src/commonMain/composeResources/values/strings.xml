@@ -16,8 +16,8 @@
   <string name="action_quit">退出应用</string>
 
   <!-- home -->
-  <string name="prompt_no_module">等待模块</string>
-  <string name="prompt_module_mock">等待模块</string>
+  <string name="prompt_no_module">等待业务板……</string>
+  <string name="prompt_module_mock">等待业务板……</string>
   <string name="prompt_no_data">暂无数据</string>
   <string name="prompt_no_active_subjects">未指定目标</string>
   <string name="label_mode_capture">采集</string>

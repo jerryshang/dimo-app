@@ -31,6 +31,7 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdateBoard
 import com.wanontech.dimo.ui.components.SlimIconButton
+import com.wanontech.dimo.ui.theme.Colors
 import compose.icons.TablerIcons
 import compose.icons.tablericons.CaretLeft
 import hexToBytes
@@ -91,9 +92,9 @@ fun DebugMessagesMenu(
       icon = TablerIcons.CaretLeft,
       tint =
         if (board.active) {
-          MaterialTheme.colorScheme.onPrimaryContainer
+          Colors.Dark.active
         } else {
-          MaterialTheme.colorScheme.outline
+          Colors.Dark.disabled
         },
     )
     AnimatedVisibility(expanded) {

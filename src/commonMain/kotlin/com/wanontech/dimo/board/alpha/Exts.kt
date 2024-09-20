@@ -7,6 +7,8 @@ import com.wanontech.dimo.module.SyncMode
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
+import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import io.github.aakira.napier.Napier
 import com.wanontech.dimo.module.alpha.SyncMode as AlphaSyncMode
 
 fun Board.BoardAlpha.toggleRf(enqueue: (MessageContent) -> Unit) {
@@ -29,12 +31,13 @@ fun Board.BoardAlpha.setSyncMode(
       SyncMode.Free -> AlphaSyncMode.Free
       else -> AlphaSyncMode.Gps
     }
-  workMode?.let {
-    enqueue(
-      MessageAlpha(
-        RecvPktType.RecvWorkModeConfig,
-        it.copy(syncMode = syncMode),
-      ),
-    )
+  val workMode = workMode ?: MessageRecvWorkModeConfig()
+  enqueue(
+    MessageAlpha(
+      RecvPktType.RecvWorkModeConfig,
+      workMode.copy(syncMode = syncMode),
+    ),
+  ).also {
+    Napier.d("alpha, setSyncMode: $syncMode")
   }
 }

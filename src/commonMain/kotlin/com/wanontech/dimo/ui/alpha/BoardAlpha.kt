@@ -50,20 +50,30 @@ fun BoardAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
+    val tint =
+      if (!board.active) {
+        Colors.Dark.disabled
+      } else {
+        if (board.rfStatus == RfStatus.On) {
+          Colors.Dark.active
+        } else {
+          Colors.Dark.idle
+        }
+      }
     Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
       if (!state) {
         Icon(
           modifier = Modifier.size(Sizes.icon),
           imageVector = TablerIcons.BoltOff,
           contentDescription = null,
-          tint = Colors.Dark.idle,
+          tint = tint,
         )
       } else {
         Icon(
           modifier = Modifier.size(Sizes.icon),
           imageVector = TablerIcons.Bolt,
           contentDescription = null,
-          tint = Colors.Dark.active,
+          tint = tint,
         )
       }
     }
@@ -89,12 +99,12 @@ fun BoardAlpha(
           ) {
             Text(
               text = "${board.arfcnState.band}",
-              color = if (board.active) Colors.Dark.active else Colors.Dark.idle,
+              color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
               style = MaterialTheme.typography.labelSmall,
             )
             Text(
               text = "${board.arfcnState.current}",
-              color = if (board.active) Colors.Dark.active else Colors.Dark.idle,
+              color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
               style = MaterialTheme.typography.labelSmall,
             )
           }
@@ -107,7 +117,7 @@ fun BoardAlpha(
         modifier = Modifier.size(Sizes.icon),
         imageVector = board.workMode?.syncMode?.icon() ?: TablerIcons.QuestionMark,
         contentDescription = null,
-        tint = if (board.active) Colors.Dark.active else Colors.Dark.idle,
+        tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
       )
       if (board.workMode?.syncMode == SyncMode.Gps) {
         Icon(

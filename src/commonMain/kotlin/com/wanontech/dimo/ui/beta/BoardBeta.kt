@@ -44,7 +44,7 @@ fun BoardBeta(
           modifier = Modifier.size(Sizes.icon),
           imageVector = TablerIcons.BoltOff,
           contentDescription = null,
-          tint = Colors.Dark.idle,
+          tint = Colors.Dark.disabled,
         )
       } else {
         Icon(
@@ -71,12 +71,12 @@ fun BoardBeta(
         ) {
           Text(
             text = "${board.arfcnState.band}",
-            color = if (board.active) Colors.Dark.active else Colors.Dark.idle,
+            color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
             style = MaterialTheme.typography.labelSmall,
           )
           Text(
             text = "${board.arfcnState.current}",
-            color = if (board.active) Colors.Dark.active else Colors.Dark.idle,
+            color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
             style = MaterialTheme.typography.labelSmall,
           )
         }
@@ -87,7 +87,7 @@ fun BoardBeta(
       modifier = Modifier.size(Sizes.icon),
       imageVector = board.syncMode.icon(),
       contentDescription = null,
-      tint = if (board.active) Colors.Dark.active else Colors.Dark.idle,
+      tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
     )
 
     // engineering

@@ -52,7 +52,7 @@ fun DuplexModeDialog(
 
   Text(
     text = stringResource(board.sysMode.stringRes()),
-    color = if (board.active) Colors.Dark.emphasized else Colors.Dark.disabled,
+    color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
     style = Types.hud,
     fontFamily = FontFamily.SansSerif,
     modifier = modifier.clickable(enabled = board.configurable) { showDialog.targetState = true },

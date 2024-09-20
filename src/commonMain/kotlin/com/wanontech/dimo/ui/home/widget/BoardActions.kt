@@ -87,9 +87,7 @@ fun BoardActions(modifier: Modifier = Modifier) {
     SyncSwitcher()
 
     IconButton(
-      onClick = {
-        updateUi(Modal.BoardConfig)
-      },
+      onClick = { updateUi(Modal.BoardConfig) },
       enabled = board.active,
       modifier =
         Modifier

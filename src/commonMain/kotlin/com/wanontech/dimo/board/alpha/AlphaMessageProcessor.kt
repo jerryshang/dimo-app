@@ -20,6 +20,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.MountableType.Companion.isAlpha
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.json
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.GpsSyncState
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -73,7 +74,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
 const val LM_ALPHA_PROC_INIT = "aprc.    init"
@@ -90,8 +90,6 @@ class AlphaMessageProcessor(
   private val subjectsStream: StateFlow<List<Subject>>,
   private val omStream: StateFlow<Obstruction>,
 ) {
-  private val json = Json { allowSpecialFloatingPointValues = true }
-
   init {
     CoroutineScope(Dispatchers.Default).launch {
       log(LM_ALPHA_PROC_INIT, "Handling module changing")

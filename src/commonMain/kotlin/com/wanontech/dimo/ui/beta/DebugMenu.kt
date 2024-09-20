@@ -68,7 +68,7 @@ fun DebugMenu(
     SlimIconButton(
       onClick = { expanded = true },
       icon = if (expanded) TablerIcons.CaretDown else TablerIcons.CaretLeft,
-      tint = Colors.Dark.active,
+      tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
     )
   }
   AnimatedVisibility(expanded) {

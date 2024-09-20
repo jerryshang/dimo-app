@@ -18,6 +18,7 @@ import com.wanontech.dimo.board.alpha.setSyncMode
 import com.wanontech.dimo.board.beta.setSyncMode
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.SyncMode
+import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalUpdateBoard
@@ -43,7 +44,8 @@ fun SyncSwitcher() {
   val setSyncMode: (mode: SyncMode) -> Unit = { mode ->
     when (board) {
       is Board.BoardAlpha -> {
-        updateBoard(board.copy(workMode = board.workMode?.copy(syncMode = mode.alpha())))
+        val workMode = board.workMode ?: MessageRecvWorkModeConfig()
+        updateBoard(board.copy(workMode = workMode.copy(syncMode = mode.alpha())))
         board.setSyncMode(mode, enqueue)
       }
 
@@ -103,7 +105,7 @@ fun SyncSwitcher() {
         modifier = Modifier.size(Sizes.iconBigger),
       )
     }
-    AnimatedVisibility(expanded) {
+    AnimatedVisibility(expanded && board.active) {
       availableModes.forEachIndexed { idx, mode ->
         IconButton(
           onClick = {

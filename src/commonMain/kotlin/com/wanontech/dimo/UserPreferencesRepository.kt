@@ -45,7 +45,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import java.io.IOException
 
 class UserPreferencesRepository(
@@ -121,11 +120,11 @@ class UserPreferencesRepository(
           payloadPosition = PayloadPosition.of(preferences[PREFS_PAYLOAD_POSITION]),
           autoTargeting = preferences[PREFS_AUTO_TARGETING] ?: true,
           arfcns =
-            Json
+            json
               .decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
               .let { it + List(4 - it.size) { SysArfcn.None } },
           earfcns =
-            Json
+            json
               .decodeFromString<Map<DuplexMode, List<SysArfcn>>>(
                 preferences[PREFS_MODULE_EARFCNS] ?: "{}",
               ).let { dict ->
