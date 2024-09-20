@@ -21,6 +21,7 @@ import com.wanontech.dimo.ui.LocalUpdateBoard
 import com.wanontech.dimo.ui.LocalUpdatePolling
 import com.wanontech.dimo.ui.board.ConfigModal
 import com.wanontech.dimo.ui.events.EventsModal
+import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.prefs.PrefsModal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -28,24 +29,24 @@ import com.wanontech.dimo.ui.theme.Sizes
 @Composable
 fun HomeScreen(
   vm: AppViewModel,
-  mapViewModel: com.wanontech.dimo.ui.map.MapViewModel,
+  mapViewModel: MapViewModel,
   modifier: Modifier = Modifier,
 ) {
   val board by vm.boardStream.collectAsState()
+
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
-
   val capturingSummaries by vm.capturesStream.collectAsState(listOf())
-  val pollingState by vm.pollingStateStream.collectAsState()
-
-  val terminalLocation by vm.terminalLocationStream.collectAsState()
 
   val focusedEin by vm.focusedEinStream.collectAsState()
 
+  // for beta only
+  val pollingState by vm.pollingStateStream.collectAsState()
+
   CompositionLocalProvider(
-    LocalFocusedEin provides focusedEin,
-    LocalFocusOnEin provides vm::updateFocusedEin,
     LocalBoard provides board,
     LocalUpdateBoard provides vm::updateBoard,
+    LocalFocusedEin provides focusedEin,
+    LocalFocusOnEin provides vm::updateFocusedEin,
     LocalPolling provides pollingState,
     LocalUpdatePolling provides vm::updatePollingState,
   ) {
@@ -60,7 +61,6 @@ fun HomeScreen(
       MainArea(
         capturingSummaries = capturingSummaries,
         subjectSummaries = subjectSummaries,
-        terminalLocation = terminalLocation,
         modifier = Modifier.fillMaxSize(),
         mapViewModel = mapViewModel,
       )

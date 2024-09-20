@@ -79,7 +79,6 @@ class AppViewModel(
   val prefsStream: StateFlow<UserPreferences>,
   private val prefsRepo: UserPreferencesRepository,
   private val _locationStream: MutableStateFlow<Location>,
-  private val _terminalLocationStream: MutableStateFlow<Location>,
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   val missionStream: MutableStateFlow<Mission>,
 ) : ViewModel(),
@@ -151,9 +150,9 @@ class AppViewModel(
 
   val locationStream: StateFlow<Location> get() = _locationStream
 
-  val terminalLocationStream: StateFlow<Location> get() = _terminalLocationStream
-
-  fun updateTerminalLocation(location: Location) = viewModelScope.launch { _terminalLocationStream.emit(location) }
+//  val terminalLocationStream: StateFlow<Location> get() = _terminalLocationStream
+//
+//  fun updateTerminalLocation(location: Location) = viewModelScope.launch { _terminalLocationStream.emit(location) }
 
   val boardStream: StateFlow<Board> get() = _boardStream
 

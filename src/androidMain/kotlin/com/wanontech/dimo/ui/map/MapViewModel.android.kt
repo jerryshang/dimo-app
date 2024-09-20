@@ -60,8 +60,12 @@ actual class MapViewModel actual constructor(
   actual val missionStream: StateFlow<Mission>,
   actual val focusedEinStream: StateFlow<String>,
   actual val locationStream: StateFlow<Location>,
+  actual val terminalLocationStream: MutableStateFlow<Location>,
 ) : ViewModel() {
   val mapViewModeStream = MutableStateFlow(MapViewMode.Unspecified)
+
+  fun updateTerminalLocation(location: Location) = viewModelScope.launch { terminalLocationStream.emit(location) }
+
   val amap = mutableStateOf(null as AMap?)
 
   val terminalMarker = MutableStateFlow(null as Marker?)

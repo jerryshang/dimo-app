@@ -24,6 +24,7 @@ import com.wanontech.dimo.resources.event_location_waiting
 import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.map.MapViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -49,6 +50,15 @@ class MainActivity : ComponentActivity() {
     MapsInitializer.updatePrivacyAgree(applicationContext, true)
 
     val app = applicationContext as DimoApp
+    val mapViewModel =
+      MapViewModel(
+        db = app.viewModel.db,
+        prefsStream = app.viewModel.prefsStream,
+        missionStream = app.viewModel.missionStream,
+        focusedEinStream = app.viewModel.focusedEinStream,
+        locationStream = app.viewModel.locationStream,
+        terminalLocationStream = MutableStateFlow(Location.None),
+      )
     val located = AtomicBoolean(false)
 
     val lm = applicationContext.getSystemService(LOCATION_SERVICE) as LocationManager
@@ -72,7 +82,7 @@ class MainActivity : ComponentActivity() {
                       Clock.System.now() - start <
                       LOCATION_WAIT_SECS.toDuration(DurationUnit.SECONDS)
                     ) {
-                      app.viewModel.updateTerminalLocation(
+                      mapViewModel.updateTerminalLocation(
                         Location(
                           t = Clock.System.now(),
                           latitude = location.latitude.toFloat(),
@@ -92,7 +102,7 @@ class MainActivity : ComponentActivity() {
             delay(LOCATION_WAIT_SECS.toDuration(DurationUnit.SECONDS))
             if (!located.get()) {
               app.viewModel.eventManager.notify(message = Res.string.event_location_failed)
-              app.viewModel.updateTerminalLocation(
+              mapViewModel.updateTerminalLocation(
                 Location(
                   t = Clock.System.now(),
                   latitude = DEFAULT_LATITUDE,
@@ -106,7 +116,7 @@ class MainActivity : ComponentActivity() {
 
         else -> {
           app.viewModel.eventManager.notify(message = Res.string.event_location_permission_not_granted)
-          app.viewModel.updateTerminalLocation(
+          mapViewModel.updateTerminalLocation(
             Location(
               t = Clock.System.now(),
               latitude = DEFAULT_LATITUDE,
@@ -142,14 +152,7 @@ class MainActivity : ComponentActivity() {
     setContent {
       App(
         vm = app.viewModel,
-        mapViewModel =
-          MapViewModel(
-            db = app.viewModel.db,
-            prefsStream = app.viewModel.prefsStream,
-            missionStream = app.viewModel.missionStream,
-            focusedEinStream = app.viewModel.focusedEinStream,
-            locationStream = app.viewModel.locationStream,
-          ),
+        mapViewModel = mapViewModel,
       )
     }
   }

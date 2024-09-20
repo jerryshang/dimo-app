@@ -91,7 +91,6 @@ fun main() =
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
-        _terminalLocationStream = terminalLocationStream,
         moduleSettingStates = moduleSettingStates,
         missionStream = missionStream,
       )
@@ -182,6 +181,7 @@ fun main() =
               missionStream = viewModel.missionStream,
               focusedEinStream = viewModel.focusedEinStream,
               locationStream = viewModel.locationStream,
+              terminalLocationStream = terminalLocationStream,
             )
           },
         setBoardType = {

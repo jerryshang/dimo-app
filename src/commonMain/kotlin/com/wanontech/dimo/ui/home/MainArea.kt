@@ -6,13 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.domain.EinSummary
-import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.FloatingDebugPanel
 import com.wanontech.dimo.ui.LocalPrefs
@@ -27,17 +23,14 @@ import com.wanontech.dimo.ui.theme.Spacings
 fun MainArea(
   capturingSummaries: List<EinSummary>,
   subjectSummaries: List<SubjectSummary>,
-  terminalLocation: Location,
   mapViewModel: MapViewModel,
   modifier: Modifier,
 ) {
   val prefs = LocalPrefs.current
-  val center by remember(terminalLocation) { mutableStateOf(terminalLocation) }
 
   BoxWithConstraints(modifier = modifier) {
     MapBoard(
       vm = mapViewModel,
-      terminalLocation = center,
       modifier = Modifier.fillMaxSize(),
     )
 

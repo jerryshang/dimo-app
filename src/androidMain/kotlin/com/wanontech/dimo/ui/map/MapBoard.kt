@@ -54,7 +54,6 @@ import kotlinx.coroutines.launch
 @Composable
 actual fun MapBoard(
   vm: MapViewModel,
-  terminalLocation: Location,
   modifier: Modifier,
 ) {
   val ctx = LocalContext.current
@@ -64,6 +63,7 @@ actual fun MapBoard(
 
   val viewMode by vm.mapViewModeStream.collectAsState()
   val focusedEin by vm.focusedEinStream.collectAsState()
+  val terminalLocation by vm.terminalLocationStream.collectAsState()
   val movement by vm.movementStream.collectAsState()
 
   val amap by vm.amap

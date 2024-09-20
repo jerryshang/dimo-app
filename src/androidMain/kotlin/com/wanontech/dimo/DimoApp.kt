@@ -65,7 +65,6 @@ class DimoApp :
     MutableStateFlow(BoardConfig.default)
 
   private val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
-  private val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
   private val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
 
   private lateinit var messageProcessor: PackedMessageProcessor
@@ -126,7 +125,7 @@ class DimoApp :
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
-        _terminalLocationStream = terminalLocationStream,
+//        _terminalLocationStream = terminalLocationStream,
         moduleSettingStates = moduleSettingStates,
         missionStream = missionStream,
       )
