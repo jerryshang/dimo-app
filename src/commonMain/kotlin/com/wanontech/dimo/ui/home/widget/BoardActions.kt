@@ -68,14 +68,14 @@ fun BoardActions(modifier: Modifier = Modifier) {
       Crossfade(targetState = board.rfStatus) { rf ->
         if (rf == RfStatus.Off || rf == RfStatus.Unknown) {
           Icon(
-            imageVector = TablerIcons.Bolt,
+            imageVector = TablerIcons.BoltOff,
             contentDescription = null,
             tint = Colors.idle,
             modifier = Modifier.size(Sizes.iconBigger),
           )
         } else {
           Icon(
-            imageVector = TablerIcons.BoltOff,
+            imageVector = TablerIcons.Bolt,
             contentDescription = null,
             tint = Colors.active,
             modifier = Modifier.size(Sizes.iconBigger),

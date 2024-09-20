@@ -83,7 +83,7 @@ object Types {
 object Sizes {
   val interactive = 32.dp
   val icon = 24.dp
-  val sub = 16.dp
+  val sub = 14.dp
   val buttonBigger = 48.dp
   val iconBigger = 36.dp
   val topBarHeight = 40.dp

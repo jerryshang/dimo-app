@@ -150,10 +150,6 @@ class AppViewModel(
 
   val locationStream: StateFlow<Location> get() = _locationStream
 
-//  val terminalLocationStream: StateFlow<Location> get() = _terminalLocationStream
-//
-//  fun updateTerminalLocation(location: Location) = viewModelScope.launch { _terminalLocationStream.emit(location) }
-
   val boardStream: StateFlow<Board> get() = _boardStream
 
   val legacyMock =

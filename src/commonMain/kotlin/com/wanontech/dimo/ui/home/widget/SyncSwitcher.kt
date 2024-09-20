@@ -20,6 +20,7 @@ import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.SyncMode
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
+import com.wanontech.dimo.ui.LocalUpdateBoard
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.FontAwesomeIcons
@@ -36,12 +37,21 @@ import com.wanontech.dimo.module.beta.SyncMode as BetaSyncMode
 @Composable
 fun SyncSwitcher() {
   val board = LocalBoard.current
+  val updateBoard = LocalUpdateBoard.current
   val enqueue = LocalEnqueue.current
 
   val setSyncMode: (mode: SyncMode) -> Unit = { mode ->
     when (board) {
-      is Board.BoardAlpha -> board.setSyncMode(mode, enqueue)
-      is Board.BoardBeta -> board.setSyncMode(mode, enqueue)
+      is Board.BoardAlpha -> {
+        updateBoard(board.copy(workMode = board.workMode?.copy(syncMode = mode.alpha())))
+        board.setSyncMode(mode, enqueue)
+      }
+
+      is Board.BoardBeta -> {
+        updateBoard(board.copy(syncMode = mode.beta()))
+        board.setSyncMode(mode, enqueue)
+      }
+
       else -> {}
     }
   }
@@ -129,4 +139,19 @@ fun SyncMode.icon() =
     SyncMode.Gps -> TablerIcons.Satellite
     SyncMode.Air -> FontAwesomeIcons.Solid.BroadcastTower
     else -> TablerIcons.QuestionMark
+  }
+
+fun SyncMode.alpha() =
+  when (this) {
+    SyncMode.Free -> AlphaSyncMode.Free
+    SyncMode.Gps -> AlphaSyncMode.Gps
+    SyncMode.Air -> AlphaSyncMode.Sniffer
+    else -> AlphaSyncMode.Gps
+  }
+
+fun SyncMode.beta() =
+  when (this) {
+    SyncMode.Gps -> BetaSyncMode.Gps
+    SyncMode.Air -> BetaSyncMode.Air
+    else -> BetaSyncMode.Gps
   }

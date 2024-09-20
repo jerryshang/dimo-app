@@ -2,16 +2,18 @@ package com.wanontech.dimo.ui.alpha
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -19,12 +21,14 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.RfStatus
+import com.wanontech.dimo.module.alpha.GpsSyncState
+import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.beta.icon
 import com.wanontech.dimo.ui.prefs.string
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Spacings
 import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Bolt
@@ -98,12 +102,35 @@ fun BoardAlpha(
       }
     }
 
-    Icon(
-      modifier = Modifier.size(Sizes.icon),
-      imageVector = board.workMode?.syncMode?.icon() ?: TablerIcons.QuestionMark,
-      contentDescription = null,
-      tint = if (board.active) Colors.Dark.active else Colors.Dark.idle,
-    )
+    Box {
+      Icon(
+        modifier = Modifier.size(Sizes.icon),
+        imageVector = board.workMode?.syncMode?.icon() ?: TablerIcons.QuestionMark,
+        contentDescription = null,
+        tint = if (board.active) Colors.Dark.active else Colors.Dark.idle,
+      )
+      if (board.workMode?.syncMode == SyncMode.Gps) {
+        Icon(
+          imageVector = board.gpsSyncState.icon(),
+          contentDescription = null,
+          modifier =
+            Modifier
+              .requiredSize(Sizes.sub)
+              .align(Alignment.TopEnd)
+              .offset(x = Spacings.spacing02, y = -Spacings.spacing02),
+          tint =
+            if (board.active) {
+              when (board.gpsSyncState) {
+                GpsSyncState.Success -> Colors.success
+                GpsSyncState.Failed -> Colors.warning
+                GpsSyncState.Unknown -> Colors.idle
+              }
+            } else {
+              Colors.Dark.disabled
+            },
+        )
+      }
+    }
 
     // engineering
     if (prefs.engineering.engineeringEnabled) {
