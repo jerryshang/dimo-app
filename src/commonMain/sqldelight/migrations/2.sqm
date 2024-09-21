@@ -28,15 +28,9 @@ DROP INDEX idx_metric__segment;
 DROP INDEX idx_metric__t_ein;
 DROP TABLE Metric;
 
-ALTER TABLE Metric_dg_tmp
-    RENAME TO Metric;
+ALTER TABLE Metric_dg_tmp RENAME TO Metric;
 
-CREATE INDEX idx_metric__olc_ein
-    ON Metric (olc, ein);
-
-CREATE INDEX idx_metric__segment
-    ON Metric (segment_id);
-
-CREATE INDEX idx_metric__t_ein
-    ON Metric (t, ein);
+CREATE INDEX idx_metric__olc_ein ON Metric (olc, ein);
+CREATE INDEX idx_metric__segment ON Metric (segment_id);
+CREATE INDEX idx_metric__t_ein ON Metric (t, ein);
 

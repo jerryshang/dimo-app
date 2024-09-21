@@ -69,6 +69,7 @@ class PackedMessageProcessor(
       prefs = prefs,
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
+      deviceStream = deviceStream,
       boardStream = boardStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
@@ -84,6 +85,7 @@ class PackedMessageProcessor(
       prefs = prefs,
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
+      deviceStream = deviceStream,
       boardStream = boardStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
@@ -142,6 +144,7 @@ class PackedMessageProcessor(
                 OLC_DIGITS,
               ),
             ssi = dummySsi,
+            deviceId = deviceStream.value.id,
           ).saveable(),
         )
         locationStream.value =

@@ -1,0 +1,65 @@
+-- rename metric.module_ext to board_ext
+CREATE TABLE Metric_new (
+  id TEXT NOT NULL PRIMARY KEY
+, t INTEGER NOT NULL
+, mission_id TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'
+, segment_id TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'
+, segment_state TEXT NOT NULL DEFAULT 'STANDBY'
+, device_id TEXT NOT NULL DEFAULT '00:00:00:00:00:00'
+, latitude REAL
+, longitude REAL
+, altitude REAL
+, olc TEXT NOT NULL DEFAULT '22222222+22'
+, ein TEXT NOT NULL DEFAULT '000000000000000'
+, ssi REAL
+, vehicle_ext TEXT
+, device_ext  TEXT
+, board_ext  TEXT
+);
+
+INSERT INTO Metric_new
+  (id, mission_id, t, latitude, longitude, altitude, olc, ein, ssi
+  , vehicle_ext, device_ext, board_ext)
+SELECT id, mission_id, t, latitude, longitude, altitude, olc, ein, ssi
+  , vehicle_ext, device_ext, module_ext
+  FROM Metric;
+
+DROP INDEX idx_metric__segment;
+DROP INDEX idx_metric__mission;
+DROP INDEX idx_metric__ein_olc;
+DROP INDEX idx_metric__ein_mission;
+DROP INDEX idx_metric__mission_ein;
+
+DROP TABLE Metric;
+
+ALTER TABLE Metric_new RENAME TO Metric;
+
+CREATE INDEX idx_metric__segment ON Metric(segment_id);
+CREATE INDEX idx_metric__mission ON Metric (mission_id);
+CREATE INDEX idx_metric__ein_olc ON Metric (ein, olc);
+CREATE INDEX idx_metric__ein_mission ON Metric (ein, mission_id);
+CREATE INDEX idx_metric__mission_ein ON Metric (mission_id, ein);
+
+-- change default value of synclog.dest
+CREATE TABLE SyncLog_new (
+  id TEXT PRIMARY KEY NOT NULL
+, metric_id TEXT NOT NULL
+, dest TEXT NOT NULL DEFAULT 'cloud'
+, state TEXT NOT NULL DEFAULT 'DONE'
+, t INTEGER NOT NULL
+);
+
+INSERT INTO SyncLog_new
+  (id, t, metric_id, dest, state)
+SELECT id, t, metric_id, dest, state
+  FROM SyncLog;
+
+DROP INDEX idx_sync_log__metric_dest;
+
+DROP TABLE SyncLog;
+
+ALTER TABLE SyncLog_new RENAME TO SyncLog;
+
+CREATE INDEX idx_sync_log__metric ON SyncLog(metric_id);
+CREATE INDEX idx_sync_log__t_state ON SyncLog(t, state);
+CREATE INDEX idx_sync_log__dest ON SyncLog(dest);

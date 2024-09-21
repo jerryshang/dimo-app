@@ -1,12 +1,14 @@
 CREATE TABLE SyncLog (
   id TEXT PRIMARY KEY NOT NULL
 , metric_id TEXT NOT NULL
-, dest TEXT NOT NULL DEFAULT 'DIMO'
+, dest TEXT NOT NULL DEFAULT 'cloud'
 , state TEXT NOT NULL DEFAULT 'DONE'
 , t INTEGER NOT NULL
 );
 
-CREATE INDEX idx_sync_log__metric_dest ON SyncLog(metric_id, dest);
+CREATE INDEX idx_sync_log__metric ON SyncLog(metric_id);
+CREATE INDEX idx_sync_log__t_state ON SyncLog(t, state);
+CREATE INDEX idx_sync_log__dest ON SyncLog(dest);
 
 insert:
 INSERT INTO SyncLog

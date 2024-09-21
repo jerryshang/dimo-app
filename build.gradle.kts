@@ -350,7 +350,7 @@ sqldelight {
       packageName.set("com.wanontech.dimo.data")
       schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
       verifyMigrations.set(true)
-      version = 4
+      version = 5
     }
   }
 }

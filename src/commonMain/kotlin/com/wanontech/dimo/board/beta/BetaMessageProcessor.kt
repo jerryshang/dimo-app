@@ -13,6 +13,7 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.ArfcnState
 import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
@@ -110,6 +111,7 @@ class BetaMessageProcessor(
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   private val outStream: MutableSharedFlow<MessageContent>,
   private val boardStream: MutableStateFlow<Board>,
+  private val deviceStream: MutableStateFlow<Device>,
   private val missionStream: StateFlow<Mission>,
   private val subjectsStream: StateFlow<List<Subject>>,
   private val pollingStateStream: StateFlow<PollingState>,
@@ -225,7 +227,8 @@ class BetaMessageProcessor(
               ),
             ein = msg.imsi,
             ssi = dummySsi,
-            moduleExt =
+            deviceId = deviceStream.value.id,
+            boardExt =
               json.encodeToString(
                 ModuleExt(
                   type = MountableType.Beta,
@@ -266,7 +269,8 @@ class BetaMessageProcessor(
               ),
             ein = msg.imsi,
             ssi = ssi,
-            moduleExt =
+            deviceId = deviceStream.value.id,
+            boardExt =
               json.encodeToString(
                 ModuleExt(
                   type = MountableType.Beta,

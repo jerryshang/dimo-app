@@ -1,6 +1,7 @@
 package com.wanontech.dimo.data
 
 import com.benasher44.uuid.uuidFrom
+import com.wanontech.dimo.domain.SegmentState
 import kotlinx.datetime.Instant
 import com.wanontech.dimo.data.Metric as MetricRecord
 import com.wanontech.dimo.data.Mission as MissionRecord
@@ -14,17 +15,20 @@ import com.wanontech.dimo.domain.SyncLog as SyncLogDomain
 fun MetricDomain.Companion.from(r: MetricRecord) =
   MetricDomain(
     id = uuidFrom(r.id),
-    missionId = uuidFrom(r.mission_id),
     t = Instant.fromEpochMilliseconds(r.t),
-    ein = r.ein,
+    missionId = uuidFrom(r.mission_id),
+    segmentId = uuidFrom(r.segment_id),
+    segmentState = SegmentState.of(r.segment_state),
     latitude = r.latitude?.toFloat() ?: Float.NaN,
     longitude = r.longitude?.toFloat() ?: Float.NaN,
     altitude = r.altitude?.toFloat() ?: Float.NaN,
     olc = r.olc,
+    ein = r.ein,
     ssi = r.ssi?.toFloat() ?: Float.NaN,
+    deviceId = r.device_id,
     vehicleExt = r.vehicle_ext,
     deviceExt = r.device_ext,
-    moduleExt = r.module_ext,
+    boardExt = r.board_ext,
   )
 
 fun MetricDomain.saveable() =
@@ -34,16 +38,16 @@ fun MetricDomain.saveable() =
     mission_id = missionId.toString(),
     segment_id = segmentId.toString(),
     segment_state = segmentState.name,
-    ein = ein,
+    device_id = deviceId,
     latitude = latitude.toDouble(),
     longitude = longitude.toDouble(),
     altitude = altitude.toDouble(),
     olc = olc,
+    ein = ein,
     ssi = ssi.toDouble(),
-    device_id = deviceId,
     vehicle_ext = vehicleExt,
     device_ext = deviceExt,
-    module_ext = moduleExt,
+    board_ext = boardExt,
   )
 
 fun SubjectDomain.Companion.from(r: SubjectRecord) =
@@ -81,7 +85,7 @@ fun SyncLogDomain.Companion.from(r: SyncLogRecord) =
     id = uuidFrom(r.id),
     metricId = uuidFrom(r.metric_id),
     dest = r.dest,
-    state = SyncLogDomain.SyncState.valueOf(r.state),
+    state = SyncLogDomain.SyncState.of(r.state),
     t = Instant.fromEpochMilliseconds(r.t),
   )
 

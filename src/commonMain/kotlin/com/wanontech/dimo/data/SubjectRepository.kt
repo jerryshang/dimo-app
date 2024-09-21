@@ -8,6 +8,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.MetricSummary
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
+import com.wanontech.helper.dummyDeviceId
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummySsi
@@ -64,9 +65,10 @@ class SubjectRepository(
                     altitude = r.altitude?.toFloat() ?: Float.NaN,
                     olc = r.olc ?: dummyOlcString10,
                     ssi = r.ssi?.toFloat() ?: dummySsi,
+                    deviceId = r.device_id ?: dummyDeviceId,
                     vehicleExt = r.vehicle_ext,
                     deviceExt = r.device_ext,
-                    moduleExt = r.module_ext,
+                    boardExt = r.board_ext,
                   )
                 } ?: Metric.None
               )

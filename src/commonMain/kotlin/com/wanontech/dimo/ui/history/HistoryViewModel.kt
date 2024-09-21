@@ -73,6 +73,7 @@ class HistoryViewModel(
               olc = row.olc,
               ein = row.ein,
               ssi = row.ssi?.toFloat() ?: Float.NaN,
+              deviceId = row.device_id,
               subject =
                 row.id_?.let {
                   Subject(

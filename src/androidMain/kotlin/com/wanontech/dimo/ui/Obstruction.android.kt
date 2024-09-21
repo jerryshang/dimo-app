@@ -16,6 +16,7 @@ import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.BuildConfig
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.helper.dummyDeviceId
 import com.wanontech.helper.dummySsi
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
@@ -53,6 +54,7 @@ actual fun Obstruction(vm: AppViewModel) {
               t = Clock.System.now(),
               missionId = id(),
               ssi = dummySsi,
+              deviceId = dummyDeviceId,
             ).saveable(),
           )
         }

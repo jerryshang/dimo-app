@@ -9,6 +9,7 @@ import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.board.beta.BetaMessageProcessor
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Subject
@@ -28,6 +29,7 @@ class DirectMessageProcessor(
   prefs: StateFlow<UserPreferences>,
   moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   outStream: MutableSharedFlow<MessageContent>,
+  deviceStream: MutableStateFlow<Device>,
   boardStream: MutableStateFlow<Board>,
   missionStream: StateFlow<Mission>,
   subjectsStream: StateFlow<List<Subject>>,
@@ -42,6 +44,7 @@ class DirectMessageProcessor(
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
       boardStream = boardStream,
+      deviceStream = deviceStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
       pollingStateStream = pollingStateStream,
@@ -56,6 +59,7 @@ class DirectMessageProcessor(
       prefs = prefs,
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
+      deviceStream = deviceStream,
       boardStream = boardStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,

@@ -58,7 +58,7 @@ SELECT t.id t_id, t.ein t_ein, t.note t_note, t.active t_active, t.source t_sour
 
 activeSubjectsOfMission:
 WITH LastMetric AS (
-    SELECT m.ein, m.mission_id, m.t AS last_t, m.ssi, m.module_ext
+    SELECT m.ein, m.mission_id, m.t AS last_t, m.ssi, m.board_ext
       FROM Metric m
       JOIN (
         SELECT ein, mission_id, MAX(t) AS max_t
@@ -79,7 +79,7 @@ WITH LastMetric AS (
 )
 SELECT s.id, s.ein, s.note, lm.ssi, COALESCE(mc.cnt, 0) AS hits
   , COALESCE(lm.last_t, 0) AS last_seen
-  , lm.module_ext AS ext
+  , lm.board_ext AS ext
   FROM Subject s
   LEFT JOIN LastMetric lm
     ON s.ein = lm.ein AND lm.mission_id = :missionId

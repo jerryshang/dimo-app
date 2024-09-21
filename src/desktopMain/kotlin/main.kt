@@ -110,6 +110,7 @@ fun main() =
         outStream = outStream,
         prefs = prefsStream,
         moduleSettingStates = moduleSettingStates,
+        deviceStream = deviceStream,
         boardStream = boardStream,
         missionStream = missionStream,
         subjectsStream = subjectsStream,

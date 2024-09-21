@@ -13,6 +13,7 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.ArfcnState
 import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
@@ -85,6 +86,7 @@ class AlphaMessageProcessor(
   private val prefs: StateFlow<UserPreferences>,
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   private val outStream: MutableSharedFlow<MessageContent>,
+  private val deviceStream: MutableStateFlow<Device>,
   private val boardStream: MutableStateFlow<Board>,
   private val missionStream: StateFlow<Mission>,
   private val subjectsStream: StateFlow<List<Subject>>,
@@ -377,7 +379,8 @@ class AlphaMessageProcessor(
               ),
             ein = ueInfo.ueImsi,
             ssi = ssi,
-            moduleExt =
+            deviceId = deviceStream.value.id,
+            boardExt =
               json.encodeToString(
                 ModuleExt(
                   type = pack.srcMountableType,

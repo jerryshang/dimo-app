@@ -57,7 +57,8 @@ suspend fun runMockUeDetectionFlow(
               ),
             ein = ein,
             ssi = Random.nextFloat() * 60.0f + 40.0f,
-            moduleExt =
+            deviceId = dummyDeviceId,
+            boardExt =
               json.encodeToString(
                 ModuleExt(
                   type = MountableType.Mock,
@@ -95,6 +96,7 @@ suspend fun runMockUeCaptureFlow(
           ),
         ein = eins.random(),
         ssi = 0.0f,
+        deviceId = dummyDeviceId,
       )
 //    log("mocks.runIdentifyingFlow", "$metric")
     db.metricQueries.insert(metric.saveable())

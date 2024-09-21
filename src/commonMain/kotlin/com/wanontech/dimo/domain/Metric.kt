@@ -26,13 +26,13 @@ data class Metric(
   val olc: String = dummyOlcString10,
   val ein: String = dummyEin,
   val ssi: Float,
-  val deviceId: String = dummyDeviceId,
+  val deviceId: String,
   val vehicleExt: String? = null,
   val deviceExt: String? = null,
-  val moduleExt: String? = null,
+  val boardExt: String? = null,
   val subject: Subject? = null,
 ) {
   companion object {
-    val None = Metric(id = dummyUuid, t = Instant.DISTANT_PAST, ssi = dummySsi)
+    val None = Metric(id = dummyUuid, t = Instant.DISTANT_PAST, ssi = dummySsi, deviceId = dummyDeviceId)
   }
 }

@@ -1,7 +1,5 @@
 package com.wanontech.dimo.domain
 
-import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.toUpperCase
 import com.benasher44.uuid.Uuid
 import com.wanontech.helper.id
 import kotlinx.serialization.Contextual
@@ -15,7 +13,6 @@ data class Subject(
   val note: String?,
   val active: Boolean = false,
   val source: Source = Source.Unknown,
-//  val lastMetric: Metric = Metric.None,
 ) {
   enum class Source {
     /**
@@ -33,7 +30,7 @@ data class Subject(
 
     companion object {
       fun of(code: String?) =
-        entries.firstOrNull { it.name.toUpperCase(Locale.current) == code?.toUpperCase(Locale.current) }
+        entries.firstOrNull { it.name.uppercase() == code?.uppercase() }
           ?: Unknown
     }
   }

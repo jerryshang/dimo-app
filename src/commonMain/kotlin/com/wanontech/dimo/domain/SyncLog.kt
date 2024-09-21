@@ -15,6 +15,11 @@ data class SyncLog(
     Ready,
     Done,
     Failed,
+    ;
+
+    companion object {
+      fun of(code: String?) = entries.firstOrNull { it.name.uppercase() == code?.uppercase() } ?: Ready
+    }
   }
 
   companion object
