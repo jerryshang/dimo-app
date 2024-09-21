@@ -15,12 +15,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.MetricWithSubjectSummary
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.resources.title_captures
@@ -32,14 +32,14 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MetricsPane(
+  vm: HistoryViewModel,
   currentOnly: Boolean,
-  metrics: List<Metric>,
-  metricSummaries: List<MetricWithSubjectSummary>,
   saveAsSubject: (String) -> Unit,
   onMetricSelect: (String) -> Unit,
   currentEin: String,
   modifier: Modifier = Modifier,
 ) {
+  val summaries by vm.einSummaries.collectAsState(listOf())
   val listState = rememberLazyListState()
 
   Column(
@@ -62,7 +62,7 @@ fun MetricsPane(
       Spacer(modifier = Modifier.weight(1.0f))
 
       Text(
-        text = "${metricSummaries.size}/${metrics.size}",
+        text = "${summaries.size}/${summaries.sumOf { it.total }}",
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
       )
@@ -70,9 +70,7 @@ fun MetricsPane(
       if (!currentOnly) {
         Spacer(Modifier.weight(1.0f))
 
-        ExportInvoker({
-          metrics
-        })
+        ExportInvoker(vm)
       }
     }
 
@@ -81,7 +79,7 @@ fun MetricsPane(
       color = Colors.divider,
     )
 
-    if (metricSummaries.isNotEmpty()) {
+    if (summaries.isNotEmpty()) {
       LazyColumn(
         state = listState,
         modifier =
@@ -90,7 +88,7 @@ fun MetricsPane(
             .weight(1.0f)
             .padding(8.dp),
       ) {
-        items(metricSummaries) { summary ->
+        items(summaries) { summary ->
           MetricSummaryItem(
             summary = summary,
             saveAsSubject = saveAsSubject,

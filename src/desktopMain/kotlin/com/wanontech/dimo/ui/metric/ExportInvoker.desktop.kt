@@ -2,11 +2,11 @@ package com.wanontech.dimo.ui.metric
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.ui.history.HistoryViewModel
 
 @Composable
 actual fun ExportInvoker(
-  metrics: () -> List<Metric>,
+  vm: HistoryViewModel,
   modifier: Modifier,
 ) {
 }

@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_save
@@ -65,12 +64,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SubjectsPane(
   viewModel: SubjectViewModel,
-  summaries: List<SubjectSummary>,
   actions: SubjectActions,
   onItemSelect: (String) -> Unit,
   currentEin: String,
   modifier: Modifier = Modifier,
 ) {
+  val subjects by viewModel.subjects.collectAsState(listOf())
+
   var editingSubject by remember { mutableStateOf(Subject.template()) }
   val showDialog = remember { MutableTransitionState(false) }
   AnimatedVisibility(showDialog) {
@@ -155,7 +155,7 @@ fun SubjectsPane(
       color = Colors.divider,
     )
 
-    if (summaries.isNotEmpty()) {
+    if (subjects.isNotEmpty()) {
       LazyColumn(
         modifier =
           Modifier
@@ -163,13 +163,13 @@ fun SubjectsPane(
             .weight(1.0f)
             .padding(8.dp),
       ) {
-        items(summaries) { summary ->
+        items(subjects) { subject ->
           SubjectSummaryItem(
-            subjectSummary = summary,
+            subject = subject,
             saveSubject = actions.saveSubject,
             deleteSubject = actions.deleteSubject,
             editSubject = {
-              editingSubject = summary.subject
+              editingSubject = subject
               showDialog.targetState = true
             },
             onSelect = onItemSelect,
@@ -178,7 +178,7 @@ fun SubjectsPane(
                 .fillMaxWidth()
                 .border(
                   1.dp,
-                  color = if (summary.subject.ein == currentEin) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
+                  color = if (subject.ein == currentEin) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
                   shape = MaterialTheme.shapes.extraSmall,
                 ).padding(2.dp),
           )

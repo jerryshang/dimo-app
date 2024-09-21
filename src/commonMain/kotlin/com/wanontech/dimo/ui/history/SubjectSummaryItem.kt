@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,8 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.domain.SubjectSummary
-import com.wanontech.dimo.helper.positiveOrEmpty
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_delete
@@ -46,15 +42,13 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SubjectSummaryItem(
-  subjectSummary: SubjectSummary,
+  subject: Subject,
   saveSubject: (Subject) -> Unit,
   deleteSubject: (Subject) -> Unit,
   editSubject: () -> Unit,
   onSelect: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val subject = subjectSummary.subject
-
   val showDialog = remember { MutableTransitionState(false) }
   AnimatedVisibility(showDialog) {
     DeleteConfirm(
@@ -87,28 +81,6 @@ fun SubjectSummaryItem(
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(4.dp),
       )
-
-      BadgedBox(
-        badge = {
-          // temporary hidden total number
-          if (subjectSummary.total < 0) {
-            Badge(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-              Text(
-                text = subjectSummary.total.positiveOrEmpty(),
-                modifier = Modifier,
-              )
-            }
-          }
-        },
-      ) {
-        Text(
-          text = subject.ein,
-          style = MaterialTheme.typography.labelMedium,
-          fontFamily = FontFamily.SansSerif,
-          color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier.padding(4.dp),
-        )
-      }
     }
     Spacer(Modifier.weight(1f))
     Row {

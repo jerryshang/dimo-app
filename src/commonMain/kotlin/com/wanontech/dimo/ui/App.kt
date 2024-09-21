@@ -89,7 +89,6 @@ fun App(
               viewModel {
                 HistoryViewModel(
                   db = vm.db,
-                  subjectRepo = SubjectRepository(vm.db),
                   missionStream = vm.missionStream,
                 )
               },
@@ -102,7 +101,6 @@ fun App(
                 )
               },
             onBack = { vm.updateUiState(Screen.Home) },
-            actions = actions,
           )
         }
 

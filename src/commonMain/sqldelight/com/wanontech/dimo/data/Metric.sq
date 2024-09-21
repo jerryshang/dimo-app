@@ -99,10 +99,21 @@ SELECT *
 ;
 
 
-selectAllMetricWithSubject:
-SELECT m.*, t.*
+selectMetricsByMission:
+SELECT m.*, s.*
   FROM Metric m
-  LEFT JOIN Subject t
-    ON m.ein == t.ein
+  LEFT JOIN Subject s
+    ON m.ein = s.ein
  WHERE m.ein <> '000000000000000'
+   AND (:matchMissions OR m.mission_id IN :missionIds)
+;
+
+summaryEinWithNote:
+SELECT m.ein, s.note, max(m.t) AS last_seen, count(m.id) AS total
+  FROM Metric m
+  LEFT JOIN Subject s
+    ON m.ein = s.ein
+ WHERE m.ein <> '000000000000000'
+   AND (:matchMissions OR m.mission_id IN :missionIds)
+ GROUP BY m.ein, s.note
 ;

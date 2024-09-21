@@ -16,9 +16,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.datetimePattern
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.ui.history.HistoryViewModel
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Download
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -42,7 +44,7 @@ fun Metric.recordLine(): String =
 
 @Composable
 actual fun ExportInvoker(
-  metrics: () -> List<Metric>,
+  vm: HistoryViewModel,
   modifier: Modifier,
 ) {
   val ctx = LocalContext.current
@@ -59,8 +61,10 @@ actual fun ExportInvoker(
                 ?.append(recordHeader())
                 ?.append("\n")
                 ?.apply {
-                  metrics().forEach { metric ->
-                    append(metric.recordLine()).append("\n")
+                  vm.metricsStreamByCriteria.collectLatest { metrics ->
+                    metrics.forEach { metric ->
+                      append(metric.recordLine()).append("\n")
+                    }
                   }
                 }?.flush()
             } catch (e: Exception) {
@@ -78,7 +82,10 @@ actual fun ExportInvoker(
     onClick = {
       launcher.launch("dimo-export.csv")
     },
-    modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+    modifier =
+      Modifier
+        .padding(end = 12.dp)
+        .requiredSize(24.dp),
   ) {
     Icon(
       imageVector = TablerIcons.Download,

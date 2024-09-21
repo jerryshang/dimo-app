@@ -9,7 +9,7 @@ SELECT *
  WHERE id <> '00000000-0000-0000-0000-000000000000'
 ;
 
-selectAllSummaries:
+summarizeByMission:
 SELECT m.*, coalesce(s.min_t, m.t) t_min, coalesce(s.max_t, m.t) t_max, coalesce(s.cnt, 0) total
   FROM Mission m
   LEFT JOIN (

@@ -41,8 +41,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.MetricWithSubjectSummary
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_apply
@@ -52,7 +50,6 @@ import com.wanontech.dimo.resources.prompt_purge_metrics
 import com.wanontech.dimo.resources.title_history
 import com.wanontech.dimo.resources.title_history_criteria
 import com.wanontech.dimo.resources.title_purge_metrics
-import com.wanontech.dimo.ui.Actions
 import com.wanontech.dimo.ui.components.ScreenModal
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.shared.BackpressHandler
@@ -62,19 +59,15 @@ import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Sizes.dialogBarHeight
 import com.wanontech.dimo.ui.theme.Types
-import com.wanontech.helper.log
 import com.wanontech.helper.time
 import compose.icons.TablerIcons
 import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.Filter
 import compose.icons.tablericons.Notebook
-import compose.icons.tablericons.Refresh
 import compose.icons.tablericons.X
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.measureTime
 
 @Composable
 fun HistoryScreen(
@@ -82,13 +75,10 @@ fun HistoryScreen(
   historyViewModel: HistoryViewModel,
   subjectViewModel: SubjectViewModel,
   onBack: () -> Unit,
-  actions: Actions,
 ) {
   BackpressHandler(onBack)
 
   val currentEin by historyViewModel.currentEinStream.collectAsState()
-  var metrics: List<Metric> by remember { mutableStateOf(listOf()) }
-  var summaries: List<MetricWithSubjectSummary> by remember { mutableStateOf(listOf()) }
 
   val lifecycleOwner = LocalLifecycleOwner.current
   val coroutineScope = rememberCoroutineScope()
@@ -98,20 +88,6 @@ fun HistoryScreen(
         when (event) {
           Lifecycle.Event.ON_START -> {
             coroutineScope.launch(Dispatchers.IO) {
-              val timeMetrics =
-                measureTime { metrics = historyViewModel.metricsStreamByCriteria.first() }
-              log("HistoryScreen", "metrics, total: ${metrics.size}, time: $timeMetrics")
-
-              val timeSummaries =
-                measureTime {
-                  summaries =
-                    if (currentOnly) {
-                      historyViewModel.metricSummariesStreamOfCurrent.first()
-                    } else {
-                      historyViewModel.metricSummariesStreamByCriteria.first()
-                    }
-                }
-              log("HistoryScreen", "summaries, total: ${summaries.size}, time: $timeSummaries")
             }
           }
 
@@ -126,14 +102,6 @@ fun HistoryScreen(
     }
   }
 
-  val currentSubjectSummaries by historyViewModel.subjectSummariesStreamOfCurrent.collectAsState(
-    listOf(),
-  )
-  val selectedSubjectSummaries by historyViewModel.subjectSummariesStreamByCriteria.collectAsState(
-    listOf(),
-  )
-  val subjectSummaries = if (currentOnly) currentSubjectSummaries else selectedSubjectSummaries
-
   var snapshotMissions by remember { mutableStateOf(listOf<MissionSummary>()) }
 
   val showDialog = remember { MutableTransitionState(false) }
@@ -143,29 +111,6 @@ fun HistoryScreen(
 
   LaunchedEffect(criteria) {
     snapshotCriteria = criteria
-  }
-
-  LaunchedEffect(criteria) {
-    if (!currentOnly) {
-      coroutineScope.launch(Dispatchers.IO) {
-        summaries = historyViewModel.metricSummariesStreamByCriteria.first()
-      }
-    }
-  }
-
-  var shouldRefresh by remember { mutableStateOf(false) }
-  LaunchedEffect(shouldRefresh) {
-    if (shouldRefresh) {
-      metrics = historyViewModel.metricsStreamByCriteria.first()
-      summaries =
-        if (currentOnly) {
-          historyViewModel.metricSummariesStreamOfCurrent.first()
-        } else {
-          historyViewModel.metricSummariesStreamByCriteria
-            .first()
-        }
-      shouldRefresh = false
-    }
   }
 
   ScreenModal(modifier = Modifier.fillMaxSize()) {
@@ -199,12 +144,6 @@ fun HistoryScreen(
 
         Spacer(Modifier.weight(1.0f))
 
-        SlimIconButton(
-          onClick = { shouldRefresh = true },
-          icon = TablerIcons.Refresh,
-          tint = Colors.Dark.idle,
-        )
-
         if (!currentOnly) {
           SlimIconButton(
             onClick = {
@@ -218,7 +157,6 @@ fun HistoryScreen(
 
         VacuumInvoker {
           historyViewModel.vacuum().invokeOnCompletion {
-            shouldRefresh = true
           }
         }
 
@@ -250,7 +188,6 @@ fun HistoryScreen(
       ) {
         SubjectsPane(
           viewModel = subjectViewModel,
-          summaries = subjectSummaries,
           actions = subjectActions,
           onItemSelect = historyViewModel::updateCurrentEin,
           currentEin = currentEin,
@@ -265,9 +202,8 @@ fun HistoryScreen(
         )
 
         MetricsPane(
+          vm = historyViewModel,
           currentOnly = currentOnly,
-          metrics = metrics,
-          metricSummaries = summaries,
           saveAsSubject = subjectViewModel::saveAsSubject,
           onMetricSelect = historyViewModel::updateCurrentEin,
           currentEin = currentEin,
@@ -370,7 +306,6 @@ fun HistoryScreen(
                 onClick = {
                   showDialog.targetState = false
                   historyViewModel.updateCriteria(snapshotCriteria)
-                  shouldRefresh = true
                 },
                 shape = MaterialTheme.shapes.extraSmall,
               ) {

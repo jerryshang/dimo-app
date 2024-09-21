@@ -31,6 +31,8 @@ class SubjectViewModel(
   private val _syncState = MutableStateFlow(SubjectSyncState.Idle)
   val syncState: StateFlow<SubjectSyncState> get() = _syncState.asStateFlow()
 
+  val subjects = subjectRepo.subjects()
+
   fun downloadSubjects() {
     viewModelScope.launch {
       _syncState.emit(SubjectSyncState.Downloading)
