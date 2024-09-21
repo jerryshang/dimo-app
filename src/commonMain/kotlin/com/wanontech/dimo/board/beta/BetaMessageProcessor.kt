@@ -20,7 +20,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.json
+import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.SysArfcn
@@ -229,7 +229,7 @@ class BetaMessageProcessor(
             ssi = dummySsi,
             deviceId = deviceStream.value.id,
             boardExt =
-              json.encodeToString(
+              jsonSerde.encodeToString(
                 ModuleExt(
                   type = MountableType.Beta,
                   earfcn = currentBoard.arfcnState.current,
@@ -271,7 +271,7 @@ class BetaMessageProcessor(
             ssi = ssi,
             deviceId = deviceStream.value.id,
             boardExt =
-              json.encodeToString(
+              jsonSerde.encodeToString(
                 ModuleExt(
                   type = MountableType.Beta,
                   earfcn = currentBoard.arfcnState.current,

@@ -16,8 +16,6 @@ actual val defaults: FlavoredDefaults =
       get() = BuildConfig.APP_TITLE.ifBlank { null }
     override val featEngineering: Boolean
       get() = BuildConfig.FEAT_ENGINEERING
-    override val initialSubjects: List<String>
-      get() = if (BuildConfig.SUBJECTS.isNotBlank()) BuildConfig.SUBJECTS.split(",") else listOf()
     override val cloudUrl: String
       get() = BuildConfig.CLOUD_URL
     override val cloudToken: String
@@ -27,3 +25,12 @@ actual val defaults: FlavoredDefaults =
     override val limitedEnabled: Boolean
       get() = BuildConfig.LIMITED_ENABLED
   }
+
+actual fun readJsonFile(fileName: String): String {
+  val ctx: Context = GlobalContext.get().get()
+
+  return ctx.resources
+    .openRawResource(R.raw.preset)
+    .bufferedReader()
+    .use { it.readText() }
+}

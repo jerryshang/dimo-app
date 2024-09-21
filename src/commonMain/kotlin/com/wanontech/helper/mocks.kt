@@ -11,7 +11,7 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
-import com.wanontech.dimo.json
+import com.wanontech.dimo.jsonSerde
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +59,7 @@ suspend fun runMockUeDetectionFlow(
             ssi = Random.nextFloat() * 60.0f + 40.0f,
             deviceId = dummyDeviceId,
             boardExt =
-              json.encodeToString(
+              jsonSerde.encodeToString(
                 ModuleExt(
                   type = MountableType.Mock,
                   earfcn = 1650,

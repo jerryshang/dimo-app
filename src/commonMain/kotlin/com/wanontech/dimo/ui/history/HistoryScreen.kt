@@ -108,8 +108,7 @@ fun HistoryScreen(
                     if (currentOnly) {
                       historyViewModel.metricSummariesStreamOfCurrent.first()
                     } else {
-                      historyViewModel.metricSummariesStreamByCriteria
-                        .first()
+                      historyViewModel.metricSummariesStreamByCriteria.first()
                     }
                 }
               log("HistoryScreen", "summaries, total: ${summaries.size}, time: $timeSummaries")

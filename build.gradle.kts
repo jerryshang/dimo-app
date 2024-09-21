@@ -109,7 +109,9 @@ kotlin {
       implementation(libs.sqldelight.driver.android)
     }
 
-    val desktopMain by getting
+    val desktopMain by getting {
+      resources.srcDirs("src/desktopMain/resources")
+    }
     desktopMain.dependsOn(commonMain)
     desktopMain.dependencies {
       implementation(compose.desktop.currentOs)
@@ -213,13 +215,14 @@ android {
       }
     }
 
-    buildConfigField("String", "SUBJECTS", "\"\"")
+    buildConfigField("String", "CHANNEL", "\"wanon\"")
     buildConfigField("String", "CLOUD_URL", "\"https://dimo.sniffly.cn/api\"")
     buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
     buildConfigField("boolean", "LIMITED_ENABLED", "false")
     buildConfigField("int", "LIMITED_AFTER", "0")
     buildConfigField("String", "APP_TITLE", "\"\"")
     buildConfigField("boolean", "FEAT_ENGINEERING", "true")
+    resValue("raw", "preset", "@raw/preset_wanon")
   }
   packaging {
     resources {
@@ -266,13 +269,14 @@ android {
     }
     create("qingyuan") {
       dimension = "customer"
-      buildConfigField("String", "SUBJECTS", "\"460115069685179,460001465410279\"")
+      buildConfigField("String", "CHANNEL", "\"qingyuan\"")
       buildConfigField("String", "CLOUD_URL", "\"http://183.234.11.120:9494/api\"")
       buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
 
       resValue("string", "app_name_dimo", "QY2023-DW")
       resValue("string", "title_notification", "QY2023-DW")
       resValue("string", "name_notification_channel", "QY2023-DW")
+      resValue("raw", "preset", "@raw/preset_qingyuan")
       buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
     }
   }

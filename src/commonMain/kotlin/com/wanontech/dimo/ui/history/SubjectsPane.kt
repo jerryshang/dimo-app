@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -22,8 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,6 +48,7 @@ import com.wanontech.dimo.resources.label_subject_note
 import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.resources.title_edit_subject
 import com.wanontech.dimo.resources.title_subjects
+import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.subjects.SubjectActions
 import com.wanontech.dimo.ui.subjects.SubjectSyncState
@@ -59,7 +57,8 @@ import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Download
+import compose.icons.tablericons.CloudDownload
+import compose.icons.tablericons.FileUpload
 import compose.icons.tablericons.UserPlus
 import org.jetbrains.compose.resources.stringResource
 
@@ -114,6 +113,7 @@ fun SubjectsPane(
   ) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(Sizes.colGutter),
       modifier =
         Modifier
           .requiredHeight(36.dp)
@@ -126,26 +126,28 @@ fun SubjectsPane(
       )
       Spacer(modifier = Modifier.weight(1.0f))
 
-      IconButton(onClick = {
-        editingSubject = Subject.template()
-        showDialog.targetState = true
-      }) {
-        Icon(
-          imageVector = TablerIcons.UserPlus,
-          contentDescription = "add user",
-          modifier = Modifier.size(24.dp),
-        )
-      }
+      SlimIconButton(
+        onClick = {
+          editingSubject = Subject.template()
+          showDialog.targetState = true
+        },
+        icon = TablerIcons.UserPlus,
+        tooltip = "add user",
+      )
 
-      IconButton(onClick = {
-        actions.downloadSubjects()
-      }) {
-        Icon(
-          imageVector = TablerIcons.Download,
-          contentDescription = "download",
-          modifier = Modifier.size(24.dp),
-        )
-      }
+      SlimIconButton(
+        onClick = {
+          actions.downloadSubjects()
+        },
+        icon = TablerIcons.CloudDownload,
+        tooltip = "download",
+      )
+
+      SlimIconButton(
+        onClick = viewModel::loadSubjects,
+        icon = TablerIcons.FileUpload,
+        tooltip = "load predefined",
+      )
     }
 
     HorizontalDivider(

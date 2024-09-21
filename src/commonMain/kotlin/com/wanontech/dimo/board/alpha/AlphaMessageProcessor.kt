@@ -21,7 +21,7 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.MountableType.Companion.isAlpha
 import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.json
+import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.GpsSyncState
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -381,7 +381,7 @@ class AlphaMessageProcessor(
             ssi = ssi,
             deviceId = deviceStream.value.id,
             boardExt =
-              json.encodeToString(
+              jsonSerde.encodeToString(
                 ModuleExt(
                   type = pack.srcMountableType,
                   earfcn = ueInfo.earfcn,

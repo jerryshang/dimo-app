@@ -4,10 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.Preset
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.cloud.CloudService
 import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.jsonSerde
+import com.wanontech.dimo.readJsonFile
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_error_download_subjects
 import com.wanontech.helper.id
@@ -72,6 +75,14 @@ class SubjectViewModel(
     viewModelScope.launch {
     }
   }
+
+  fun loadSubjects() =
+    viewModelScope.launch(Dispatchers.IO) {
+      val preset = jsonSerde.decodeFromString<Preset>(readJsonFile("preset"))
+      preset.subjects.forEach { subject ->
+        subjectRepo.createOrUpdateSubject(subject)
+      }
+    }
 
   fun saveSubject(subject: Subject) =
     viewModelScope.launch(Dispatchers.IO) {

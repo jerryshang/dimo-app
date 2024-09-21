@@ -117,7 +117,7 @@
   <string name="prompt_error_download_subjects">目标下载失败。</string>
   <string name="title_history_criteria">筛选历史数据</string>
   <string name="title_purge_metrics">清空数据</string>
-  <string name="prompt_purge_metrics">将清空全部采集数据，确定？</string>
+  <string name="prompt_purge_metrics">将清空全部数据，确定？</string>
 
   <!-- events -->
   <string name="title_events">应用日志</string>

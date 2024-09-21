@@ -26,7 +26,7 @@ import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.helper.gtZeroOrEmpty
 import com.wanontech.dimo.helper.positiveOrEmpty
-import com.wanontech.dimo.json
+import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalPrefs
@@ -55,7 +55,7 @@ fun SubjectMetricItem(
   val ext =
     summary.lastBoardExt?.let {
       try {
-        json.decodeFromString<ModuleExt>(it)
+        jsonSerde.decodeFromString<ModuleExt>(it)
       } catch (e: Exception) {
         Napier.e("SubjectMetricItem: $e")
         null

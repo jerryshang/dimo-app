@@ -13,8 +13,6 @@ actual val defaults: FlavoredDefaults =
       get() = null
     override val featEngineering: Boolean
       get() = true
-    override val initialSubjects: List<String>
-      get() = listOf()
     override val cloudUrl: String
       get() = "http://localhost:8080/api"
     override val cloudToken: String
@@ -24,3 +22,9 @@ actual val defaults: FlavoredDefaults =
     override val limitedEnabled: Boolean
       get() = false
   }
+
+actual fun readJsonFile(fileName: String): String {
+  val classLoader = Thread.currentThread().contextClassLoader
+  val inputStream = classLoader?.getResourceAsStream("$fileName.json")
+  return inputStream?.bufferedReader()?.use { it.readText() } ?: throw IllegalArgumentException("File not found: $fileName")
+}

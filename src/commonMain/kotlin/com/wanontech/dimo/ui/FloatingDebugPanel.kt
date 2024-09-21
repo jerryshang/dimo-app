@@ -13,12 +13,16 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.Preset
 import com.wanontech.dimo.board.MockMode
+import com.wanontech.dimo.jsonSerde
+import com.wanontech.dimo.readJsonFile
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -26,8 +30,10 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.CloudOff
 import compose.icons.tablericons.CloudUpload
+import compose.icons.tablericons.FileUpload
 import compose.icons.tablericons.Hexagon
 import compose.icons.tablericons.HexagonOff
+import kotlinx.coroutines.launch
 
 @Composable
 fun FloatingDebugPanel(modifier: Modifier = Modifier) {
@@ -43,6 +49,8 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
   val events = LocalEventsHolder.current
 
   val actions = LocalActions.current
+
+  val scope = rememberCoroutineScope()
 
   // vacuum data
   Row(
@@ -186,5 +194,16 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
 //        }
 //      }
 //    }
+
+    SlimIconButton(
+      onClick = {
+        scope.launch {
+          val preset = jsonSerde.decodeFromString<Preset>(readJsonFile("preset"))
+          events.notify(message = "$preset")
+        }
+      },
+      icon = TablerIcons.FileUpload,
+      tooltip = "load predefined",
+    )
   }
 }

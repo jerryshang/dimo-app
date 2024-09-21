@@ -11,7 +11,6 @@ import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
-import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.di.appModules
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
@@ -96,11 +95,6 @@ class DimoApp :
 
     // init view model
     database = createDatabase(DriverFactory(applicationContext))
-    defaults.initialSubjects.forEach {
-      database.subjectQueries.safeInsert(
-        Subject.template().copy(ein = it, note = it.takeLast(4)).saveable(),
-      )
-    }
 
     eventManager = EventManager()
 
@@ -125,7 +119,6 @@ class DimoApp :
         prefsStream = prefsStream,
         prefsRepo = prefsRepo,
         _locationStream = locationStream,
-//        _terminalLocationStream = terminalLocationStream,
         moduleSettingStates = moduleSettingStates,
         missionStream = missionStream,
       )

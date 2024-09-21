@@ -73,9 +73,9 @@ class UserPreferencesRepository(
       prefs.module.run {
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
         preferences[PREFS_AUTO_TARGETING] = autoTargeting
-        preferences[PREFS_ARFCNS] = json.encodeToString(arfcns)
+        preferences[PREFS_ARFCNS] = jsonSerde.encodeToString(arfcns)
         preferences[PREFS_MODULE_EARFCNS] =
-          json.encodeToString(earfcns.mapValues { (_, v) -> v.filterNot { it.band == Band.Unspecified } })
+          jsonSerde.encodeToString(earfcns.mapValues { (_, v) -> v.filterNot { it.band == Band.Unspecified } })
         preferences[PREFS_SSI_SCALE] = ssiScale.name
         preferences[PREFS_ALPHA_SSI_SOURCE] = alpha.ssiSource.name
         preferences[PREFS_ALPHA_SSI_TDD] = alpha.ssiTdd
@@ -120,11 +120,11 @@ class UserPreferencesRepository(
           payloadPosition = PayloadPosition.of(preferences[PREFS_PAYLOAD_POSITION]),
           autoTargeting = preferences[PREFS_AUTO_TARGETING] ?: true,
           arfcns =
-            json
+            jsonSerde
               .decodeFromString<List<SysArfcn>>(preferences[PREFS_ARFCNS] ?: "[]")
               .let { it + List(4 - it.size) { SysArfcn.None } },
           earfcns =
-            json
+            jsonSerde
               .decodeFromString<Map<DuplexMode, List<SysArfcn>>>(
                 preferences[PREFS_MODULE_EARFCNS] ?: "{}",
               ).let { dict ->
