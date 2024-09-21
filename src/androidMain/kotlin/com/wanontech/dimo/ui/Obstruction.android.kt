@@ -21,6 +21,7 @@ import com.wanontech.helper.dummySsi
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlin.random.Random
@@ -31,7 +32,8 @@ import kotlin.time.Duration.Companion.seconds
 actual fun Obstruction(vm: AppViewModel) {
   val coroutineScope = rememberCoroutineScope()
   var show by remember { mutableStateOf(false) }
-  val metrics by vm.metricsStream.collectAsState(listOf())
+  val metrics by (if (BuildConfig.LIMITED_ENABLED) vm.metricsStream else flowOf())
+    .collectAsState(listOf())
   metrics.forEach {
     Text(text = it.id.toString(), modifier = Modifier.requiredHeight(0.dp))
   }

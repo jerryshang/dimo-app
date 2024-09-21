@@ -4,19 +4,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.ui.FloatingDebugPanel
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalPolling
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateBoard
 import com.wanontech.dimo.ui.LocalUpdatePolling
 import com.wanontech.dimo.ui.board.ConfigModal
@@ -25,6 +29,7 @@ import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.prefs.PrefsModal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Spacings
 
 @Composable
 fun HomeScreen(
@@ -32,6 +37,8 @@ fun HomeScreen(
   mapViewModel: MapViewModel,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
+
   val board by vm.boardStream.collectAsState()
 
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
@@ -75,6 +82,20 @@ fun HomeScreen(
           thickness = 2.dp,
           color = Colors.divider,
         )
+      }
+
+      if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
+        Box(
+          modifier =
+            Modifier
+              .align(Alignment.TopStart)
+              .offset(x = Spacings.spacing04, y = Sizes.topBarHeight + Spacings.spacing04),
+        ) {
+          FloatingDebugPanel(
+            vm = vm,
+            modifier = Modifier,
+          )
+        }
       }
     }
   }

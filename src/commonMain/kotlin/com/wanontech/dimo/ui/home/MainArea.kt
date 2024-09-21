@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui.home
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -10,8 +9,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
-import com.wanontech.dimo.ui.FloatingDebugPanel
-import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.home.widget.BoardActions
 import com.wanontech.dimo.ui.home.widget.MissionActions
 import com.wanontech.dimo.ui.map.MapBoard
@@ -26,8 +23,6 @@ fun MainArea(
   mapViewModel: MapViewModel,
   modifier: Modifier,
 ) {
-  val prefs = LocalPrefs.current
-
   BoxWithConstraints(modifier = modifier) {
     MapBoard(
       vm = mapViewModel,
@@ -58,16 +53,5 @@ fun MainArea(
           .align(Alignment.TopEnd)
           .offset(x = -Spacings.spacing04, y = Sizes.topBarHeight + Spacings.spacing04),
     )
-
-    if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
-      Box(
-        modifier =
-          Modifier
-            .align(Alignment.TopStart)
-            .offset(x = Spacings.spacing04, y = Sizes.topBarHeight + Spacings.spacing04),
-      ) {
-        FloatingDebugPanel(modifier = Modifier)
-      }
-    }
   }
 }

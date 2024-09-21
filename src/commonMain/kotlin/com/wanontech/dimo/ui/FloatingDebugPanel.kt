@@ -19,10 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.Preset
+import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.board.MockMode
-import com.wanontech.dimo.jsonSerde
-import com.wanontech.dimo.readJsonFile
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -30,13 +28,14 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.CloudOff
 import compose.icons.tablericons.CloudUpload
-import compose.icons.tablericons.FileUpload
 import compose.icons.tablericons.Hexagon
 import compose.icons.tablericons.HexagonOff
-import kotlinx.coroutines.launch
 
 @Composable
-fun FloatingDebugPanel(modifier: Modifier = Modifier) {
+fun FloatingDebugPanel(
+  vm: AppViewModel,
+  modifier: Modifier = Modifier,
+) {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
 
@@ -72,20 +71,6 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
       icon = TablerIcons.ClearAll,
       tooltip = "Vacuum data",
     )
-
-//    SlimIconButton(
-//      onClick = { actions.sendHex("ffeeddccbbaa") },
-//      icon = TablerIcons.FoldUp,
-//      tooltip = "Send hex",
-//    )
-
-//    SlimIconButton(
-//      onClick = {
-//        events.post(Event.Level.Info, "hello world", mergeable = true)
-//      },
-//      icon = TablerIcons.MessageReport,
-//      tooltip = "Post event",
-//    )
 
     // toggle simulation
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
@@ -163,47 +148,5 @@ fun FloatingDebugPanel(modifier: Modifier = Modifier) {
         }
       }
     }
-
-//    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
-//      IconButton(
-//        onClick = {
-//          updateUiState(if (uiState.modal != Modal.Events) Modal.Events else Modal.None)
-//        },
-//        modifier =
-//          Modifier.size(Sizes.interactive).background(
-//            color = if (uiState.modal != Modal.Events) Color.Unspecified else Colors.background,
-//            shape = RectangleShape,
-//          ),
-//      ) {
-//        Crossfade(targetState = uiState.modal == Modal.Events) { enabled ->
-//          if (enabled) {
-//            Icon(
-//              modifier = Modifier.size(Sizes.icon),
-//              imageVector = TablerIcons.ReceiptOff,
-//              contentDescription = null,
-//              tint = Colors.active,
-//            )
-//          } else {
-//            Icon(
-//              modifier = Modifier.size(Sizes.icon),
-//              imageVector = TablerIcons.Receipt,
-//              contentDescription = null,
-//              tint = Colors.idle,
-//            )
-//          }
-//        }
-//      }
-//    }
-
-    SlimIconButton(
-      onClick = {
-        scope.launch {
-          val preset = jsonSerde.decodeFromString<Preset>(readJsonFile("preset"))
-          events.notify(message = "$preset")
-        }
-      },
-      icon = TablerIcons.FileUpload,
-      tooltip = "load predefined",
-    )
   }
 }

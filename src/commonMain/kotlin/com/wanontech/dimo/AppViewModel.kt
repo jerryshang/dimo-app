@@ -40,7 +40,6 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
 import hexToBytes
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -59,7 +58,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -226,15 +224,15 @@ class AppViewModel(
             )
           }
         }
-        // 🤔 looks like not needed anymore!!! summarized already in the sql statement.
-        .scan(listOf()) { p, c ->
-          val result = p.filter { o -> c.any { n -> o.ein == n.ein } }.toMutableList()
-          result.indices.forEach { i ->
-            c.firstOrNull { it.ein == result[i].ein }?.let { result[i] = it }
-          }
-          result += (c - result.toSet())
-          result.toList()
-        }
+      // 🤔 looks like not needed anymore!!! summarized already in the sql statement.
+//        .scan(listOf()) { p, c ->
+//          val result = p.filter { o -> c.any { n -> o.ein == n.ein } }.toMutableList()
+//          result.indices.forEach { i ->
+//            c.firstOrNull { it.ein == result[i].ein }?.let { result[i] = it }
+//          }
+//          result += (c - result.toSet())
+//          result.toList()
+//        }
     }
 
   private val _eventsStream: MutableStateFlow<List<Event>> = eventManager.eventsStream
@@ -390,7 +388,6 @@ class AppViewModel(
     viewModelScope.launch {
       activeEins
         .combine(boardStream.distinctUntilChangedBy { it.active }) { subjects, board ->
-          Napier.v("subjects: ${subjects.joinToString { it.ein }}")
           if (board.active) {
             when (board) {
               is Board.BoardBeta -> {
