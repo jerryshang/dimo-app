@@ -10,7 +10,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -19,10 +18,11 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.ui.history.HistoryViewModel
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Download
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
@@ -48,29 +48,23 @@ actual fun ExportInvoker(
   modifier: Modifier,
 ) {
   val ctx = LocalContext.current
-  val scope = rememberCoroutineScope()
   val launcher =
     rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/comma-separated-values")) {
       it?.let { uri ->
-        scope.launch {
-          withContext(Dispatchers.IO) {
-            val os = ctx.contentResolver?.openOutputStream(uri)
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+          ctx.contentResolver?.openOutputStream(uri).use { os ->
             try {
               os
                 ?.bufferedWriter()
                 ?.append(recordHeader())
                 ?.append("\n")
                 ?.apply {
-                  vm.metricsStreamByCriteria.collectLatest { metrics ->
-                    metrics.forEach { metric ->
-                      append(metric.recordLine()).append("\n")
-                    }
+                  vm.metricsStreamByCriteria.first().onEach { metric ->
+                    append(metric.recordLine()).append("\n")
                   }
                 }?.flush()
             } catch (e: Exception) {
               Log.e("csv export", e.stackTraceToString())
-            } finally {
-              os?.close()
             }
           }
         }
