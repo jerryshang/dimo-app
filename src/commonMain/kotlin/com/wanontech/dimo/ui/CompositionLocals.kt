@@ -8,6 +8,7 @@ import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.PollingState
 
@@ -28,6 +29,8 @@ val LocalEventsHolder = compositionLocalOf<EventManager> { error("") }
 // user preferences
 val LocalPrefs = compositionLocalOf<UserPreferences> { error("") }
 val LocalUpdatePrefs = compositionLocalOf<(UserPreferences) -> Unit> { error("") }
+
+val LocalMission = compositionLocalOf<Mission> { error("") }
 
 // focused subject, shared between indicator and map
 val LocalFocusedEin = compositionLocalOf<String> { error("") }

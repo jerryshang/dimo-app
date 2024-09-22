@@ -331,4 +331,5 @@
   <string name="enum_beta_work_mode_redirect">Redirect</string>
   <string name="enum_beta_work_mode_shielding">Shielding</string>
   <!-- ^^^ beta enums ^^^ -->
+  <string name="export_headers">T,IMSI,Lng,Lat,SSI</string>
 </resources>

@@ -331,4 +331,5 @@
   <string name="enum_beta_work_mode_redirect">重定向模式</string>
   <string name="enum_beta_work_mode_shielding">屏蔽模式</string>
   <!-- ^^^ beta enums ^^^ -->
+  <string name="export_headers">时间,识别码,经度,纬度,强度</string>
 </resources>

@@ -23,6 +23,7 @@ import com.wanontech.dimo.resources.event_location_permission_not_granted
 import com.wanontech.dimo.resources.event_location_waiting
 import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.map.MapViewModel
+import io.github.vinceglb.filekit.core.FileKit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
   @SuppressLint("MissingPermission")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    FileKit.init(this)
 
     val vibrator =
       if (Build.VERSION.SDK_INT >= 31) {

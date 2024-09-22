@@ -23,13 +23,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,9 +36,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_apply
@@ -50,6 +45,7 @@ import com.wanontech.dimo.resources.prompt_purge_metrics
 import com.wanontech.dimo.resources.title_history
 import com.wanontech.dimo.resources.title_history_criteria
 import com.wanontech.dimo.resources.title_purge_metrics
+import com.wanontech.dimo.ui.LocalMission
 import com.wanontech.dimo.ui.components.ScreenModal
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.shared.BackpressHandler
@@ -65,8 +61,6 @@ import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.Filter
 import compose.icons.tablericons.Notebook
 import compose.icons.tablericons.X
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -80,25 +74,12 @@ fun HistoryScreen(
 
   val currentEin by historyViewModel.currentEinStream.collectAsState()
 
-  val lifecycleOwner = LocalLifecycleOwner.current
-  val coroutineScope = rememberCoroutineScope()
-  DisposableEffect(lifecycleOwner) {
-    val observer =
-      LifecycleEventObserver { _, event ->
-        when (event) {
-          Lifecycle.Event.ON_START -> {
-            coroutineScope.launch(Dispatchers.IO) {
-            }
-          }
-
-          else -> Unit
-        }
-      }
-
-    lifecycleOwner.lifecycle.addObserver(observer)
-
-    onDispose {
-      lifecycleOwner.lifecycle.removeObserver(observer)
+  val mission = LocalMission.current
+  LaunchedEffect(currentOnly) {
+    if (currentOnly) {
+      historyViewModel.updateCriteria(MetricCriteria(missionIds = listOf(mission.id)))
+    } else {
+      historyViewModel.updateCriteria(MetricCriteria(missionIds = listOf()))
     }
   }
 
@@ -184,7 +165,11 @@ fun HistoryScreen(
       Row(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.weight(1f).background(color = Colors.background).padding(Sizes.containerPadding),
+        modifier =
+          Modifier
+            .weight(1f)
+            .background(color = Colors.background)
+            .padding(Sizes.containerPadding),
       ) {
         SubjectsPane(
           viewModel = subjectViewModel,
