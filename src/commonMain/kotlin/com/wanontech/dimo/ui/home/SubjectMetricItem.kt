@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.helper.gtZeroOrEmpty
@@ -37,6 +36,7 @@ import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
 import io.github.aakira.napier.Napier
 import kotlinx.datetime.Clock
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
@@ -50,7 +50,15 @@ fun SubjectMetricItem(
   val prefs = LocalPrefs.current
   val expired = summary.lastT < Clock.System.now() - 1.seconds
   val ssi =
-    if (expired) 0.0f else summary.lastSsi / UserPreferences.SsiScale.BASE * prefs.module.ssiScale.max
+    if (expired) {
+      0.0f
+    } else {
+      min(
+        summary.lastSsi * prefs.module.ssiScale.max,
+        prefs.module.ssiScale.max
+          .toFloat(),
+      )
+    }
 
   val ext =
     summary.lastBoardExt?.let {
@@ -115,7 +123,7 @@ fun SubjectMetricItem(
         )
         Spacer(Modifier.weight(1f))
         Text(
-          text = ssi.roundToInt().positiveOrEmpty(),
+          text = if (ssi.isNaN()) "" else ssi.roundToInt().positiveOrEmpty(),
           style = Types.body,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
@@ -123,7 +131,7 @@ fun SubjectMetricItem(
         )
       }
     }
-    if (prefs.engineering.engineeringEnabled) {
+    if (prefs.engineering.engineeringEnabled && false) {
       Column(
         modifier = Modifier.requiredWidth(48.dp),
         horizontalAlignment = Alignment.End,

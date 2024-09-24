@@ -70,4 +70,11 @@ fun Float.positiveOrEmpty() = if (this > 0.0f) roundToInt().toString() else ""
 
 fun Int.gtZeroOrEmpty() = if (this >= 0.0f) toString() else ""
 
-fun Float.gtZeroOrEmpty() = if (this >= 0.0f) roundToInt().toString() else ""
+fun Float.gtZeroOrEmpty() =
+  if (this.isNaN()) {
+    ""
+  } else if (this >= 0.0f) {
+    roundToInt().toString()
+  } else {
+    ""
+  }
