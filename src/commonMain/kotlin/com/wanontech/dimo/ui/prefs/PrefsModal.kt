@@ -111,6 +111,7 @@ fun PrefsModal() {
           ModulePrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           FunctionPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           SecurityPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+          MapPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           CloudPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           if (prefs.engineering.engineeringEnabled) {
             EngineeringPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())

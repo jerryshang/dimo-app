@@ -182,6 +182,10 @@
   <string name="label_prefs_passcode">安全码</string>
   <string name="prompt_prefs_passcode">执行数据导出时需要安全码。</string>
 
+  <string name="label_prefs_map">地图</string>
+  <string name="label_prefs_map_offline">离线地图</string>
+  <string name="label_prefs_map_download">下载离线地图</string>
+
   <string name="label_prefs_cloud">云端服务</string>
   <string name="label_prefs_cloud_url">服务地址</string>
   <string name="label_prefs_cloud_token">安全令牌</string>

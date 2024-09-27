@@ -182,6 +182,10 @@
   <string name="label_prefs_passcode">Passcode</string>
   <string name="prompt_prefs_passcode">Needed for data export.</string>
 
+  <string name="label_prefs_map">Map</string>
+  <string name="label_prefs_map_offline">Offline Map</string>
+  <string name="label_prefs_map_download">Download</string>
+
   <string name="label_prefs_cloud">Server</string>
   <string name="label_prefs_cloud_url">Service url</string>
   <string name="label_prefs_cloud_token">Access token</string>

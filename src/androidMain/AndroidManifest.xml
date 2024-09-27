@@ -2,29 +2,25 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools">
   <!-- vvv dji -->
-  <uses-permission
-    android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-    tools:ignore="ScopedStorage" />
-  <uses-permission
-    android:name="android.permission.READ_EXTERNAL_STORAGE"
-    tools:ignore="ScopedStorage" />
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-  <uses-feature
-    android:name="android.hardware.usb.host"
-    android:required="false" />
-  <uses-feature
-    android:name="android.hardware.usb.accessory"
-    android:required="true" />
+  <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+  <uses-feature android:name="android.hardware.usb.accessory" android:required="true" />
   <!-- ^^^ dji -->
+
   <!-- vvv amap -->
   <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <!-- ^^^ amap -->
+
   <!-- vvv location -->
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
   <!-- ^^^ location -->
+
   <uses-permission android:name="android.permission.VIBRATE"/>
 
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -73,6 +69,9 @@
         android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED"
         android:resource="@xml/accessory_filter" />
     </activity>
+
+    <activity android:name="com.amap.api.maps.offlinemap.OfflineMapActivity"
+      android:screenOrientation="fullSensor"  />
 
   </application>
 </manifest>
