@@ -38,6 +38,7 @@ import io.github.aakira.napier.Napier
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.prepareGet
+import io.ktor.http.encodeURLPath
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.core.isEmpty
 import io.ktor.utils.io.core.readBytes
@@ -225,17 +226,20 @@ class DimoApp :
                     )
 
                   if (!apkFile.exists()) {
-                    client.prepareGet("${defaults.releaseServer}/$fileName").execute { response ->
-                      val channel: ByteReadChannel = response.body()
-                      while (!channel.isClosedForRead) {
-                        val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
-                        while (!packet.isEmpty) {
-                          val bytes = packet.readBytes()
-                          apkFile.appendBytes(bytes)
+                    Napier.v("url: ${defaults.releaseServer}/$fileName")
+                    client
+                      .prepareGet("${defaults.releaseServer}/${fileName.encodeURLPath()}")
+                      .execute { response ->
+                        val channel: ByteReadChannel = response.body()
+                        while (!channel.isClosedForRead) {
+                          val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
+                          while (!packet.isEmpty) {
+                            val bytes = packet.readBytes()
+                            apkFile.appendBytes(bytes)
+                          }
                         }
+                        Napier.v("apk downloaded")
                       }
-                      Napier.v("apk downloaded")
-                    }
                   } else {
                     Napier.v("apk already exists")
                   }
