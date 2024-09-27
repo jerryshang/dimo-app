@@ -107,7 +107,7 @@ fun updateAlphaSubjects(
 }
 
 fun MessageSendUeInfo.ssi(
-  cfg: UserPreferences.Module,
+  cfg: UserPreferences.Board,
   mountableType: MountableType,
 ): Float =
   (if (cfg.alpha.ssiSource == UserPreferences.SsiSource.Dl) ssiDl() else ssiUl())

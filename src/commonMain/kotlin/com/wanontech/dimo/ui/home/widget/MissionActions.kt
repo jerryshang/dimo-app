@@ -45,7 +45,7 @@ fun MissionActions(
 
   var detecting by remember(subjectSummaries, board) {
     mutableStateOf(
-//      module.functionMode == FunctionMode.Detect ||
+//      board.functionMode == FunctionMode.Detect ||
       subjectSummaries.isNotEmpty(),
     )
   }

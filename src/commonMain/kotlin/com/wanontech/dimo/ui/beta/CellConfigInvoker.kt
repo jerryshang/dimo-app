@@ -91,9 +91,9 @@ fun CellConfigInvoker(
     )
   }
 
-  var arfcnInputsList by remember(board.sysMode, prefs.module.earfcns) {
+  var arfcnInputsList by remember(board.sysMode, prefs.board.earfcns) {
     mutableStateOf(
-      (prefs.module.earfcns[board.sysMode.mode] ?: listOf()).map { arfcn ->
+      (prefs.board.earfcns[board.sysMode.mode] ?: listOf()).map { arfcn ->
         InputFields(
           holder =
             listOf(
@@ -161,9 +161,9 @@ fun CellConfigInvoker(
             }.filterNot { it.band == Band.Unspecified }
         updatePrefs(
           prefs.copy(
-            module =
-              prefs.module.copy(
-                earfcns = prefs.module.earfcns + (board.sysMode.mode to arfcns),
+            board =
+              prefs.board.copy(
+                earfcns = prefs.board.earfcns + (board.sysMode.mode to arfcns),
               ),
           ),
         )

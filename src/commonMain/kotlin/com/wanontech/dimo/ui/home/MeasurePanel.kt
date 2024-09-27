@@ -39,7 +39,7 @@ fun MeasurePanel(
 
   val detecting by remember(subjectSummaries, module) {
     mutableStateOf(
-//      module.functionMode == FunctionMode.Detect ||
+//      board.functionMode == FunctionMode.Detect ||
       subjectSummaries.isNotEmpty(),
     )
   }

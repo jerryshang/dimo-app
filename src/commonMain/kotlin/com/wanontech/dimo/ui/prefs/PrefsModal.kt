@@ -108,7 +108,7 @@ fun PrefsModal() {
           verticalArrangement = Arrangement.spacedBy(Spacings.spacing05),
         ) {
 //            UiPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
-          ModulePrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+          BoardPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           FunctionPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           SecurityPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           MapPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())

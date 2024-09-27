@@ -153,7 +153,7 @@
   <string name="label_prefs_language">语言</string>
   <string name="label_prefs_layout">布局</string>
 
-  <string name="label_prefs_module">模块</string>
+  <string name="label_prefs_board">业务板</string>
   <string name="label_prefs_payload_position">挂载位置</string>
   <string name="prompt_prefs_payload_position">挂载位置的左/右为机头朝前为准。</string>
   <string name="label_prefs_auto_targeting">自动应用黑名单</string>
@@ -206,6 +206,7 @@
   <string name="label_prefs_about">关于</string>
   <string name="label_prefs_build">版本号</string>
   <string name="label_prefs_copyright">版权所有</string>
+  <string name="label_prefs_autoupdate">自动检查新版本</string>
 
   <string name="label_prefs_action_exit">退出应用</string>
   <string name="label_prefs_action_reset">清空数据</string>
@@ -336,4 +337,7 @@
   <string name="enum_beta_work_mode_shielding">屏蔽模式</string>
   <!-- ^^^ beta enums ^^^ -->
   <string name="export_headers">时间,识别码,经度,纬度,强度</string>
+
+  <string name="title_updater">更新</string>
+  <string name="prompt_update">应用最新版本为 %1$s ，是否更新？</string>
 </resources>

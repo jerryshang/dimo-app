@@ -49,6 +49,8 @@ fun TopBar(
       )
 
       ClockBar(modifier = Modifier)
+
+      ReleaseIndicator(modifier = Modifier)
     }
   }
 }

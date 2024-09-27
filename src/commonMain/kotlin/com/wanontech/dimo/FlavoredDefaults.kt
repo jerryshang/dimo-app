@@ -7,4 +7,6 @@ interface FlavoredDefaults {
   val cloudToken: String
   val syncConfig: String
   val limitedEnabled: Boolean
+  val releaseServer: String
+  val releaseToken: String
 }

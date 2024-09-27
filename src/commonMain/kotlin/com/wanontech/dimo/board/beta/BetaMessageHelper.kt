@@ -144,7 +144,7 @@ suspend fun handlePolling(
         mapOf<DuplexMode, List<SysArfcn>>(),
       ),
     ) { acc, curr ->
-      Pair(acc.second, curr.module.earfcns)
+      Pair(acc.second, curr.board.earfcns)
     }
 
   var pollingJob: Job? = null
@@ -223,14 +223,14 @@ suspend fun handlePolling(
     }
 }
 
-fun MessageMeasInfoRpt.ssi(cfg: UserPreferences.Module): Float =
+fun MessageMeasInfoRpt.ssi(cfg: UserPreferences.Board): Float =
   if (measureValue == Int.MIN_VALUE || measureValue < 0) {
     dummySsi
   } else {
     min((measureValue * 1.0f / header.mode.mode.maxSsi(cfg.beta)), 1.0f) * UserPreferences.SsiScale.BASE
   }
 
-fun DuplexMode.maxSsi(beta: UserPreferences.Module.Beta): Int =
+fun DuplexMode.maxSsi(beta: UserPreferences.Board.Beta): Int =
   when (this) {
     DuplexMode.TDD -> beta.ssiTdd
     DuplexMode.FDD -> beta.ssiFdd

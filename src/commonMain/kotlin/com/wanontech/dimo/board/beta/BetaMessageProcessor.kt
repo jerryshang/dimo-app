@@ -120,7 +120,7 @@ class BetaMessageProcessor(
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
-      log(LM_BETA_PROC_INIT, "Handling module changing")
+      log(LM_BETA_PROC_INIT, "Handling board changing")
       boardStream
         .scan<Board, Board>(Board.BoardDummy) { previous, current ->
           if ((previous == Board.BoardBeta.None || previous == Board.BoardDummy || !previous.active) &&
@@ -252,7 +252,7 @@ class BetaMessageProcessor(
           subjectsStream = subjectsStream,
         )
 
-        val ssi = msg.ssi(prefs.value.module)
+        val ssi = msg.ssi(prefs.value.board)
         db.metricQueries.insert(
           Metric(
             id = id(),
@@ -301,7 +301,7 @@ class BetaMessageProcessor(
             )
 //            em.post(
 //              type = Event.Type.Info,
-//              "set current arfcn: ${module.arfcnState.band}, ${module.arfcnState.next}",
+//              "set current arfcn: ${board.arfcnState.band}, ${board.arfcnState.next}",
 //            )
             log(
               LM_BETA_PROC_PROCESS,
@@ -393,7 +393,7 @@ class BetaMessageProcessor(
         boardStream.emit(currentBoard.copy(cellCfg = msg.cfgInfo, lastSeen = Clock.System.now()))
         if ((
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.FirstQuerySent &&
-              prefs.value.module.autoTargeting
+              prefs.value.board.autoTargeting
           ) ||
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] == ModuleSettingState.Obsoleted
         ) {

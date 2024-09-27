@@ -36,12 +36,22 @@ import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
 import com.wanontech.dimo.ui.CloudState
 import com.wanontech.dimo.ui.UiState
+import com.wanontech.dimo.update.ReleaseFile
+import com.wanontech.dimo.update.ReleaseProgress
+import com.wanontech.dimo.update.ReleaseState
+import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
 import hexToBytes
+import io.github.aakira.napier.Napier
+import io.ktor.client.call.body
+import io.ktor.client.statement.request
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -106,6 +116,59 @@ class AppViewModel(
         .collect {
           updateCloudState(CloudState.Default.copy(enabled = it))
         }
+    }
+  }
+
+  private val _releaseStateStream = MutableStateFlow(ReleaseState.Dummy)
+  val releaseStateStream: StateFlow<ReleaseState> = _releaseStateStream
+
+  fun updateReleaseState(file: ReleaseFile) =
+    viewModelScope.launch {
+      _releaseStateStream.emit(_releaseStateStream.value.copy(file = file))
+    }
+
+  fun updateReleaseState(progress: ReleaseProgress) =
+    viewModelScope.launch {
+      _releaseStateStream.emit(_releaseStateStream.value.copy(progress = progress))
+    }
+
+  fun updateReleaseState(release: ReleaseState) =
+    viewModelScope.launch {
+      _releaseStateStream.emit(release)
+    }
+
+  init {
+    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+      try {
+        val resp = UpdaterService.listReleases()
+        if (resp.status != HttpStatusCode.OK) {
+          eventManager.log(
+            level = Level.Error,
+            message = "updater error, status: ${resp.status}, url: ${resp.request.url}",
+          )
+          Napier.e("updater error, status: ${resp.status}, url: ${resp.request.url}")
+          return@launch
+        }
+        val releases =
+          resp
+            .body<List<ReleaseFile>>()
+            .filter { !it.isDir }
+            .sortedBy { it.name }
+            .asReversed()
+        if (releases.isEmpty()) {
+          return@launch
+        }
+        val latestRelease = releases.first()
+        val currentBuildTime = buildInfo().take(15)
+        val latestBuildTime = latestRelease.name.replace("dimo-", "").take(15)
+        Napier.v("current: $currentBuildTime, latest: $latestBuildTime, should update: ${latestBuildTime > currentBuildTime}")
+        if (latestBuildTime > currentBuildTime) {
+          updateReleaseState(latestRelease)
+        }
+      } catch (e: Exception) {
+        eventManager.log(level = Level.Error, message = "updater error, ${e.stackTraceToString()}")
+        Napier.e("updater error", e)
+      }
     }
   }
 
@@ -291,7 +354,7 @@ class AppViewModel(
       }
     }
 
-    // module timeout checker
+    // board timeout checker
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
         if (Clock.System.now() - _boardStream.value.lastSeen > 7.seconds) {
@@ -343,7 +406,7 @@ class AppViewModel(
     }
 
     // engineering
-    // propagate to module config
+    // propagate to board config
     viewModelScope.launch {
       prefsStream
         .map { it.engineering.mockBoardType }
@@ -356,7 +419,7 @@ class AppViewModel(
     // update payload position
     viewModelScope.launch {
       prefsStream
-        .map { it.module.payloadPosition }
+        .map { it.board.payloadPosition }
         .collect {
           val cfg = boardConfigStream.value
           if (cfg.adaptor is BoardAdaptor.Dji) {
@@ -364,7 +427,7 @@ class AppViewModel(
           }
         }
     }
-    // propagate to disable mock in module config
+    // propagate to disable mock in board config
     viewModelScope.launch {
       prefsStream
         .map { it.engineering.engineeringEnabled }

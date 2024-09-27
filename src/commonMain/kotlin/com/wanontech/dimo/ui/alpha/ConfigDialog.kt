@@ -212,7 +212,7 @@ fun ConfigDialog(
 //          enqueue(
 //            MessageAlpha(
 //              RecvPktType.RecvWorkModeConfig,
-//              module.workMode?.copy(syncMode = SyncMode.Gps)
+//              board.workMode?.copy(syncMode = SyncMode.Gps)
 //                ?: MessageRecvWorkModeConfig(syncMode = SyncMode.Gps),
 //            ),
 //          )

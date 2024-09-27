@@ -55,7 +55,6 @@ import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.shared.InputField
 import com.wanontech.dimo.ui.shared.InputFields
 import org.jetbrains.compose.resources.stringResource
-import kotlin.reflect.jvm.internal.impl.types.TypeCheckerState.SupertypesPolicy.None
 
 @Composable
 fun ConfigModal(
@@ -76,9 +75,9 @@ fun ConfigModal(
     )
   }
 
-  var arfcnInputsList by remember(board.sysMode, prefs.module.earfcns) {
+  var arfcnInputsList by remember(board.sysMode, prefs.board.earfcns) {
     mutableStateOf(
-      (prefs.module.earfcns[board.sysMode.mode] ?: listOf()).map { arfcn ->
+      (prefs.board.earfcns[board.sysMode.mode] ?: listOf()).map { arfcn ->
         InputFields(
           holder =
             listOf(
@@ -145,9 +144,9 @@ fun ConfigModal(
           }.filterNot { it.band == Band.Unspecified }
       updatePrefs(
         prefs.copy(
-          module =
-            prefs.module.copy(
-              earfcns = prefs.module.earfcns + (board.sysMode.mode to arfcns),
+          board =
+            prefs.board.copy(
+              earfcns = prefs.board.earfcns + (board.sysMode.mode to arfcns),
             ),
         ),
       )

@@ -153,7 +153,7 @@
   <string name="label_prefs_language">Language</string>
   <string name="label_prefs_layout">Language</string>
 
-  <string name="label_prefs_module">Module</string>
+  <string name="label_prefs_board">Board</string>
   <string name="label_prefs_payload_position">Payload Position</string>
   <string name="prompt_prefs_payload_position">Based on the aircraft's forward-facing direction.</string>
   <string name="label_prefs_auto_targeting">Apply targets when starting</string>
@@ -206,6 +206,7 @@
   <string name="label_prefs_about">About</string>
   <string name="label_prefs_build">Build</string>
   <string name="label_prefs_copyright">Copyright</string>
+  <string name="label_prefs_autoupdate">Auto check new version</string>
 
   <string name="label_prefs_action_exit">Exit</string>
   <string name="label_prefs_action_reset">Empty data</string>
@@ -336,4 +337,7 @@
   <string name="enum_beta_work_mode_shielding">Shielding</string>
   <!-- ^^^ beta enums ^^^ -->
   <string name="export_headers">T,IMSI,Lng,Lat,SSI</string>
+
+  <string name="title_updater">Update app</string>
+  <string name="prompt_update">There's a new version %1$s. Update?</string>
 </resources>

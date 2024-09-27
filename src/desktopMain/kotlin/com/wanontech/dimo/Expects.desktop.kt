@@ -21,6 +21,10 @@ actual val defaults: FlavoredDefaults =
       get() = "{}"
     override val limitedEnabled: Boolean
       get() = false
+    override val releaseServer: String
+      get() = ""
+    override val releaseToken: String
+      get() = ""
   }
 
 actual fun readJsonFile(fileName: String): String {

@@ -54,8 +54,8 @@ fun SubjectMetricItem(
       0.0f
     } else {
       min(
-        summary.lastSsi * prefs.module.ssiScale.max,
-        prefs.module.ssiScale.max
+        summary.lastSsi * prefs.board.ssiScale.max,
+        prefs.board.ssiScale.max
           .toFloat(),
       )
     }
@@ -95,7 +95,7 @@ fun SubjectMetricItem(
   ) {
     Box(modifier = Modifier.weight(1.0f), contentAlignment = Alignment.CenterStart) {
       LinearProgressIndicator(
-        progress = { ssi / prefs.module.ssiScale.max },
+        progress = { ssi / prefs.board.ssiScale.max },
         trackColor = Colors.Dark.disabled,
         color = Colors.accent.copy(alpha = summary.lastSsi.toAlpha()),
         modifier = Modifier.fillMaxWidth().requiredHeight(32.dp),

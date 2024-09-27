@@ -2,9 +2,14 @@ package com.wanontech.dimo
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Environment
+import androidx.core.content.FileProvider
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
@@ -23,11 +28,19 @@ import com.wanontech.dimo.mock.mock
 import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registering
+import com.wanontech.dimo.update.ReleaseProgress
+import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.MessageHandler
 import dji.v5.manager.SDKManager
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.prepareGet
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.core.isEmpty
+import io.ktor.utils.io.core.readBytes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +49,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,6 +57,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+import java.io.File
 
 class DimoApp :
   Application(),
@@ -191,6 +206,69 @@ class DimoApp :
     applicationScope.launch {
       viewModel.omStream.collect {
         Napier.v("obscuration: $it")
+      }
+    }
+
+    applicationScope.launch {
+      viewModel.releaseStateStream.collectLatest { release ->
+        if (release.progress == ReleaseProgress.Ready && release.file != null) {
+          CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            UpdaterService.client
+              .use { client ->
+                try {
+                  val fileName = release.file.name
+
+                  val apkFile =
+                    File(
+                      applicationContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
+                      fileName,
+                    )
+
+                  if (!apkFile.exists()) {
+                    client.prepareGet("${defaults.releaseServer}/$fileName").execute { response ->
+                      val channel: ByteReadChannel = response.body()
+                      while (!channel.isClosedForRead) {
+                        val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
+                        while (!packet.isEmpty) {
+                          val bytes = packet.readBytes()
+                          apkFile.appendBytes(bytes)
+                        }
+                      }
+                      Napier.v("apk downloaded")
+                    }
+                  } else {
+                    Napier.v("apk already exists")
+                  }
+                  apkFile
+                } catch (e: Exception) {
+                  eventManager.post(
+                    level = Level.Error,
+                    message = "updater error, ${e.stackTraceToString()}",
+                  )
+                  e.printStackTrace()
+                  null
+                }
+              }?.let { apk ->
+                val intent = Intent(Intent.ACTION_VIEW)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+
+                val apkUri: Uri =
+                  FileProvider
+                    .getUriForFile(
+                      applicationContext,
+                      applicationContext.packageName + ".provider",
+                      apk,
+                    ).also {
+                      intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+
+                intent.setDataAndType(apkUri, "application/vnd.android.package-archive")
+
+                // Start APK installation
+                applicationContext.startActivity(intent)
+              }
+          }
+        }
       }
     }
   }

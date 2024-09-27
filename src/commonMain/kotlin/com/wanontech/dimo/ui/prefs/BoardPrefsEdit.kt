@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -24,7 +23,7 @@ import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_alpha_ssi_source
 import com.wanontech.dimo.resources.label_prefs_auto_targeting
-import com.wanontech.dimo.resources.label_prefs_module
+import com.wanontech.dimo.resources.label_prefs_board
 import com.wanontech.dimo.resources.label_prefs_payload_position
 import com.wanontech.dimo.resources.label_prefs_ssi_scale
 import com.wanontech.dimo.resources.prompt_prefs_alpha_ssi_source
@@ -35,21 +34,17 @@ import com.wanontech.dimo.ui.home.stringRes
 import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModulePrefsEdit(
+fun BoardPrefsEdit(
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
-    modifier =
-      modifier.semantics {
-        contentDescription = "module"
-      },
+    modifier = modifier.semantics { contentDescription = "board" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_module))
+    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_board))
 
     Column {
       Row(
@@ -61,8 +56,8 @@ fun ModulePrefsEdit(
         SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
           PayloadPosition.selectable().forEachIndexed { index, item ->
             SegmentedButton(
-              selected = prefs.module.payloadPosition == item,
-              onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(payloadPosition = item))) },
+              selected = prefs.board.payloadPosition == item,
+              onClick = { updatePrefs(prefs.copy(board = prefs.board.copy(payloadPosition = item))) },
               shape =
                 SegmentedButtonDefaults.itemShape(
                   index = index,
@@ -94,9 +89,9 @@ fun ModulePrefsEdit(
           text = stringResource(Res.string.label_prefs_auto_targeting),
         )
         Switch(
-          checked = prefs.module.autoTargeting,
+          checked = prefs.board.autoTargeting,
           onCheckedChange = {
-            updatePrefs(prefs.copy(module = prefs.module.copy(autoTargeting = it)))
+            updatePrefs(prefs.copy(board = prefs.board.copy(autoTargeting = it)))
           },
           modifier = Modifier.padding(horizontal = 8.dp),
         )
@@ -121,8 +116,8 @@ fun ModulePrefsEdit(
         SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
           UserPreferences.SsiScale.entries.forEachIndexed { index, item ->
             SegmentedButton(
-              selected = prefs.module.ssiScale == item,
-              onClick = { updatePrefs(prefs.copy(module = prefs.module.copy(ssiScale = item))) },
+              selected = prefs.board.ssiScale == item,
+              onClick = { updatePrefs(prefs.copy(board = prefs.board.copy(ssiScale = item))) },
               shape =
                 SegmentedButtonDefaults.itemShape(
                   index = index,
@@ -157,14 +152,14 @@ fun ModulePrefsEdit(
           SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
             UserPreferences.SsiSource.entries.forEachIndexed { index, item ->
               SegmentedButton(
-                selected = prefs.module.alpha.ssiSource == item,
+                selected = prefs.board.alpha.ssiSource == item,
                 onClick = {
                   updatePrefs(
                     prefs.copy(
-                      module =
-                        prefs.module.copy(
+                      board =
+                        prefs.board.copy(
                           alpha =
-                            prefs.module.alpha.copy(
+                            prefs.board.alpha.copy(
                               ssiSource = item,
                             ),
                         ),

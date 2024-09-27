@@ -33,7 +33,7 @@ import com.wanontech.dimo.resources.enum_vacuum_none
 data class UserPreferences(
   val dummy: Boolean = false,
   val ui: Ui = Ui(),
-  val module: Module = Module(),
+  val board: Board = Board(),
   val function: Function = Function(),
   val security: Security = Security(),
   val cloud: Cloud = Cloud(),
@@ -45,7 +45,7 @@ data class UserPreferences(
     val layout: Layout = Layout.Default,
   )
 
-  data class Module(
+  data class Board(
     val payloadPosition: PayloadPosition = PayloadPosition.LEFT_OR_MAIN,
     val autoTargeting: Boolean = true,
     val arfcns: List<SysArfcn> = listOf(),
@@ -102,7 +102,7 @@ data class UserPreferences(
     val PREFS_LANGUAGE = stringPreferencesKey("language")
     val PREFS_LAYOUT = stringPreferencesKey("layout")
 
-    // module
+    // board
     val PREFS_PAYLOAD_POSITION = stringPreferencesKey("payload_position")
     val PREFS_AUTO_TARGETING = booleanPreferencesKey("auto_targeting")
     val PREFS_ARFCNS = stringPreferencesKey("arfcns")

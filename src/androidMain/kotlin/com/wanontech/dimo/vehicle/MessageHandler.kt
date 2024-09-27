@@ -84,7 +84,7 @@ open class MessageHandler(
           Pair(packedMessage, boardConfig)
         }.collect { (packedMessage, cfg) ->
           Napier.v(
-            "module: ${cfg.adaptor}, " +
+            "board: ${cfg.adaptor}, " +
               "mode: ${cfg.mountableType}, " +
               "message: ${packedMessage.encode().fmtHex()}",
           )

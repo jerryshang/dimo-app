@@ -35,6 +35,7 @@ fun App(
   val events by vm.eventsStream.collectAsState()
   val device by vm.deviceStream.collectAsState()
   val cloudState by vm.cloudStateStream.collectAsState()
+  val release by vm.releaseStateStream.collectAsState()
 
   val actions =
     Actions(
@@ -66,6 +67,8 @@ fun App(
     LocalUpdateUiState provides vm::updateUiState,
     LocalDevice provides device,
     LocalCloudState provides cloudState,
+    LocalReleaseState provides release,
+    LocalUpdateReleaseState provides vm::updateReleaseState,
     LocalUpdateCloudState provides vm::updateCloudState,
     LocalSetBoardType provides setBoardType,
   ) {

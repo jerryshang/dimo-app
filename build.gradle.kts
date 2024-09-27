@@ -224,6 +224,9 @@ android {
     buildConfigField("String", "APP_TITLE", "\"\"")
     buildConfigField("boolean", "FEAT_ENGINEERING", "true")
     resValue("raw", "preset", "@raw/preset_wanon")
+
+    buildConfigField("String", "RELEASE_SERVER", "\"http://183.234.11.120:9494/releases\"")
+    buildConfigField("String", "RELEASE_TOKEN", "\"FVhEGxWBU0TrXdA9\"")
   }
   packaging {
     resources {
@@ -262,6 +265,9 @@ android {
   productFlavors {
     create("next") {
       dimension = "customer"
+
+      buildConfigField("String", "RELEASE_SERVER", "\"http://183.234.11.120:9494/releases\"")
+      buildConfigField("String", "RELEASE_TOKEN", "\"FVhEGxWBU0TrXdA9\"")
     }
     create("wanon") {
       dimension = "customer"
@@ -271,7 +277,7 @@ android {
     create("qingyuan") {
       dimension = "customer"
       buildConfigField("String", "CHANNEL", "\"qingyuan\"")
-      buildConfigField("String", "CLOUD_URL", "\"http://183.234.11.120:9494/api\"")
+      buildConfigField("String", "CLOUD_URL", "\"http://183.234.11.120:9494/releases\"")
       buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
 
       resValue("string", "app_name_dimo", "QY2023-DW")
@@ -279,6 +285,9 @@ android {
       resValue("string", "name_notification_channel", "QY2023-DW")
       resValue("raw", "preset", "@raw/preset_qingyuan")
       buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
+
+      buildConfigField("String", "RELEASE_SERVER", "\"http://183.234.11.120:9494/releases\"")
+      buildConfigField("String", "RELEASE_TOKEN", "\"FVhEGxWBU0TrXdA9\"")
     }
   }
   androidComponents {

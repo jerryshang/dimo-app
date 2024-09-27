@@ -1,7 +1,7 @@
 package com.wanontech.dimo.board
 
 /**
- * request/response state for module's state, like
+ * request/response state for board's state, like
  * - alpha
  *   - func para
  *   - rf para
@@ -23,7 +23,7 @@ enum class ModuleSettingState {
   QuerySent,
 
   /**
-   * update module settings
+   * update board settings
    */
   UpdateSent,
 

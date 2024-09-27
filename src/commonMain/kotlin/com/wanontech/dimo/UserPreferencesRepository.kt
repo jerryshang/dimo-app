@@ -70,7 +70,7 @@ class UserPreferencesRepository(
         preferences[PREFS_LANGUAGE] = language.name
         preferences[PREFS_LAYOUT] = layout.name
       }
-      prefs.module.run {
+      prefs.board.run {
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
         preferences[PREFS_AUTO_TARGETING] = autoTargeting
         preferences[PREFS_ARFCNS] = jsonSerde.encodeToString(arfcns)
@@ -115,8 +115,8 @@ class UserPreferencesRepository(
           language = UserPreferences.Language.of(preferences[PREFS_LANGUAGE]),
           layout = UserPreferences.Layout.of(preferences[PREFS_LAYOUT]),
         ),
-      module =
-        UserPreferences.Module(
+      board =
+        UserPreferences.Board(
           payloadPosition = PayloadPosition.of(preferences[PREFS_PAYLOAD_POSITION]),
           autoTargeting = preferences[PREFS_AUTO_TARGETING] ?: true,
           arfcns =
@@ -144,13 +144,13 @@ class UserPreferencesRepository(
               },
           ssiScale = UserPreferences.SsiScale.of(preferences[PREFS_SSI_SCALE]),
           alpha =
-            UserPreferences.Module.Alpha(
+            UserPreferences.Board.Alpha(
               ssiSource = UserPreferences.SsiSource.of(preferences[PREFS_ALPHA_SSI_SOURCE]),
               ssiTdd = preferences[PREFS_ALPHA_SSI_TDD] ?: DEF_ALPHA_SSI_TDD,
               ssiFdd = preferences[PREFS_ALPHA_SSI_FDD] ?: DEF_ALPHA_SSI_FDD,
             ),
           beta =
-            UserPreferences.Module.Beta(
+            UserPreferences.Board.Beta(
               ssiTdd = preferences[PREFS_BETA_SSI_TDD] ?: DEF_BETA_SSI_TDD,
               ssiFdd = preferences[PREFS_BETA_SSI_FDD] ?: DEF_BETA_SSI_FDD,
             ),

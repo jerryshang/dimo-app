@@ -94,13 +94,13 @@ class AlphaMessageProcessor(
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
-      log(LM_ALPHA_PROC_INIT, "Handling module changing")
+      log(LM_ALPHA_PROC_INIT, "Handling board changing")
       boardStream
         .scan<Board, Board>(Board.BoardDummy) { previous, current ->
           if ((previous == Board.BoardDummy || !previous.active) &&
             (current.type.isAlpha() && current.active)
           ) {
-            log(LM_ALPHA_PROC_INIT, "Send init messages when module changed to alpha")
+            log(LM_ALPHA_PROC_INIT, "Send init messages when board changed to alpha")
 
             em.post(message = Res.string.event_sent_init_queries)
             queryAlphaParas { launch { outStream.emit(it) } }
@@ -139,7 +139,7 @@ class AlphaMessageProcessor(
       SendPktType.SendHeartBeat -> {
         val msgBody = msg.body as MessageSendHeartBeat
 
-        // update module's rf status
+        // update board's rf status
         boardStream.emit(
           currentBoard.copy(
             active = true,
@@ -293,7 +293,7 @@ class AlphaMessageProcessor(
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
               em.post(message = Res.string.event_recv_func_para)
-              if (prefs.value.module.autoTargeting) {
+              if (prefs.value.board.autoTargeting) {
                 log(
                   LM_ALPHA_PROC_PROCESS,
                   "Got first response of func para, apply settings from app",
@@ -308,7 +308,7 @@ class AlphaMessageProcessor(
             moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.Ready
           }
 
-          // module will NEVER ack 0xD4
+          // board will NEVER ack 0xD4
           RecvPktType.RecvWorkModeConfig -> {
             val actualBody = msgBody.para as MessageSendWorkModeConfig
           }
@@ -349,7 +349,7 @@ class AlphaMessageProcessor(
 
       SendPktType.SendUeInfo -> {
         val ueInfo = msg.body as MessageSendUeInfo
-        val ssi = ueInfo.ssi(prefs.value.module, pack.srcMountableType)
+        val ssi = ueInfo.ssi(prefs.value.board, pack.srcMountableType)
 
         if (omStream.value == Obstruction.Omit) {
           if (ssi == 0.0f) {

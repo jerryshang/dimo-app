@@ -236,7 +236,7 @@ actual class MapViewModel actual constructor(
                           ) {
                             (it.p * 100).roundToInt()
                           } else {
-                            (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.module.ssiScale.max).roundToInt()
+                            (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.board.ssiScale.max).roundToInt()
                           }
                         ).toString(),
                       ).fontSize(32)
@@ -282,7 +282,7 @@ actual class MapViewModel actual constructor(
                         ) {
                           (it.p * 100).roundToInt()
                         } else {
-                          (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.module.ssiScale.max).roundToInt()
+                          (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.board.ssiScale.max).roundToInt()
                         }
                       ).toString()
                   }

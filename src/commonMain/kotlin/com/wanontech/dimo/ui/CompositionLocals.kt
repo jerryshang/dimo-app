@@ -11,6 +11,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.PollingState
+import com.wanontech.dimo.update.ReleaseState
 
 // send message to board and device
 val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
@@ -48,6 +49,9 @@ val LocalDevice = compositionLocalOf<Device> { error("") }
 // cloud for data uploading
 val LocalCloudState = compositionLocalOf<CloudState> { error("") }
 val LocalUpdateCloudState = compositionLocalOf<(CloudState) -> Unit> { error("") }
+
+val LocalReleaseState = compositionLocalOf<ReleaseState> { error("") }
+val LocalUpdateReleaseState = compositionLocalOf<(ReleaseState) -> Unit> { error("") }
 
 // others
 // board beta
