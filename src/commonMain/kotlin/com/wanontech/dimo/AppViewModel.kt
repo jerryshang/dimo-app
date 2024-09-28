@@ -153,6 +153,7 @@ class AppViewModel(
           resp
             .body<List<ReleaseFile>>()
             .filter { !it.isDir }
+            .filter { it.name.matches(Regex("^dimo-\\d{8}T\\d{6}.*\\.apk\$")) }
             .sortedBy { it.name }
             .asReversed()
         if (releases.isEmpty()) {
