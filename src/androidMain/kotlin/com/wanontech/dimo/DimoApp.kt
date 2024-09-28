@@ -40,8 +40,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.prepareGet
 import io.ktor.http.encodeURLPath
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.core.isEmpty
-import io.ktor.utils.io.core.readBytes
+import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,6 +53,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.io.readByteArray
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext
@@ -233,8 +233,8 @@ class DimoApp :
                         val channel: ByteReadChannel = response.body()
                         while (!channel.isClosedForRead) {
                           val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
-                          while (!packet.isEmpty) {
-                            val bytes = packet.readBytes()
+                          while (!packet.exhausted()) {
+                            val bytes = packet.readByteArray()
                             apkFile.appendBytes(bytes)
                           }
                         }
