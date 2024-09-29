@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.board.MockMode
+import com.wanontech.dimo.cloud.CloudService
+import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -30,6 +32,12 @@ import compose.icons.tablericons.CloudOff
 import compose.icons.tablericons.CloudUpload
 import compose.icons.tablericons.Hexagon
 import compose.icons.tablericons.HexagonOff
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
 
 @Composable
 fun FloatingDebugPanel(
@@ -148,5 +156,19 @@ fun FloatingDebugPanel(
         }
       }
     }
+
+    SlimIconButton(
+      onClick = {
+        val cloudService = CloudService.withToken(prefs.cloud.cloudToken)
+        scope.launch {
+          cloudService.client.post("${prefs.cloud.cloudUrl}/cloud/metrics") {
+            contentType(ContentType.Application.Json)
+            setBody(listOf(Metric.None.copy(t = Clock.System.now())))
+          }
+        }
+      },
+      icon = TablerIcons.CloudUpload,
+      tooltip = "Upload a metric",
+    )
   }
 }

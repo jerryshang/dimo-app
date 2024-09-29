@@ -8,6 +8,10 @@ import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BasicAuthCredentials
 import io.ktor.client.plugins.auth.providers.basic
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.DEFAULT
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -43,6 +47,10 @@ class CloudService private constructor(
       }
       install(ContentNegotiation) {
         json(jsonSerde)
+      }
+      install(Logging) {
+        logger = Logger.DEFAULT
+        level = LogLevel.HEADERS
       }
     }
 
