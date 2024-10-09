@@ -13,7 +13,7 @@ fun Board.BoardBeta.toggleRf(enqueue: (MessageContent) -> Unit) {
   enqueue(
     MessageSetAdminStateCfg(
       workAdminState =
-        if (rfStatus == RfStatus.On) {
+        if (rfStatus == RfStatus.Off) {
           if (sysMode == SysMode.TDD) {
             MessageSetAdminStateCfg.WorkAdminState.ActivationAndSync
           } else {
