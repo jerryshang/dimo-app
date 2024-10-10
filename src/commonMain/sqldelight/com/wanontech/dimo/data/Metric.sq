@@ -74,6 +74,29 @@ SELECT m.*, g.total, -1 AS avg_ssi
  ORDER BY t
 ;
 
+summarizeCapturesByLastMission:
+WITH LastMission AS (
+  SELECT id
+  FROM Mission
+  ORDER BY t DESC
+  LIMIT 1
+)
+SELECT m.*, g.total, -1 AS avg_ssi
+  FROM Metric m
+  JOIN (
+    SELECT ein, max(t) AS max_t, count(1) AS total
+      FROM Metric
+     WHERE mission_id = (SELECT id FROM LastMission)
+       AND ein <> '000000000000000'
+     GROUP BY ein
+  ) g
+    ON m.ein = g.ein
+   AND m.t = g.max_t
+ WHERE m.mission_id = (SELECT id FROM LastMission)
+   AND m.ein <> '000000000000000'
+ ORDER BY t
+;
+
 
 selectByMission:
 SELECT *

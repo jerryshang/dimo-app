@@ -266,7 +266,8 @@ class AppViewModel(
       .map { Clock.System.now() }
       .stateIn(viewModelScope, SharingStarted.Eagerly, Instant.DISTANT_PAST)
 
-  val capturesStream: Flow<List<EinSummary>> =
+  @Suppress("ktlint:standard:backing-property-naming")
+  val _einSummariesStream: Flow<List<EinSummary>> =
     missionStream.flatMapLatest { mission ->
       db.metricQueries
         .summarizeCapturesByMission(mission.id.toString())
@@ -298,6 +299,28 @@ class AppViewModel(
 //          result.toList()
 //        }
     }
+
+  val einSummariesStream: Flow<List<EinSummary>> =
+    db.metricQueries
+      .summarizeCapturesByLastMission()
+      .asFlow()
+      .mapToList(Dispatchers.IO)
+      .map { list ->
+        list.map {
+          EinSummary(
+            ein = it.ein,
+            lastLocation =
+              Location(
+                t = Instant.fromEpochMilliseconds(it.t),
+                latitude = it.latitude?.toFloat() ?: Float.NaN,
+                longitude = it.longitude?.toFloat() ?: Float.NaN,
+                altitude = it.altitude?.toFloat() ?: Float.NaN,
+              ),
+            avgSsi = it.avg_ssi.toFloat(),
+            total = it.total.toInt(),
+          )
+        }
+      }
 
   private val _eventsStream: MutableStateFlow<List<Event>> = eventManager.eventsStream
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream

@@ -92,6 +92,7 @@ fun updateBetaSubjects(
 fun pausePolling(
   mode: FunctionMode,
   imsi: String,
+  pollingStream: StateFlow<PollingState>,
   updatePollingState: (PollingStatus) -> Unit,
   subjectsStream: StateFlow<List<Subject>>,
 ) {
@@ -103,7 +104,9 @@ fun pausePolling(
   if (subjectsStream.value.fastAny { it.active && it.ein == imsi }
   ) {
     log(LM_BETA_PROC_PROCESS, "subject matched, stop polling")
-    updatePollingState(PollingStatus.Paused)
+    if (pollingStream.value.status != PollingStatus.Off) {
+      updatePollingState(PollingStatus.Paused)
+    }
 
     // make sure the current arfcn is not changed by stopping job
     CoroutineScope(Dispatchers.Default).launch {

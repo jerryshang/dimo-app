@@ -18,7 +18,7 @@ import com.wanontech.dimo.ui.theme.Spacings
 
 @Composable
 fun MainArea(
-  capturingSummaries: List<EinSummary>,
+  einSummaries: List<EinSummary>,
   subjectSummaries: List<SubjectSummary>,
   mapViewModel: MapViewModel,
   modifier: Modifier,
@@ -30,8 +30,8 @@ fun MainArea(
     )
 
     MeasurePanel(
+      einSummaries = einSummaries,
       subjectSummaries = subjectSummaries,
-      captureSummaries = capturingSummaries,
       modifier =
         Modifier
           .align(Alignment.BottomCenter)

@@ -19,7 +19,7 @@ import com.wanontech.dimo.ui.theme.Types
 
 @Composable
 fun CapturesIndicator(
-  captures: List<EinSummary>,
+  einSummaries: List<EinSummary>,
   style: TextStyle = Types.hud,
   modifier: Modifier = Modifier,
 ) {
@@ -34,7 +34,7 @@ fun CapturesIndicator(
     horizontalArrangement = Arrangement.Center,
   ) {
     Text(
-      text = captures.size.toString(),
+      text = einSummaries.size.toString(),
       style = style,
       fontFamily = FontFamily.SansSerif,
       color = Colors.Dark.emphasized,
@@ -45,7 +45,7 @@ fun CapturesIndicator(
       modifier = Modifier.padding(Sizes.blockPadding),
     )
     Text(
-      text = captures.fold(0) { acc, s -> acc + s.total }.toString(),
+      text = einSummaries.fold(0) { acc, s -> acc + s.total }.toString(),
       style = style,
       fontFamily = FontFamily.SansSerif,
       color = Colors.Dark.emphasized,

@@ -31,8 +31,8 @@ import com.wanontech.dimo.ui.theme.Types
 
 @Composable
 fun MeasurePanel(
+  einSummaries: List<EinSummary>,
   subjectSummaries: List<SubjectSummary>,
-  captureSummaries: List<EinSummary>,
   modifier: Modifier = Modifier,
 ) {
   val module = LocalBoard.current
@@ -54,22 +54,14 @@ fun MeasurePanel(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Sizes.colGutter),
   ) {
-    if (!detecting) {
-      CapturesIndicator(
-        captures = captureSummaries,
-        modifier = Modifier.requiredWidth(160.dp),
-        style = Types.hud,
-      )
-    } else {
-      CapturesIndicator(
-        captures = captureSummaries,
-        modifier = Modifier.requiredWidth(100.dp),
-        style = Types.body,
-      )
-      VerticalDivider(modifier = Modifier.height(36.dp), thickness = 1.dp, color = Colors.divider)
-    }
+    CapturesIndicator(
+      einSummaries = einSummaries,
+      modifier = Modifier.requiredWidth(if (detecting) 100.dp else 160.dp),
+      style = if (detecting) Types.body else Types.hud,
+    )
 
     if (detecting) {
+      VerticalDivider(modifier = Modifier.height(36.dp), thickness = 1.dp, color = Colors.divider)
       LazyColumn(
         modifier =
           Modifier

@@ -41,8 +41,8 @@ fun HomeScreen(
 
   val board by vm.boardStream.collectAsState()
 
+  val einSummaries by vm.einSummariesStream.collectAsState(listOf())
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
-  val capturingSummaries by vm.capturesStream.collectAsState(listOf())
 
   val focusedEin by vm.focusedEinStream.collectAsState()
 
@@ -66,7 +66,7 @@ fun HomeScreen(
       modifier = modifier,
     ) {
       MainArea(
-        capturingSummaries = capturingSummaries,
+        einSummaries = einSummaries,
         subjectSummaries = subjectSummaries,
         modifier = Modifier.fillMaxSize(),
         mapViewModel = mapViewModel,

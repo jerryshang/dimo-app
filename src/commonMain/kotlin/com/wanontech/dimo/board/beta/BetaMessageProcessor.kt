@@ -23,6 +23,8 @@ import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.module.FunctionMode
 import com.wanontech.dimo.module.PollingState
+import com.wanontech.dimo.module.RfStatus
+import com.wanontech.dimo.module.beta.CellState
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.module.beta.enb.MessageArfcnInd
 import com.wanontech.dimo.module.beta.enb.MessageBaseInfoQueryAck
@@ -170,6 +172,12 @@ class BetaMessageProcessor(
         log(LM_BETA_PROC_PROCESS, "hb, earfcn: ${msg.dlEarfcn}")
         boardStream.emit(
           currentBoard.copy(
+            rfStatus =
+              when (msg.cellState) {
+                CellState.Idle -> RfStatus.Off
+                CellState.Unknown -> RfStatus.Unknown
+                else -> RfStatus.On
+              },
             sysMode = msg.header.mode,
             cellState = msg.cellState,
             active = true,
@@ -207,6 +215,7 @@ class BetaMessageProcessor(
         pausePolling(
           mode = FunctionMode.Capture,
           imsi = msg.imsi,
+          pollingStream = pollingStateStream,
           updatePollingState = updatePollingState,
           subjectsStream = subjectsStream,
         )
@@ -248,6 +257,7 @@ class BetaMessageProcessor(
         pausePolling(
           mode = FunctionMode.Detect,
           imsi = msg.imsi,
+          pollingStream = pollingStateStream,
           updatePollingState = updatePollingState,
           subjectsStream = subjectsStream,
         )
@@ -385,7 +395,11 @@ class BetaMessageProcessor(
       }
 
       is MessageControlUeListCfgAck -> {
-        em.post(level = Event.Level.Info, message = Res.string.event_cfg_ctrl_ue_list, "${msg.result}")
+        em.post(
+          level = Event.Level.Info,
+          message = Res.string.event_cfg_ctrl_ue_list,
+          "${msg.result}",
+        )
         log(LM_BETA_PROC_PROCESS, "MessageControlUeListCfgAck: $msg")
       }
 
