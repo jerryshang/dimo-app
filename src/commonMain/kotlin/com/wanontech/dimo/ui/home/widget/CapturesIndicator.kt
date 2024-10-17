@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Screen
@@ -19,11 +20,14 @@ import com.wanontech.dimo.ui.theme.Types
 
 @Composable
 fun CapturesIndicator(
+  einCount: EinCount,
   einSummaries: List<EinSummary>,
   style: TextStyle = Types.hud,
   modifier: Modifier = Modifier,
 ) {
   val updateUi = LocalUpdateUiState.current
+//  val total = remember(einSummaries) { einSummaries.size }
+//  val count = remember(einSummaries) { einSummaries.fold(0) { acc, s -> acc + s.total } }
 
   Row(
     modifier =
@@ -34,7 +38,7 @@ fun CapturesIndicator(
     horizontalArrangement = Arrangement.Center,
   ) {
     Text(
-      text = einSummaries.size.toString(),
+      text = einCount.total.toString(),
       style = style,
       fontFamily = FontFamily.SansSerif,
       color = Colors.Dark.emphasized,
@@ -45,7 +49,7 @@ fun CapturesIndicator(
       modifier = Modifier.padding(Sizes.blockPadding),
     )
     Text(
-      text = einSummaries.fold(0) { acc, s -> acc + s.total }.toString(),
+      text = einCount.count.toString(),
       style = style,
       fontFamily = FontFamily.SansSerif,
       color = Colors.Dark.emphasized,

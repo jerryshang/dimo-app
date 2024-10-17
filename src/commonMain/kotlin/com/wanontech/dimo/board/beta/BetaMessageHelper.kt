@@ -230,7 +230,7 @@ fun MessageMeasInfoRpt.ssi(cfg: UserPreferences.Board): Float =
   if (measureValue == Int.MIN_VALUE || measureValue < 0) {
     dummySsi
   } else {
-    min((measureValue * 1.0f / header.mode.mode.maxSsi(cfg.beta)), 1.0f) * UserPreferences.SsiScale.BASE
+    min((measureValue * 1.0f / header.mode.mode.maxSsi(cfg.beta)), 1.0f)
   }
 
 fun DuplexMode.maxSsi(beta: UserPreferences.Board.Beta): Int =

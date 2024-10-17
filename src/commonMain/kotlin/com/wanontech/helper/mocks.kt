@@ -35,7 +35,7 @@ suspend fun runMockUeDetectionFlow(
   locationStream: StateFlow<Location>,
   missionStream: StateFlow<Mission>,
 ) = coroutineScope {
-  runTicker(250.milliseconds) {
+  runTicker(100.milliseconds) {
     if (Random.nextBoolean()) {
       val ein = subjectEins.random()
       launch {
@@ -56,7 +56,7 @@ suspend fun runMockUeDetectionFlow(
                 OLC_DIGITS,
               ),
             ein = ein,
-            ssi = Random.nextFloat() * 60.0f + 40.0f,
+            ssi = (Random.nextFloat() * 60.0f + 40.0f) / 100f,
             deviceId = dummyDeviceId,
             boardExt =
               jsonSerde.encodeToString(
@@ -100,6 +100,6 @@ suspend fun runMockUeCaptureFlow(
       )
 //    log("mocks.runIdentifyingFlow", "$metric")
     db.metricQueries.insert(metric.saveable())
-    delay(Random.nextLong(300, 1500))
+    delay(Random.nextLong(50, 100))
   }
 }

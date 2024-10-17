@@ -97,7 +97,7 @@ fun SubjectMetricItem(
       LinearProgressIndicator(
         progress = { ssi / prefs.board.ssiScale.max },
         trackColor = Colors.Dark.disabled,
-        color = Colors.accent.copy(alpha = summary.lastSsi.toAlpha()),
+        color = Colors.accent.copy(alpha = summary.lastSsi.toAlpha() * 100f),
         modifier = Modifier.fillMaxWidth().requiredHeight(32.dp),
       )
       Row(
@@ -131,7 +131,7 @@ fun SubjectMetricItem(
         )
       }
     }
-    if (prefs.engineering.engineeringEnabled && false) {
+    if (prefs.engineering.engineeringEnabled) {
       Column(
         modifier = Modifier.requiredWidth(48.dp),
         horizontalAlignment = Alignment.End,

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.ui.FloatingDebugPanel
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalFocusOnEin
@@ -41,6 +42,7 @@ fun HomeScreen(
 
   val board by vm.boardStream.collectAsState()
 
+  val einCount by vm.einCountsStream.collectAsState(EinCount(0, 0))
   val einSummaries by vm.einSummariesStream.collectAsState(listOf())
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
 
@@ -66,6 +68,7 @@ fun HomeScreen(
       modifier = modifier,
     ) {
       MainArea(
+        einCount = einCount,
         einSummaries = einSummaries,
         subjectSummaries = subjectSummaries,
         modifier = Modifier.fillMaxSize(),

@@ -236,7 +236,7 @@ actual class MapViewModel actual constructor(
                           ) {
                             (it.p * 100).roundToInt()
                           } else {
-                            (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.board.ssiScale.max).roundToInt()
+                            (it.ssi * prefsStream.value.board.ssiScale.max).roundToInt()
                           }
                         ).toString(),
                       ).fontSize(32)
@@ -262,7 +262,7 @@ actual class MapViewModel actual constructor(
                               if (currentViewMode == GridMode.Probability) {
                                 it.p * 100.0f
                               } else {
-                                it.ssi
+                                it.ssi * prefsStream.value.board.ssiScale.max
                               }
                             ).toAlpha(),
                         ).toArgb()
@@ -282,7 +282,7 @@ actual class MapViewModel actual constructor(
                         ) {
                           (it.p * 100).roundToInt()
                         } else {
-                          (it.ssi / UserPreferences.SsiScale.BASE * prefsStream.value.board.ssiScale.max).roundToInt()
+                          (it.ssi * prefsStream.value.board.ssiScale.max).roundToInt()
                         }
                       ).toString()
                   }

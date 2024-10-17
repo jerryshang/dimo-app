@@ -133,7 +133,8 @@ class PackedMessageProcessor(
           Metric(
             id = id(),
             missionId = missionStream.value.id,
-            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+//            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+            t = Clock.System.now(),
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,

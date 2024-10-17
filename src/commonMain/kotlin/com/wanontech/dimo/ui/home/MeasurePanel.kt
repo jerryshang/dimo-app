@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.LocalBoard
@@ -31,6 +32,7 @@ import com.wanontech.dimo.ui.theme.Types
 
 @Composable
 fun MeasurePanel(
+  einCount: EinCount,
   einSummaries: List<EinSummary>,
   subjectSummaries: List<SubjectSummary>,
   modifier: Modifier = Modifier,
@@ -55,6 +57,7 @@ fun MeasurePanel(
     horizontalArrangement = Arrangement.spacedBy(Sizes.colGutter),
   ) {
     CapturesIndicator(
+      einCount = einCount,
       einSummaries = einSummaries,
       modifier = Modifier.requiredWidth(if (detecting) 100.dp else 160.dp),
       style = if (detecting) Types.body else Types.hud,

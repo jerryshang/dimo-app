@@ -98,7 +98,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import kotlinx.serialization.encodeToString
 import org.jetbrains.compose.resources.StringResource
 import kotlin.random.Random
@@ -224,7 +223,8 @@ class BetaMessageProcessor(
           Metric(
             id = id(),
             missionId = missionStream.value.id,
-            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+//            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+            t = Clock.System.now(),
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,
@@ -267,7 +267,8 @@ class BetaMessageProcessor(
           Metric(
             id = id(),
             missionId = missionStream.value.id,
-            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+//            t = if (pack.epoch == 0L) Clock.System.now() else Instant.fromEpochMilliseconds(pack.epoch),
+            t = Clock.System.now(),
             latitude = pack.latitude,
             longitude = pack.longitude,
             altitude = pack.altitude,

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.board.BoardAdaptor
@@ -21,6 +22,7 @@ import com.wanontech.dimo.data.from
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
@@ -267,29 +269,32 @@ class AppViewModel(
       .stateIn(viewModelScope, SharingStarted.Eagerly, Instant.DISTANT_PAST)
 
   @Suppress("ktlint:standard:backing-property-naming")
-  val _einSummariesStream: Flow<List<EinSummary>> =
-    missionStream.flatMapLatest { mission ->
-      db.metricQueries
-        .summarizeCapturesByMission(mission.id.toString())
-        .asFlow()
-        .mapToList(Dispatchers.IO)
-        .map { list ->
-          list.map {
-            EinSummary(
-              ein = it.ein,
-              lastLocation =
-                Location(
-                  t = Instant.fromEpochMilliseconds(it.t),
-                  latitude = it.latitude?.toFloat() ?: Float.NaN,
-                  longitude = it.longitude?.toFloat() ?: Float.NaN,
-                  altitude = it.altitude?.toFloat() ?: Float.NaN,
-                ),
-              avgSsi = it.avg_ssi.toFloat(),
-              total = it.total.toInt(),
-            )
+  val einSummariesStream: Flow<List<EinSummary>> =
+    missionStream
+      .flatMapLatest { mission ->
+        Napier.i("last mission: ${mission.id}")
+        db.metricQueries
+          .summarizeCapturesByMission(mission.id.toString())
+          .asFlow()
+          .mapToList(Dispatchers.IO)
+          .mapLatest { list ->
+            list
+              .map {
+                EinSummary(
+                  ein = it.ein,
+                  lastLocation =
+                    Location(
+                      t = Instant.fromEpochMilliseconds(it.t),
+                      latitude = it.latitude?.toFloat() ?: Float.NaN,
+                      longitude = it.longitude?.toFloat() ?: Float.NaN,
+                      altitude = it.altitude?.toFloat() ?: Float.NaN,
+                    ),
+                  avgSsi = it.avg_ssi.toFloat(),
+                  total = it.total.toInt(),
+                )
+              }.also { Napier.i("mission: ${mission.id}, total: ${it.size}") }
           }
-        }
-      // 🤔 looks like not needed anymore!!! summarized already in the sql statement.
+        // 🤔 looks like not needed anymore!!! summarized already in the sql statement.
 //        .scan(listOf()) { p, c ->
 //          val result = p.filter { o -> c.any { n -> o.ein == n.ein } }.toMutableList()
 //          result.indices.forEach { i ->
@@ -298,9 +303,10 @@ class AppViewModel(
 //          result += (c - result.toSet())
 //          result.toList()
 //        }
-    }
+      }.distinctUntilChanged()
 
-  val einSummariesStream: Flow<List<EinSummary>> =
+  @Suppress("ktlint:standard:backing-property-naming")
+  val _einSummariesStream: Flow<List<EinSummary>> =
     db.metricQueries
       .summarizeCapturesByLastMission()
       .asFlow()
@@ -321,6 +327,13 @@ class AppViewModel(
           )
         }
       }
+
+  val einCountsStream: Flow<EinCount> =
+    db.metricQueries
+      .countCapturesByLastMission()
+      .asFlow()
+      .mapToOne(Dispatchers.IO)
+      .map { EinCount(it.total, it.cnt) }
 
   private val _eventsStream: MutableStateFlow<List<Event>> = eventManager.eventsStream
   val eventsStream: StateFlow<List<Event>> get() = _eventsStream

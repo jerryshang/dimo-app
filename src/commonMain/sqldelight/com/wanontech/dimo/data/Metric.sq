@@ -98,6 +98,21 @@ SELECT m.*, g.total, -1 AS avg_ssi
 ;
 
 
+countCapturesByLastMission:
+WITH LastMission AS (
+  SELECT id
+  FROM Mission
+  ORDER BY t DESC
+  LIMIT 1
+)
+SELECT COUNT(DISTINCT m.ein) total, COUNT(m.ein) cnt
+  FROM Metric m
+ WHERE m.mission_id = (SELECT id FROM LastMission)
+   AND m.ein <> '000000000000000'
+ ORDER BY t
+;
+
+
 selectByMission:
 SELECT *
   FROM Metric

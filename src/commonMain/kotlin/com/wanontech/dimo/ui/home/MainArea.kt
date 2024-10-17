@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.home.widget.BoardActions
@@ -18,6 +19,7 @@ import com.wanontech.dimo.ui.theme.Spacings
 
 @Composable
 fun MainArea(
+  einCount: EinCount,
   einSummaries: List<EinSummary>,
   subjectSummaries: List<SubjectSummary>,
   mapViewModel: MapViewModel,
@@ -30,6 +32,7 @@ fun MainArea(
     )
 
     MeasurePanel(
+      einCount = einCount,
       einSummaries = einSummaries,
       subjectSummaries = subjectSummaries,
       modifier =
