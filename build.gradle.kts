@@ -227,6 +227,8 @@ android {
 
     buildConfigField("String", "RELEASE_SERVER", "\"http://183.234.11.120:9494/releases\"")
     buildConfigField("String", "RELEASE_TOKEN", "\"FVhEGxWBU0TrXdA9\"")
+    buildConfigField("float", "CENTER_LAT", "23.137937")
+    buildConfigField("float", "CENTER_LNG", "113.262937")
   }
   packaging {
     resources {

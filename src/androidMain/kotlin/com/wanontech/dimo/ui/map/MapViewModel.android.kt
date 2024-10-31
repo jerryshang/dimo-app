@@ -9,9 +9,9 @@ import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.amap.api.maps.AMap
-import com.amap.api.maps.AMap.MAP_TYPE_SATELLITE
 import com.amap.api.maps.AMapOptions
 import com.amap.api.maps.MapView
+import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.Polygon
@@ -119,7 +119,11 @@ actual class MapViewModel actual constructor(
     MapView(
       context,
       AMapOptions().apply {
-        camera(defaultCameraPosition)
+        val mapOptions = prefsStream.value.map
+        camera(
+          CameraPosition(mapOptions.lastPosition.toLatLng().asGcj02(), mapOptions.zoom, 0f, 0f),
+        )
+
         scaleControlsEnabled(true)
         zoomControlsEnabled(false)
         compassEnabled(true)
@@ -130,7 +134,7 @@ actual class MapViewModel actual constructor(
       if (amap.value == null) {
         amap.value =
           map.apply {
-            mapType = MAP_TYPE_SATELLITE
+            mapType = prefsStream.value.map.type.code
             showMapText(true)
           }
       }

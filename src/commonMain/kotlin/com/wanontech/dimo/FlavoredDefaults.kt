@@ -1,5 +1,7 @@
 package com.wanontech.dimo
 
+import com.wanontech.dimo.domain.Position
+
 interface FlavoredDefaults {
   val appTitle: String?
   val featEngineering: Boolean
@@ -9,4 +11,5 @@ interface FlavoredDefaults {
   val limitedEnabled: Boolean
   val releaseServer: String
   val releaseToken: String
+  val defaultCenter: Position
 }

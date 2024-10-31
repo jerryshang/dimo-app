@@ -17,6 +17,11 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LAYOUT
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAP_CENTER_MODE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAP_LAST_LAT
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAP_LAST_LNG
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAP_TYPE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAP_ZOOM
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MOCK_BOARD_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MODULE_EARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_OBSCURATION_MODE
@@ -37,10 +42,12 @@ import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.domain.Position
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.helper.log
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -60,7 +67,9 @@ class UserPreferencesRepository(
           throw exception
         }
       }.map {
-        mapUserPreferences(it)
+        mapUserPreferences(it).also {
+          Napier.i("repo map, lat: ${it.map.lastPosition.latitude}")
+        }
       }
 
   suspend fun updatePrefs(prefs: UserPreferences) =
@@ -69,6 +78,14 @@ class UserPreferencesRepository(
         preferences[PREFS_THEME] = theme.name
         preferences[PREFS_LANGUAGE] = language.name
         preferences[PREFS_LAYOUT] = layout.name
+      }
+      prefs.map.run {
+        preferences[PREFS_MAP_TYPE] = type.name
+        preferences[PREFS_MAP_ZOOM] = zoom
+        preferences[PREFS_MAP_CENTER_MODE] = centerMode.name
+        preferences[PREFS_MAP_LAST_LAT] = lastPosition.latitude
+        preferences[PREFS_MAP_LAST_LNG] = lastPosition.longitude
+        Napier.i("save prefs, lat: ${lastPosition.latitude}")
       }
       prefs.board.run {
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
@@ -114,6 +131,17 @@ class UserPreferencesRepository(
           theme = UserPreferences.Theme.of(preferences[PREFS_THEME]),
           language = UserPreferences.Language.of(preferences[PREFS_LANGUAGE]),
           layout = UserPreferences.Layout.of(preferences[PREFS_LAYOUT]),
+        ),
+      map =
+        UserPreferences.MapOptions(
+          type = UserPreferences.MapType.of(preferences[PREFS_MAP_TYPE]),
+          zoom = preferences[PREFS_MAP_ZOOM] ?: DEFAULT_ZOOM_LEVEL,
+          centerMode = UserPreferences.CenterMode.of(preferences[PREFS_MAP_CENTER_MODE]),
+          lastPosition =
+            Position(
+              latitude = preferences[PREFS_MAP_LAST_LAT] ?: DEFAULT_HOME_LAT,
+              longitude = preferences[PREFS_MAP_LAST_LNG] ?: DEFAULT_HOME_LNG,
+            ),
         ),
       board =
         UserPreferences.Board(

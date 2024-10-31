@@ -1,6 +1,7 @@
 package com.wanontech.dimo
 
 import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
+import com.wanontech.dimo.domain.Position
 import kotlin.system.exitProcess
 
 actual fun shutdown() {
@@ -25,6 +26,8 @@ actual val defaults: FlavoredDefaults =
       get() = ""
     override val releaseToken: String
       get() = ""
+    override val defaultCenter: Position
+      get() = Position.NAP
   }
 
 actual fun readJsonFile(fileName: String): String {

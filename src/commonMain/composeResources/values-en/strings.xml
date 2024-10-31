@@ -185,6 +185,15 @@
   <string name="label_prefs_map">Map</string>
   <string name="label_prefs_map_offline">Offline Map</string>
   <string name="label_prefs_map_download">Download</string>
+  <string name="label_prefs_map_type">Map Type</string>
+  <string name="enum_map_type_normal">Normal</string>
+  <string name="enum_map_type_satellite">Satellite</string>
+  <string name="prompt_prefs_map_type">Need to restart app.</string>
+  <string name="label_prefs_map_zoom">Zoom Level</string>
+  <string name="label_prefs_map_center">Initial Center</string>
+  <string name="label_prefs_map_center_lat">Lat</string>
+  <string name="label_prefs_map_center_lng">Lng</string>
+  <string name="prompt_prefs_map_center">Used if vehicle and RC's position cannot be acquired.</string>
 
   <string name="label_prefs_cloud">Server</string>
   <string name="label_prefs_cloud_url">Service url</string>

@@ -2,6 +2,7 @@ package com.wanontech.dimo
 
 import android.content.Context
 import android.os.Process
+import com.wanontech.dimo.domain.Position
 import org.koin.core.context.GlobalContext
 
 actual fun shutdown() {
@@ -28,6 +29,8 @@ actual val defaults: FlavoredDefaults =
       get() = BuildConfig.RELEASE_SERVER
     override val releaseToken: String
       get() = BuildConfig.RELEASE_TOKEN
+    override val defaultCenter: Position
+      get() = Position(BuildConfig.CENTER_LAT, BuildConfig.CENTER_LNG)
   }
 
 actual fun readJsonFile(fileName: String): String {

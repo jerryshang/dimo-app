@@ -107,8 +107,8 @@ class MainActivity : ComponentActivity() {
               mapViewModel.updateTerminalLocation(
                 Location(
                   t = Clock.System.now(),
-                  latitude = DEFAULT_LATITUDE,
-                  longitude = DEFAULT_LONGITUDE,
+                  latitude = app.viewModel.prefsStream.value.map.lastPosition.latitude,
+                  longitude = app.viewModel.prefsStream.value.map.lastPosition.longitude,
                   altitude = Float.NaN,
                 ),
               )
@@ -121,8 +121,8 @@ class MainActivity : ComponentActivity() {
           mapViewModel.updateTerminalLocation(
             Location(
               t = Clock.System.now(),
-              latitude = DEFAULT_LATITUDE,
-              longitude = DEFAULT_LONGITUDE,
+              latitude = app.viewModel.prefsStream.value.map.lastPosition.latitude,
+              longitude = app.viewModel.prefsStream.value.map.lastPosition.longitude,
               altitude = Float.NaN,
             ),
           )

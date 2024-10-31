@@ -1,8 +1,11 @@
 package com.wanontech.dimo
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.wanontech.dimo.UserPreferences.VacuumMode.All
+import com.wanontech.dimo.UserPreferences.VacuumMode.KeepSubjects
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_SOURCE
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
@@ -12,6 +15,7 @@ import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.cloud.DEF_CLOUD_URL
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.domain.Position
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
@@ -20,6 +24,8 @@ import com.wanontech.dimo.resources.enum_alpha_ssi_source_ul
 import com.wanontech.dimo.resources.enum_lang_chinese
 import com.wanontech.dimo.resources.enum_lang_english
 import com.wanontech.dimo.resources.enum_lang_system
+import com.wanontech.dimo.resources.enum_map_type_normal
+import com.wanontech.dimo.resources.enum_map_type_satellite
 import com.wanontech.dimo.resources.enum_obscuration_hashing
 import com.wanontech.dimo.resources.enum_obscuration_masking
 import com.wanontech.dimo.resources.enum_obscuration_none
@@ -33,6 +39,7 @@ import com.wanontech.dimo.resources.enum_vacuum_none
 data class UserPreferences(
   val dummy: Boolean = false,
   val ui: Ui = Ui(),
+  val map: MapOptions = MapOptions(),
   val board: Board = Board(),
   val function: Function = Function(),
   val security: Security = Security(),
@@ -43,6 +50,13 @@ data class UserPreferences(
     val theme: Theme = Theme.System,
     val language: Language = Language.System,
     val layout: Layout = Layout.Default,
+  )
+
+  data class MapOptions(
+    val type: MapType = MapType.Normal,
+    val zoom: Float = DEFAULT_ZOOM_LEVEL,
+    val centerMode: CenterMode = CenterMode.Last,
+    val lastPosition: Position = defaults.defaultCenter,
   )
 
   data class Board(
@@ -101,6 +115,12 @@ data class UserPreferences(
     val PREFS_THEME = stringPreferencesKey("theme")
     val PREFS_LANGUAGE = stringPreferencesKey("language")
     val PREFS_LAYOUT = stringPreferencesKey("layout")
+
+    val PREFS_MAP_TYPE = stringPreferencesKey("map_type")
+    val PREFS_MAP_ZOOM = floatPreferencesKey("map_zoom")
+    val PREFS_MAP_CENTER_MODE = stringPreferencesKey("map_center_mode")
+    val PREFS_MAP_LAST_LAT = floatPreferencesKey("map_last_lat")
+    val PREFS_MAP_LAST_LNG = floatPreferencesKey("map_last_lng")
 
     // board
     val PREFS_PAYLOAD_POSITION = stringPreferencesKey("payload_position")
@@ -180,6 +200,37 @@ data class UserPreferences(
 
     companion object {
       fun of(name: String?) = Layout.entries.firstOrNull { it.name == name } ?: Default
+    }
+  }
+
+  enum class MapType(
+    // matches amap constant
+    val code: Int,
+  ) {
+    Normal(1),
+    Satellite(2),
+    ;
+
+    companion object {
+      fun of(name: String?) = MapType.entries.firstOrNull { it.name == name } ?: Satellite
+
+      fun of(code: Int?) = MapType.entries.firstOrNull { it.code == code } ?: Satellite
+    }
+
+    fun stringRes() =
+      when (this) {
+        Normal -> Res.string.enum_map_type_normal
+        Satellite -> Res.string.enum_map_type_satellite
+      }
+  }
+
+  enum class CenterMode {
+    Last,
+    Rc,
+    ;
+
+    companion object {
+      fun of(name: String?) = CenterMode.entries.firstOrNull { it.name == name } ?: Last
     }
   }
 

@@ -6,11 +6,8 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.amap.api.maps.model.BitmapDescriptor
 import com.amap.api.maps.model.BitmapDescriptorFactory
-import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng
 import com.google.openlocationcode.OpenLocationCode
-import com.wanontech.dimo.DEFAULT_LATITUDE
-import com.wanontech.dimo.DEFAULT_LONGITUDE
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
@@ -123,18 +120,6 @@ fun Metric.toLatLng(): LatLng =
   )
 
 fun Metric.toPosition(): Position = if (hasLocation()) Position(latitude, longitude) else Position.NAP
-
-@Suppress("ktlint:standard:property-naming")
-const val defaultZoom = 19.0f
-
-// Yuexiu Hill?
-val defaultCameraPosition =
-  CameraPosition(
-    LatLng(DEFAULT_LATITUDE.toDouble(), DEFAULT_LONGITUDE.toDouble()).asGcj02(),
-    defaultZoom,
-    0f,
-    0f,
-  )
 
 fun Int.toBitmapDescriptor(context: Context): BitmapDescriptor {
   val vectorDrawable = ResourcesCompat.getDrawable(context.resources, this, context.theme)

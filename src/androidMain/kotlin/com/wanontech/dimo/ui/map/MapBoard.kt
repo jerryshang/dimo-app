@@ -153,7 +153,7 @@ actual fun MapBoard(
       amap?.run {
         animateCamera(
           CameraUpdateFactory
-            .newLatLngZoom(terminalLocation.toLatLng().asGcj02(), defaultZoom),
+            .newLatLngZoom(terminalLocation.toLatLng().asGcj02(), prefs.map.zoom),
           500L,
           object : CancelableCallback {
             override fun onFinish() {

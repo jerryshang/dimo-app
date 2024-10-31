@@ -185,6 +185,15 @@
   <string name="label_prefs_map">地图</string>
   <string name="label_prefs_map_offline">离线地图</string>
   <string name="label_prefs_map_download">下载离线地图</string>
+  <string name="label_prefs_map_type">地图类型</string>
+  <string name="enum_map_type_normal">普通</string>
+  <string name="enum_map_type_satellite">卫星</string>
+  <string name="prompt_prefs_map_type">重启应用后生效。</string>
+  <string name="label_prefs_map_zoom">默认比例</string>
+  <string name="label_prefs_map_center">初始中心点</string>
+  <string name="label_prefs_map_center_lat">经度</string>
+  <string name="label_prefs_map_center_lng">纬度</string>
+  <string name="prompt_prefs_map_center">当无法获取飞行器或遥控器位置时，使用该坐标。</string>
 
   <string name="label_prefs_cloud">云端服务</string>
   <string name="label_prefs_cloud_url">服务地址</string>
