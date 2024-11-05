@@ -102,7 +102,7 @@ actual class MapViewModel actual constructor(
 
   fun mapView(
     context: Context,
-    savedInstanceState: Bundle,
+    savedInstanceState: Bundle?,
   ): MapView {
     var current = mapView?.get()
     if (current == null) {
@@ -114,7 +114,7 @@ actual class MapViewModel actual constructor(
 
   private fun createMapView(
     context: Context,
-    savedInstanceState: Bundle,
+    savedInstanceState: Bundle?,
   ): MapView =
     MapView(
       context,
@@ -130,7 +130,7 @@ actual class MapViewModel actual constructor(
       },
     ).apply {
       onCreate(savedInstanceState)
-      onSaveInstanceState(savedInstanceState)
+//      onSaveInstanceState(savedInstanceState)
       if (amap.value == null) {
         amap.value =
           map.apply {

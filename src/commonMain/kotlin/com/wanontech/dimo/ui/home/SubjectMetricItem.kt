@@ -88,7 +88,7 @@ fun SubjectMetricItem(
         .border(
           2.dp,
           if (focused) Colors.accent else Color.Unspecified,
-          MaterialTheme.shapes.extraSmall,
+          MaterialTheme.shapes.medium,
         ),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,

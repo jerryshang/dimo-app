@@ -14,6 +14,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,13 +68,26 @@ actual fun MapBoard(
   val terminalLocation by vm.terminalLocationStream.collectAsState()
   val movement by vm.movementStream.collectAsState()
 
-  val savedInstanceState = remember { Bundle() }
+//  val savedInstanceState = remember { Bundle() }
+  var mapViewSavedState by rememberSaveable { mutableStateOf<Bundle?>(null) }
+  val mapView = remember { vm.mapView(ctx, mapViewSavedState) }
+
+  DisposableEffect(Unit) {
+    onDispose {
+      val bundle = Bundle()
+      mapView.onSaveInstanceState(bundle)
+      mapViewSavedState = bundle
+
+      mapView.onPause()
+      mapView.onDestroy()
+    }
+  }
 
   Box(modifier = modifier) {
     AndroidView(
-      modifier = Modifier.fillMaxSize(),
-      factory = { context -> vm.mapView(context, savedInstanceState) },
+      factory = { mapView },
       update = { _ -> },
+      modifier = Modifier.fillMaxSize(),
     )
 
     Column(
