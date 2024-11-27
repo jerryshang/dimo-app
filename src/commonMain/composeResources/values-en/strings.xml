@@ -349,4 +349,14 @@
 
   <string name="title_updater">Update app</string>
   <string name="prompt_update">There's a new version %1$s. Update?</string>
+
+  <!-- arfcn input -->
+  <string name="cd_arfcn_band_dropdown_collapsed">Dropdown: select a band, collapsed</string>
+  <string name="cd_arfcn_band_dropdown_expanded">Dropdown: select a band, expanded</string>
+  <string name="cd_arfcn_arfcn">Enter or select downlink arfcn</string>
+  <string name="cd_arfcn_arfcn_dropdown_collapsed">Dropdown: select common arfcn, collapsed</string>
+  <string name="cd_arfcn_arfcn_dropdown_expanded">Dropdown: select common arfcn, expanded</string>
+  <string name="cd_arfcn_arfcn_uplink">Read-only: calculated uplink arfcn is %1$s</string>
+  <string name="cd_arfcn_gps_offset">Enter gps offset or leave it blank </string>
+
 </resources>

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.alpha.queryAlphaParas
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.alpha.ALPHA_BANDS
 import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
 import com.wanontech.dimo.module.alpha.MessageAlpha
@@ -38,16 +39,21 @@ import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_band
 import com.wanontech.dimo.resources.label_operator
 import com.wanontech.dimo.resources.label_power
 import com.wanontech.dimo.resources.label_power_high
 import com.wanontech.dimo.resources.label_power_low
 import com.wanontech.dimo.resources.title_config
+import com.wanontech.dimo.ui.ArfcnInput
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.components.FormDialog
+import com.wanontech.dimo.ui.toArfcn
+import com.wanontech.dimo.ui.toBandConfig
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -150,6 +156,7 @@ fun ConfigModal(
               boolPoll = currentBands.count { it.band != Band.Unknown && it.band != Band.Unspecified } > 1,
               interBandPollCfgs =
                 currentBands.filter { it.band != Band.Unknown && it.band != Band.Unspecified }.map {
+                  Napier.i("band: ${it.band}, ${it.earfcn}")
                   MessageRecvPollBand.InterBandPollCfg(
                     band = it.band,
                     dlEarfcns = listOf(it.earfcn ?: 0),
@@ -253,15 +260,24 @@ fun ConfigModal(
     }
 
     // bands
-    Column(modifier = Modifier.fillMaxWidth()) {
-      currentBands.forEachIndexed { index, bandConfig ->
-        BandConfigInput(
-          bandConfig,
-          { currentBands[index] = it },
-          operator = currentOperator,
-          modifier = Modifier.padding(4.dp),
-          main = index == 0,
-        )
+    Row(
+      modifier = Modifier.padding(4.dp),
+      verticalAlignment = Alignment.Top,
+    ) {
+      Text(
+        stringResource(Res.string.label_band),
+        modifier = Modifier.requiredWidth(120.dp),
+        style = MaterialTheme.typography.titleMedium,
+      )
+      Column(modifier = Modifier.fillMaxWidth()) {
+        currentBands.forEachIndexed { index, bandConfig ->
+          ArfcnInput(
+            arfcn = bandConfig.toArfcn(),
+            updateArfcn = { currentBands[index] = it.toBandConfig() },
+            bands = ALPHA_BANDS.toList(),
+            modifier = Modifier,
+          )
+        }
       }
     }
   }

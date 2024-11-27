@@ -44,7 +44,7 @@ fun SlimTextField(
       singleLine = true,
       enabled = enabled,
       interactionSource = interactionSource,
-      contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
       colors = OutlinedTextFieldDefaults.colors(),
     )
   }

@@ -96,6 +96,10 @@ kotlin {
 
     commonTest.dependencies {
       implementation(kotlin("test"))
+
+      @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+      implementation(compose.uiTest)
+
       implementation(libs.kotlinx.coroutines.test)
       implementation(libs.ktor.server.test.host)
     }
@@ -120,6 +124,13 @@ kotlin {
       implementation(libs.napier)
       implementation(libs.logback)
       implementation(libs.sqldelight.driver.jvm)
+    }
+
+    val desktopTest by getting
+
+    desktopTest.dependencies {
+      implementation(compose.desktop.uiTestJUnit4)
+      implementation(compose.desktop.currentOs)
     }
 
     val androidUnitTest by getting

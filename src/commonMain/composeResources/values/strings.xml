@@ -349,4 +349,14 @@
 
   <string name="title_updater">更新</string>
   <string name="prompt_update">应用最新版本为 %1$s ，是否更新？</string>
+
+  <!-- arfcn input -->
+  <string name="cd_arfcn_band_dropdown_collapsed">Dropdown: select a band, collapsed</string>
+  <string name="cd_arfcn_band_dropdown_expanded">Dropdown: select a band, expanded</string>
+  <string name="cd_arfcn_arfcn">Enter or select downlink arfcn</string>
+  <string name="cd_arfcn_arfcn_dropdown_collapsed">Dropdown: select common arfcn, collapsed</string>
+  <string name="cd_arfcn_arfcn_dropdown_expanded">Dropdown: select common arfcn, expanded</string>
+  <string name="cd_arfcn_arfcn_uplink">Read-only: calculated uplink arfcn is %1$s</string>
+  <string name="cd_arfcn_gps_offset">Enter gps offset or leave it blank </string>
+
 </resources>

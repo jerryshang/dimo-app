@@ -292,7 +292,7 @@ class AppViewModel(
                   avgSsi = it.avg_ssi.toFloat(),
                   total = it.total.toInt(),
                 )
-              }.also { Napier.i("mission: ${mission.id}, total: ${it.size}") }
+              }
           }
         // 🤔 looks like not needed anymore!!! summarized already in the sql statement.
 //        .scan(listOf()) { p, c ->
@@ -420,10 +420,10 @@ class AppViewModel(
         prefsStream = prefsStream,
         db = db,
         postEvent = {
-            level,
-            res,
-            params,
-            detail,
+          level,
+          res,
+          params,
+          detail,
           ->
           eventManager.post(
             level = level,
