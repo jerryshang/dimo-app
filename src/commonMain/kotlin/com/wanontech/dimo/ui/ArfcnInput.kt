@@ -1,12 +1,12 @@
 package com.wanontech.dimo.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.onClick
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -159,7 +159,7 @@ fun ArfcnInput(
       imageVector = TablerIcons.Trash,
       "reset",
       modifier =
-        Modifier.size(24.dp).onClick {
+        Modifier.size(24.dp).clickable {
           if (enabled) {
             updateArfcn(Arfcn.Unspecified)
           }
