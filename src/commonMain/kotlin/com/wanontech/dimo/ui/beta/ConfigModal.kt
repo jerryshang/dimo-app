@@ -125,6 +125,7 @@ fun ConfigModal(
         level = Event.Level.Info,
         message = Res.string.event_sent_secondary_plmns_set,
         board.sysMode.plmn().second,
+        mode = Event.Mode.Silent,
       )
       enqueue(MessageSecondaryPlmnSet(listOf(board.sysMode.plmn().second)))
 

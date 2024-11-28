@@ -129,7 +129,7 @@ class BetaMessageProcessor(
           ) {
             current as Board.BoardBeta
             log(LM_BETA_PROC_INIT, "First connect, query cell info")
-            em.post(message = Res.string.event_sent_query_cell_info)
+            em.post(message = Res.string.event_sent_query_cell_info, mode = Event.Mode.Silent)
             outStream.emit(MessageGetArfcn())
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
             delay(50)
@@ -140,6 +140,7 @@ class BetaMessageProcessor(
               level = Event.Level.Info,
               message = Res.string.event_sent_secondary_plmns_set,
               current.sysMode.plmn().second,
+              mode = Event.Mode.Silent,
             )
             outStream.emit(MessageSecondaryPlmnSet(listOf(current.sysMode.plmn().second)))
           }

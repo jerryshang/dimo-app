@@ -14,8 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,7 +25,6 @@ import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.cloud.CloudService
 import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.ui.components.ComboInput
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -174,14 +171,6 @@ fun FloatingDebugPanel(
       },
       icon = TablerIcons.CloudUpload,
       tooltip = "Upload a metric",
-    )
-
-    var value by remember { mutableStateOf("1") }
-    ComboInput(
-      value = value,
-      onValueChange = { value = it },
-      options = listOf("1", "2", "3"),
-      enabled = true,
     )
   }
 }
