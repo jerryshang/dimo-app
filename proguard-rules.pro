@@ -53,8 +53,6 @@
 
 -keep class com.squareup.wire.** { *; }
 
--keep class sun.misc.Unsafe { *; }
-
 -keep class com.secneo.** { *; }
 
 -keep class org.greenrobot.eventbus.**{*;}

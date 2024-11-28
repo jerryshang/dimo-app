@@ -89,6 +89,7 @@ class DimoApp :
     super.attachBaseContext(base)
     com.cySdkyc.clx.Helper
       .install(this)
+    xcrash.XCrash.init(this)
   }
 
   override fun onCreate() {

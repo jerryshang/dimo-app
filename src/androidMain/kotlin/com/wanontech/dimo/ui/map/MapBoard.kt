@@ -68,7 +68,6 @@ actual fun MapBoard(
   val terminalLocation by vm.terminalLocationStream.collectAsState()
   val movement by vm.movementStream.collectAsState()
 
-//  val savedInstanceState = remember { Bundle() }
   var mapViewSavedState by rememberSaveable { mutableStateOf<Bundle?>(null) }
   val mapView = remember { vm.mapView(ctx, mapViewSavedState) }
 
@@ -79,7 +78,7 @@ actual fun MapBoard(
       mapViewSavedState = bundle
 
       mapView.onPause()
-      mapView.onDestroy()
+//      mapView.onDestroy()
     }
   }
 
