@@ -41,6 +41,7 @@ suspend fun AppViewModel.onMockModeChanged(simulatorHolder: ObjectHolder<Simulat
           simulator = null
 
           if (cfg.adaptor is BoardAdaptor.Dji) {
+            println("mock.disabled -> listen on dji")
             reListenOn(cfg.adaptor.payloadPosition)
           }
         }
@@ -59,6 +60,7 @@ suspend fun AppViewModel.onMockModeChanged(simulatorHolder: ObjectHolder<Simulat
           simulator = null
 
           if (cfg.adaptor is BoardAdaptor.Dji) {
+            println("mock.goldfinger -> listen on dji")
             reListenOn(cfg.adaptor.payloadPosition)
           }
         }
@@ -85,6 +87,7 @@ suspend fun AppViewModel.onAdaptorChanged(simulatorHolder: ObjectHolder<Simulato
         is BoardAdaptor.Dji -> {
           val cfg = boardConfigStream.value
           if (cfg.mockMode != MockMode.Demonstration) {
+            println("!mock.demo -> listen on dji")
             reListenOn(it.payloadPosition)
           }
         }

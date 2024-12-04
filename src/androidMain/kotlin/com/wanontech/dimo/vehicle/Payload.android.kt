@@ -30,7 +30,6 @@ actual suspend fun reListenOn(position: PayloadPosition) {
 }
 
 actual fun clearPayloadListeners() {
-  val em: EventManager = GlobalContext.get().get()
   Napier.v("Cleared all listeners on each payload location.")
   PayloadIndexType.entries.forEach { payloadIndexType ->
     PayloadCenter

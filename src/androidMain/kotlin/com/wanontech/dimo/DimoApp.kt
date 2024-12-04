@@ -26,8 +26,6 @@ import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.mock
 import com.wanontech.dimo.module.PackedMessageProcessor
-import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.event_dji_sdk_registering
 import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.dimo.vehicle.DjiCallback
@@ -36,7 +34,6 @@ import dji.v5.manager.SDKManager
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import io.ktor.client.call.body
-import io.ktor.client.request.get
 import io.ktor.client.request.prepareGet
 import io.ktor.http.encodeURLPath
 import io.ktor.utils.io.ByteReadChannel
@@ -50,6 +47,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -66,7 +64,6 @@ class DimoApp :
   private val applicationScope = CoroutineScope(SupervisorJob())
 
   private lateinit var database: Database
-  private lateinit var eventManager: EventManager
   private lateinit var prefsRepo: UserPreferencesRepository
   private lateinit var prefsStream: StateFlow<UserPreferences>
 
@@ -113,8 +110,6 @@ class DimoApp :
     // init view model
     database = createDatabase(DriverFactory(applicationContext))
 
-    eventManager = EventManager()
-
     prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
     prefsStream =
       prefsRepo
@@ -152,13 +147,13 @@ class DimoApp :
 
     val combinedInStream =
       inStream
-        .recombine(applicationScope)
-        .shareIn(applicationScope, started = SharingStarted.Lazily, replay = 0)
+        .distinctUntilChanged { old, new -> old.raw.contentEquals(new.raw) }
+        .recombine2()
+        .shareIn(applicationScope, started = SharingStarted.Eagerly, replay = 0)
 
     messageProcessor =
       PackedMessageProcessor(
         db = database,
-        em = eventManager,
         moduleSettingStates = moduleSettingStates,
         prefs = prefsStream,
         inStream = combinedInStream,
@@ -178,12 +173,12 @@ class DimoApp :
 
     // init data channel
     // init dji msdk
-    eventManager.post(message = Res.string.event_dji_sdk_registering)
+
     CoroutineScope(Dispatchers.Main).launch {
       delay(3000)
       SDKManager
         .getInstance()
-        .init(this@DimoApp, DjiCallback(eventManager, prefsStream, boardConfigStream))
+        .init(this@DimoApp, DjiCallback(prefsStream, boardConfigStream))
     }
 
     val messageHandler =
@@ -193,7 +188,6 @@ class DimoApp :
         deviceStream,
         boardStream,
         boardConfigStream,
-        eventManager,
       )
     applicationScope.launch {
       messageHandler.handle()
@@ -246,7 +240,7 @@ class DimoApp :
                   }
                   apkFile
                 } catch (e: Exception) {
-                  eventManager.post(
+                  GlobalContext.get().get<EventManager>().post(
                     level = Level.Error,
                     message = "updater error, ${e.stackTraceToString()}",
                   )

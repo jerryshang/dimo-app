@@ -39,7 +39,7 @@ class DirectMessageProcessor(
   private val betaProcessor =
     BetaMessageProcessor(
       db = db,
-      em = em,
+//      em = em,
       prefs = prefs,
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,

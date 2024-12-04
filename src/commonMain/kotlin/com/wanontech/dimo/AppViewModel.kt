@@ -189,6 +189,27 @@ class AppViewModel(
         }
       }
     }
+
+    viewModelScope.launch {
+      _deviceStream
+        .map { it.state }
+        .distinctUntilChanged()
+        .collect {
+          if (it == Device.DeviceState.Active) {
+            eventManager.post(Level.Info, "Device is now active.", mode = Event.Mode.Both)
+          } else {
+            eventManager.post(Level.Info, "Device is now inactive.", mode = Event.Mode.Both)
+          }
+        }
+    }
+    viewModelScope.launch {
+      _deviceStream
+        .map { it.lastSeen }
+        .distinctUntilChanged()
+        .collect {
+//          eventManager.log("Device last seen at: ${it.ts}.")
+        }
+    }
   }
 
   private val _focusedEinStream = MutableStateFlow(dummyEin)
@@ -395,6 +416,7 @@ class AppViewModel(
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
         if (Clock.System.now() - _boardStream.value.lastSeen > 7.seconds) {
+
           _boardStream.emit(_boardStream.value.deactivate())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg]?.let {
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Obsoleted

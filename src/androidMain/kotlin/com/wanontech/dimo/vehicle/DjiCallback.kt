@@ -6,6 +6,7 @@ import com.wanontech.dimo.board.BoardAdaptor
 import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_dji_sdk_registered
+import com.wanontech.dimo.resources.event_dji_sdk_registering
 import dji.v5.common.error.IDJIError
 import dji.v5.common.register.DJISDKInitEvent
 import dji.v5.manager.SDKManager
@@ -13,12 +14,21 @@ import dji.v5.manager.interfaces.SDKManagerCallback
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 class DjiCallback(
-  private val em: EventManager,
+//  private val em: EventManager,
   private val prefsStream: StateFlow<UserPreferences>,
   private val boardConfigStream: MutableStateFlow<BoardConfig>,
-) : SDKManagerCallback {
+) : SDKManagerCallback,
+  KoinComponent {
+  private val eventManager by inject<EventManager>()
+
+  init {
+    eventManager.post(message = Res.string.event_dji_sdk_registering)
+  }
+
   override fun onInitProcess(
     event: DJISDKInitEvent?,
     totalProcess: Int,
@@ -31,7 +41,7 @@ class DjiCallback(
 
   override fun onRegisterSuccess() {
     Napier.v("onRegisterSuccess")
-    em.post(message = Res.string.event_dji_sdk_registered)
+    eventManager.post(message = Res.string.event_dji_sdk_registered)
     boardConfigStream.value =
       boardConfigStream.value.copy(adaptor = BoardAdaptor.Dji(prefsStream.value.board.payloadPosition))
   }

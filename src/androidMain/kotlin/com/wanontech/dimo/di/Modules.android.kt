@@ -20,5 +20,5 @@ val globals =
 
 val payloadModule =
   module {
-    singleOf(::DjiDataListener)
+    single { DjiDataListener }
   }

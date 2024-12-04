@@ -1,6 +1,5 @@
 package com.wanontech.dimo.vehicle
 
-import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.MAX_LEN__MSG_CONTENT
 import com.wanontech.dimo.board.BoardAdaptor
 import com.wanontech.dimo.board.BoardConfig
@@ -16,7 +15,6 @@ import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.helper.log
 import dji.v5.manager.aircraft.payload.PayloadIndexType
 import fmtHex
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -46,7 +44,6 @@ open class MessageHandler(
   private val deviceStream: StateFlow<Device>,
   private val boardStream: StateFlow<Board>,
   private val boardConfigStream: StateFlow<BoardConfig>,
-  private val em: EventManager,
 ) {
   // merge out and raw stream for sending
   @OptIn(ExperimentalCoroutinesApi::class)
@@ -83,11 +80,6 @@ open class MessageHandler(
         .combine(boardConfigStream) { packedMessage, boardConfig ->
           Pair(packedMessage, boardConfig)
         }.collect { (packedMessage, cfg) ->
-          Napier.v(
-            "board: ${cfg.adaptor}, " +
-              "mode: ${cfg.mountableType}, " +
-              "message: ${packedMessage.encode().fmtHex()}",
-          )
           val bytes = packedMessage.encode()
           if (cfg.adaptor is BoardAdaptor.Dji &&
             cfg.mockMode != MockMode.Demonstration
@@ -95,7 +87,7 @@ open class MessageHandler(
             val payloadPosition = cfg.adaptor.payloadPosition
             log(LM_DJI_SEND, "  sent bytes: ${bytes.fmtHex()}")
 
-            DjiDataSender(em, payloadPosition).send(bytes)
+            DjiDataSender(payloadPosition).send(bytes)
           } else if (cfg.adaptor == BoardAdaptor.Mock) {
           }
         }

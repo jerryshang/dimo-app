@@ -9,21 +9,25 @@ import com.wanontech.dimo.resources.event_dji_payload_offline
 import com.wanontech.dimo.ui.home.stringRes
 import com.wanontech.helper.log
 import dji.v5.manager.aircraft.payload.PayloadCenter
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 class DjiDataSender(
-  private val em: EventManager,
   private val payloadPosition: PayloadPosition,
-) : DataSender {
+) : DataSender,
+  KoinComponent {
+  private val eventManager by inject<EventManager>()
+
   override fun send(bytes: ByteArray) {
     PayloadCenter
       .getInstance()
       .payloadManager[payloadPosition.djiPayloadIndexType()]
       ?.sendDataToPayload(
         bytes,
-        DjiDataCallback(em, payloadPosition),
+        DjiDataCallback(payloadPosition),
       )
       ?: let {
-        em.post(
+        eventManager.post(
           level = Event.Level.Warning,
           message = Res.string.event_dji_payload_offline,
           payloadPosition.stringRes(),

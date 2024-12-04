@@ -126,8 +126,8 @@ class EventManager {
   }
 
   fun log(
-    level: Level = Level.Debug,
     message: String,
+    level: Level = Level.Debug,
   ) = scope.launch {
     post(message = message, mode = Event.Mode.Silent, level = level)
   }
@@ -156,7 +156,7 @@ class EventManager {
             }.toTypedArray()
         ),
       )
-    log(level, localized)
+    log(localized, level = level)
   }
 
   /**
