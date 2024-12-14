@@ -123,7 +123,8 @@ class PackedMessageProcessor(
         deviceStream.emit(
           deviceStream.value.copy(
             id = pm.pack.deviceId,
-            lastSeen = Instant.fromEpochMilliseconds(pm.pack.epoch),
+//            lastSeen = Instant.fromEpochMilliseconds(pm.pack.epoch),
+            lastSeen = Clock.System.now(),
             licenseState = hb.licenseState,
             state = Device.DeviceState.Active,
           ),
