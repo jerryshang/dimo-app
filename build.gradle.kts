@@ -36,6 +36,12 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 kotlin {
+  jvmToolchain(
+    libs.versions.jvm
+      .get()
+      .toInt(),
+  )
+
   @OptIn(ExperimentalKotlinGradlePluginApi::class)
   compilerOptions {
     // expect/actual **classes** is not encouraged
@@ -44,17 +50,9 @@ kotlin {
     progressiveMode = true
   }
 
-  androidTarget {
-    compilations.all {
-      kotlinOptions.jvmTarget = "11"
-    }
-  }
+  androidTarget()
 
-  jvm("desktop") {
-    compilations.all {
-      kotlinOptions.jvmTarget = "11"
-    }
-  }
+  jvm("desktop")
 
   sourceSets {
     val commonMain by getting {
@@ -68,6 +66,7 @@ kotlin {
       implementation(compose.components.resources)
       implementation(compose.material3)
       implementation(projects.shared)
+      implementation(projects.ui)
       implementation(libs.ktor.server.core)
       implementation(libs.ktor.server.cio)
       implementation(libs.bundles.ktor.client)
@@ -257,8 +256,8 @@ android {
     }
   }
   compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+//    sourceCompatibility = JavaVersion.VERSION_17
+//    targetCompatibility = JavaVersion.VERSION_17
 
     isCoreLibraryDesugaringEnabled = true
   }
