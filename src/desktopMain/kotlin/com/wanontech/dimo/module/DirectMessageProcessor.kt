@@ -1,66 +1,22 @@
 package com.wanontech.dimo.module
 
-import com.wanontech.dimo.EventManager
-import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.board.ModuleSettingKey
-import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.board.beta.BetaMessageProcessor
-import com.wanontech.dimo.data.Database
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.helper.log
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 
-class DirectMessageProcessor(
-  private val inStream: SharedFlow<MessageContent>,
-  db: Database,
-  em: EventManager,
-  prefs: StateFlow<UserPreferences>,
-  moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
-  outStream: MutableSharedFlow<MessageContent>,
-  deviceStream: MutableStateFlow<Device>,
-  boardStream: MutableStateFlow<Board>,
-  missionStream: StateFlow<Mission>,
-  subjectsStream: StateFlow<List<Subject>>,
-  pollingStateStream: StateFlow<PollingState>,
-  updatePollingState: (PollingState.PollingStatus) -> Unit,
-) {
-  private val betaProcessor =
-    BetaMessageProcessor(
-      db = db,
-      prefs = prefs,
-      moduleSettingStates = moduleSettingStates,
-      outStream = outStream,
-      boardStream = boardStream,
-      deviceStream = deviceStream,
-      missionStream = missionStream,
-      subjectsStream = subjectsStream,
-      pollingStateStream = pollingStateStream,
-      updatePollingState = updatePollingState,
-    )
+class DirectMessageProcessor : KoinComponent {
+  private val inStream: SharedFlow<MessageContent> by inject(named("in"))
+  private val betaProcessor = BetaMessageProcessor()
 
-  private val alphaProcessor =
-    AlphaMessageProcessor(
-      db = db,
-      em = em,
-      prefs = prefs,
-      moduleSettingStates = moduleSettingStates,
-      outStream = outStream,
-      deviceStream = deviceStream,
-      boardStream = boardStream,
-      missionStream = missionStream,
-      subjectsStream = subjectsStream,
-    )
+  private val alphaProcessor = AlphaMessageProcessor()
 
   suspend fun start(): Nothing =
     coroutineScope {

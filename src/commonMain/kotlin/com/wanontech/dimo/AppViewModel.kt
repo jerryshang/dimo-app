@@ -75,23 +75,25 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AppViewModel(
-  val db: Database,
-  private val _outStream: MutableSharedFlow<MessageContent>,
-  private val rawOutStream: MutableSharedFlow<ByteArray>,
-  private val _deviceStream: MutableStateFlow<Device>,
-  private val _boardStream: MutableStateFlow<Board>,
-  val boardConfigStream: MutableStateFlow<BoardConfig>,
-  val prefsStream: StateFlow<UserPreferences>,
-  private val prefsRepo: UserPreferencesRepository,
-  private val _locationStream: MutableStateFlow<Location>,
-  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
-  val missionStream: MutableStateFlow<Mission>,
-) : ViewModel(),
+class AppViewModel :
+  ViewModel(),
   KoinComponent {
+  val db: Database by inject()
+  private val outStream: MutableSharedFlow<MessageContent> by inject(named("out"))
+  private val rawOutStream: MutableSharedFlow<ByteArray> by inject(named("board"))
+  private val _deviceStream: MutableStateFlow<Device> by inject(named("device"))
+  private val _boardStream: MutableStateFlow<Board> by inject(named("board"))
+  val boardConfigStream: MutableStateFlow<BoardConfig> by inject(named("boardConfig"))
+  val prefsStream: StateFlow<UserPreferences> by inject(named("prefs"))
+  private val prefsRepo by inject<UserPreferencesRepository>()
+  private val _locationStream: MutableStateFlow<Location> by inject(named("location"))
+  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState> by inject()
+  val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
+
   val eventManager by inject<EventManager>()
 
   private val _uiStateStream = MutableStateFlow(UiState.Default)
@@ -367,7 +369,7 @@ class AppViewModel(
 
   fun enqueueOutStream(msg: MessageContent) =
     viewModelScope.launch {
-      _outStream.emit(msg)
+      outStream.emit(msg)
     }
 
   fun enqueueRawOutStream(msg: String) =

@@ -18,13 +18,15 @@ import fmtHex
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 
 const val LM_DJI_SEND = "djip.    send"
 const val LM_DJI_CALLBACK = "djip.callback"
@@ -38,13 +40,13 @@ fun PayloadPosition.djiPayloadIndexType() =
     PayloadPosition.Unspecified -> PayloadIndexType.LEFT_OR_MAIN
   }
 
-open class MessageHandler(
-  outStream: SharedFlow<MessageContent>,
-  rawOutStream: MutableSharedFlow<ByteArray>,
-  private val deviceStream: StateFlow<Device>,
-  private val boardStream: StateFlow<Board>,
-  private val boardConfigStream: StateFlow<BoardConfig>,
-) {
+open class MessageHandler : KoinComponent {
+  private val outStream: MutableSharedFlow<MessageContent> by inject(named("out"))
+  private val rawOutStream: MutableSharedFlow<ByteArray> by inject(named("rawOut"))
+  private val deviceStream: MutableStateFlow<Device> by inject(named("device"))
+  private val boardStream: MutableStateFlow<Board> by inject(named("board"))
+  private val boardConfigStream: MutableStateFlow<BoardConfig> by inject(named("boardConfig"))
+
   // merge out and raw stream for sending
   @OptIn(ExperimentalCoroutinesApi::class)
   private val packedMessageStream =

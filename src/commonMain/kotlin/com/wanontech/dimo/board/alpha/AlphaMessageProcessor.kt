@@ -73,21 +73,24 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.serialization.encodeToString
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 
 const val LM_ALPHA_PROC_INIT = "aprc.    init"
 const val LM_ALPHA_PROC_PROCESS = "aprc. process"
 
-class AlphaMessageProcessor(
-  private val db: Database,
-  private val em: EventManager,
-  private val prefs: StateFlow<UserPreferences>,
-  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
-  private val outStream: MutableSharedFlow<MessageContent>,
-  private val deviceStream: MutableStateFlow<Device>,
-  private val boardStream: MutableStateFlow<Board>,
-  private val missionStream: StateFlow<Mission>,
-  private val subjectsStream: StateFlow<List<Subject>>,
-) {
+class AlphaMessageProcessor : KoinComponent {
+  private val eventManager by inject<EventManager>()
+  private val db: Database by inject()
+  private val prefs: StateFlow<UserPreferences> by inject(named("prefs"))
+  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState> by inject()
+  private val outStream: MutableSharedFlow<MessageContent> by inject(named("out"))
+  private val deviceStream: MutableStateFlow<Device> by inject(named("device"))
+  private val boardStream: MutableStateFlow<Board> by inject(named("board"))
+  private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
+  private val subjectsStream: StateFlow<List<Subject>> by inject(named("subjects"))
+
   init {
     CoroutineScope(Dispatchers.Default).launch {
       log(LM_ALPHA_PROC_INIT, "Handling board changing")
@@ -98,7 +101,7 @@ class AlphaMessageProcessor(
           ) {
             log(LM_ALPHA_PROC_INIT, "Send init messages when board changed to alpha")
 
-            em.post(message = Res.string.event_sent_init_queries)
+            eventManager.post(message = Res.string.event_sent_init_queries)
             queryAlphaParas { launch { outStream.emit(it) } }
 
             moduleSettingStates[ModuleSettingKey.AlphaFuncPara] = ModuleSettingState.FirstQuerySent
@@ -149,7 +152,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendReqCnf
         if (msgBody.cnfType != RecvPktType.RecvHeartBeatCnf) {
           log(LM_ALPHA_PROC_PROCESS, "${msgBody.cnfType}, ${msgBody.success}")
-          em.post(
+          eventManager.post(
             level = if (msgBody.success) Event.Level.Info else Event.Level.Error,
             message = Res.string.event_recv_0x03_send_req_cnf,
             "${msgBody.cnfType}",
@@ -161,7 +164,11 @@ class AlphaMessageProcessor(
       // 0x07
       SendPktType.SendDevVersion -> {
         val msgBody = msg.body as MessageSendDevVersion
-        em.post(Event.Level.Info, Res.string.event_recv_0x07_send_dev_version, msgBody.toString())
+        eventManager.post(
+          Event.Level.Info,
+          Res.string.event_recv_0x07_send_dev_version,
+          msgBody.toString(),
+        )
         log(LM_ALPHA_PROC_PROCESS, "DevVersion: $msgBody")
       }
 
@@ -180,7 +187,10 @@ class AlphaMessageProcessor(
           ),
         )
         if (msgBody.temperature > temperatureThreshold) {
-          em.post(Event.Level.Warning, Res.string.event_recv_0x09_send_dev_state_high_temp)
+          eventManager.post(
+            Event.Level.Warning,
+            Res.string.event_recv_0x09_send_dev_state_high_temp,
+          )
         }
       }
 
@@ -193,7 +203,7 @@ class AlphaMessageProcessor(
       SendPktType.SendWorkModeConfig -> {
         val msgBody = msg.body as MessageSendWorkModeConfig
         boardStream.emit(currentBoard.copy(workMode = msgBody.toMessageRecvWorkModeConfig()))
-        em.post(
+        eventManager.post(
           level = Event.Level.Info,
           message = Res.string.event_recv_0xd4_send_work_config,
           msgBody.syncMode.stringRes(),
@@ -220,7 +230,7 @@ class AlphaMessageProcessor(
             gpsSyncState = if (msgBody.syncResult) GpsSyncState.Success else GpsSyncState.Failed,
           ),
         )
-        em.post(
+        eventManager.post(
           level = if (msgBody.syncResult) Event.Level.Info else Event.Level.Error,
           message = Res.string.event_recv_0xd5_send_sync_result,
           msgBody.syncMode.stringRes(),
@@ -233,7 +243,7 @@ class AlphaMessageProcessor(
         val msgBody = msg.body as MessageSendWarning
         if (msgBody.count > 0) {
           msgBody.warnings.forEach {
-            em.post(
+            eventManager.post(
               level = Event.Level.Warning,
               message = Res.string.event_recv_0xe0_send_warning,
               it,
@@ -284,7 +294,7 @@ class AlphaMessageProcessor(
             log(LM_ALPHA_PROC_PROCESS, "NowPara[function]: ${msgBody.para}")
 
             if (moduleSettingStates[ModuleSettingKey.AlphaFuncPara] == ModuleSettingState.FirstQuerySent) {
-              em.post(message = Res.string.event_recv_func_para)
+              eventManager.post(message = Res.string.event_recv_func_para)
               if (prefs.value.board.autoTargeting) {
                 log(
                   LM_ALPHA_PROC_PROCESS,
@@ -343,7 +353,10 @@ class AlphaMessageProcessor(
         val ueInfo = msg.body as MessageSendUeInfo
         val ssi = ueInfo.ssi(prefs.value.board, pack.srcMountableType)
 
-        em.post(Event.Level.Debug, "imsi: ${ueInfo.ueImsi}, ssi: $ssi, raw: ${msg.raw?.fmtHex()}")
+        eventManager.post(
+          Event.Level.Debug,
+          "imsi: ${ueInfo.ueImsi}, ssi: $ssi, raw: ${msg.raw?.fmtHex()}",
+        )
         db.metricQueries.insert(
           Metric(
             id = id(),

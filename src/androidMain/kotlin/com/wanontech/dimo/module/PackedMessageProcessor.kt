@@ -3,9 +3,6 @@ package com.wanontech.dimo.module
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
-import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.board.ModuleSettingKey
-import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.board.beta.BetaMessageProcessor
 import com.wanontech.dimo.data.Database
@@ -17,14 +14,12 @@ import com.wanontech.dimo.device.DeviceLicenseStateRequest
 import com.wanontech.dimo.device.DeviceLicenseStateResponse
 import com.wanontech.dimo.device.DeviceLicenseUpdateResult
 import com.wanontech.dimo.device.MessageDevice
-import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.dimo.resources.Res
@@ -40,58 +35,29 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 
 /**
  * after received in dji callback, messages all processed here.
  */
-class PackedMessageProcessor(
-  private val db: Database,
-  moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
-  prefs: StateFlow<UserPreferences>,
-  private val inStream: SharedFlow<PackedMessage>,
-  private val outStream: MutableSharedFlow<MessageContent>,
-  boardStream: MutableStateFlow<Board>,
-  private val deviceStream: MutableStateFlow<Device>,
-  private val missionStream: StateFlow<Mission>,
-  private val locationStream: MutableStateFlow<Location>,
-  subjectsStream: StateFlow<List<Subject>>,
-  pollingStateStream: StateFlow<PollingState>,
-  updatePollingState: (PollingState.PollingStatus) -> Unit,
-) : KoinComponent {
+class PackedMessageProcessor : KoinComponent {
   private val eventManager by inject<EventManager>()
 
-  private val betaProcessor =
-    BetaMessageProcessor(
-      db = db,
-      prefs = prefs,
-      moduleSettingStates = moduleSettingStates,
-      outStream = outStream,
-      deviceStream = deviceStream,
-      boardStream = boardStream,
-      missionStream = missionStream,
-      subjectsStream = subjectsStream,
-      pollingStateStream = pollingStateStream,
-      updatePollingState = updatePollingState,
-    )
+  private val db: Database by inject()
+  private val inStream: SharedFlow<PackedMessage> by inject(named("combinedIn"))
+  private val outStream: MutableSharedFlow<MessageContent> by inject(named("out"))
+  private val deviceStream: MutableStateFlow<Device> by inject(named("device"))
+  private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
+  private val locationStream: MutableStateFlow<Location> by inject(named("location"))
 
-  private val alphaProcessor =
-    AlphaMessageProcessor(
-      db = db,
-      em = eventManager,
-      prefs = prefs,
-      moduleSettingStates = moduleSettingStates,
-      outStream = outStream,
-      deviceStream = deviceStream,
-      boardStream = boardStream,
-      missionStream = missionStream,
-      subjectsStream = subjectsStream,
-    )
+  private val betaProcessor = BetaMessageProcessor()
+
+  private val alphaProcessor = AlphaMessageProcessor()
 
   suspend fun start(): Unit =
     coroutineScope {

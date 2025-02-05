@@ -10,20 +10,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.wanontech.dimo.Event.Level
-import com.wanontech.dimo.board.BoardConfig
-import com.wanontech.dimo.board.ModuleSettingKey
-import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.data.Database
-import com.wanontech.dimo.data.DriverFactory
-import com.wanontech.dimo.data.createDatabase
 import com.wanontech.dimo.di.appModules
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.domain.Device
-import com.wanontech.dimo.domain.Location
-import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.mock.mock
 import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.update.ReleaseProgress
@@ -42,20 +30,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.shareIn
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.io.readByteArray
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+import org.koin.core.qualifier.named
 import java.io.File
 
 class DimoApp :
@@ -63,24 +46,24 @@ class DimoApp :
   DefaultLifecycleObserver {
   private val applicationScope = CoroutineScope(SupervisorJob())
 
-  private lateinit var database: Database
-  private lateinit var prefsRepo: UserPreferencesRepository
-  private lateinit var prefsStream: StateFlow<UserPreferences>
+//  private lateinit var database: Database
+//  private lateinit var prefsRepo: UserPreferencesRepository
+//  private lateinit var prefsStream: StateFlow<UserPreferences>
 
-  private val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
+//  private val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
 
-  private val outStream = MutableSharedFlow<MessageContent>()
-  private val rawOutStream = MutableSharedFlow<ByteArray>()
-  private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
-  private val boardStream: MutableStateFlow<Board> = MutableStateFlow(Board.BoardDummy)
-  private val boardConfigStream: MutableStateFlow<BoardConfig> =
-    MutableStateFlow(BoardConfig.default)
-
-  private val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
-  private val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
+//  private val outStream = MutableSharedFlow<MessageContent>()
+//  private val rawOutStream = MutableSharedFlow<ByteArray>()
+//  private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
+//  private val boardStream: MutableStateFlow<Board> = MutableStateFlow(Board.BoardDummy)
+//  private val boardConfigStream: MutableStateFlow<BoardConfig> =
+//    MutableStateFlow(BoardConfig.default)
+//
+//  private val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
+//  private val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
 
   private lateinit var messageProcessor: PackedMessageProcessor
-  lateinit var viewModel: AppViewModel
+//  lateinit var viewModel: AppViewModel
 
   override fun attachBaseContext(base: Context?) {
     super.attachBaseContext(base)
@@ -107,87 +90,24 @@ class DimoApp :
 
     ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 
-    // init view model
-    database = createDatabase(DriverFactory(applicationContext))
+    val viewModel: AppViewModel = GlobalContext.get().get()
 
-    prefsRepo = UserPreferencesRepository(createDataStore(applicationContext))
-    prefsStream =
-      prefsRepo
-        .prefsStream
-        .stateIn(
-          scope = applicationScope,
-          started = SharingStarted.Eagerly,
-          initialValue = UserPreferences.None,
-        )
-
-    viewModel =
-      AppViewModel(
-        db = database,
-        _outStream = outStream,
-        rawOutStream = rawOutStream,
-        _deviceStream = deviceStream,
-        _boardStream = boardStream,
-        boardConfigStream = boardConfigStream,
-        prefsStream = prefsStream,
-        prefsRepo = prefsRepo,
-        _locationStream = locationStream,
-        moduleSettingStates = moduleSettingStates,
-        missionStream = missionStream,
-      )
-
-    // init message processor
-    val subjectsStream: StateFlow<List<Subject>> =
-      viewModel.subjectsStream.stateIn(
-        scope = applicationScope,
-        started = SharingStarted.Eagerly,
-        initialValue = listOf(),
-      )
-
-    val inStream: MutableSharedFlow<PackedMessage> = GlobalContext.get().get()
-
-    val combinedInStream =
-      inStream
-        .distinctUntilChanged { old, new -> old.raw.contentEquals(new.raw) }
-        .recombine2()
-        .shareIn(applicationScope, started = SharingStarted.Eagerly, replay = 0)
-
-    messageProcessor =
-      PackedMessageProcessor(
-        db = database,
-        moduleSettingStates = moduleSettingStates,
-        prefs = prefsStream,
-        inStream = combinedInStream,
-        outStream = outStream,
-        deviceStream = deviceStream,
-        boardStream = boardStream,
-        missionStream = missionStream,
-        locationStream = locationStream,
-        subjectsStream = subjectsStream,
-        pollingStateStream = viewModel.pollingStateStream,
-        updatePollingState = viewModel::updatePollingState,
-      )
+    messageProcessor = PackedMessageProcessor()
     applicationScope.launch {
       messageProcessor.start()
     }
 
-    // init data channel
     // init dji msdk
-
+    val callback: DjiCallback by lazy { GlobalContext.get().get() }
     CoroutineScope(Dispatchers.Main).launch {
       delay(3000)
       SDKManager
         .getInstance()
-        .init(this@DimoApp, DjiCallback(prefsStream, boardConfigStream))
+        .init(this@DimoApp, callback)
     }
 
-    val messageHandler =
-      MessageHandler(
-        outStream,
-        rawOutStream,
-        deviceStream,
-        boardStream,
-        boardConfigStream,
-      )
+    val messageHandler: MessageHandler by lazy { GlobalContext.get().get() }
+
     applicationScope.launch {
       messageHandler.handle()
     }
@@ -267,6 +187,8 @@ class DimoApp :
   override fun onStop(owner: LifecycleOwner) {
     super.onStop(owner)
 
+    val prefsStream: StateFlow<UserPreferences> by lazy { GlobalContext.get().get(named("prefs")) }
+    val database: Database by lazy { GlobalContext.get().get() }
     when (prefsStream.value.security.vacuumMode) {
       UserPreferences.VacuumMode.KeepSubjects -> database.functionalQueries.vacuumData()
       UserPreferences.VacuumMode.All -> database.functionalQueries.vacuumDataExceptSubjects()

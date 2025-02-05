@@ -16,14 +16,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 
-class DjiCallback(
-//  private val em: EventManager,
-  private val prefsStream: StateFlow<UserPreferences>,
-  private val boardConfigStream: MutableStateFlow<BoardConfig>,
-) : SDKManagerCallback,
+class DjiCallback :
+  SDKManagerCallback,
   KoinComponent {
   private val eventManager by inject<EventManager>()
+  private val prefsStream: StateFlow<UserPreferences> by inject(named("prefs"))
+  private val boardConfigStream by inject<MutableStateFlow<BoardConfig>>(named("boardConfig"))
 
   init {
     eventManager.post(message = Res.string.event_dji_sdk_registering)

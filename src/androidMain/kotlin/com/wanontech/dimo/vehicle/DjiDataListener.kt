@@ -8,9 +8,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 
 object DjiDataListener : PayloadDataListener, KoinComponent {
-  private val inStream by inject<MutableSharedFlow<PackedMessage>>()
+  private val inStream: MutableSharedFlow<PackedMessage> by inject(named("in"))
 
   override fun onDataFromPayloadUpdate(bytes: ByteArray) {
     try {

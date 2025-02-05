@@ -30,11 +30,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
 
-class MainActivity : ComponentActivity() {
+class MainActivity :
+  ComponentActivity(),
+  KoinComponent {
+  private val viewModel: AppViewModel by inject()
+
   @SuppressLint("MissingPermission")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -51,14 +57,13 @@ class MainActivity : ComponentActivity() {
     MapsInitializer.updatePrivacyShow(applicationContext, true, true)
     MapsInitializer.updatePrivacyAgree(applicationContext, true)
 
-    val app = applicationContext as DimoApp
     val mapViewModel =
       MapViewModel(
-        db = app.viewModel.db,
-        prefsStream = app.viewModel.prefsStream,
-        missionStream = app.viewModel.missionStream,
-        focusedEinStream = app.viewModel.focusedEinStream,
-        locationStream = app.viewModel.locationStream,
+        db = viewModel.db,
+        prefsStream = viewModel.prefsStream,
+        missionStream = viewModel.missionStream,
+        focusedEinStream = viewModel.focusedEinStream,
+        locationStream = viewModel.locationStream,
         terminalLocationStream = MutableStateFlow(Location.None),
       )
     val located = AtomicBoolean(false)
@@ -71,7 +76,7 @@ class MainActivity : ComponentActivity() {
         permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) &&
           permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
           val start = Clock.System.now()
-          app.viewModel.eventManager.notify(message = Res.string.event_location_waiting)
+          viewModel.eventManager.notify(message = Res.string.event_location_waiting)
           listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).forEach {
             if (lm.isProviderEnabled(it)) {
               lm.requestLocationUpdates(
@@ -103,12 +108,12 @@ class MainActivity : ComponentActivity() {
           lifecycleScope.launch {
             delay(LOCATION_WAIT_SECS.toDuration(DurationUnit.SECONDS))
             if (!located.get()) {
-              app.viewModel.eventManager.notify(message = Res.string.event_location_failed)
+              viewModel.eventManager.notify(message = Res.string.event_location_failed)
               mapViewModel.updateTerminalLocation(
                 Location(
                   t = Clock.System.now(),
-                  latitude = app.viewModel.prefsStream.value.map.lastPosition.latitude,
-                  longitude = app.viewModel.prefsStream.value.map.lastPosition.longitude,
+                  latitude = viewModel.prefsStream.value.map.lastPosition.latitude,
+                  longitude = viewModel.prefsStream.value.map.lastPosition.longitude,
                   altitude = Float.NaN,
                 ),
               )
@@ -117,12 +122,12 @@ class MainActivity : ComponentActivity() {
         }
 
         else -> {
-          app.viewModel.eventManager.notify(message = Res.string.event_location_permission_not_granted)
+          viewModel.eventManager.notify(message = Res.string.event_location_permission_not_granted)
           mapViewModel.updateTerminalLocation(
             Location(
               t = Clock.System.now(),
-              latitude = app.viewModel.prefsStream.value.map.lastPosition.latitude,
-              longitude = app.viewModel.prefsStream.value.map.lastPosition.longitude,
+              latitude = viewModel.prefsStream.value.map.lastPosition.latitude,
+              longitude = viewModel.prefsStream.value.map.lastPosition.longitude,
               altitude = Float.NaN,
             ),
           )
@@ -137,10 +142,10 @@ class MainActivity : ComponentActivity() {
     )
 
     lifecycleScope.launch {
-      app.viewModel.prefsStream
+      viewModel.prefsStream
         .map {
           it.function.vibrationEnabled
-        }.combine(app.viewModel.beingDetectedStream) { enabled, _ ->
+        }.combine(viewModel.beingDetectedStream) { enabled, _ ->
           if (enabled) {
             if (Build.VERSION.SDK_INT >= 26) {
               vibrator.vibrate(VibrationEffect.createOneShot(vibrateMillis, DEFAULT_AMPLITUDE))
@@ -153,7 +158,7 @@ class MainActivity : ComponentActivity() {
 
     setContent {
       App(
-        vm = app.viewModel,
+        vm = viewModel,
         mapViewModel = mapViewModel,
       )
     }

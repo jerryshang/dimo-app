@@ -1,6 +1,7 @@
 package com.wanontech.dimo.board.beta
 
 import com.google.openlocationcode.OpenLocationCode
+import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.EventManager
@@ -22,7 +23,6 @@ import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.module.FunctionMode
-import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.beta.CellState
 import com.wanontech.dimo.module.beta.SysArfcn
@@ -102,23 +102,22 @@ import kotlinx.serialization.encodeToString
 import org.jetbrains.compose.resources.StringResource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.koin.core.qualifier.named
 
 const val LM_BETA_PROC_INIT = "bprc.    init"
 const val LM_BETA_PROC_PROCESS = "bprc. process"
 
-class BetaMessageProcessor(
-  private val db: Database,
-  private val prefs: StateFlow<UserPreferences>,
-  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
-  private val outStream: MutableSharedFlow<MessageContent>,
-  private val boardStream: MutableStateFlow<Board>,
-  private val deviceStream: MutableStateFlow<Device>,
-  private val missionStream: StateFlow<Mission>,
-  private val subjectsStream: StateFlow<List<Subject>>,
-  private val pollingStateStream: StateFlow<PollingState>,
-  private val updatePollingState: (PollingState.PollingStatus) -> Unit,
-) : KoinComponent {
+class BetaMessageProcessor : KoinComponent {
   private val eventManager by inject<EventManager>()
+  val viewModel: AppViewModel by inject()
+  private val db: Database by inject()
+  private val prefs: StateFlow<UserPreferences> by inject(named("prefs"))
+  private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState> by inject()
+  private val outStream: MutableSharedFlow<MessageContent> by inject(named("out"))
+  private val deviceStream: MutableStateFlow<Device> by inject(named("device"))
+  private val boardStream: MutableStateFlow<Board> by inject(named("board"))
+  private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
+  private val subjectsStream: StateFlow<List<Subject>> by inject(named("subjects"))
 
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -131,7 +130,7 @@ class BetaMessageProcessor(
             current as Board.BoardBeta
             log(LM_BETA_PROC_INIT, "First connect, query cell info")
             eventManager.post(
-              level = Event.Level.Debug,
+              level = Level.Debug,
               message = "Board is now active.",
               mode = Event.Mode.Silent,
             )
@@ -147,7 +146,7 @@ class BetaMessageProcessor(
 
             delay(50)
             eventManager.post(
-              level = Event.Level.Info,
+              level = Level.Info,
               message = Res.string.event_sent_secondary_plmns_set,
               current.sysMode.plmn().second,
               mode = Event.Mode.Silent,
@@ -207,7 +206,7 @@ class BetaMessageProcessor(
       // every reboot/power on of the cell
       is MessageStateInd -> {
         eventManager.post(
-          level = if (msg.enbState.isFailed) Event.Level.Error else Event.Level.Info,
+          level = if (msg.enbState.isFailed) Level.Error else Level.Info,
           message = Res.string.event_recv_cell_state,
           msg.enbState.stringRes(),
         )
@@ -221,8 +220,8 @@ class BetaMessageProcessor(
         pausePolling(
           mode = FunctionMode.Capture,
           imsi = msg.imsi,
-          pollingStream = pollingStateStream,
-          updatePollingState = updatePollingState,
+          pollingStream = viewModel.pollingStateStream,
+          updatePollingState = viewModel::updatePollingState,
           subjectsStream = subjectsStream,
         )
 
@@ -260,8 +259,8 @@ class BetaMessageProcessor(
         pausePolling(
           mode = FunctionMode.Detect,
           imsi = msg.imsi,
-          pollingStream = pollingStateStream,
-          updatePollingState = updatePollingState,
+          pollingStream = viewModel.pollingStateStream,
+          updatePollingState = viewModel::updatePollingState,
           subjectsStream = subjectsStream,
         )
 
@@ -299,7 +298,7 @@ class BetaMessageProcessor(
       is MessageSysArfcnModAck -> {
         if (msg.result == 0) {
           eventManager.post(
-            level = Event.Level.Info,
+            level = Level.Info,
             message = Res.string.event_result_sys_arfcn_mod,
             currentBoard.arfcnState.next ?: -1,
             Res.string.enum_successful,
@@ -326,7 +325,7 @@ class BetaMessageProcessor(
           }
         } else {
           eventManager.post(
-            level = Event.Level.Error,
+            level = Level.Error,
             message = Res.string.event_result_sys_arfcn_mod,
             currentBoard.arfcnState.next ?: -1,
             Res.string.enum_failed,
@@ -357,7 +356,7 @@ class BetaMessageProcessor(
             boardStream.emit(currentBoard.copy(lastSeen = Clock.System.now()))
           }
         } else {
-          eventManager.post(level = Event.Level.Error, message = Res.string.event_fail_cfg_arfcn)
+          eventManager.post(level = Level.Error, message = Res.string.event_fail_cfg_arfcn)
           boardStream.emit(currentBoard.copy(lastSeen = Clock.System.now()))
         }
       }
@@ -368,7 +367,7 @@ class BetaMessageProcessor(
           eventManager.post(message = Res.string.event_succ_cfg_sys_mode)
           outStream.emit(MessageRebootCfg())
         } else {
-          eventManager.post(level = Event.Level.Error, message = Res.string.event_fail_cfg_sys_mode)
+          eventManager.post(level = Level.Error, message = Res.string.event_fail_cfg_sys_mode)
         }
       }
 
@@ -376,7 +375,7 @@ class BetaMessageProcessor(
         if (msg.result == 0) {
           eventManager.post(message = Res.string.event_succ_cfg_meas)
         } else {
-          eventManager.post(level = Event.Level.Error, message = Res.string.event_fail_cfg_meas)
+          eventManager.post(level = Level.Error, message = Res.string.event_fail_cfg_meas)
         }
       }
 
@@ -385,7 +384,7 @@ class BetaMessageProcessor(
           eventManager.post(message = Res.string.event_sent_set_admin_state)
         } else {
           eventManager.post(
-            level = Event.Level.Error,
+            level = Level.Error,
             message = Res.string.event_fail_set_admin_state,
           )
         }
@@ -397,13 +396,13 @@ class BetaMessageProcessor(
           boardStream.emit(Board.BoardBeta.None)
           moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.FirstQuerySent
         } else {
-          eventManager.post(level = Event.Level.Error, message = Res.string.event_fail_reboot)
+          eventManager.post(level = Level.Error, message = Res.string.event_fail_reboot)
         }
       }
 
       is MessageControlUeListCfgAck -> {
         eventManager.post(
-          level = Event.Level.Info,
+          level = Level.Info,
           message = Res.string.event_cfg_ctrl_ue_list,
           "${msg.result}",
         )
@@ -421,9 +420,9 @@ class BetaMessageProcessor(
           log(LM_BETA_PROC_PROCESS, "Apply settings from app: workmode and targets.")
           val activeSubjects = subjectsStream.value.filter { it.active }
           if (activeSubjects.isNotEmpty()) {
-            eventManager.post(Event.Level.Info, Res.string.prompt_trigger_detecting)
+            eventManager.post(Level.Info, Res.string.prompt_trigger_detecting)
           } else {
-            eventManager.post(Event.Level.Info, Res.string.prompt_trigger_capturing)
+            eventManager.post(Level.Info, Res.string.prompt_trigger_capturing)
           }
           updateBetaSubjects(activeSubjects) {
             CoroutineScope(Dispatchers.Default).launch {
@@ -442,14 +441,14 @@ class BetaMessageProcessor(
         if (msg.result == 0) {
           eventManager.post(message = Res.string.event_sent_rem_mode)
         } else {
-          eventManager.post(level = Event.Level.Error, message = Res.string.event_fail_rem_mode)
+          eventManager.post(level = Level.Error, message = Res.string.event_fail_rem_mode)
         }
       }
 
       is MessageMeasUeCfgQueryAck -> {
         val cfg = msg.measUeCfg
         eventManager.post(
-          level = Event.Level.Info,
+          level = Level.Info,
           message = Res.string.event_meas_cfg,
           cfg.workMode.stringRes(),
           cfg.redirectSubMode,
@@ -467,20 +466,20 @@ class BetaMessageProcessor(
 
       is MessageMultiBandPowerDecreaseQueryAck -> {
         log(LM_BETA_PROC_PROCESS, "power query: ${msg.bandPowerDecreases}")
-        eventManager.post(Event.Level.Info, "Got multi band power decrease config.")
+        eventManager.post(Level.Info, "Got multi band power decrease config.")
         boardStream.emit(currentBoard.copy(powerDecreases = msg.bandPowerDecreases))
       }
 
       is MessageMultiBandPowerDecreaseAck -> {
         if (msg.result == 0) {
           eventManager.post(
-            level = Event.Level.Info,
+            level = Level.Info,
             message = Res.string.event_result_multi_band_power_decrease,
             Res.string.enum_successful,
           )
         } else {
           eventManager.post(
-            level = Event.Level.Error,
+            level = Level.Error,
             message = Res.string.event_result_multi_band_power_decrease,
             Res.string.enum_failed,
           )
@@ -494,7 +493,7 @@ class BetaMessageProcessor(
 
       is MessageSecondaryPlmnsQueryAck -> {
         log(LM_BETA_PROC_PROCESS, "$msg")
-        eventManager.post(Event.Level.Info, "secondary plmns: ${msg.plmns}")
+        eventManager.post(Level.Info, "secondary plmns: ${msg.plmns}")
       }
 
       is MessageSelfCfgArfcnQueryAck -> {
@@ -525,13 +524,13 @@ class BetaMessageProcessor(
   private fun Int.postAckEvent(res: StringResource) {
     if (this == 0) {
       eventManager.post(
-        level = Event.Level.Info,
+        level = Level.Info,
         message = res,
         Res.string.enum_successful,
       )
     } else {
       eventManager.post(
-        level = Event.Level.Error,
+        level = Level.Error,
         message = res,
         Res.string.enum_failed,
       )
