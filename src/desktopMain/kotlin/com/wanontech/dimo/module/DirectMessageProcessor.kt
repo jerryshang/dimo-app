@@ -1,7 +1,6 @@
 package com.wanontech.dimo.module
 
 import com.wanontech.dimo.EventManager
-import com.wanontech.dimo.Obstruction
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
@@ -39,7 +38,6 @@ class DirectMessageProcessor(
   private val betaProcessor =
     BetaMessageProcessor(
       db = db,
-//      em = em,
       prefs = prefs,
       moduleSettingStates = moduleSettingStates,
       outStream = outStream,
@@ -49,7 +47,6 @@ class DirectMessageProcessor(
       subjectsStream = subjectsStream,
       pollingStateStream = pollingStateStream,
       updatePollingState = updatePollingState,
-      omStream = MutableStateFlow(Obstruction.None),
     )
 
   private val alphaProcessor =
@@ -63,7 +60,6 @@ class DirectMessageProcessor(
       boardStream = boardStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
-      omStream = MutableStateFlow(Obstruction.None),
     )
 
   suspend fun start(): Nothing =

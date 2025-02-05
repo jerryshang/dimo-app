@@ -3,7 +3,6 @@ package com.wanontech.dimo.module
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
-import com.wanontech.dimo.Obstruction
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
@@ -64,7 +63,6 @@ class PackedMessageProcessor(
   subjectsStream: StateFlow<List<Subject>>,
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingState.PollingStatus) -> Unit,
-  omStream: StateFlow<Obstruction> = MutableStateFlow(Obstruction.None),
 ) : KoinComponent {
   private val eventManager by inject<EventManager>()
 
@@ -80,7 +78,6 @@ class PackedMessageProcessor(
       subjectsStream = subjectsStream,
       pollingStateStream = pollingStateStream,
       updatePollingState = updatePollingState,
-      omStream = omStream,
     )
 
   private val alphaProcessor =
@@ -94,7 +91,6 @@ class PackedMessageProcessor(
       boardStream = boardStream,
       missionStream = missionStream,
       subjectsStream = subjectsStream,
-      omStream = omStream,
     )
 
   suspend fun start(): Unit =

@@ -165,7 +165,6 @@ class DimoApp :
         subjectsStream = subjectsStream,
         pollingStateStream = viewModel.pollingStateStream,
         updatePollingState = viewModel::updatePollingState,
-        omStream = viewModel.omStream,
       )
     applicationScope.launch {
       messageProcessor.start()
@@ -196,13 +195,6 @@ class DimoApp :
     // simulation
     applicationScope.launch {
       mock(viewModel)
-    }
-
-    // obscuration, to remove someday
-    applicationScope.launch {
-      viewModel.omStream.collect {
-        Napier.v("obscuration: $it")
-      }
     }
 
     applicationScope.launch {

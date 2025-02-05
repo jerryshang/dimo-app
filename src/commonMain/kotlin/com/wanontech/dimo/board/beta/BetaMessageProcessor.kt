@@ -5,7 +5,6 @@ import com.wanontech.dimo.Event
 import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
-import com.wanontech.dimo.Obstruction
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.ModuleSettingKey
@@ -103,14 +102,12 @@ import kotlinx.serialization.encodeToString
 import org.jetbrains.compose.resources.StringResource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import kotlin.random.Random
 
 const val LM_BETA_PROC_INIT = "bprc.    init"
 const val LM_BETA_PROC_PROCESS = "bprc. process"
 
 class BetaMessageProcessor(
   private val db: Database,
-//  private val em: EventManager,
   private val prefs: StateFlow<UserPreferences>,
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState>,
   private val outStream: MutableSharedFlow<MessageContent>,
@@ -120,7 +117,6 @@ class BetaMessageProcessor(
   private val subjectsStream: StateFlow<List<Subject>>,
   private val pollingStateStream: StateFlow<PollingState>,
   private val updatePollingState: (PollingState.PollingStatus) -> Unit,
-  private val omStream: StateFlow<Obstruction>,
 ) : KoinComponent {
   private val eventManager by inject<EventManager>()
 
@@ -173,10 +169,6 @@ class BetaMessageProcessor(
     msg: MessageEnb,
     pack: MessagePack = MessagePack.BetaToTerminal,
   ) {
-    if (omStream.value == Obstruction.Offline) {
-      return
-    }
-
     val currentBoard = boardStream.value as? Board.BoardBeta ?: Board.BoardBeta.None
     when (msg) {
       // periodic heartbeat
@@ -226,12 +218,6 @@ class BetaMessageProcessor(
 
       // periodic report
       is MessageUeInfoRpt -> {
-        if (omStream.value == Obstruction.Omit) {
-          if (Random.nextInt(100) > 10) {
-            return
-          }
-        }
-
         pausePolling(
           mode = FunctionMode.Capture,
           imsi = msg.imsi,
@@ -271,10 +257,6 @@ class BetaMessageProcessor(
 
       // 0xf008
       is MessageMeasInfoRpt -> {
-        if (omStream.value == Obstruction.Omit) {
-          return
-        }
-
         pausePolling(
           mode = FunctionMode.Detect,
           imsi = msg.imsi,

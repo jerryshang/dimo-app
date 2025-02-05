@@ -4,7 +4,6 @@ import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
-import com.wanontech.dimo.Obstruction
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.ModuleSettingKey
@@ -74,7 +73,6 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.serialization.encodeToString
-import kotlin.random.Random
 
 const val LM_ALPHA_PROC_INIT = "aprc.    init"
 const val LM_ALPHA_PROC_PROCESS = "aprc. process"
@@ -89,7 +87,6 @@ class AlphaMessageProcessor(
   private val boardStream: MutableStateFlow<Board>,
   private val missionStream: StateFlow<Mission>,
   private val subjectsStream: StateFlow<List<Subject>>,
-  private val omStream: StateFlow<Obstruction>,
 ) {
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -115,10 +112,6 @@ class AlphaMessageProcessor(
     msg: MessageAlpha,
     pack: MessagePack = MessagePack.AlphaToTerminal,
   ) {
-    if (omStream.value == Obstruction.Offline) {
-      return
-    }
-
     val currentBoard =
       if (boardStream.value is Board.BoardDummy) {
         Board.BoardAlpha.None
@@ -349,16 +342,6 @@ class AlphaMessageProcessor(
       SendPktType.SendUeInfo -> {
         val ueInfo = msg.body as MessageSendUeInfo
         val ssi = ueInfo.ssi(prefs.value.board, pack.srcMountableType)
-
-        if (omStream.value == Obstruction.Omit) {
-          if (ssi == 0.0f) {
-            if (Random.nextInt(100) > 10) {
-              return
-            }
-          } else {
-            return
-          }
-        }
 
         em.post(Event.Level.Debug, "imsi: ${ueInfo.ueImsi}, ssi: $ssi, raw: ${msg.raw?.fmtHex()}")
         db.metricQueries.insert(

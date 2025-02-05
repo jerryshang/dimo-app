@@ -77,7 +77,6 @@ fun App(
         onRemoveMessage = { vm.eventManager.markRead(Uuid.fromString(it)) },
       )
 
-      Obstruction(vm = vm)
       when (uiState.screen) {
         Screen.Home -> {
           HomeScreen(

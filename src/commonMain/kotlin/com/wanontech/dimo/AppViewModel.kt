@@ -67,7 +67,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -535,7 +534,4 @@ class AppViewModel(
   }
 
   val limitedEnabledStream = MutableStateFlow(defaults.limitedEnabled)
-  val omStream =
-    flow { nextMode(limitedEnabledStream) }
-      .stateIn(viewModelScope, SharingStarted.Eagerly, Obstruction.None)
 }
