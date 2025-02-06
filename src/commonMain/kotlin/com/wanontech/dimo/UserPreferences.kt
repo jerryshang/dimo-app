@@ -4,15 +4,11 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.wanontech.dimo.UserPreferences.VacuumMode.All
-import com.wanontech.dimo.UserPreferences.VacuumMode.KeepSubjects
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_SOURCE
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
-import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
-import com.wanontech.dimo.cloud.DEF_CLOUD_URL
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
@@ -43,7 +39,7 @@ data class UserPreferences(
   val board: Board = Board(),
   val function: Function = Function(),
   val security: Security = Security(),
-  val cloud: Cloud = Cloud(),
+  val cloudData: CloudData = CloudData(),
   val engineering: Engineering = Engineering(),
 ) {
   data class Ui(
@@ -93,11 +89,11 @@ data class UserPreferences(
     val passcode: String = "",
   )
 
-  data class Cloud(
-    val cloudUrl: String = DEF_CLOUD_URL,
-    val cloudToken: String = DEF_CLOUD_TOKEN,
-    val uploadEnabled: Boolean = false,
-    val syncConfig: String = "{}",
+  data class CloudData(
+    val enabled: Boolean = false,
+    val endpoint: String = defaults.cloudData.endpoint,
+    val subject: String = defaults.cloudData.subject ?: "",
+    val credential: String = defaults.cloudData.credential ?: "",
   )
 
   data class Engineering(
@@ -145,11 +141,16 @@ data class UserPreferences(
     val PREFS_OBSCURATION_MODE = stringPreferencesKey("obscuration_mode")
     val PREFS_PASSCODE = stringPreferencesKey("passcode")
 
-    // cloud
-    val PREFS_CLOUD_URL = stringPreferencesKey("cloud_url")
-    val PREFS_CLOUD_TOKEN = stringPreferencesKey("cloud_token")
-    val PREFS_UPLOAD_ENABLED = booleanPreferencesKey("upload_enabled")
-    val PREFS_SYNC_CONFIG = stringPreferencesKey("sync_config")
+    // cloudData
+//    val PREFS_CLOUD_URL = stringPreferencesKey("cloud_url")
+//    val PREFS_CLOUD_TOKEN = stringPreferencesKey("cloud_token")
+//    val PREFS_UPLOAD_ENABLED = booleanPreferencesKey("upload_enabled")
+//    val PREFS_SYNC_CONFIG = stringPreferencesKey("sync_config")
+
+    val PREFS_CLOUD_DATA_ENABLED = booleanPreferencesKey("cloud_data_active")
+    val PREFS_CLOUD_DATA_ENDPOINT = stringPreferencesKey("cloud_data_endpoint")
+    val PREFS_CLOUD_DATA_SUBJECT = stringPreferencesKey("cloud_data_subject")
+    val PREFS_CLOUD_DATA_CREDENTIAL = stringPreferencesKey("cloud_data_credential")
 
     // engineering
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")

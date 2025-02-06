@@ -13,9 +13,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,7 +21,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.board.MockMode
-import com.wanontech.dimo.cloud.CloudService
+import com.wanontech.dimo.cloud.HttpCloudDataService
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
@@ -129,17 +127,17 @@ fun FloatingDebugPanel(
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
       IconButton(
         onClick = {
-          updatePrefs(prefs.copy(cloud = prefs.cloud.copy(uploadEnabled = !prefs.cloud.uploadEnabled)))
+          updatePrefs(prefs.copy(cloudData = prefs.cloudData.copy(enabled = !prefs.cloudData.enabled)))
         },
         modifier =
           Modifier
             .size(Sizes.interactive)
             .background(
-              color = if (!prefs.cloud.uploadEnabled) Color.Unspecified else Colors.background,
+              color = if (!prefs.cloudData.enabled) Color.Unspecified else Colors.background,
               shape = RectangleShape,
             ),
       ) {
-        Crossfade(targetState = prefs.cloud.uploadEnabled) { enabled ->
+        Crossfade(targetState = prefs.cloudData.enabled) { enabled ->
           if (enabled) {
             Icon(
               modifier = Modifier.size(Sizes.icon),
@@ -161,9 +159,9 @@ fun FloatingDebugPanel(
 
     SlimIconButton(
       onClick = {
-        val cloudService = CloudService.withToken(prefs.cloud.cloudToken)
+        val cloudService = HttpCloudDataService.instance(prefs.cloudData.credential)
         scope.launch {
-          cloudService.client.post("${prefs.cloud.cloudUrl}/cloud/metrics") {
+          cloudService.client.post("${prefs.cloudData.endpoint}/cloud/metrics") {
             contentType(ContentType.Application.Json)
             setBody(listOf(Metric.None.copy(t = Clock.System.now())))
           }

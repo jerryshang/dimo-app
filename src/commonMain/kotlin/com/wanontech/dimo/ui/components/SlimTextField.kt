@@ -32,7 +32,7 @@ fun SlimTextField(
     modifier = modifier.padding(4.dp),
     enabled = enabled,
     readOnly = readOnly,
-    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+    textStyle = MaterialTheme.typography.bodyMedium, // .copy(color = MaterialTheme.colorScheme.onSurface),
     keyboardOptions = keyboardOptions,
     singleLine = true,
     visualTransformation = visualTransformation,

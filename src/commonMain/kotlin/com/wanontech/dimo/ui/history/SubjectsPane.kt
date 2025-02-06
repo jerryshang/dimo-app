@@ -56,7 +56,6 @@ import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
-import compose.icons.tablericons.CloudDownload
 import compose.icons.tablericons.FileUpload
 import compose.icons.tablericons.UserPlus
 import org.jetbrains.compose.resources.stringResource
@@ -135,13 +134,14 @@ fun SubjectsPane(
         tooltip = "add user",
       )
 
-      SlimIconButton(
-        onClick = {
-          actions.downloadSubjects()
-        },
-        icon = TablerIcons.CloudDownload,
-        tooltip = "download",
-      )
+      // FIXME
+//      SlimIconButton(
+//        onClick = {
+//          actions.downloadSubjects()
+//        },
+//        icon = TablerIcons.CloudDownload,
+//        tooltip = "download",
+//      )
 
       SlimIconButton(
         onClick = viewModel::loadSubjects,

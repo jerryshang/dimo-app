@@ -17,7 +17,7 @@ interface FlavoredDefaults {
 }
 
 data class CloudConfig(
-  val enabled: Boolean = false,
+  val featEnabled: Boolean = false,
   val endpoint: String,
   val credential: String? = null,
   val subject: String? = null,

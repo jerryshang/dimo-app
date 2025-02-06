@@ -1,8 +1,10 @@
 package com.wanontech.dimo
 
-import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.domain.Location
 import kotlin.system.exitProcess
+
+// inited in server/src/main/resources/db/migration/V24.6.0__authn_tables.sql
+const val DEF_CLOUD_TOKEN = "tFklHeiEpJLN4Aob"
 
 actual fun shutdown() {
   exitProcess(0)
@@ -18,8 +20,8 @@ actual val defaults: FlavoredDefaults =
     override val cloudData: CloudConfig
       get() =
         CloudConfig(
-          enabled = true,
-          endpoint = "http://localhost:8080/api",
+          featEnabled = true,
+          endpoint = "http://localhost:8080/api/cloud/metrics",
           credential = DEF_CLOUD_TOKEN,
           subject = null,
         )
@@ -27,7 +29,7 @@ actual val defaults: FlavoredDefaults =
     override val cloudCtrl: CloudConfig
       get() =
         CloudConfig(
-          enabled = true,
+          featEnabled = false,
           endpoint = "http://localhost:8080/api",
           credential = DEF_CLOUD_TOKEN,
           subject = null,
@@ -36,7 +38,7 @@ actual val defaults: FlavoredDefaults =
     override val updater: CloudConfig
       get() =
         CloudConfig(
-          enabled = false,
+          featEnabled = false,
           endpoint = "",
           credential = null,
           subject = null,

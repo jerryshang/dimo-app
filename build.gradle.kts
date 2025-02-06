@@ -230,20 +230,20 @@ android {
     buildConfigField("String", "APP_TITLE", "\"\"")
     buildConfigField("boolean", "FEAT_ENGINEERING", "true")
 
-    buildConfigField("boolean", "CLOUD_DATA_ENABLED", "false")
-    buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"https://dimo.sniffly.cn/api\"")
+    buildConfigField("boolean", "FEAT_CLOUD_DATA", "false")
+    buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"https://dimo.sniffly.cn/api/cloud/metrics\"")
     buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
     buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
 
-    buildConfigField("boolean", "CLOUD_CTRL_ENABLED", "false")
+    buildConfigField("boolean", "FEAT_CLOUD_CTRL", "false")
     buildConfigField("String", "CLOUD_CTRL_ENDPOINT", "\"https://dimo.sniffly.cn/api\"")
     buildConfigField("String", "CLOUD_CTRL_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
     buildConfigField("String", "CLOUD_CTRL_SUBJECT", "\"\"")
 
-    buildConfigField("boolean", "UPDATE_ENABLED", "true")
-    buildConfigField("String", "UPDATE_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
-    buildConfigField("String", "UPDATE_SUBJECT", "\"FVhEGxWBU0TrXdA9\"")
-    buildConfigField("String", "UPDATE_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
+    buildConfigField("boolean", "FEAT_UPDATER", "true")
+    buildConfigField("String", "UPDATER_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
+    buildConfigField("String", "UPDATER_SUBJECT", "\"\"")
+    buildConfigField("String", "UPDATER_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
 
     buildConfigField("float", "HOME_LATITUDE", "23.137937")
     buildConfigField("float", "HOME_LONGITUDE", "113.262937")
@@ -287,7 +287,7 @@ android {
       dimension = "customer"
       buildConfigField("String", "CHANNEL", "\"wanon\"")
 
-      buildConfigField("boolean", "CLOUD_DATA_ENABLED", "true")
+      buildConfigField("boolean", "FEAT_CLOUD_DATA", "true")
     }
 
     create("qingyuan") {
@@ -295,14 +295,14 @@ android {
       buildConfigField("String", "CHANNEL", "\"qingyuan\"")
       buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
 
-      buildConfigField("boolean", "CLOUD_DATA_ENABLED", "false")
-      buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"http://183.234.11.120:9494/api\"")
+      buildConfigField("boolean", "FEAT_CLOUD_DATA", "false")
+      buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"http://183.234.11.120:9494/api/cloud/metrics\"")
       buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
 
-      buildConfigField("boolean", "UPDATE_ENABLED", "true")
-      buildConfigField("String", "UPDATE_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
-      buildConfigField("String", "UPDATE_SUBJECT", "\"dimo\"")
-      buildConfigField("String", "UPDATE_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
+      buildConfigField("boolean", "FEAT_UPDATER", "true")
+      buildConfigField("String", "UPDATER_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
+      buildConfigField("String", "UPDATER_SUBJECT", "\"dimo\"")
+      buildConfigField("String", "UPDATER_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
 
       resValue("string", "app_name_dimo", "QY2023-DW")
       resValue("string", "title_notification", "QY2023-DW")
@@ -314,19 +314,19 @@ android {
       dimension = "customer"
       buildConfigField("String", "CHANNEL", "\"zhangzhou\"")
 
-      buildConfigField("boolean", "CLOUD_DATA_ENABLED", "true")
+      buildConfigField("boolean", "FEAT_CLOUD_DATA", "true")
       buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"mqtt://36.249.211.222:1883/drone/{device_id}/data/detection/up\"")
       buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"Zaq1xsw2@123\"")
       buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"detectionCes\"")
 
-      buildConfigField("boolean", "CLOUD_CTRL_ENABLED", "false")
+      buildConfigField("boolean", "FEAT_CLOUD_CTRL", "false")
       buildConfigField("String", "CLOUD_CTRL_ENDPOINT", "\"mqtt://36.249.211.222:1883\"")
       buildConfigField("String", "CLOUD_CTRL_CREDENTIAL", "\"\"")
       buildConfigField("String", "CLOUD_CTRL_SUBJECT", "\"\"")
 
-      buildConfigField("boolean", "UPDATE_ENABLED", "false")
-      buildConfigField("String", "UPDATE_ENDPOINT", "\"https://upt.wanontech.com/releases\"")
-      buildConfigField("String", "UPDATE_CREDENTIAL", "\"\"")
+      buildConfigField("boolean", "FEAT_UPDATER", "false")
+      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://upt.wanontech.com/releases\"")
+      buildConfigField("String", "UPDATER_CREDENTIAL", "\"\"")
 
       buildConfigField("float", "HOME_LATITUDE", "24.521098")
       buildConfigField("float", "HOME_LONGITUDE", "117.646088")

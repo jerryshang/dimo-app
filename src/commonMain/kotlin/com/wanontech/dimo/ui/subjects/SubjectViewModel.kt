@@ -6,7 +6,7 @@ import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.Preset
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.cloud.CloudService
+import com.wanontech.dimo.cloud.HttpCloudDataService
 import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.jsonSerde
@@ -37,11 +37,12 @@ class SubjectViewModel(
     viewModelScope.launch {
       _syncState.emit(SubjectSyncState.Downloading)
       try {
+        // FIXME: move it to cloud ctrl service
         val remoteSubjects =
-          CloudService
-            .withToken(prefsStream.value.cloud.cloudToken)
+          HttpCloudDataService
+            .instance(prefsStream.value.cloudData.credential, "")
             .client
-            .get("${prefsStream.value.cloud.cloudUrl}/cloud/subjects")
+            .get("${prefsStream.value.cloudData.endpoint}/cloud/subjects")
             .body<List<Subject>>()
         val localSubjects = subjectRepo.allSubjects()
 

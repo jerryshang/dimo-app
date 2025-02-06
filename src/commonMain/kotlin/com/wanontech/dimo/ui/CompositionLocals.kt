@@ -46,7 +46,7 @@ val LocalUpdateBoardConfig = compositionLocalOf<(BoardConfig) -> Unit> { error("
 // device state
 val LocalDevice = compositionLocalOf<Device> { error("") }
 
-// cloud for data uploading
+// cloudData for data uploading
 val LocalCloudState = compositionLocalOf<CloudState> { error("") }
 val LocalUpdateCloudState = compositionLocalOf<(CloudState) -> Unit> { error("") }
 

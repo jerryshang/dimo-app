@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_close
 import com.wanontech.dimo.resources.action_quit
@@ -112,7 +113,9 @@ fun PrefsModal() {
           FunctionPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           SecurityPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           MapPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
-          CloudPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+          if (defaults.cloudData.featEnabled) {
+            CloudPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+          }
           if (prefs.engineering.engineeringEnabled) {
             EngineeringPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
           }

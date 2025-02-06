@@ -11,8 +11,10 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_ARFCNS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_BETA_SSI_FDD
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_BETA_SSI_TDD
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_TOKEN
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_URL
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_CREDENTIAL
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_ENABLED
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_ENDPOINT
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_SUBJECT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
@@ -31,9 +33,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_PROBABILITY
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SOUND
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SSI_SCALE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SUGGESTION
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_SYNC_CONFIG
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_UPLOAD_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VACUUM_MODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VIBRATION
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
@@ -111,11 +111,11 @@ class UserPreferencesRepository(
         preferences[PREFS_OBSCURATION_MODE] = obscurationMode.name
         preferences[PREFS_PASSCODE] = passcode
       }
-      prefs.cloud.run {
-        preferences[PREFS_CLOUD_URL] = cloudUrl
-        preferences[PREFS_CLOUD_TOKEN] = cloudToken
-        preferences[PREFS_UPLOAD_ENABLED] = uploadEnabled
-        preferences[PREFS_SYNC_CONFIG] = syncConfig
+      prefs.cloudData.run {
+        preferences[PREFS_CLOUD_DATA_ENDPOINT] = endpoint
+        preferences[PREFS_CLOUD_DATA_SUBJECT] = subject
+        preferences[PREFS_CLOUD_DATA_CREDENTIAL] = credential
+        preferences[PREFS_CLOUD_DATA_ENABLED] = enabled
       }
       prefs.engineering.run {
         preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
@@ -196,12 +196,12 @@ class UserPreferencesRepository(
           obscurationMode = UserPreferences.ObscurationMode.of(preferences[PREFS_OBSCURATION_MODE]),
           passcode = preferences[PREFS_PASSCODE] ?: "",
         ),
-      cloud =
-        UserPreferences.Cloud(
-          cloudUrl = preferences[PREFS_CLOUD_URL] ?: defaults.cloudData.endpoint,
-          cloudToken = preferences[PREFS_CLOUD_TOKEN] ?: defaults.cloudData.credential ?: "",
-          uploadEnabled = preferences[PREFS_UPLOAD_ENABLED] ?: false,
-          syncConfig = preferences[PREFS_SYNC_CONFIG] ?: "",
+      cloudData =
+        UserPreferences.CloudData(
+          enabled = preferences[PREFS_CLOUD_DATA_ENABLED] ?: false,
+          endpoint = preferences[PREFS_CLOUD_DATA_ENDPOINT] ?: defaults.cloudData.endpoint,
+          subject = preferences[PREFS_CLOUD_DATA_SUBJECT] ?: defaults.cloudData.subject ?: "",
+          credential = preferences[PREFS_CLOUD_DATA_CREDENTIAL] ?: defaults.cloudData.credential ?: "",
         ),
       engineering =
         UserPreferences.Engineering(

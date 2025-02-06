@@ -2,6 +2,7 @@ package com.wanontech.dimo.cloud
 
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.jsonSerde
+import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.auth.Auth
@@ -14,25 +15,29 @@ import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 
-class CloudService private constructor(
-  private val token: String,
-) {
+class HttpCloudDataService private constructor(
+  private val credential: String,
+  private val subject: String? = null,
+  private val endpoint: String? = null,
+) : CloudDataService {
   companion object {
-    private var holder: Pair<String, CloudService>? = null
+    private var holder: Pair<String, HttpCloudDataService>? = null
 
-    fun withToken(token: String) =
-      if (holder?.first == token) {
-        holder!!.second
-      } else {
-        CloudService(token).also {
-          holder = token to it
-        }
+    fun instance(
+      credential: String,
+      subject: String? = null,
+      endpoint: String? = null,
+    ) = if (holder?.first == credential) {
+      holder!!.second
+    } else {
+      HttpCloudDataService(credential, subject, endpoint).also {
+        holder = credential to it
       }
+    }
   }
 
   private val _client =
@@ -40,7 +45,7 @@ class CloudService private constructor(
       install(Auth) {
         basic {
           credentials {
-            BasicAuthCredentials(username = "", password = token)
+            BasicAuthCredentials(username = subject ?: "", password = credential)
           }
           realm = "dimo"
         }
@@ -56,13 +61,18 @@ class CloudService private constructor(
 
   val client get() = _client
 
-  suspend fun uploadMetrics(
-    url: String,
-    metrics: List<Metric>,
-  ): HttpResponse =
-    _client
-      .post("$url/cloud/metrics") {
-        contentType(ContentType.Application.Json)
-        setBody(metrics)
-      }
+  override suspend fun uploadMetrics(metrics: List<Metric>): Boolean {
+    try {
+      val resp =
+        _client
+          .post("$endpoint") {
+            contentType(ContentType.Application.Json)
+            setBody(metrics)
+          }
+      return resp.status.value == 201
+    } catch (e: Exception) {
+      Napier.e("uploadMetrics", e)
+      return false
+    }
+  }
 }

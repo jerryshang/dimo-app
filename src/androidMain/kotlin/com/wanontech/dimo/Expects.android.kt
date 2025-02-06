@@ -21,7 +21,7 @@ actual val defaults: FlavoredDefaults =
     override val cloudData: CloudConfig
       get() =
         CloudConfig(
-          enabled = BuildConfig.CLOUD_DATA_ENABLED,
+          featEnabled = BuildConfig.FEAT_CLOUD_DATA,
           endpoint = BuildConfig.CLOUD_DATA_ENDPOINT,
           credential = BuildConfig.CLOUD_DATA_CREDENTIAL,
           subject = BuildConfig.CLOUD_DATA_SUBJECT.ifBlank { null },
@@ -30,7 +30,7 @@ actual val defaults: FlavoredDefaults =
     override val cloudCtrl: CloudConfig
       get() =
         CloudConfig(
-          enabled = BuildConfig.CLOUD_CTRL_ENABLED,
+          featEnabled = BuildConfig.FEAT_CLOUD_CTRL,
           endpoint = BuildConfig.CLOUD_CTRL_ENDPOINT,
           credential = BuildConfig.CLOUD_CTRL_CREDENTIAL,
           subject = BuildConfig.CLOUD_CTRL_SUBJECT.ifBlank { null },
@@ -39,10 +39,10 @@ actual val defaults: FlavoredDefaults =
     override val updater: CloudConfig
       get() =
         CloudConfig(
-          enabled = BuildConfig.UPDATE_ENABLED,
-          endpoint = BuildConfig.UPDATE_ENDPOINT,
-          credential = BuildConfig.UPDATE_CREDENTIAL.ifBlank { null },
-          subject = BuildConfig.UPDATE_SUBJECT.ifBlank { null },
+          featEnabled = BuildConfig.FEAT_UPDATER,
+          endpoint = BuildConfig.UPDATER_ENDPOINT,
+          credential = BuildConfig.UPDATER_CREDENTIAL.ifBlank { null },
+          subject = BuildConfig.UPDATER_SUBJECT.ifBlank { null },
         )
 
     override val defaultCenter: Location

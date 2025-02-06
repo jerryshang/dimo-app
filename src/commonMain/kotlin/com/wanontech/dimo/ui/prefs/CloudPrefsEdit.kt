@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,11 +23,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.label_prefs_cloud
-import com.wanontech.dimo.resources.label_prefs_cloud_token
-import com.wanontech.dimo.resources.label_prefs_cloud_url
-import com.wanontech.dimo.resources.label_prefs_upload_enabled
-import com.wanontech.dimo.resources.prompt_prefs_upload_enabled
+import com.wanontech.dimo.resources.label_prefs_cloud_data
+import com.wanontech.dimo.resources.label_prefs_cloud_data_credential
+import com.wanontech.dimo.resources.label_prefs_cloud_data_enabled
+import com.wanontech.dimo.resources.label_prefs_cloud_data_endpoint
+import com.wanontech.dimo.resources.label_prefs_cloud_data_subject
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
@@ -42,14 +41,10 @@ fun CloudPrefsEdit(
   modifier: Modifier = Modifier,
 ) {
   Column(
-    modifier = modifier.semantics { contentDescription = "cloud" },
+    modifier = modifier.semantics { contentDescription = "cloudData" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_cloud))
-
-    PrefCloudUrl(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
-
-    PrefCloudToken(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_cloud_data))
 
     Column {
       Row(
@@ -58,32 +53,33 @@ fun CloudPrefsEdit(
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
         PrefLabel(
-          text = stringResource(Res.string.label_prefs_upload_enabled),
+          text = stringResource(Res.string.label_prefs_cloud_data_enabled),
         )
         Switch(
-          checked = prefs.cloud.uploadEnabled,
+          checked = prefs.cloudData.enabled,
           onCheckedChange = {
-            updatePrefs(prefs.copy(cloud = prefs.cloud.copy(uploadEnabled = it)))
+            updatePrefs(prefs.copy(cloudData = prefs.cloudData.copy(enabled = it)))
           },
           modifier = Modifier.padding(horizontal = 8.dp),
         )
       }
-      PrefPrompt(
-        text = stringResource(Res.string.prompt_prefs_upload_enabled),
-      )
     }
 
-    // TODO sync config
+    PrefCloudEndpoint(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+
+    PrefCloudSubject(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+
+    PrefCloudCredential(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
   }
 }
 
 @Composable
-fun PrefCloudUrl(
+fun PrefCloudEndpoint(
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val (cloudApi, setCloudApi) = remember(prefs.cloud.cloudUrl) { mutableStateOf(prefs.cloud.cloudUrl) }
+  val (endpoint, setEndpoint) = remember(prefs.cloudData.endpoint) { mutableStateOf(prefs.cloudData.endpoint) }
 
   Row(
     modifier = modifier,
@@ -91,63 +87,101 @@ fun PrefCloudUrl(
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     PrefLabel(
-      text = stringResource(Res.string.label_prefs_cloud_url),
+      text = stringResource(Res.string.label_prefs_cloud_data_endpoint),
     )
     SlimTextField(
-      value = cloudApi,
-      onValueChange = { setCloudApi(it) },
+      value = endpoint,
+      onValueChange = { setEndpoint(it) },
       modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
     )
     IconButton(
       onClick = {
-        updatePrefs(prefs.copy(cloud = prefs.cloud.copy(cloudUrl = cloudApi)))
+        updatePrefs(prefs.copy(cloudData = prefs.cloudData.copy(endpoint = endpoint)))
       },
       modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
-      enabled = cloudApi.isNotBlank(),
+      enabled = endpoint != prefs.cloudData.endpoint,
     ) {
       Icon(
         imageVector = TablerIcons.Checks,
         contentDescription = null,
         modifier = Modifier.size(24.dp),
-        tint = MaterialTheme.colorScheme.onSurface,
+//        tint = MaterialTheme.colorScheme.onSurface,
       )
     }
   }
 }
 
 @Composable
-fun PrefCloudToken(
+fun PrefCloudSubject(
   prefs: UserPreferences,
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var cloudToken by remember(prefs.cloud.cloudToken) { mutableStateOf(prefs.cloud.cloudToken) }
+  val (subject, setSubject) = remember(prefs.cloudData.subject) { mutableStateOf(prefs.cloudData.subject) }
+
   Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     PrefLabel(
-      text = stringResource(Res.string.label_prefs_cloud_token),
+      text = stringResource(Res.string.label_prefs_cloud_data_subject),
     )
     SlimTextField(
-      value = cloudToken,
-      onValueChange = { cloudToken = it },
+      value = subject,
+      onValueChange = { setSubject(it) },
+      modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
+    )
+    IconButton(
+      onClick = {
+        updatePrefs(prefs.copy(cloudData = prefs.cloudData.copy(subject = subject)))
+      },
+      modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+      enabled = subject != prefs.cloudData.subject,
+    ) {
+      Icon(
+        imageVector = TablerIcons.Checks,
+        contentDescription = null,
+        modifier = Modifier.size(24.dp),
+//        tint = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+}
+
+@Composable
+fun PrefCloudCredential(
+  prefs: UserPreferences,
+  updatePrefs: (UserPreferences) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var credential by remember(prefs.cloudData.credential) { mutableStateOf(prefs.cloudData.credential) }
+  Row(
+    modifier = modifier,
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    PrefLabel(
+      text = stringResource(Res.string.label_prefs_cloud_data_credential),
+    )
+    SlimTextField(
+      value = credential,
+      onValueChange = { credential = it },
       modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
       visualTransformation = PasswordVisualTransformation(),
     )
     IconButton(
       onClick = {
-        updatePrefs(prefs.copy(cloud = prefs.cloud.copy(cloudToken = cloudToken)))
+        updatePrefs(prefs.copy(cloudData = prefs.cloudData.copy(credential = credential)))
       },
       modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
-      enabled = cloudToken.isNotBlank(),
+      enabled = credential != prefs.cloudData.credential,
     ) {
       Icon(
         imageVector = TablerIcons.Checks,
         contentDescription = null,
         modifier = Modifier.size(24.dp),
-        tint = MaterialTheme.colorScheme.onSurface,
+//        tint = MaterialTheme.colorScheme.onSurface,
       )
     }
   }

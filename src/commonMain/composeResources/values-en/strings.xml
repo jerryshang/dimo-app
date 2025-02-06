@@ -196,11 +196,11 @@
   <string name="label_prefs_map_center_lng">Lng</string>
   <string name="prompt_prefs_map_center">Used if vehicle and RC's position cannot be acquired.</string>
 
-  <string name="label_prefs_cloud">Server</string>
-  <string name="label_prefs_cloud_url">Service url</string>
-  <string name="label_prefs_cloud_token">Access token</string>
-  <string name="label_prefs_upload_enabled">Upload to server</string>
-  <string name="prompt_prefs_upload_enabled">Upload data to cloud.</string>
+  <string name="label_prefs_cloud_data">Data Server</string>
+  <string name="label_prefs_cloud_data_endpoint">Service endpoint</string>
+  <string name="label_prefs_cloud_data_subject">Username(optional)</string>
+  <string name="label_prefs_cloud_data_credential">Password/Access token</string>
+  <string name="label_prefs_cloud_data_enabled">Enable data upload</string>
   <string name="prompt_prefs_sync_config">Third party sync config</string>
 
   <string name="label_prefs_engineering">Engineering/Debugging</string>

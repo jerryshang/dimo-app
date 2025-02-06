@@ -115,7 +115,7 @@ class AppViewModel :
   init {
     viewModelScope.launch {
       prefsStream
-        .map { it.cloud.uploadEnabled }
+        .map { it.cloudData.enabled }
         .collect {
           updateCloudState(CloudState.Default.copy(enabled = it))
         }
@@ -142,7 +142,7 @@ class AppViewModel :
 
   init {
     CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-      if (!defaults.updater.enabled) {
+      if (!defaults.updater.featEnabled) {
         return@launch
       }
       try {

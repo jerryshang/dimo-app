@@ -196,11 +196,11 @@
   <string name="label_prefs_map_center_lng">纬度</string>
   <string name="prompt_prefs_map_center">当无法获取飞行器或遥控器位置时，使用该坐标。</string>
 
-  <string name="label_prefs_cloud">云端服务</string>
-  <string name="label_prefs_cloud_url">服务地址</string>
-  <string name="label_prefs_cloud_token">安全令牌</string>
-  <string name="label_prefs_upload_enabled">上传数据</string>
-  <string name="prompt_prefs_upload_enabled">上传数据到服务器。</string>
+  <string name="label_prefs_cloud_data">数据上报</string>
+  <string name="label_prefs_cloud_data_endpoint">服务地址</string>
+  <string name="label_prefs_cloud_data_subject">用户名（可空）</string>
+  <string name="label_prefs_cloud_data_credential">密码/令牌</string>
+  <string name="label_prefs_cloud_data_enabled">启用上传数据</string>
   <string name="prompt_prefs_sync_config">第三方同步配置</string>
 
   <string name="label_prefs_engineering">工程及调试</string>
