@@ -19,16 +19,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageSysModeCfg
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_fdd
 import com.wanontech.dimo.resources.enum_tdd
+import com.wanontech.dimo.resources.event_cfg_sys_mode
 import com.wanontech.dimo.resources.label_sys_mode
 import com.wanontech.dimo.resources.prompt_sys_mode
 import com.wanontech.dimo.resources.title_sys_mode
 import com.wanontech.dimo.ui.LocalEnqueue
+import com.wanontech.dimo.ui.LocalEventsHolder
+import com.wanontech.dimo.ui.LocalUpdatePolling
 import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Types
@@ -39,6 +44,8 @@ fun DuplexModeDialog(
   board: Board.BoardBeta,
   modifier: Modifier = Modifier,
 ) {
+  val eventsHolder = LocalEventsHolder.current
+  val updatePolling = LocalUpdatePolling.current
   val enqueue = LocalEnqueue.current
 
   val sysMode: MessageSysModeCfg.SysMode =
@@ -62,7 +69,17 @@ fun DuplexModeDialog(
     FormDialog(
       title = stringResource(Res.string.title_sys_mode),
       initial = sysMode,
-      action = { enqueue(MessageSysModeCfg(current)) },
+      action = {
+        if (current != sysMode) {
+          enqueue(MessageSysModeCfg(current))
+          updatePolling(PollingState.PollingStatus.Off)
+          eventsHolder.post(
+            level = Event.Level.Info,
+            message = Res.string.event_cfg_sys_mode,
+            mode = Event.Mode.Silent,
+          )
+        }
+      },
       cancel = { showDialog.targetState = false },
       modifier = modifier,
     ) {
