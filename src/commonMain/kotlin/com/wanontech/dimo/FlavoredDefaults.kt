@@ -1,15 +1,24 @@
 package com.wanontech.dimo
 
-import com.wanontech.dimo.domain.Position
+import com.wanontech.dimo.domain.Location
 
 interface FlavoredDefaults {
+  /**
+   * custom app title for client, or oem
+   */
   val appTitle: String?
   val featEngineering: Boolean
-  val cloudUrl: String
-  val cloudToken: String
-  val syncConfig: String
-  val limitedEnabled: Boolean
-  val releaseServer: String
-  val releaseToken: String
-  val defaultCenter: Position
+
+  val cloudData: CloudConfig
+  val cloudCtrl: CloudConfig
+  val updater: CloudConfig
+
+  val defaultCenter: Location
 }
+
+data class CloudConfig(
+  val enabled: Boolean = false,
+  val endpoint: String,
+  val credential: String? = null,
+  val subject: String? = null,
+)

@@ -40,9 +40,9 @@ import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
-import com.wanontech.dimo.domain.Position
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
@@ -138,9 +138,9 @@ class UserPreferencesRepository(
           zoom = preferences[PREFS_MAP_ZOOM] ?: DEFAULT_ZOOM_LEVEL,
           centerMode = UserPreferences.CenterMode.of(preferences[PREFS_MAP_CENTER_MODE]),
           lastPosition =
-            Position(
-              latitude = preferences[PREFS_MAP_LAST_LAT] ?: DEFAULT_HOME_LAT,
-              longitude = preferences[PREFS_MAP_LAST_LNG] ?: DEFAULT_HOME_LNG,
+            Location(
+              latitude = preferences[PREFS_MAP_LAST_LAT] ?: defaults.defaultCenter.latitude,
+              longitude = preferences[PREFS_MAP_LAST_LNG] ?: defaults.defaultCenter.longitude,
             ),
         ),
       board =
@@ -198,10 +198,10 @@ class UserPreferencesRepository(
         ),
       cloud =
         UserPreferences.Cloud(
-          cloudUrl = preferences[PREFS_CLOUD_URL] ?: defaults.cloudUrl,
-          cloudToken = preferences[PREFS_CLOUD_TOKEN] ?: defaults.cloudToken,
+          cloudUrl = preferences[PREFS_CLOUD_URL] ?: defaults.cloudData.endpoint,
+          cloudToken = preferences[PREFS_CLOUD_TOKEN] ?: defaults.cloudData.credential ?: "",
           uploadEnabled = preferences[PREFS_UPLOAD_ENABLED] ?: false,
-          syncConfig = preferences[PREFS_SYNC_CONFIG] ?: defaults.syncConfig,
+          syncConfig = preferences[PREFS_SYNC_CONFIG] ?: "",
         ),
       engineering =
         UserPreferences.Engineering(

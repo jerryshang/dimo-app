@@ -27,7 +27,7 @@ object UpdaterService {
       install(Auth) {
         basic {
           credentials {
-            BasicAuthCredentials(username = "dimo", password = defaults.releaseToken)
+            BasicAuthCredentials(username = defaults.updater.subject ?: "", password = defaults.updater.credential ?: "")
           }
         }
       }
@@ -46,5 +46,5 @@ object UpdaterService {
 
   val client get() = _client
 
-  suspend fun listReleases(): HttpResponse = _client.get(defaults.releaseServer)
+  suspend fun listReleases(): HttpResponse = _client.get(defaults.updater.endpoint)
 }

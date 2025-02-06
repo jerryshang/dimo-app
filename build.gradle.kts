@@ -226,20 +226,31 @@ android {
       }
     }
 
-    buildConfigField("String", "CHANNEL", "\"wanon\"")
-    buildConfigField("String", "CLOUD_URL", "\"https://dimo.sniffly.cn/api\"")
-    buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
-    buildConfigField("boolean", "LIMITED_ENABLED", "false")
-    buildConfigField("int", "LIMITED_AFTER", "0")
+    buildConfigField("String", "CHANNEL", "\"\"")
     buildConfigField("String", "APP_TITLE", "\"\"")
     buildConfigField("boolean", "FEAT_ENGINEERING", "true")
-    resValue("raw", "preset", "@raw/preset_wanon")
 
-    buildConfigField("String", "RELEASE_SERVER", "\"http://183.234.11.120:9494/releases\"")
-    buildConfigField("String", "RELEASE_TOKEN", "\"FVhEGxWBU0TrXdA9\"")
-    buildConfigField("float", "CENTER_LAT", "23.137937")
-    buildConfigField("float", "CENTER_LNG", "113.262937")
+    buildConfigField("boolean", "CLOUD_DATA_ENABLED", "false")
+    buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"https://dimo.sniffly.cn/api\"")
+    buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
+    buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
+
+    buildConfigField("boolean", "CLOUD_CTRL_ENABLED", "false")
+    buildConfigField("String", "CLOUD_CTRL_ENDPOINT", "\"https://dimo.sniffly.cn/api\"")
+    buildConfigField("String", "CLOUD_CTRL_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
+    buildConfigField("String", "CLOUD_CTRL_SUBJECT", "\"\"")
+
+    buildConfigField("boolean", "UPDATE_ENABLED", "true")
+    buildConfigField("String", "UPDATE_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
+    buildConfigField("String", "UPDATE_SUBJECT", "\"FVhEGxWBU0TrXdA9\"")
+    buildConfigField("String", "UPDATE_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
+
+    buildConfigField("float", "HOME_LATITUDE", "23.137937")
+    buildConfigField("float", "HOME_LONGITUDE", "113.262937")
+
+    resValue("raw", "preset", "@raw/preset_wanon")
   }
+
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -256,9 +267,6 @@ android {
     }
   }
   compileOptions {
-//    sourceCompatibility = JavaVersion.VERSION_17
-//    targetCompatibility = JavaVersion.VERSION_17
-
     isCoreLibraryDesugaringEnabled = true
   }
 
@@ -275,40 +283,63 @@ android {
   }
   flavorDimensions.add("customer")
   productFlavors {
-    create("next") {
+    create("wa") {
       dimension = "customer"
+      buildConfigField("String", "CHANNEL", "\"wanon\"")
 
-      buildConfigField("String", "RELEASE_SERVER", "\"http://183.234.11.120:9494/releases\"")
-      buildConfigField("String", "RELEASE_TOKEN", "\"FVhEGxWBU0TrXdA9\"")
+      buildConfigField("boolean", "CLOUD_DATA_ENABLED", "true")
     }
-    create("wanon") {
-      dimension = "customer"
-      buildConfigField("boolean", "LIMITED_ENABLED", "true")
-      buildConfigField("int", "LIMITED_AFTER", "1725120000")
-    }
+
     create("qingyuan") {
       dimension = "customer"
       buildConfigField("String", "CHANNEL", "\"qingyuan\"")
-      buildConfigField("String", "CLOUD_URL", "\"http://183.234.11.120:9494/releases\"")
-      buildConfigField("String", "CLOUD_TOKEN", "\"tFklHeiEpJLN4Aob\"")
+      buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
+
+      buildConfigField("boolean", "CLOUD_DATA_ENABLED", "false")
+      buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"http://183.234.11.120:9494/api\"")
+      buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
+
+      buildConfigField("boolean", "UPDATE_ENABLED", "true")
+      buildConfigField("String", "UPDATE_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
+      buildConfigField("String", "UPDATE_SUBJECT", "\"dimo\"")
+      buildConfigField("String", "UPDATE_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
 
       resValue("string", "app_name_dimo", "QY2023-DW")
       resValue("string", "title_notification", "QY2023-DW")
       resValue("string", "name_notification_channel", "QY2023-DW")
       resValue("raw", "preset", "@raw/preset_qingyuan")
-      buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
+    }
 
-      buildConfigField("String", "RELEASE_SERVER", "\"http://183.234.11.120:9494/releases\"")
-      buildConfigField("String", "RELEASE_TOKEN", "\"FVhEGxWBU0TrXdA9\"")
+    create("zhangzhou") {
+      dimension = "customer"
+      buildConfigField("String", "CHANNEL", "\"zhangzhou\"")
+
+      buildConfigField("boolean", "CLOUD_DATA_ENABLED", "true")
+      buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"mqtt://36.249.211.222:1883/drone/{device_id}/data/detection/up\"")
+      buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"Zaq1xsw2@123\"")
+      buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"detectionCes\"")
+
+      buildConfigField("boolean", "CLOUD_CTRL_ENABLED", "false")
+      buildConfigField("String", "CLOUD_CTRL_ENDPOINT", "\"mqtt://36.249.211.222:1883\"")
+      buildConfigField("String", "CLOUD_CTRL_CREDENTIAL", "\"\"")
+      buildConfigField("String", "CLOUD_CTRL_SUBJECT", "\"\"")
+
+      buildConfigField("boolean", "UPDATE_ENABLED", "false")
+      buildConfigField("String", "UPDATE_ENDPOINT", "\"https://upt.wanontech.com/releases\"")
+      buildConfigField("String", "UPDATE_CREDENTIAL", "\"\"")
+
+      buildConfigField("float", "HOME_LATITUDE", "24.521098")
+      buildConfigField("float", "HOME_LONGITUDE", "117.646088")
     }
   }
+
   androidComponents {
     beforeVariants { variantBuilder ->
       if (variantBuilder.buildType == "release") {
         variantBuilder.enable = false
       }
 
-      if (variantBuilder.productFlavors.containsAll(listOf("customer" to "wanon"))) {
+      if (variantBuilder.productFlavors.containsAll(listOf("customer" to "qingyuan"))) {
         variantBuilder.enable = false
       }
     }

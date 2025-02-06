@@ -1,7 +1,5 @@
 package com.wanontech.dimo.ui.prefs
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,12 +35,9 @@ import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
 import com.wanontech.dimo.resources.prompt_prefs_mock_mode
 import com.wanontech.dimo.ui.LocalBoardConfig
-import com.wanontech.dimo.ui.LocalUnlimit
 import com.wanontech.dimo.ui.LocalUpdateBoardConfig
 import com.wanontech.dimo.ui.theme.Sizes
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -57,7 +52,6 @@ fun EngineeringPrefsEdit(
   val clickCounter = remember { AtomicInteger(0) }
   val coroutineScope = rememberCoroutineScope()
   val job = remember { mutableStateOf<Job?>(null) }
-  val unlimit = LocalUnlimit.current
 
   val boardConfig = LocalBoardConfig.current
   val updateBoardConfig = LocalUpdateBoardConfig.current
@@ -74,31 +68,7 @@ fun EngineeringPrefsEdit(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        PrefLabel(
-          text = stringResource(Res.string.label_prefs_engineering_enabled),
-          modifier =
-            Modifier
-              .clickable(
-                interactionSource = MutableInteractionSource(),
-                indication = null,
-              ) {
-                val count = clickCounter.incrementAndGet()
-
-                job.value?.cancel()
-
-                job.value =
-                  coroutineScope.launch {
-                    delay(timeWindow)
-                    clickCounter.set(0)
-                  }
-
-                if (count >= threshold) {
-                  unlimit()
-                  clickCounter.set(0)
-                  job.value?.cancel()
-                }
-              },
-        )
+        PrefLabel(text = stringResource(Res.string.label_prefs_engineering_enabled))
         Switch(
           checked = prefs.engineering.engineeringEnabled,
           onCheckedChange = {

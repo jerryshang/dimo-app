@@ -23,7 +23,6 @@ import com.wanontech.dimo.resources.copyright
 import com.wanontech.dimo.resources.label_prefs_about
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_copyright
-import com.wanontech.dimo.ui.LocalLimitedEnabled
 import com.wanontech.dimo.ui.theme.Sizes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,7 +36,6 @@ fun AppInfo(
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val limitedEnabled = LocalLimitedEnabled.current
   val threshold = 5
   val timeWindow = 2000L
   val clickCounter = remember { AtomicInteger(0) }
@@ -56,7 +54,7 @@ fun AppInfo(
     ) {
       PrefLabel(text = stringResource(Res.string.label_prefs_build))
       Text(
-        text = buildInfo().replace("#", (if (limitedEnabled) "-" else "#")),
+        text = buildInfo(),
         modifier =
           Modifier
             .clickable(enabled = defaults.featEngineering && !prefs.engineering.engineeringEnabled) {

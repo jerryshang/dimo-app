@@ -142,6 +142,9 @@ class AppViewModel :
 
   init {
     CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+      if (!defaults.updater.enabled) {
+        return@launch
+      }
       try {
         val resp = UpdaterService.listReleases()
         if (resp.status != HttpStatusCode.OK) {
@@ -534,6 +537,4 @@ class AppViewModel :
         }.collect()
     }
   }
-
-  val limitedEnabledStream = MutableStateFlow(defaults.limitedEnabled)
 }

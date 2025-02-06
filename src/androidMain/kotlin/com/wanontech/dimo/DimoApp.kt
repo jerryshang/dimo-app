@@ -46,24 +46,7 @@ class DimoApp :
   DefaultLifecycleObserver {
   private val applicationScope = CoroutineScope(SupervisorJob())
 
-//  private lateinit var database: Database
-//  private lateinit var prefsRepo: UserPreferencesRepository
-//  private lateinit var prefsStream: StateFlow<UserPreferences>
-
-//  private val moduleSettingStates = mutableMapOf<ModuleSettingKey, ModuleSettingState>()
-
-//  private val outStream = MutableSharedFlow<MessageContent>()
-//  private val rawOutStream = MutableSharedFlow<ByteArray>()
-//  private val deviceStream: MutableStateFlow<Device> = MutableStateFlow(Device.None)
-//  private val boardStream: MutableStateFlow<Board> = MutableStateFlow(Board.BoardDummy)
-//  private val boardConfigStream: MutableStateFlow<BoardConfig> =
-//    MutableStateFlow(BoardConfig.default)
-//
-//  private val locationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
-//  private val missionStream: MutableStateFlow<Mission> = MutableStateFlow(Mission.None)
-
   private lateinit var messageProcessor: PackedMessageProcessor
-//  lateinit var viewModel: AppViewModel
 
   override fun attachBaseContext(base: Context?) {
     super.attachBaseContext(base)
@@ -133,9 +116,9 @@ class DimoApp :
                     )
 
                   if (!apkFile.exists()) {
-                    Napier.v("url: ${defaults.releaseServer}/$fileName")
+                    Napier.v("url: ${defaults.updater.endpoint}/$fileName")
                     client
-                      .prepareGet("${defaults.releaseServer}/${fileName.encodeURLPath()}")
+                      .prepareGet("${defaults.updater.endpoint}/${fileName.encodeURLPath()}")
                       .execute { response ->
                         val channel: ByteReadChannel = response.body()
                         while (!channel.isClosedForRead) {

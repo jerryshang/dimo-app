@@ -3,6 +3,7 @@ package com.wanontech.dimo.mock
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.defaults
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
@@ -82,7 +83,7 @@ class LegacyMock(
     if (mockJobs[MockType.VEHICLE] == null) {
       mockJobs[MockType.VEHICLE] =
         scope.launch {
-          mockLocationFlow()
+          mockLocationFlow(defaults.defaultCenter)
             .collect { loc ->
               _locationStream.emit(loc)
             }

@@ -1,7 +1,7 @@
 package com.wanontech.dimo
 
 import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
-import com.wanontech.dimo.domain.Position
+import com.wanontech.dimo.domain.Location
 import kotlin.system.exitProcess
 
 actual fun shutdown() {
@@ -14,20 +14,36 @@ actual val defaults: FlavoredDefaults =
       get() = null
     override val featEngineering: Boolean
       get() = true
-    override val cloudUrl: String
-      get() = "http://localhost:8080/api"
-    override val cloudToken: String
-      get() = DEF_CLOUD_TOKEN
-    override val syncConfig: String
-      get() = "{}"
-    override val limitedEnabled: Boolean
-      get() = false
-    override val releaseServer: String
-      get() = ""
-    override val releaseToken: String
-      get() = ""
-    override val defaultCenter: Position
-      get() = Position.NAP
+
+    override val cloudData: CloudConfig
+      get() =
+        CloudConfig(
+          enabled = true,
+          endpoint = "http://localhost:8080/api",
+          credential = DEF_CLOUD_TOKEN,
+          subject = null,
+        )
+
+    override val cloudCtrl: CloudConfig
+      get() =
+        CloudConfig(
+          enabled = true,
+          endpoint = "http://localhost:8080/api",
+          credential = DEF_CLOUD_TOKEN,
+          subject = null,
+        )
+
+    override val updater: CloudConfig
+      get() =
+        CloudConfig(
+          enabled = false,
+          endpoint = "",
+          credential = null,
+          subject = null,
+        )
+
+    override val defaultCenter: Location
+      get() = Location.None
   }
 
 actual fun readJsonFile(fileName: String): String {

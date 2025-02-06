@@ -60,7 +60,3 @@ val LocalUpdatePolling = compositionLocalOf<(PollingState.PollingStatus) -> Unit
 
 // desktop
 val LocalSetBoardType = compositionLocalOf<(MountableType) -> Unit> { error("") }
-
-// TODO remove it
-val LocalLimitedEnabled = compositionLocalOf<Boolean> { error("") }
-val LocalUnlimit = compositionLocalOf<() -> Unit> { error("") }

@@ -2,7 +2,7 @@ package com.wanontech.dimo
 
 import android.content.Context
 import android.os.Process
-import com.wanontech.dimo.domain.Position
+import com.wanontech.dimo.domain.Location
 import org.koin.core.context.GlobalContext
 
 actual fun shutdown() {
@@ -17,20 +17,36 @@ actual val defaults: FlavoredDefaults =
       get() = BuildConfig.APP_TITLE.ifBlank { null }
     override val featEngineering: Boolean
       get() = BuildConfig.FEAT_ENGINEERING
-    override val cloudUrl: String
-      get() = BuildConfig.CLOUD_URL
-    override val cloudToken: String
-      get() = BuildConfig.CLOUD_TOKEN
-    override val syncConfig: String
-      get() = "{}"
-    override val limitedEnabled: Boolean
-      get() = BuildConfig.LIMITED_ENABLED
-    override val releaseServer: String
-      get() = BuildConfig.RELEASE_SERVER
-    override val releaseToken: String
-      get() = BuildConfig.RELEASE_TOKEN
-    override val defaultCenter: Position
-      get() = Position(BuildConfig.CENTER_LAT, BuildConfig.CENTER_LNG)
+
+    override val cloudData: CloudConfig
+      get() =
+        CloudConfig(
+          enabled = BuildConfig.CLOUD_DATA_ENABLED,
+          endpoint = BuildConfig.CLOUD_DATA_ENDPOINT,
+          credential = BuildConfig.CLOUD_DATA_CREDENTIAL,
+          subject = BuildConfig.CLOUD_DATA_SUBJECT.ifBlank { null },
+        )
+
+    override val cloudCtrl: CloudConfig
+      get() =
+        CloudConfig(
+          enabled = BuildConfig.CLOUD_CTRL_ENABLED,
+          endpoint = BuildConfig.CLOUD_CTRL_ENDPOINT,
+          credential = BuildConfig.CLOUD_CTRL_CREDENTIAL,
+          subject = BuildConfig.CLOUD_CTRL_SUBJECT.ifBlank { null },
+        )
+
+    override val updater: CloudConfig
+      get() =
+        CloudConfig(
+          enabled = BuildConfig.UPDATE_ENABLED,
+          endpoint = BuildConfig.UPDATE_ENDPOINT,
+          credential = BuildConfig.UPDATE_CREDENTIAL.ifBlank { null },
+          subject = BuildConfig.UPDATE_SUBJECT.ifBlank { null },
+        )
+
+    override val defaultCenter: Location
+      get() = Location(latitude = BuildConfig.HOME_LATITUDE, longitude = BuildConfig.HOME_LONGITUDE)
   }
 
 actual fun readJsonFile(fileName: String): String {

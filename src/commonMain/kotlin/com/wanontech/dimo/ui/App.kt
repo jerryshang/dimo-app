@@ -26,7 +26,6 @@ fun App(
   mapViewModel: MapViewModel,
   setBoardType: (MountableType) -> Unit = {},
 ) {
-  val limitedEnabled by vm.limitedEnabledStream.collectAsState()
   val boardConfig by vm.boardConfigStream.collectAsState()
 
   val uiState by vm.uiStateStream.collectAsState()
@@ -59,8 +58,6 @@ fun App(
     LocalEnqueue provides vm::enqueueOutStream,
     LocalActions provides actions,
     LocalMission provides mission,
-    LocalLimitedEnabled provides limitedEnabled,
-    LocalUnlimit provides { vm.limitedEnabledStream.value = false },
     LocalBoardConfig provides boardConfig,
     LocalUpdateBoardConfig provides { vm.boardConfigStream.value = it },
     LocalUiState provides uiState,

@@ -13,9 +13,9 @@ import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.cloud.DEF_CLOUD_TOKEN
 import com.wanontech.dimo.cloud.DEF_CLOUD_URL
+import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
-import com.wanontech.dimo.domain.Position
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
@@ -56,7 +56,7 @@ data class UserPreferences(
     val type: MapType = MapType.Normal,
     val zoom: Float = DEFAULT_ZOOM_LEVEL,
     val centerMode: CenterMode = CenterMode.Last,
-    val lastPosition: Position = defaults.defaultCenter,
+    val lastPosition: Location = defaults.defaultCenter,
   )
 
   data class Board(
