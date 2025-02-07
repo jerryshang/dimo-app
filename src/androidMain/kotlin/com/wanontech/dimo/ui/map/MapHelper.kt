@@ -11,7 +11,6 @@ import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.Position
 import com.wanontech.helper.EARTH_RADIUS_IN_METERS
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummySsi
@@ -105,8 +104,6 @@ fun List<AreaSummary>.predictions(): List<AreaSummary> =
     }.values
     .toList()
 
-fun Position.toLatLng(): LatLng = LatLng(latitude.toDouble(), longitude.toDouble())
-
 fun Location.toLatLng(): LatLng = LatLng(latitude.toDouble(), longitude.toDouble())
 
 fun Metric.hasLocation(): Boolean =
@@ -119,7 +116,7 @@ fun Metric.toLatLng(): LatLng =
     longitude.toDouble(),
   )
 
-fun Metric.toPosition(): Position = if (hasLocation()) Position(latitude, longitude) else Position.NAP
+fun Metric.toLocation(): Location = if (hasLocation()) Location(latitude = latitude, longitude = longitude) else Location.None
 
 fun Int.toBitmapDescriptor(context: Context): BitmapDescriptor {
   val vectorDrawable = ResourcesCompat.getDrawable(context.resources, this, context.theme)
