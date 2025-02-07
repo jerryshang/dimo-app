@@ -18,7 +18,6 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class HttpCloudDataService private constructor(
@@ -63,7 +62,6 @@ class HttpCloudDataService private constructor(
 
   val client get() = _client
 
-  @OptIn(ExperimentalUuidApi::class)
   override suspend fun uploadMetrics(
     metrics: List<Metric>,
     callback: (Uuid, Boolean) -> Unit,

@@ -1,8 +1,8 @@
 package com.wanontech.dimo.data
 
-import com.benasher44.uuid.uuidFrom
 import com.wanontech.dimo.domain.SegmentState
 import kotlinx.datetime.Instant
+import kotlin.uuid.Uuid
 import com.wanontech.dimo.data.Metric as MetricRecord
 import com.wanontech.dimo.data.Mission as MissionRecord
 import com.wanontech.dimo.data.Subject as SubjectRecord
@@ -14,10 +14,10 @@ import com.wanontech.dimo.domain.SyncLog as SyncLogDomain
 
 fun MetricDomain.Companion.from(r: MetricRecord) =
   MetricDomain(
-    id = uuidFrom(r.id),
+    id = Uuid.parse(r.id),
     t = Instant.fromEpochMilliseconds(r.t),
-    missionId = uuidFrom(r.mission_id),
-    segmentId = uuidFrom(r.segment_id),
+    missionId = Uuid.parse(r.mission_id),
+    segmentId = Uuid.parse(r.segment_id),
     segmentState = SegmentState.of(r.segment_state),
     latitude = r.latitude?.toFloat() ?: Float.NaN,
     longitude = r.longitude?.toFloat() ?: Float.NaN,
@@ -52,7 +52,7 @@ fun MetricDomain.saveable() =
 
 fun SubjectDomain.Companion.from(r: SubjectRecord) =
   SubjectDomain(
-    id = uuidFrom(r.id),
+    id = Uuid.parse(r.id),
     ein = r.ein,
     note = r.note,
     active = r.active > 0,
@@ -70,7 +70,7 @@ fun SubjectDomain.saveable() =
 
 fun MissionDomain.Companion.from(r: MissionRecord) =
   MissionDomain(
-    id = uuidFrom(r.id),
+    id = Uuid.parse(r.id),
     t = Instant.fromEpochMilliseconds(r.t),
   )
 
@@ -82,8 +82,8 @@ fun MissionDomain.saveable() =
 
 fun SyncLogDomain.Companion.from(r: SyncLogRecord) =
   SyncLogDomain(
-    id = uuidFrom(r.id),
-    metricId = uuidFrom(r.metric_id),
+    id = Uuid.parse(r.id),
+    metricId = Uuid.parse(r.metric_id),
     dest = r.dest,
     state = SyncLogDomain.SyncState.of(r.state),
     t = Instant.fromEpochMilliseconds(r.t),

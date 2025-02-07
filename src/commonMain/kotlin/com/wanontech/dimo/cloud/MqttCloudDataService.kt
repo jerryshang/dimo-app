@@ -1,7 +1,6 @@
 package com.wanontech.dimo.cloud
 
 import com.wanontech.dimo.domain.Metric
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 expect class MqttCloudDataService(
@@ -11,7 +10,6 @@ expect class MqttCloudDataService(
   username: String? = null,
   password: String? = null,
 ) : CloudDataService {
-  @OptIn(ExperimentalUuidApi::class)
   override suspend fun uploadMetrics(
     metrics: List<Metric>,
     callback: (Uuid, Boolean) -> Unit,

@@ -1,6 +1,5 @@
 package com.wanontech.dimo
 
-import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.Event.Level
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
@@ -11,6 +10,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 class EventManager {
   val eventsStream = MutableStateFlow(listOf<Event>())

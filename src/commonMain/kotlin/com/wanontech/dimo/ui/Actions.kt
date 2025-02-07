@@ -1,7 +1,7 @@
 package com.wanontech.dimo.ui
 
-import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.domain.Metric
+import kotlin.uuid.Uuid
 
 data class Actions(
   val newMission: () -> Unit,

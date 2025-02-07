@@ -15,7 +15,8 @@ abstract class GenerateCommonConstantsTask : DefaultTask() {
   @TaskAction
   fun generate() {
     val suffix = project.rootProject.extra["suffix"] as String
-    val outputDir = project.file("build/generated/source/constants/commonMain/kotlin/com/wanontech/dimo")
+    val outputDir =
+      project.file("build/generated/source/constants/commonMain/kotlin/com/wanontech/dimo")
     outputDir.mkdirs()
     val outputFile = project.file("$outputDir/BuildConstants.kt")
     outputFile.writeText(
@@ -45,7 +46,7 @@ kotlin {
   @OptIn(ExperimentalKotlinGradlePluginApi::class)
   compilerOptions {
     // expect/actual **classes** is not encouraged
-    freeCompilerArgs.add("-Xexpect-actual-classes")
+    freeCompilerArgs.addAll("-Xexpect-actual-classes", "-opt-in=kotlin.uuid.ExperimentalUuidApi")
     apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
     progressiveMode = true
   }
@@ -75,7 +76,6 @@ kotlin {
       implementation(libs.kotlinx.datetime)
       implementation(libs.sqldelight.runtime)
       implementation(libs.sqldelight.coroutines)
-      implementation(libs.uuid)
       implementation(libs.ulid)
       implementation(libs.androidx.datastore)
       implementation(libs.androidx.datastore.preferences)
@@ -231,7 +231,11 @@ android {
     buildConfigField("boolean", "FEAT_ENGINEERING", "true")
 
     buildConfigField("boolean", "FEAT_CLOUD_DATA", "false")
-    buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"https://dimo.sniffly.cn/api/cloud/metrics\"")
+    buildConfigField(
+      "String",
+      "CLOUD_DATA_ENDPOINT",
+      "\"https://dimo.sniffly.cn/api/cloud/metrics\"",
+    )
     buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
     buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
 
@@ -272,7 +276,8 @@ android {
 
   applicationVariants.all {
     outputs.all {
-      val fileName = "${rootProject.name}-$versionName.${buildType.name}.${productFlavors[0].name}.apk"
+      val fileName =
+        "${rootProject.name}-$versionName.${buildType.name}.${productFlavors[0].name}.apk"
       (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
         fileName
     }
@@ -296,7 +301,11 @@ android {
       buildConfigField("String", "APP_TITLE", "\"QY2023-DW\"")
 
       buildConfigField("boolean", "FEAT_CLOUD_DATA", "false")
-      buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"http://183.234.11.120:9494/api/cloud/metrics\"")
+      buildConfigField(
+        "String",
+        "CLOUD_DATA_ENDPOINT",
+        "\"http://183.234.11.120:9494/api/cloud/metrics\"",
+      )
       buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
 
       buildConfigField("boolean", "FEAT_UPDATER", "true")
@@ -315,7 +324,11 @@ android {
       buildConfigField("String", "CHANNEL", "\"zhangzhou\"")
 
       buildConfigField("boolean", "FEAT_CLOUD_DATA", "true")
-      buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"mqtt://36.249.211.222:1883/drone/{device_id}/data/detection/up\"")
+      buildConfigField(
+        "String",
+        "CLOUD_DATA_ENDPOINT",
+        "\"mqtt://36.249.211.222:1883/drone/{device_id}/data/detection/up\"",
+      )
       buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"Zaq1xsw2@123\"")
       buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"detectionCes\"")
 

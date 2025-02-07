@@ -1,6 +1,5 @@
 package com.wanontech.dimo.domain
 
-import com.benasher44.uuid.Uuid
 import com.wanontech.helper.dummyDeviceId
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
@@ -9,6 +8,7 @@ import com.wanontech.helper.dummyUuid
 import kotlinx.datetime.Instant
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import kotlin.uuid.Uuid
 
 @Serializable
 data class Metric(

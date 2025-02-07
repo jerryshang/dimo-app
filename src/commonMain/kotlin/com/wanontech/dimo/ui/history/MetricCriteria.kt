@@ -1,7 +1,7 @@
 package com.wanontech.dimo.ui.history
 
-import com.benasher44.uuid.Uuid
 import kotlinx.datetime.Instant
+import kotlin.uuid.Uuid
 
 data class MetricCriteria(
   /**

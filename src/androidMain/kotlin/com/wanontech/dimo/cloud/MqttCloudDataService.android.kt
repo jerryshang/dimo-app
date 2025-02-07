@@ -15,7 +15,6 @@ import org.eclipse.paho.client.mqttv3.MqttMessage
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 actual class MqttCloudDataService actual constructor(
@@ -80,7 +79,6 @@ actual class MqttCloudDataService actual constructor(
     )
   }
 
-  @OptIn(ExperimentalUuidApi::class)
   actual override suspend fun uploadMetrics(
     metrics: List<Metric>,
     callback: (Uuid, Boolean) -> Unit,

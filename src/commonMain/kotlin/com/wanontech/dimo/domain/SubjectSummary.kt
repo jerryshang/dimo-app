@@ -1,8 +1,8 @@
 package com.wanontech.dimo.domain
 
-import com.benasher44.uuid.Uuid
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import kotlin.uuid.Uuid
 
 @Serializable
 data class SubjectSummary(

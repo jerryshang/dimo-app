@@ -57,7 +57,7 @@ fun EventsModal() {
     LocalEvents.current
       .filter { it.mode != Event.Mode.Transient }
       .merged
-      .sortedByDescending { it.id }
+      .sortedByDescending { it.id.toHexString() }
   val eventsHolder = LocalEventsHolder.current
 
   val clipboardManager = LocalClipboardManager.current

@@ -1,10 +1,9 @@
 package com.wanontech.dimo
 
-import com.benasher44.uuid.Uuid
-import com.benasher44.uuid.bytes
 import com.wanontech.helper.id
 import kotlinx.datetime.Instant
 import ulid.ULID
+import kotlin.uuid.Uuid
 
 data class Event(
   val message: String,
@@ -17,7 +16,7 @@ data class Event(
   val occurs: Int = 1,
 ) {
   val t: Instant
-    get() = Instant.fromEpochMilliseconds(ULID.fromBytes(id.bytes).timestamp)
+    get() = Instant.fromEpochMilliseconds(ULID.fromBytes(id.toByteArray()).timestamp)
 
   enum class Level {
     Debug,

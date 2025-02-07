@@ -7,7 +7,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.data.saveable
@@ -19,6 +18,7 @@ import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
 import io.github.aakira.napier.Napier
+import kotlin.uuid.Uuid
 
 @Composable
 fun App(
@@ -71,7 +71,7 @@ fun App(
   ) {
     AppTheme(prefs.ui.theme) {
       EventsToaster(
-        onRemoveMessage = { vm.eventManager.markRead(Uuid.fromString(it)) },
+        onRemoveMessage = { vm.eventManager.markRead(Uuid.parse(it)) },
       )
 
       when (uiState.screen) {

@@ -1,14 +1,13 @@
 package com.wanontech.helper
 
-import com.benasher44.uuid.Uuid
-import com.benasher44.uuid.bytes
-import com.benasher44.uuid.uuidOf
 import kotlinx.datetime.Clock
 import ulid.ULID
+import kotlin.uuid.Uuid
 
-fun id(epoch: Long = Clock.System.now().toEpochMilliseconds()) = uuidOf(ULID.nextULID(epoch).toBytes())
+fun id(epoch: Long = Clock.System.now().toEpochMilliseconds()) = kotlin.uuid.Uuid.fromByteArray(ULID.nextULID(epoch).toBytes())
 
-fun Uuid.epoch() = ULID.fromBytes(bytes).timestamp
+fun Uuid.epoch() = ULID.fromBytes(toByteArray()).timestamp
 
-val dummyUuid = Uuid.fromString(dummyUuidString)
-val omniUuid = Uuid.fromString(omniUuidString)
+val dummyUuid = Uuid.parse(dummyUuidString)
+
+val omniUuid = Uuid.parse(omniUuidString)

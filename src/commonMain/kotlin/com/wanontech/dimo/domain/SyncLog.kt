@@ -1,8 +1,8 @@
 package com.wanontech.dimo.domain
 
-import com.benasher44.uuid.Uuid
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import kotlin.uuid.Uuid
 
 data class SyncLog(
   val id: Uuid,

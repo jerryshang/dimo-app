@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.EinSummaryWithNote
 import com.wanontech.dimo.domain.Metric
@@ -23,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
+import kotlin.uuid.Uuid
 
 class HistoryViewModel(
   private val db: Database,
@@ -61,8 +61,8 @@ class HistoryViewModel(
           rows
             .map { row ->
               Metric(
-                id = Uuid.fromString(row.id),
-                missionId = Uuid.fromString(row.mission_id),
+                id = Uuid.parse(row.id),
+                missionId = Uuid.parse(row.mission_id),
                 t = Instant.fromEpochMilliseconds(row.t),
                 latitude = row.latitude?.toFloat() ?: Float.NaN,
                 longitude = row.longitude?.toFloat() ?: Float.NaN,
@@ -74,7 +74,7 @@ class HistoryViewModel(
                 subject =
                   row.id_?.let {
                     Subject(
-                      id = Uuid.fromString(it),
+                      id = Uuid.parse(it),
                       ein = row.ein,
                       note = row.note,
                       active = row.active != 0L,
@@ -116,7 +116,7 @@ class HistoryViewModel(
         rows
           .map { row ->
             MissionSummary(
-              id = Uuid.fromString(row.id),
+              id = Uuid.parse(row.id),
               t = Instant.fromEpochMilliseconds(row.t),
               tMin = Instant.fromEpochMilliseconds(row.t_min),
               tMax = Instant.fromEpochMilliseconds(row.t_max),

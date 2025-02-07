@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOne
-import com.benasher44.uuid.Uuid
 import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.board.BoardAdaptor
 import com.wanontech.dimo.board.BoardConfig
@@ -77,6 +76,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel :
@@ -262,7 +262,7 @@ class AppViewModel :
       db.subjectQueries
         .activeSubjectsOfMission(mission.id.toString()) { id, ein, note, ssi, hits, lastSeen, ext ->
           SubjectSummary(
-            subject = Subject(id = Uuid.fromString(id), ein = ein, note = note),
+            subject = Subject(id = Uuid.parse(id), ein = ein, note = note),
             summaries =
               mapOf(
                 mission.id to

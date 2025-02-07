@@ -120,7 +120,6 @@ suspend fun handleUpload(
   }
 }
 
-@OptIn(ExperimentalUuidApi::class)
 private fun updateUploadResult(
   metricId: Uuid,
   result: Boolean,
