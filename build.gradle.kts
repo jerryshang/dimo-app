@@ -357,6 +357,9 @@ android {
     implementation(libs.amap)
     implementation(libs.jts.core)
 
+    implementation(libs.bundles.paho)
+    runtimeOnly(libs.androidx.legacy.support.v4)
+
     implementation(libs.androidx.lifecycle.service)
     implementation(libs.androidx.lifecycle.process)
 

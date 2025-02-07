@@ -6,11 +6,13 @@ import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
+import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.SyncLog
 import com.wanontech.dimo.ui.PushState
 import com.wanontech.helper.dummyUuid
 import com.wanontech.helper.id
+import fmtHex
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,9 +27,12 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import org.jetbrains.compose.resources.StringResource
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 suspend fun handleUpload(
+  deviceStream: StateFlow<Device>,
   prefsStream: StateFlow<UserPreferences>,
   db: Database,
   postEvent: (level: Level, res: StringResource, params: Array<Any>, detail: String?) -> Unit,
@@ -42,11 +47,44 @@ suspend fun handleUpload(
 
     if (!cloudPrefs.enabled) return@collect
 
+    val ed = cloudPrefs.endpoint.extractEndpointDetails()
+    if (ed == null) {
+      Napier.e("invalid endpoint: ${cloudPrefs.endpoint}")
+      return@collect
+    }
     val cloudService =
-      HttpCloudDataService.instance(
-        credential = cloudPrefs.credential,
-        endpoint = cloudPrefs.endpoint,
-      )
+      when (ed.protocol) {
+        "mqtt" -> {
+          MqttCloudDataService(
+            host = ed.domain,
+            port = ed.port,
+            // /drone/{device_id}/data/{data_type}/up
+            // data_type = detection
+            topic =
+              ed.path.replace(
+                "{device_id}",
+                deviceStream.value.id
+                  .encodeToByteArray()
+                  .fmtHex(separator = ""),
+              ),
+            password = cloudPrefs.credential,
+            username = cloudPrefs.subject,
+          )
+        }
+
+        "http", "https" -> {
+          HttpCloudDataService.instance(
+            credential = cloudPrefs.credential,
+            endpoint = cloudPrefs.endpoint,
+          )
+        }
+
+        else -> {
+          Napier.e("unsupported protocol: ${ed.protocol}")
+          return@collect
+        }
+      }
+
     if (uploadJob == null) {
       val lastMetricIdStream =
         MutableStateFlow(
@@ -67,35 +105,8 @@ suspend fun handleUpload(
             }.filter { it.isNotEmpty() }
             .collect { metrics ->
               launch(Dispatchers.IO) {
-                val resp = cloudService.uploadMetrics(metrics)
-                if (resp) {
-                  updatePushState(PushState.Uploading(Clock.System.now()))
-                  db.syncLogQueries.transaction {
-                    metrics.forEach {
-                      db.syncLogQueries
-                        .upsert(
-                          id = id().toString(),
-                          metricId = it.id.toString(),
-                          dest = "cloud",
-                          state = SyncLog.SyncState.Done.toString(),
-                          t = Clock.System.now().toEpochMilliseconds(),
-                        )
-                    }
-                  }
-                } else {
-                  updatePushState(PushState.Error())
-                  db.syncLogQueries.transaction {
-                    metrics.forEach {
-                      db.syncLogQueries
-                        .upsert(
-                          id = id().toString(),
-                          metricId = it.id.toString(),
-                          dest = "cloud",
-                          state = SyncLog.SyncState.Failed.toString(),
-                          t = Clock.System.now().toEpochMilliseconds(),
-                        )
-                    }
-                  }
+                cloudService.uploadMetrics(metrics) { id, ret ->
+                  updateUploadResult(id, ret, updatePushState, db)
                 }
               }
 
@@ -106,5 +117,35 @@ suspend fun handleUpload(
             }
         }
     }
+  }
+}
+
+@OptIn(ExperimentalUuidApi::class)
+private fun updateUploadResult(
+  metricId: Uuid,
+  result: Boolean,
+  updatePushState: (PushState) -> Unit,
+  db: Database,
+) {
+  if (result) {
+    updatePushState(PushState.Uploading(Clock.System.now()))
+    db.syncLogQueries
+      .upsert(
+        id = id().toString(),
+        metricId = metricId.toString(),
+        dest = "cloud",
+        state = SyncLog.SyncState.Done.toString(),
+        t = Clock.System.now().toEpochMilliseconds(),
+      )
+  } else {
+    updatePushState(PushState.Error())
+    db.syncLogQueries
+      .upsert(
+        id = id().toString(),
+        metricId = metricId.toString(),
+        dest = "cloud",
+        state = SyncLog.SyncState.Failed.toString(),
+        t = Clock.System.now().toEpochMilliseconds(),
+      )
   }
 }

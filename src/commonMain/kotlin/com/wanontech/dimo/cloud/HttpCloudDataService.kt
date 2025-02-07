@@ -18,6 +18,8 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class HttpCloudDataService private constructor(
   private val credential: String,
@@ -61,7 +63,11 @@ class HttpCloudDataService private constructor(
 
   val client get() = _client
 
-  override suspend fun uploadMetrics(metrics: List<Metric>): Boolean {
+  @OptIn(ExperimentalUuidApi::class)
+  override suspend fun uploadMetrics(
+    metrics: List<Metric>,
+    callback: (Uuid, Boolean) -> Unit,
+  ) {
     try {
       val resp =
         _client
@@ -69,10 +75,10 @@ class HttpCloudDataService private constructor(
             contentType(ContentType.Application.Json)
             setBody(metrics)
           }
-      return resp.status.value == 201
+      metrics.forEach { callback(Uuid.parse(it.id.toString()), resp.status.value == 201) }
     } catch (e: Exception) {
       Napier.e("uploadMetrics", e)
-      return false
+      metrics.forEach { callback(Uuid.parse(it.id.toString()), false) }
     }
   }
 }

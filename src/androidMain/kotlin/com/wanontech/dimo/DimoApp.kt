@@ -39,6 +39,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
+import org.koin.dsl.module
 import java.io.File
 
 class DimoApp :
@@ -66,7 +67,13 @@ class DimoApp :
     startKoin {
       androidLogger()
       androidContext(this@DimoApp)
-      modules(appModules())
+
+      modules(
+        appModules() +
+          module {
+            single { this@DimoApp.applicationContext }
+          },
+      )
     }
 
     CoreService.start(applicationContext)

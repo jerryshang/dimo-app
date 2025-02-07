@@ -443,6 +443,7 @@ class AppViewModel :
 
     viewModelScope.launch(Dispatchers.IO) {
       handleUpload(
+        deviceStream = deviceStream,
         prefsStream = prefsStream,
         db = db,
         postEvent = {
