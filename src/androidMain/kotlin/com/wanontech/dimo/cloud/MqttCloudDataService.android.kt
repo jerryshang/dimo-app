@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.jsonSerde
+import io.github.aakira.napier.Napier
 import kotlinx.serialization.encodeToString
 import org.eclipse.paho.android.service.MqttAndroidClient
 import org.eclipse.paho.client.mqttv3.IMqttActionListener
@@ -53,7 +54,9 @@ actual class MqttCloudDataService actual constructor(
     }
   private val options =
     MqttConnectOptions().apply {
-      userName = username
+      if (username?.isNotBlank() == true) {
+        userName = username
+      }
       password = this@MqttCloudDataService.password?.toCharArray() ?: charArrayOf()
     }
 
@@ -85,6 +88,10 @@ actual class MqttCloudDataService actual constructor(
   ) {
     metrics.forEach {
       val message = MqttMessage()
+      if (it.ssi > 0) {
+        Napier.d("ssi: ${it.ssi}")
+        Napier.d("ssi to publish: ${it.toMetricPayload().ssi}")
+      }
       message.payload = jsonSerde.encodeToString(it.toMetricPayload()).toByteArray()
       message.qos = 0
       message.isRetained = true

@@ -2,6 +2,7 @@ package com.wanontech.dimo.cloud
 
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.helper.dummyEin
+import com.wanontech.helper.dummySsi
 import fmtHex
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -53,8 +54,8 @@ fun Metric.toMetricPayload(): MetricPayload =
     longitude = longitude,
     altitude = altitude,
     ein = if (ein == dummyEin) null else ein,
-    // ssi is scaled
-    ssi = ssi.toInt(),
+    // ssi is normalized
+    ssi = if (ssi == dummySsi) -1 else (ssi * 100).toInt(),
     missionId = Uuid.parse(missionId.toString()),
     // FIXME
     module =
