@@ -18,11 +18,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.uuid.Uuid
 
 actual class MqttCloudDataService actual constructor(
-  host: String,
-  port: Int,
+  private val host: String,
+  private val port: Int,
   private val topic: String,
-  username: String?,
-  password: String?,
+  private val username: String?,
+  private val password: String?,
 ) : CloudDataService,
   KoinComponent {
   private val connecting = AtomicBoolean(false)
@@ -53,8 +53,8 @@ actual class MqttCloudDataService actual constructor(
     }
   private val options =
     MqttConnectOptions().apply {
-      userName = userName
-      this.password = password?.toCharArray() ?: charArrayOf()
+      userName = username
+      password = this@MqttCloudDataService.password?.toCharArray() ?: charArrayOf()
     }
 
   init {

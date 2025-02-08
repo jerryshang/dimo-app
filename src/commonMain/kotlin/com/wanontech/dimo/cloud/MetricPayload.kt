@@ -1,6 +1,8 @@
 package com.wanontech.dimo.cloud
 
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.helper.dummyEin
+import fmtHex
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -45,12 +47,12 @@ data class MetricPayload(
 fun Metric.toMetricPayload(): MetricPayload =
   MetricPayload(
     id = Uuid.parse(id.toString()),
-    deviceId = deviceId,
+    deviceId = deviceId.encodeToByteArray().fmtHex(separator = ""),
     t = t,
     latitude = latitude,
     longitude = longitude,
     altitude = altitude,
-    ein = ein,
+    ein = if (ein == dummyEin) null else ein,
     // ssi is scaled
     ssi = ssi.toInt(),
     missionId = Uuid.parse(missionId.toString()),

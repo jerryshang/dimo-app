@@ -446,20 +446,21 @@ class AppViewModel :
         deviceStream = deviceStream,
         prefsStream = prefsStream,
         db = db,
-        postEvent = {
-          level,
-          res,
-          params,
-          detail,
-          ->
-          eventManager.post(
-            level = level,
-            message = res,
-            params = params,
-            detail = detail,
-            mergeable = true,
-          )
-        },
+        eventManager = eventManager,
+//        postEvent = {
+//          level,
+//          res,
+//          params,
+//          detail,
+//          ->
+//          eventManager.post(
+//            level = level,
+//            message = res,
+//            params = params,
+//            detail = detail,
+//            mergeable = true,
+//          )
+//        },
         updatePushState = { updateCloudState(cloudStateStream.value.copy(pushState = it)) },
       )
     }

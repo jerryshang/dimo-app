@@ -329,7 +329,7 @@ android {
         "CLOUD_DATA_ENDPOINT",
         "\"mqtt://36.249.211.222:1883/drone/{device_id}/data/detection/up\"",
       )
-      buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"Zaq1xsw2@123\"")
+      buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"Zaq1xsw2@123.\"")
       buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"detectionCes\"")
 
       buildConfigField("boolean", "FEAT_CLOUD_CTRL", "false")

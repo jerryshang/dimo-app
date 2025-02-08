@@ -2,7 +2,7 @@ package com.wanontech.dimo.cloud
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import com.wanontech.dimo.Event.Level
+import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.from
@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import org.jetbrains.compose.resources.StringResource
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -35,7 +34,7 @@ suspend fun handleUpload(
   deviceStream: StateFlow<Device>,
   prefsStream: StateFlow<UserPreferences>,
   db: Database,
-  postEvent: (level: Level, res: StringResource, params: Array<Any>, detail: String?) -> Unit,
+  eventManager: EventManager,
   updatePushState: (PushState) -> Unit,
 ) = coroutineScope {
   var uploadJob: Job? = null
@@ -67,8 +66,8 @@ suspend fun handleUpload(
                   .encodeToByteArray()
                   .fmtHex(separator = ""),
               ),
-            password = cloudPrefs.credential,
             username = cloudPrefs.subject,
+            password = cloudPrefs.credential,
           )
         }
 
@@ -106,7 +105,7 @@ suspend fun handleUpload(
             .collect { metrics ->
               launch(Dispatchers.IO) {
                 cloudService.uploadMetrics(metrics) { id, ret ->
-                  updateUploadResult(id, ret, updatePushState, db)
+                  updateUploadResult(id, ret, updatePushState, db, eventManager)
                 }
               }
 
@@ -125,6 +124,7 @@ private fun updateUploadResult(
   result: Boolean,
   updatePushState: (PushState) -> Unit,
   db: Database,
+  eventManager: EventManager,
 ) {
   if (result) {
     updatePushState(PushState.Uploading(Clock.System.now()))
@@ -136,6 +136,7 @@ private fun updateUploadResult(
         state = SyncLog.SyncState.Done.toString(),
         t = Clock.System.now().toEpochMilliseconds(),
       )
+//    eventManager.log("uploaded: $metricId")
   } else {
     updatePushState(PushState.Error())
     db.syncLogQueries
@@ -146,5 +147,6 @@ private fun updateUploadResult(
         state = SyncLog.SyncState.Failed.toString(),
         t = Clock.System.now().toEpochMilliseconds(),
       )
+//    eventManager.log("upload failed: $metricId")
   }
 }
