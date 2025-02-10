@@ -6,8 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
 import com.amap.api.maps.AMap
 import com.amap.api.maps.AMapOptions
 import com.amap.api.maps.MapView
@@ -26,6 +24,7 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.geo.GridType
 import com.wanontech.dimo.ui.theme.colorMapLine
 import com.wanontech.dimo.ui.theme.colorMapText
 import com.wanontech.dimo.ui.theme.colorMapTextBackground
@@ -36,7 +35,6 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyOlcString8
 import com.wanontech.helper.dummySsi
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -46,7 +44,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -92,17 +89,32 @@ actual class MapViewModel actual constructor(
   }
 
   private val polygonStream =
-    vm.hexagonManager.hexagonsFlow
-      .map { hexagons ->
+    vm.tileStateManager.tilesFlow
+      .map { tiles ->
         val summaries: List<AreaSummary> =
-          hexagons.map { hexagon ->
+          tiles[GridType.Hexagon]?.map { tileSummary ->
             AreaSummary(
-              olc = hexagon.center.toString(),
+              olc = tileSummary.tile.center.toString(),
               ein = focusedEinStream.value,
-              ssi = hexagon.ssi,
+              ssi = tileSummary.ssi,
               total = -1,
             )
-          }
+          } ?: emptyList()
+        focusedEinStream.value to summaries
+      }
+
+  private val squareStream =
+    vm.tileStateManager.tilesFlow
+      .map { tiles ->
+        val summaries: List<AreaSummary> =
+          tiles[GridType.Square]?.map { tileSummary ->
+            AreaSummary(
+              olc = tileSummary.tile.center.toString(),
+              ein = focusedEinStream.value,
+              ssi = tileSummary.ssi,
+              total = -1,
+            )
+          } ?: emptyList()
         focusedEinStream.value to summaries
       }
 
@@ -110,26 +122,38 @@ actual class MapViewModel actual constructor(
   val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
     prefsStream.mapLatest { it.map.gridType }.flatMapLatest { gridType ->
       missionStream.flatMapLatest { mission ->
-        when (gridType) {
-          UserPreferences.GridType.Square ->
-            db.metricQueries
-              .summarizeActiveDetectionsByMission(
-                mission.id.toString(),
-                summaryQueryMapper,
-              ).asFlow()
-              .mapToList(Dispatchers.IO)
-              .map { list ->
-                Napier.d("list: $list")
-                list.groupBy({ it.first }) { it.second }
-              }
+//        when (gridType) {
+//          GridType.Square ->
+//            db.metricQueries
+//              .summarizeActiveDetectionsByMission(
+//                mission.id.toString(),
+//                summaryQueryMapper,
+//              ).asFlow()
+//              .mapToList(Dispatchers.IO)
+//              .map { list ->
+//                Napier.d("list: $list")
+//                list.groupBy({ it.first }) { it.second }
+//              }
 
-          UserPreferences.GridType.Hexagon ->
-            polygonStream.scan(emptyMap()) { acc, (key, list) ->
-              acc + (key to list)
-            }
+//          GridType.Hexagon ->
+        vm.tileStateManager.tilesFlow
+          .map { tiles ->
+            val summaries: List<AreaSummary> =
+              tiles[gridType]?.map { tileSummary ->
+                AreaSummary(
+                  olc = tileSummary.tile.center.toString(),
+                  ein = focusedEinStream.value,
+                  ssi = tileSummary.ssi,
+                  total = -1,
+                )
+              } ?: emptyList()
+            focusedEinStream.value to summaries
+          }.scan(emptyMap()) { acc, (key, list) ->
+            acc + (key to list)
+          }
 
-          else -> TODO()
-        }
+//          else -> TODO()
+//        }
       }
     }
 
@@ -245,15 +269,16 @@ actual class MapViewModel actual constructor(
               .mapNotNull { curr[it] }
               .map {
                 val polygonEdges =
-                  if (prefsStream.value.map.gridType == UserPreferences.GridType.Square) {
-                    it.olc.toLatLngs().map(LatLng::asGcj02)
-                  } else {
-                    vm.hexagonManager.hexagonsFlow.value
-                      .first { item -> it.olc == item.center.toString() }
-                      .vertices
-                      .map { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
-                  }
-                Napier.d("type: ${prefsStream.value.map.gridType}, polygonEdges: $polygonEdges")
+//                  if (prefsStream.value.map.gridType == GridType.Square) {
+//                    it.olc.toLatLngs().map(LatLng::asGcj02)
+//                  } else {
+                  vm.tileStateManager.tilesFlow.value[prefsStream.value.map.gridType]
+                    ?.first { item -> it.olc == item.tile.center.toString() }
+                    ?.tile
+                    ?.vertices
+                    ?.map { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
+//                  }
+//                Napier.d("type: ${prefsStream.value.map.gridType}, polygonEdges: $polygonEdges")
                 Pair(it.olc, it.ein) to
                   addPolygon(
                     PolygonOptions()
@@ -279,14 +304,15 @@ actual class MapViewModel actual constructor(
               .mapNotNull { curr[it] }
               .map {
                 val textPosition =
-                  if (prefsStream.value.map.gridType == UserPreferences.GridType.Square) {
-                    it.olc.toLatLng().asGcj02()
-                  } else {
-                    vm.hexagonManager.hexagonsFlow.value
-                      .first { item -> it.olc == item.center.toString() }
-                      .center
-                      .let { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
-                  }
+//                  if (prefsStream.value.map.gridType == GridType.Square) {
+//                    it.olc.toLatLng().asGcj02()
+//                  } else {
+                  vm.tileStateManager.tilesFlow.value[prefsStream.value.map.gridType]
+                    ?.first { item -> it.olc == item.tile.center.toString() }
+                    ?.tile
+                    ?.center
+                    ?.let { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
+//                  }
                 Pair(it.olc, it.ein) to
                   addText(
                     TextOptions()

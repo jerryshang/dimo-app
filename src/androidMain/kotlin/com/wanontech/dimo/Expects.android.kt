@@ -49,6 +49,9 @@ actual val defaults: FlavoredDefaults =
 
     override val defaultCenter: Location
       get() = Location(latitude = BuildConfig.HOME_LATITUDE, longitude = BuildConfig.HOME_LONGITUDE)
+
+    override val tileSizeMeters: Double
+      get() = BuildConfig.TILE_SIZE_METERS.toDouble()
   }
 
 actual fun readJsonFile(fileName: String): String {

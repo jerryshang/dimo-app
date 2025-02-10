@@ -30,6 +30,7 @@ import com.wanontech.dimo.domain.MetricSummary
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
+import com.wanontech.dimo.geo.TileStateManager
 import com.wanontech.dimo.mock.LegacyMock
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.resources.Res
@@ -41,7 +42,6 @@ import com.wanontech.dimo.update.ReleaseFile
 import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.ReleaseState
 import com.wanontech.dimo.update.UpdaterService
-import com.wanontech.helper.HexagonStateManager
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
@@ -100,14 +100,14 @@ class AppViewModel :
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
 
-  val hexagonManager =
-    HexagonStateManager(
-      metricDetectionFlow =
+  val tileStateManager =
+    TileStateManager(
+      metricFlow =
         focusedEinStream.flatMapLatest { ein ->
           metricStream.filter { it.ein == ein }
         },
       missionFlow = missionStream,
-      hexagonSizeMeters = 5.0,
+      sizeMeters = defaults.tileSizeMeters,
       scope = viewModelScope,
     )
 

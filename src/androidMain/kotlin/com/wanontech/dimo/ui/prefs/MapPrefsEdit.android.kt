@@ -35,6 +35,7 @@ import com.amap.api.maps.offlinemap.OfflineMapActivity
 import com.wanontech.dimo.DEFAULT_ZOOM_LEVEL
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.defaults
+import com.wanontech.dimo.geo.GridType
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_grid_type
 import com.wanontech.dimo.resources.label_prefs_map
@@ -231,14 +232,14 @@ actual fun MapPrefsEdit(
         ) {
           PrefLabel(text = stringResource(Res.string.label_prefs_grid_type))
           SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-            UserPreferences.GridType.entries.forEachIndexed { index, item ->
+            GridType.entries.forEachIndexed { index, item ->
               SegmentedButton(
                 selected = prefs.map.gridType == item,
                 onClick = { updatePrefs(prefs.copy(map = prefs.map.copy(gridType = item))) },
                 shape =
                   SegmentedButtonDefaults.itemShape(
                     index = index,
-                    count = UserPreferences.GridType.entries.size,
+                    count = GridType.entries.size,
                     baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
                   ),
                 modifier = Modifier.width(100.dp),

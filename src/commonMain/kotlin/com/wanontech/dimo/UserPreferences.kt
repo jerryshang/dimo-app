@@ -12,13 +12,12 @@ import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.geo.GridType
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_dl
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_ul
-import com.wanontech.dimo.resources.enum_grid_type_hexagon
-import com.wanontech.dimo.resources.enum_grid_type_square
 import com.wanontech.dimo.resources.enum_lang_chinese
 import com.wanontech.dimo.resources.enum_lang_english
 import com.wanontech.dimo.resources.enum_lang_system
@@ -222,22 +221,6 @@ data class UserPreferences(
       when (this) {
         Normal -> Res.string.enum_map_type_normal
         Satellite -> Res.string.enum_map_type_satellite
-      }
-  }
-
-  enum class GridType {
-    Square,
-    Hexagon,
-    ;
-
-    companion object {
-      fun of(name: String?) = entries.firstOrNull { it.name == name } ?: Square
-    }
-
-    fun stringRes() =
-      when (this) {
-        Square -> Res.string.enum_grid_type_square
-        Hexagon -> Res.string.enum_grid_type_hexagon
       }
   }
 

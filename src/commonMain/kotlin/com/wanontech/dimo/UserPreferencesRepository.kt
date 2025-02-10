@@ -44,6 +44,7 @@ import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.geo.GridType
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
@@ -83,7 +84,7 @@ class UserPreferencesRepository(
       prefs.map.run {
         preferences[PREFS_MAP_TYPE] = type.name
         preferences[PREFS_GRID_TYPE] =
-          if (defaults.featExperimental) gridType.name else UserPreferences.GridType.Square.name
+          if (defaults.featExperimental) gridType.name else GridType.Square.name
         preferences[PREFS_MAP_ZOOM] = zoom
         preferences[PREFS_MAP_CENTER_MODE] = centerMode.name
         preferences[PREFS_MAP_LAST_LAT] = lastLocation.latitude
@@ -138,7 +139,7 @@ class UserPreferencesRepository(
       map =
         UserPreferences.MapOptions(
           type = UserPreferences.MapType.of(preferences[PREFS_MAP_TYPE]),
-          gridType = UserPreferences.GridType.of(preferences[PREFS_GRID_TYPE]),
+          gridType = GridType.of(preferences[PREFS_GRID_TYPE]),
           zoom = preferences[PREFS_MAP_ZOOM] ?: DEFAULT_ZOOM_LEVEL,
           centerMode = UserPreferences.CenterMode.of(preferences[PREFS_MAP_CENTER_MODE]),
           lastLocation =

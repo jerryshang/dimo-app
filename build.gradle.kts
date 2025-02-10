@@ -237,17 +237,18 @@ android {
     buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
 
     buildConfigField("boolean", "FEAT_CLOUD_CTRL", "false")
-    buildConfigField("String", "CLOUD_CTRL_ENDPOINT", "\"https://dimo.sniffly.cn/api\"")
-    buildConfigField("String", "CLOUD_CTRL_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
+    buildConfigField("String", "CLOUD_CTRL_ENDPOINT", "\"\"")
+    buildConfigField("String", "CLOUD_CTRL_CREDENTIAL", "\"\"")
     buildConfigField("String", "CLOUD_CTRL_SUBJECT", "\"\"")
 
-    buildConfigField("boolean", "FEAT_UPDATER", "true")
-    buildConfigField("String", "UPDATER_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
+    buildConfigField("boolean", "FEAT_UPDATER", "false")
+    buildConfigField("String", "UPDATER_ENDPOINT", "\"\"")
     buildConfigField("String", "UPDATER_SUBJECT", "\"\"")
-    buildConfigField("String", "UPDATER_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
+    buildConfigField("String", "UPDATER_CREDENTIAL", "\"\"")
 
     buildConfigField("float", "HOME_LATITUDE", "23.137937")
     buildConfigField("float", "HOME_LONGITUDE", "113.262937")
+    buildConfigField("float", "TILE_SIZE_METERS", "7.5")
 
     resValue("raw", "preset", "@raw/preset_wanon")
   }
@@ -299,6 +300,11 @@ android {
       )
       buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
       buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
+
+      buildConfigField("boolean", "FEAT_UPDATER", "true")
+      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://dl.wanontech.com/dimo/\"")
+      buildConfigField("String", "UPDATER_SUBJECT", "\"dimo\"")
+      buildConfigField("String", "UPDATER_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
     }
 
     create("qingyuan") {

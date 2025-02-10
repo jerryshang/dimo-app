@@ -15,6 +15,7 @@ interface FlavoredDefaults {
   val updater: CloudConfig
 
   val defaultCenter: Location
+  val tileSizeMeters: Double
 }
 
 data class CloudConfig(

@@ -90,6 +90,7 @@ class AlphaMessageProcessor : KoinComponent {
   private val boardStream: MutableStateFlow<Board> by inject(named("board"))
   private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
   private val subjectsStream: StateFlow<List<Subject>> by inject(named("subjects"))
+  private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
 
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -357,7 +358,7 @@ class AlphaMessageProcessor : KoinComponent {
           Event.Level.Debug,
           "imsi: ${ueInfo.ueImsi}, ssi: $ssi, raw: ${msg.raw?.fmtHex()}",
         )
-        db.metricQueries.insert(
+        val metric =
           Metric(
             id = id(),
             missionId = missionStream.value.id,
@@ -385,8 +386,9 @@ class AlphaMessageProcessor : KoinComponent {
                   ssiUl = ueInfo.ssiUl(),
                 ),
               ),
-          ).saveable(),
-        )
+          )
+        db.metricQueries.insert(metric.saveable())
+        metricStream.value = metric
       }
 
       SendPktType.SendAdjustTime -> {

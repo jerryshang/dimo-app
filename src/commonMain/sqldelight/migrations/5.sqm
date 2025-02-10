@@ -1,2 +1,0 @@
-ALTER TABLE Metric ADD COLUMN olch TEXT NOT NULL DEFAULT '22222222+222';
-CREATE INDEX idx_metric__ein_olch ON Metric (ein, olch);

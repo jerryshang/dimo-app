@@ -118,6 +118,7 @@ class BetaMessageProcessor : KoinComponent {
   private val boardStream: MutableStateFlow<Board> by inject(named("board"))
   private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
   private val subjectsStream: StateFlow<List<Subject>> by inject(named("subjects"))
+  private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
 
   init {
     CoroutineScope(Dispatchers.Default).launch {
@@ -225,7 +226,7 @@ class BetaMessageProcessor : KoinComponent {
           subjectsStream = subjectsStream,
         )
 
-        db.metricQueries.insert(
+        val metric =
           Metric(
             id = id(),
             missionId = missionStream.value.id,
@@ -250,8 +251,9 @@ class BetaMessageProcessor : KoinComponent {
                   earfcn = currentBoard.arfcnState.current,
                 ),
               ),
-          ).saveable(),
-        )
+          )
+        db.metricQueries.insert(metric.saveable())
+        metricStream.value = metric
       }
 
       // 0xf008
@@ -265,7 +267,7 @@ class BetaMessageProcessor : KoinComponent {
         )
 
         val ssi = msg.ssi(prefs.value.board)
-        db.metricQueries.insert(
+        val metric =
           Metric(
             id = id(),
             missionId = missionStream.value.id,
@@ -291,8 +293,9 @@ class BetaMessageProcessor : KoinComponent {
                   ssi = msg.measureValue.toFloat(),
                 ),
               ),
-          ).saveable(),
-        )
+          )
+        db.metricQueries.insert(metric.saveable())
+        metricStream.value = metric
       }
 
       is MessageSysArfcnModAck -> {

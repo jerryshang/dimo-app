@@ -3,7 +3,6 @@ package com.wanontech.dimo.domain
 import com.wanontech.helper.dummyDeviceId
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
-import com.wanontech.helper.dummyOlcString11
 import com.wanontech.helper.dummySsi
 import com.wanontech.helper.dummyUuid
 import kotlinx.datetime.Instant
@@ -32,7 +31,6 @@ data class Metric(
   val deviceExt: String? = null,
   val boardExt: String? = null,
   val subject: Subject? = null,
-  val olch: String = dummyOlcString11,
 ) {
   val location: Location
     get() = Location(latitude, longitude, t, altitude)

@@ -48,6 +48,8 @@ actual val defaults: FlavoredDefaults =
 
     override val defaultCenter: Location
       get() = Location.None
+    override val tileSizeMeters: Double
+      get() = 10.0
   }
 
 actual fun readJsonFile(fileName: String): String {
