@@ -14,11 +14,13 @@ CREATE TABLE Metric (
 , vehicle_ext TEXT
 , device_ext TEXT
 , board_ext TEXT
+, olch TEXT NOT NULL DEFAULT '22222222+222'
 );
 
 CREATE INDEX idx_metric__segment ON Metric(segment_id);
 CREATE INDEX idx_metric__mission ON Metric (mission_id);
 CREATE INDEX idx_metric__ein_olc ON Metric (ein, olc);
+CREATE INDEX idx_metric__ein_olch ON Metric (ein, olch);
 CREATE INDEX idx_metric__ein_mission ON Metric (ein, mission_id);
 CREATE INDEX idx_metric__mission_ein ON Metric (mission_id, ein);
 
@@ -34,6 +36,7 @@ INSERT INTO Metric(
 , ein, ssi
 , device_id
 , vehicle_ext, device_ext, board_ext
+, olch
 )
 VALUES ?
 ;
@@ -55,6 +58,22 @@ SELECT s.ein ein, m.olc, m.ssi
     ON s.ein = m.ein
  WHERE s.active
 ;
+
+summarizeActiveDetectionsByMissionHexagon:
+SELECT s.ein ein, m.olc, m.ssi
+  FROM Subject s
+  LEFT JOIN (
+    SELECT ein, olch AS olc, avg(ssi) AS ssi
+      FROM Metric
+     WHERE mission_id = :missionId
+       AND ein <> '000000000000000'
+       AND ssi >= 0
+     GROUP BY ein, olch
+  ) m
+    ON s.ein = m.ein
+ WHERE s.active
+;
+
 
 
 summarizeCapturesByMission:

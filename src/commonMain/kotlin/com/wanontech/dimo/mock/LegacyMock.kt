@@ -3,10 +3,10 @@ package com.wanontech.dimo.mock
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.data.Database
-import com.wanontech.dimo.defaults
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.helper.MockType
@@ -33,6 +33,7 @@ class LegacyMock(
   val _locationStream: MutableStateFlow<Location>,
   val _deviceStream: MutableStateFlow<Device>,
   val missionStream: StateFlow<Mission>,
+  val metricStream: MutableStateFlow<Metric>,
 ) {
   val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
@@ -83,7 +84,7 @@ class LegacyMock(
     if (mockJobs[MockType.VEHICLE] == null) {
       mockJobs[MockType.VEHICLE] =
         scope.launch {
-          mockLocationFlow(defaults.defaultCenter)
+          mockLocationFlow(prefsStream.value.map.lastLocation)
             .collect { loc ->
               _locationStream.emit(loc)
             }
@@ -93,7 +94,7 @@ class LegacyMock(
     if (mockJobs[MockType.UE_DETECTION] == null) {
       mockJobs[MockType.UE_DETECTION] =
         scope.launch {
-          runMockUeDetectionFlow(db, _locationStream, missionStream)
+          runMockUeDetectionFlow(db, _locationStream, missionStream, metricStream)
         }
     }
 

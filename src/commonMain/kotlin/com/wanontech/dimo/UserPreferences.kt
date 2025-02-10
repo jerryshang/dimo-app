@@ -17,6 +17,8 @@ import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_dl
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_ul
+import com.wanontech.dimo.resources.enum_grid_type_hexagon
+import com.wanontech.dimo.resources.enum_grid_type_square
 import com.wanontech.dimo.resources.enum_lang_chinese
 import com.wanontech.dimo.resources.enum_lang_english
 import com.wanontech.dimo.resources.enum_lang_system
@@ -50,9 +52,10 @@ data class UserPreferences(
 
   data class MapOptions(
     val type: MapType = MapType.Normal,
+    val gridType: GridType = GridType.Square,
     val zoom: Float = DEFAULT_ZOOM_LEVEL,
     val centerMode: CenterMode = CenterMode.Last,
-    val lastPosition: Location = defaults.defaultCenter,
+    val lastLocation: Location = defaults.defaultCenter,
   )
 
   data class Board(
@@ -112,7 +115,9 @@ data class UserPreferences(
     val PREFS_LANGUAGE = stringPreferencesKey("language")
     val PREFS_LAYOUT = stringPreferencesKey("layout")
 
+    // map
     val PREFS_MAP_TYPE = stringPreferencesKey("map_type")
+    val PREFS_GRID_TYPE = stringPreferencesKey("grid_type")
     val PREFS_MAP_ZOOM = floatPreferencesKey("map_zoom")
     val PREFS_MAP_CENTER_MODE = stringPreferencesKey("map_center_mode")
     val PREFS_MAP_LAST_LAT = floatPreferencesKey("map_last_lat")
@@ -141,12 +146,7 @@ data class UserPreferences(
     val PREFS_OBSCURATION_MODE = stringPreferencesKey("obscuration_mode")
     val PREFS_PASSCODE = stringPreferencesKey("passcode")
 
-    // cloudData
-//    val PREFS_CLOUD_URL = stringPreferencesKey("cloud_url")
-//    val PREFS_CLOUD_TOKEN = stringPreferencesKey("cloud_token")
-//    val PREFS_UPLOAD_ENABLED = booleanPreferencesKey("upload_enabled")
-//    val PREFS_SYNC_CONFIG = stringPreferencesKey("sync_config")
-
+    // cloud data
     val PREFS_CLOUD_DATA_ENABLED = booleanPreferencesKey("cloud_data_active")
     val PREFS_CLOUD_DATA_ENDPOINT = stringPreferencesKey("cloud_data_endpoint")
     val PREFS_CLOUD_DATA_SUBJECT = stringPreferencesKey("cloud_data_subject")
@@ -222,6 +222,22 @@ data class UserPreferences(
       when (this) {
         Normal -> Res.string.enum_map_type_normal
         Satellite -> Res.string.enum_map_type_satellite
+      }
+  }
+
+  enum class GridType {
+    Square,
+    Hexagon,
+    ;
+
+    companion object {
+      fun of(name: String?) = entries.firstOrNull { it.name == name } ?: Square
+    }
+
+    fun stringRes() =
+      when (this) {
+        Square -> Res.string.enum_grid_type_square
+        Hexagon -> Res.string.enum_grid_type_hexagon
       }
   }
 

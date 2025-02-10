@@ -190,6 +190,9 @@
   <string name="enum_map_type_normal">Normal</string>
   <string name="enum_map_type_satellite">Satellite</string>
   <string name="prompt_prefs_map_type">Need to restart app.</string>
+  <string name="label_prefs_grid_type">Grid Type</string>
+  <string name="enum_grid_type_square">Square</string>
+  <string name="enum_grid_type_hexagon">Hexagon</string>
   <string name="label_prefs_map_zoom">Zoom Level</string>
   <string name="label_prefs_map_center">Initial Center</string>
   <string name="label_prefs_map_center_lat">Lat</string>

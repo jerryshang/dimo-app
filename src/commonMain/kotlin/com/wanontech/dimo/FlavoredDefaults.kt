@@ -8,6 +8,7 @@ interface FlavoredDefaults {
    */
   val appTitle: String?
   val featEngineering: Boolean
+  val featExperimental: Boolean
 
   val cloudData: CloudConfig
   val cloudCtrl: CloudConfig

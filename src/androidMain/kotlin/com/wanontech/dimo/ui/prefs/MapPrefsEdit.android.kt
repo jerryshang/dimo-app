@@ -34,8 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.amap.api.maps.offlinemap.OfflineMapActivity
 import com.wanontech.dimo.DEFAULT_ZOOM_LEVEL
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.PayloadPosition
+import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_prefs_grid_type
 import com.wanontech.dimo.resources.label_prefs_map
 import com.wanontech.dimo.resources.label_prefs_map_center
 import com.wanontech.dimo.resources.label_prefs_map_center_lat
@@ -59,7 +60,7 @@ actual fun MapPrefsEdit(
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier,
 ) {
-  Napier.i("composition lat: ${prefs.map.lastPosition.latitude}")
+  Napier.i("composition lat: ${prefs.map.lastLocation.latitude}")
   val context = LocalContext.current
   Column(
     modifier = modifier.semantics { contentDescription = "map" },
@@ -96,7 +97,7 @@ actual fun MapPrefsEdit(
               shape =
                 SegmentedButtonDefaults.itemShape(
                   index = index,
-                  count = PayloadPosition.selectable().size,
+                  count = UserPreferences.MapType.entries.size,
                   baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
                 ),
               modifier = Modifier.width(100.dp),
@@ -110,84 +111,25 @@ actual fun MapPrefsEdit(
         text = stringResource(Res.string.prompt_prefs_map_type),
       )
     }
-  }
 
-  var zoom by remember(prefs.map.zoom) {
-    mutableStateOf(
-      prefs.map.zoom.toString(),
-    )
-  }
-  Row(
-    modifier = modifier,
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    PrefLabel(
-      text = stringResource(Res.string.label_prefs_map_zoom),
-    )
-    SlimTextField(
-      value = zoom,
-      onValueChange = {
-        zoom = it
-      },
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
-    )
-    IconButton(
-      onClick = {
-        updatePrefs(
-          prefs.copy(
-            map =
-              prefs.map.copy(
-                zoom = zoom.toFloatOrNull() ?: DEFAULT_ZOOM_LEVEL,
-              ),
-          ),
-        )
-      },
-      modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
-      enabled = zoom.isNotBlank(),
-    ) {
-      Icon(
-        imageVector = TablerIcons.DeviceFloppy,
-        contentDescription = null,
-        modifier = Modifier.size(24.dp),
-        tint = MaterialTheme.colorScheme.onSurface,
+    var zoom by remember(prefs.map.zoom) {
+      mutableStateOf(
+        prefs.map.zoom.toString(),
       )
     }
-  }
-
-  var lat by remember(prefs.map.lastPosition.latitude) {
-    mutableStateOf(
-      prefs.map.lastPosition.latitude
-        .toString(),
-    )
-  }
-  var lng by remember(prefs.map.lastPosition.longitude) {
-    mutableStateOf(
-      prefs.map.lastPosition.longitude
-        .toString(),
-    )
-  }
-  Column {
     Row(
       modifier = modifier,
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       PrefLabel(
-        text = stringResource(Res.string.label_prefs_map_center),
+        text = stringResource(Res.string.label_prefs_map_zoom),
       )
-      Text(text = stringResource(Res.string.label_prefs_map_center_lat))
       SlimTextField(
-        value = lat,
-        onValueChange = { lat = it },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
-      )
-      Text(text = stringResource(Res.string.label_prefs_map_center_lng))
-      SlimTextField(
-        value = lng,
-        onValueChange = { lng = it },
+        value = zoom,
+        onValueChange = {
+          zoom = it
+        },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
       )
@@ -197,17 +139,13 @@ actual fun MapPrefsEdit(
             prefs.copy(
               map =
                 prefs.map.copy(
-                  lastPosition =
-                    prefs.map.lastPosition.copy(
-                      latitude = lat.toFloatOrNull() ?: Float.NaN,
-                      longitude = lng.toFloatOrNull() ?: Float.NaN,
-                    ),
+                  zoom = zoom.toFloatOrNull() ?: DEFAULT_ZOOM_LEVEL,
                 ),
             ),
           )
         },
         modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
-        enabled = lat.isNotBlank() && lng.isNotBlank(),
+        enabled = zoom.isNotBlank(),
       ) {
         Icon(
           imageVector = TablerIcons.DeviceFloppy,
@@ -217,8 +155,100 @@ actual fun MapPrefsEdit(
         )
       }
     }
-    PrefPrompt(
-      text = stringResource(Res.string.prompt_prefs_map_center),
-    )
+
+    var lat by remember(prefs.map.lastLocation.latitude) {
+      mutableStateOf(
+        prefs.map.lastLocation.latitude
+          .toString(),
+      )
+    }
+    var lng by remember(prefs.map.lastLocation.longitude) {
+      mutableStateOf(
+        prefs.map.lastLocation.longitude
+          .toString(),
+      )
+    }
+    Column {
+      Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        PrefLabel(
+          text = stringResource(Res.string.label_prefs_map_center),
+        )
+        Text(text = stringResource(Res.string.label_prefs_map_center_lat))
+        SlimTextField(
+          value = lat,
+          onValueChange = { lat = it },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
+        )
+        Text(text = stringResource(Res.string.label_prefs_map_center_lng))
+        SlimTextField(
+          value = lng,
+          onValueChange = { lng = it },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
+        )
+        IconButton(
+          onClick = {
+            updatePrefs(
+              prefs.copy(
+                map =
+                  prefs.map.copy(
+                    lastLocation =
+                      prefs.map.lastLocation.copy(
+                        latitude = lat.toFloatOrNull() ?: Float.NaN,
+                        longitude = lng.toFloatOrNull() ?: Float.NaN,
+                      ),
+                  ),
+              ),
+            )
+          },
+          modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+          enabled = lat.isNotBlank() && lng.isNotBlank(),
+        ) {
+          Icon(
+            imageVector = TablerIcons.DeviceFloppy,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+          )
+        }
+      }
+      PrefPrompt(
+        text = stringResource(Res.string.prompt_prefs_map_center),
+      )
+    }
+
+    if (defaults.featExperimental) {
+      Column {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          PrefLabel(text = stringResource(Res.string.label_prefs_grid_type))
+          SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+            UserPreferences.GridType.entries.forEachIndexed { index, item ->
+              SegmentedButton(
+                selected = prefs.map.gridType == item,
+                onClick = { updatePrefs(prefs.copy(map = prefs.map.copy(gridType = item))) },
+                shape =
+                  SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = UserPreferences.GridType.entries.size,
+                    baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
+                  ),
+                modifier = Modifier.width(100.dp),
+              ) {
+                Text(text = stringResource(item.stringRes()))
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

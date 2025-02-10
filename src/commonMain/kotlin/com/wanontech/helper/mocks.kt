@@ -14,6 +14,7 @@ import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.jsonSerde
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock.System.now
@@ -34,6 +35,7 @@ suspend fun runMockUeDetectionFlow(
   db: Database,
   locationStream: StateFlow<Location>,
   missionStream: StateFlow<Mission>,
+  metricStream: MutableStateFlow<Metric>,
 ) = coroutineScope {
   runTicker(100.milliseconds) {
     if (Random.nextBoolean()) {
@@ -55,6 +57,7 @@ suspend fun runMockUeDetectionFlow(
                 location.longitude.toDouble(),
                 OLC_DIGITS,
               ),
+            olch = dummyOlcString11,
             ein = ein,
             ssi = (Random.nextFloat() * 60.0f + 40.0f) / 100f,
             deviceId = dummyDeviceId,
@@ -67,6 +70,8 @@ suspend fun runMockUeDetectionFlow(
               ),
           )
         db.metricQueries.insert(metric.saveable())
+        metricStream.value = metric
+//        Napier.d("olch: ${metric.olch}")
       }
     }
   }
@@ -94,6 +99,7 @@ suspend fun runMockUeCaptureFlow(
             location.longitude.toDouble(),
             OLC_DIGITS,
           ),
+        olch = dummyOlcString11,
         ein = eins.random(),
         ssi = 0.0f,
         deviceId = dummyDeviceId,

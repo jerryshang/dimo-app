@@ -17,6 +17,8 @@ actual val defaults: FlavoredDefaults =
       get() = BuildConfig.APP_TITLE.ifBlank { null }
     override val featEngineering: Boolean
       get() = BuildConfig.FEAT_ENGINEERING
+    override val featExperimental: Boolean
+      get() = BuildConfig.FEAT_EXPERIMENTAL
 
     override val cloudData: CloudConfig
       get() =

@@ -1,6 +1,7 @@
 package com.wanontech.dimo.ui.map
 
 import androidx.lifecycle.ViewModel
+import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.Location
@@ -15,6 +16,7 @@ expect class MapViewModel(
   focusedEinStream: StateFlow<String>,
   locationStream: StateFlow<Location>,
   terminalLocationStream: MutableStateFlow<Location>,
+  vm: AppViewModel,
 ) : ViewModel {
   val db: Database
   val missionStream: StateFlow<Mission>
@@ -22,4 +24,5 @@ expect class MapViewModel(
   val locationStream: StateFlow<Location>
   val prefsStream: StateFlow<UserPreferences>
   val terminalLocationStream: MutableStateFlow<Location>
+  val vm: AppViewModel
 }

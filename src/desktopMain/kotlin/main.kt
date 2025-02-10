@@ -123,6 +123,7 @@ fun main() =
               focusedEinStream = viewModel.focusedEinStream,
               locationStream = viewModel.locationStream,
               terminalLocationStream = terminalLocationStream,
+              vm = viewModel,
             )
           },
         setBoardType = {

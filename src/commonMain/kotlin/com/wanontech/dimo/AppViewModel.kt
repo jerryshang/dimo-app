@@ -41,6 +41,7 @@ import com.wanontech.dimo.update.ReleaseFile
 import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.ReleaseState
 import com.wanontech.dimo.update.UpdaterService
+import com.wanontech.helper.HexagonStateManager
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
@@ -64,6 +65,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -93,6 +95,21 @@ class AppViewModel :
   private val _locationStream: MutableStateFlow<Location> by inject(named("location"))
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState> by inject()
   val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
+  private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
+
+  private val _focusedEinStream = MutableStateFlow(dummyEin)
+  val focusedEinStream: StateFlow<String> get() = _focusedEinStream
+
+  val hexagonManager =
+    HexagonStateManager(
+      metricDetectionFlow =
+        focusedEinStream.flatMapLatest { ein ->
+          metricStream.filter { it.ein == ein }
+        },
+      missionFlow = missionStream,
+      hexagonSizeMeters = 5.0,
+      scope = viewModelScope,
+    )
 
   val eventManager by inject<EventManager>()
 
@@ -216,9 +233,6 @@ class AppViewModel :
     }
   }
 
-  private val _focusedEinStream = MutableStateFlow(dummyEin)
-  val focusedEinStream: StateFlow<String> get() = _focusedEinStream
-
   fun updateFocusedEin(ein: String) =
     viewModelScope.launch {
       _focusedEinStream.emit(ein)
@@ -250,6 +264,7 @@ class AppViewModel :
       _locationStream = _locationStream,
       _deviceStream = _deviceStream,
       missionStream = missionStream,
+      metricStream = metricStream,
     )
 
   fun updateBoard(board: Board) =

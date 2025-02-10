@@ -14,6 +14,7 @@ import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +55,9 @@ val globals =
     single(named("mission")) { MutableStateFlow(Mission.None) }
     // moduleSettingStates
     single { mutableMapOf<ModuleSettingKey, ModuleSettingState>() }
+
+    // for data viz
+    single(named("metric")) { MutableStateFlow(Metric.None) }
 
     single { UserPreferencesRepository(createDataStore()) }
     single(named("prefs")) {

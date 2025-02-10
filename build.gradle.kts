@@ -229,14 +229,11 @@ android {
     buildConfigField("String", "CHANNEL", "\"\"")
     buildConfigField("String", "APP_TITLE", "\"\"")
     buildConfigField("boolean", "FEAT_ENGINEERING", "true")
+    buildConfigField("boolean", "FEAT_EXPERIMENTAL", "false")
 
     buildConfigField("boolean", "FEAT_CLOUD_DATA", "false")
-    buildConfigField(
-      "String",
-      "CLOUD_DATA_ENDPOINT",
-      "\"https://dimo.sniffly.cn/api/cloud/metrics\"",
-    )
-    buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
+    buildConfigField("String", "CLOUD_DATA_ENDPOINT", "\"\"")
+    buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"\"")
     buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
 
     buildConfigField("boolean", "FEAT_CLOUD_CTRL", "false")
@@ -292,7 +289,16 @@ android {
       dimension = "customer"
       buildConfigField("String", "CHANNEL", "\"wanon\"")
 
+      buildConfigField("boolean", "FEAT_EXPERIMENTAL", "true")
+
       buildConfigField("boolean", "FEAT_CLOUD_DATA", "true")
+      buildConfigField(
+        "String",
+        "CLOUD_DATA_ENDPOINT",
+        "\"https://dimo.sniffly.cn/api/cloud/metrics\"",
+      )
+      buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
+      buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
     }
 
     create("qingyuan") {

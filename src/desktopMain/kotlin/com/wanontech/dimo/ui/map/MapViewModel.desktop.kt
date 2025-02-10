@@ -1,6 +1,7 @@
 package com.wanontech.dimo.ui.map
 
 import androidx.lifecycle.ViewModel
+import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.Location
@@ -15,4 +16,5 @@ actual class MapViewModel actual constructor(
   actual val focusedEinStream: StateFlow<String>,
   actual val locationStream: StateFlow<Location>,
   actual val terminalLocationStream: MutableStateFlow<Location>,
+  actual val vm: AppViewModel,
 ) : ViewModel()

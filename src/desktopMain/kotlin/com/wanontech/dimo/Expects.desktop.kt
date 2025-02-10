@@ -16,6 +16,8 @@ actual val defaults: FlavoredDefaults =
       get() = null
     override val featEngineering: Boolean
       get() = true
+    override val featExperimental: Boolean
+      get() = true
 
     override val cloudData: CloudConfig
       get() =

@@ -190,6 +190,9 @@
   <string name="enum_map_type_normal">普通</string>
   <string name="enum_map_type_satellite">卫星</string>
   <string name="prompt_prefs_map_type">重启应用后生效。</string>
+  <string name="label_prefs_grid_type">网格形状</string>
+  <string name="enum_grid_type_square">正方形</string>
+  <string name="enum_grid_type_hexagon">六边形</string>
   <string name="label_prefs_map_zoom">默认比例</string>
   <string name="label_prefs_map_center">初始中心点</string>
   <string name="label_prefs_map_center_lat">经度</string>

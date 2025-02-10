@@ -20,6 +20,7 @@ import com.amap.api.maps.model.Polyline
 import com.amap.api.maps.model.PolylineOptions
 import com.amap.api.maps.model.Text
 import com.amap.api.maps.model.TextOptions
+import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.AreaSummary
@@ -35,6 +36,7 @@ import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10
 import com.wanontech.helper.dummyOlcString8
 import com.wanontech.helper.dummySsi
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -44,8 +46,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -62,6 +66,7 @@ actual class MapViewModel actual constructor(
   actual val focusedEinStream: StateFlow<String>,
   actual val locationStream: StateFlow<Location>,
   actual val terminalLocationStream: MutableStateFlow<Location>,
+  actual val vm: AppViewModel,
 ) : ViewModel() {
   val gridModeStream = MutableStateFlow(GridMode.Unspecified)
 
@@ -74,25 +79,58 @@ actual class MapViewModel actual constructor(
   val vehicleMarker = MutableStateFlow(null as Marker?)
   val traceLines = MutableStateFlow<List<Polyline>>(listOf())
 
+  private val summaryQueryMapper = { ein: String, olc: String?, ssi: Double? ->
+    Pair(
+      ein,
+      AreaSummary(
+        olc = olc ?: dummyOlcString10,
+        ein = ein,
+        ssi = ssi?.toFloat() ?: dummySsi,
+        total = -1,
+      ),
+    )
+  }
+
+  private val polygonStream =
+    vm.hexagonManager.hexagonsFlow
+      .map { hexagons ->
+        val summaries: List<AreaSummary> =
+          hexagons.map { hexagon ->
+            AreaSummary(
+              olc = hexagon.center.toString(),
+              ein = focusedEinStream.value,
+              ssi = hexagon.ssi,
+              total = -1,
+            )
+          }
+        focusedEinStream.value to summaries
+      }
+
   @OptIn(ExperimentalCoroutinesApi::class)
   val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
-    missionStream.flatMapLatest { mission ->
-      db.metricQueries
-        .summarizeActiveDetectionsByMission(mission.id.toString()) { ein: String, olc: String?, ssi: Double? ->
-          Pair(
-            ein,
-            AreaSummary(
-              olc = olc ?: dummyOlcString10,
-              ein = ein,
-              ssi = ssi?.toFloat() ?: dummySsi,
-              total = -1,
-            ),
-          )
-        }.asFlow()
-        .mapToList(Dispatchers.IO)
-        .map { list ->
-          list.groupBy({ it.first }) { it.second }
+    prefsStream.mapLatest { it.map.gridType }.flatMapLatest { gridType ->
+      missionStream.flatMapLatest { mission ->
+        when (gridType) {
+          UserPreferences.GridType.Square ->
+            db.metricQueries
+              .summarizeActiveDetectionsByMission(
+                mission.id.toString(),
+                summaryQueryMapper,
+              ).asFlow()
+              .mapToList(Dispatchers.IO)
+              .map { list ->
+                Napier.d("list: $list")
+                list.groupBy({ it.first }) { it.second }
+              }
+
+          UserPreferences.GridType.Hexagon ->
+            polygonStream.scan(emptyMap()) { acc, (key, list) ->
+              acc + (key to list)
+            }
+
+          else -> TODO()
         }
+      }
     }
 
   private val summaryPolygonsStream = MutableStateFlow<Map<Pair<String, String>, Polygon>>(mapOf())
@@ -121,7 +159,7 @@ actual class MapViewModel actual constructor(
       AMapOptions().apply {
         val mapOptions = prefsStream.value.map
         camera(
-          CameraPosition(mapOptions.lastPosition.toLatLng().asGcj02(), mapOptions.zoom, 0f, 0f),
+          CameraPosition(mapOptions.lastLocation.toLatLng().asGcj02(), mapOptions.zoom, 0f, 0f),
         )
 
         scaleControlsEnabled(true)
@@ -206,6 +244,16 @@ actual class MapViewModel actual constructor(
             (keysToCreate + (keysToUpdate.filterNot { it in summaryPolygons.keys }))
               .mapNotNull { curr[it] }
               .map {
+                val polygonEdges =
+                  if (prefsStream.value.map.gridType == UserPreferences.GridType.Square) {
+                    it.olc.toLatLngs().map(LatLng::asGcj02)
+                  } else {
+                    vm.hexagonManager.hexagonsFlow.value
+                      .first { item -> it.olc == item.center.toString() }
+                      .vertices
+                      .map { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
+                  }
+                Napier.d("type: ${prefsStream.value.map.gridType}, polygonEdges: $polygonEdges")
                 Pair(it.olc, it.ein) to
                   addPolygon(
                     PolygonOptions()
@@ -223,13 +271,22 @@ actual class MapViewModel actual constructor(
                                 }
                               ).toAlpha(),
                           ).toArgb(),
-                      ).addAll(it.olc.toLatLngs().map(LatLng::asGcj02)),
+                      ).addAll(polygonEdges),
                   )
               }
           val textsCreated =
             (keysToCreate + (keysToUpdate.filterNot { it in summaryTexts.keys }))
               .mapNotNull { curr[it] }
               .map {
+                val textPosition =
+                  if (prefsStream.value.map.gridType == UserPreferences.GridType.Square) {
+                    it.olc.toLatLng().asGcj02()
+                  } else {
+                    vm.hexagonManager.hexagonsFlow.value
+                      .first { item -> it.olc == item.center.toString() }
+                      .center
+                      .let { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
+                  }
                 Pair(it.olc, it.ein) to
                   addText(
                     TextOptions()
@@ -246,7 +303,7 @@ actual class MapViewModel actual constructor(
                       ).fontSize(32)
                       .fontColor(colorMapText.toArgb())
                       .backgroundColor(colorMapTextBackground.toArgb())
-                      .position(it.olc.toLatLng().asGcj02()),
+                      .position(textPosition),
                   )
               }
 

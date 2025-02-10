@@ -17,6 +17,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_ENDPOINT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_SUBJECT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_GRID_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LAYOUT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_MAP_CENTER_MODE
@@ -68,7 +69,7 @@ class UserPreferencesRepository(
         }
       }.map {
         mapUserPreferences(it).also {
-          Napier.i("repo map, lat: ${it.map.lastPosition.latitude}")
+          Napier.i("repo map, lat: ${it.map.lastLocation.latitude}")
         }
       }
 
@@ -81,11 +82,13 @@ class UserPreferencesRepository(
       }
       prefs.map.run {
         preferences[PREFS_MAP_TYPE] = type.name
+        preferences[PREFS_GRID_TYPE] =
+          if (defaults.featExperimental) gridType.name else UserPreferences.GridType.Square.name
         preferences[PREFS_MAP_ZOOM] = zoom
         preferences[PREFS_MAP_CENTER_MODE] = centerMode.name
-        preferences[PREFS_MAP_LAST_LAT] = lastPosition.latitude
-        preferences[PREFS_MAP_LAST_LNG] = lastPosition.longitude
-        Napier.i("save prefs, lat: ${lastPosition.latitude}")
+        preferences[PREFS_MAP_LAST_LAT] = lastLocation.latitude
+        preferences[PREFS_MAP_LAST_LNG] = lastLocation.longitude
+        Napier.i("save prefs, lat: ${lastLocation.latitude}")
       }
       prefs.board.run {
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name
@@ -135,9 +138,10 @@ class UserPreferencesRepository(
       map =
         UserPreferences.MapOptions(
           type = UserPreferences.MapType.of(preferences[PREFS_MAP_TYPE]),
+          gridType = UserPreferences.GridType.of(preferences[PREFS_GRID_TYPE]),
           zoom = preferences[PREFS_MAP_ZOOM] ?: DEFAULT_ZOOM_LEVEL,
           centerMode = UserPreferences.CenterMode.of(preferences[PREFS_MAP_CENTER_MODE]),
-          lastPosition =
+          lastLocation =
             Location(
               latitude = preferences[PREFS_MAP_LAST_LAT] ?: defaults.defaultCenter.latitude,
               longitude = preferences[PREFS_MAP_LAST_LNG] ?: defaults.defaultCenter.longitude,
@@ -198,10 +202,12 @@ class UserPreferencesRepository(
         ),
       cloudData =
         UserPreferences.CloudData(
-          enabled = preferences[PREFS_CLOUD_DATA_ENABLED] ?: false,
+          enabled = defaults.cloudData.featEnabled && preferences[PREFS_CLOUD_DATA_ENABLED] ?: false,
           endpoint = preferences[PREFS_CLOUD_DATA_ENDPOINT] ?: defaults.cloudData.endpoint,
           subject = preferences[PREFS_CLOUD_DATA_SUBJECT] ?: defaults.cloudData.subject ?: "",
-          credential = preferences[PREFS_CLOUD_DATA_CREDENTIAL] ?: defaults.cloudData.credential ?: "",
+          credential =
+            preferences[PREFS_CLOUD_DATA_CREDENTIAL] ?: defaults.cloudData.credential
+              ?: "",
         ),
       engineering =
         UserPreferences.Engineering(

@@ -65,6 +65,7 @@ class MainActivity :
         focusedEinStream = viewModel.focusedEinStream,
         locationStream = viewModel.locationStream,
         terminalLocationStream = MutableStateFlow(Location.None),
+        vm = viewModel,
       )
     val located = AtomicBoolean(false)
 
@@ -112,8 +113,8 @@ class MainActivity :
               mapViewModel.updateTerminalLocation(
                 Location(
                   t = Clock.System.now(),
-                  latitude = viewModel.prefsStream.value.map.lastPosition.latitude,
-                  longitude = viewModel.prefsStream.value.map.lastPosition.longitude,
+                  latitude = viewModel.prefsStream.value.map.lastLocation.latitude,
+                  longitude = viewModel.prefsStream.value.map.lastLocation.longitude,
                   altitude = Float.NaN,
                 ),
               )
@@ -126,8 +127,8 @@ class MainActivity :
           mapViewModel.updateTerminalLocation(
             Location(
               t = Clock.System.now(),
-              latitude = viewModel.prefsStream.value.map.lastPosition.latitude,
-              longitude = viewModel.prefsStream.value.map.lastPosition.longitude,
+              latitude = viewModel.prefsStream.value.map.lastLocation.latitude,
+              longitude = viewModel.prefsStream.value.map.lastLocation.longitude,
               altitude = Float.NaN,
             ),
           )

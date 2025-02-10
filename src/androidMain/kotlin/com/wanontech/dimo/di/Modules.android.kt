@@ -14,6 +14,7 @@ import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.recombine2
@@ -49,7 +50,11 @@ val globals =
       get<MutableSharedFlow<PackedMessage>>(named("in"))
         .distinctUntilChanged { old, new -> old.raw.contentEquals(new.raw) }
         .recombine2()
-        .shareIn(get<CoroutineScope>(named("supScope")), started = SharingStarted.Eagerly, replay = 0)
+        .shareIn(
+          get<CoroutineScope>(named("supScope")),
+          started = SharingStarted.Eagerly,
+          replay = 0,
+        )
     }
     // out
     single<MutableSharedFlow<MessageContent>>(named("out")) { MutableSharedFlow() }
@@ -67,6 +72,9 @@ val globals =
     single(named("mission")) { MutableStateFlow(Mission.None) }
     // moduleSettingStates
     single { mutableMapOf<ModuleSettingKey, ModuleSettingState>() }
+
+    // for data viz
+    single(named("metric")) { MutableStateFlow(Metric.None) }
 
     single { UserPreferencesRepository(createDataStore(androidContext())) }
     single(named("prefs")) {
