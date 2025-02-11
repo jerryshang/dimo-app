@@ -1,7 +1,7 @@
 package com.wanontech.dimo.update
 
 data class ReleaseState(
-  val file: ReleaseFile?,
+  val file: UpdateInfo?,
   val progress: ReleaseProgress,
 ) {
   companion object {

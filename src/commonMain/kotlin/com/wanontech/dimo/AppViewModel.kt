@@ -38,9 +38,9 @@ import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
 import com.wanontech.dimo.ui.CloudState
 import com.wanontech.dimo.ui.UiState
-import com.wanontech.dimo.update.ReleaseFile
 import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.ReleaseState
+import com.wanontech.dimo.update.UpdateInfo
 import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.id
@@ -142,7 +142,7 @@ class AppViewModel :
   private val _releaseStateStream = MutableStateFlow(ReleaseState.Dummy)
   val releaseStateStream: StateFlow<ReleaseState> = _releaseStateStream
 
-  fun updateReleaseState(file: ReleaseFile) =
+  fun updateReleaseState(file: UpdateInfo) =
     viewModelScope.launch {
       _releaseStateStream.emit(_releaseStateStream.value.copy(file = file))
     }
@@ -174,10 +174,8 @@ class AppViewModel :
         }
         val releases =
           resp
-            .body<List<ReleaseFile>>()
-            .filter { !it.isDir }
-            .filter { it.name.matches(Regex("^dimo-\\d{8}T\\d{6}.*\\.apk\$")) }
-            .sortedBy { it.name }
+            .body<List<UpdateInfo>>()
+            .sortedBy { it.build }
             .asReversed()
         if (releases.isEmpty()) {
           return@launch

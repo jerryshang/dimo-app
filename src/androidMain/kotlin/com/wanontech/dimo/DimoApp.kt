@@ -123,9 +123,9 @@ class DimoApp :
                     )
 
                   if (!apkFile.exists()) {
-                    Napier.v("url: ${defaults.updater.endpoint}/$fileName")
+                    Napier.v("url: ${defaults.updater.endpoint}/download/$fileName")
                     client
-                      .prepareGet("${defaults.updater.endpoint}/${fileName.encodeURLPath()}")
+                      .prepareGet("${defaults.updater.endpoint}/download/${fileName.encodeURLPath()}")
                       .execute { response ->
                         val channel: ByteReadChannel = response.body()
                         while (!channel.isClosedForRead) {

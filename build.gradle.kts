@@ -302,7 +302,7 @@ android {
       buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
 
       buildConfigField("boolean", "FEAT_UPDATER", "true")
-      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://dl.wanontech.com/dimo/\"")
+      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://upd.wanontech.com\"")
       buildConfigField("String", "UPDATER_SUBJECT", "\"dimo\"")
       buildConfigField("String", "UPDATER_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
     }
@@ -350,7 +350,7 @@ android {
       buildConfigField("String", "CLOUD_CTRL_SUBJECT", "\"\"")
 
       buildConfigField("boolean", "FEAT_UPDATER", "false")
-      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://upt.wanontech.com/releases\"")
+      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://upd.wanontech.com\"")
       buildConfigField("String", "UPDATER_CREDENTIAL", "\"\"")
 
       buildConfigField("float", "HOME_LATITUDE", "24.521098")

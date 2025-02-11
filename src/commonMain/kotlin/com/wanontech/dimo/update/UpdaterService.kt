@@ -46,5 +46,5 @@ object UpdaterService {
 
   val client get() = _client
 
-  suspend fun listReleases(): HttpResponse = _client.get(defaults.updater.endpoint)
+  suspend fun listReleases(): HttpResponse = _client.get(defaults.updater.endpoint + "/dimo")
 }
