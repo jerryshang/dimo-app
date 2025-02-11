@@ -182,7 +182,7 @@ actual fun MapBoard(
           addMarker(
             MarkerOptions()
               .position(currentTerminalLocation.toLatLng().asGcj02())
-              .icon(R.drawable.tabler_device_tv.toBitmapDescriptor(ctx)),
+              .icon(R.drawable.remote.toBitmapDescriptor(ctx)),
           ),
         )
       }

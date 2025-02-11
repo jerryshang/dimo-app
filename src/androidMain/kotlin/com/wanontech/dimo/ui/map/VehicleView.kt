@@ -18,12 +18,11 @@ class VehicleView(
 
     // FIXME textview shrunk if no minimum width
     // textview not horizontal centered
-    minimumWidth = 200
+//    minimumWidth = 200
 
-    addView(VehicleExtView(context, vehicleExt))
     addView(
       ImageView(context).apply {
-        setImageResource(R.drawable.tabler_drone)
+        setImageResource(R.drawable.drone)
         layoutParams =
           LayoutParams(
             LayoutParams.WRAP_CONTENT,
@@ -34,5 +33,6 @@ class VehicleView(
           }
       },
     )
+//    addView(VehicleExtView(context, vehicleExt))
   }
 }
