@@ -88,7 +88,7 @@ object Sizes {
   val iconBigger = 36.dp
   val topBarHeight = 40.dp
   val bottomBarHeight = 60.dp
-  val dialogBarHeight = 32.dp
+  val dialogBarHeight = 48.dp
 
   val cornerRadius = Spacings.spacing02
   val rowGutter = Spacings.spacing02
