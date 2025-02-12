@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.title_app
@@ -23,7 +25,6 @@ import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Database
 import compose.icons.tablericons.Dots
@@ -89,7 +90,8 @@ fun MainMenu(modifier: Modifier = Modifier) {
     ) {
       Text(
         text = defaults.appTitle ?: stringResource(Res.string.title_app),
-        style = Types.title,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Medium,
         color = Colors.Dark.active,
       )
     }

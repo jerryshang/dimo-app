@@ -9,11 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.helper.time
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
@@ -31,8 +29,8 @@ fun ClockBar(modifier: Modifier = Modifier) {
 
   Text(
     text = currentTime,
-    fontFamily = FontFamily.Monospace,
-    style = Types.body,
+//    fontFamily = FontFamily.Monospace,
+//    style = Types.body,
     color = Colors.Dark.active,
     textAlign = TextAlign.Right,
     modifier = modifier.padding(Sizes.barGutter),

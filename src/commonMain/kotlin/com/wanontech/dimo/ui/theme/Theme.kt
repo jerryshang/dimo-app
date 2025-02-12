@@ -271,7 +271,7 @@ fun AppTheme(
         UserPreferences.Theme.Light -> lightScheme
         UserPreferences.Theme.Dark -> darkScheme
       },
-    typography = AppTypography,
+    typography = PlexTypography(),
     content = content,
   )
 }
