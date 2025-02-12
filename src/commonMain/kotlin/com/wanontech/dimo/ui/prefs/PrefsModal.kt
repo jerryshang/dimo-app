@@ -3,7 +3,9 @@ package com.wanontech.dimo.ui.prefs
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -84,7 +86,12 @@ fun PrefsModal() {
             color = Colors.Dark.active,
             modifier = Modifier.padding(Sizes.colGutter),
           )
-
+          Box(
+            modifier =
+              Modifier
+                .size(0.dp)
+                .focusable(enabled = true),
+          )
           Spacer(Modifier.weight(1.0f))
 
           SlimIconButton(

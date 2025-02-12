@@ -52,7 +52,6 @@ import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.DeviceFloppy
-import io.github.aakira.napier.Napier
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -61,7 +60,6 @@ actual fun MapPrefsEdit(
   updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier,
 ) {
-  Napier.i("composition lat: ${prefs.map.lastLocation.latitude}")
   val context = LocalContext.current
   Column(
     modifier = modifier.semantics { contentDescription = "map" },
