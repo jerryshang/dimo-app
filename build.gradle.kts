@@ -61,9 +61,10 @@ kotlin {
     }
 
     commonMain.dependencies {
-      implementation(compose.runtime)
-      implementation(compose.foundation)
-      implementation(compose.ui)
+//      implementation(project.dependencies.platform(libs.androidx.compose.bom))
+//      implementation(compose.runtime)
+//      implementation(compose.foundation)
+//      implementation(compose.ui)
       implementation(compose.components.resources)
       implementation(compose.material3)
       implementation(projects.shared)
@@ -106,7 +107,7 @@ kotlin {
     val androidMain by getting
     androidMain.dependsOn(commonMain)
     androidMain.dependencies {
-      implementation(libs.compose.ui.tooling.preview)
+//      implementation(libs.compose.ui.tooling.preview)
       implementation(libs.androidx.activity.compose)
       implementation(libs.koin.android)
       implementation(libs.napier)
@@ -371,7 +372,7 @@ android {
   }
 
   dependencies {
-    debugImplementation(libs.compose.ui.tooling)
+//    debugImplementation(libs.compose.ui.tooling)
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
@@ -438,4 +439,8 @@ sqldelight {
       version = 5
     }
   }
+}
+
+composeCompiler {
+  includeSourceInformation = true
 }
