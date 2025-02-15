@@ -80,17 +80,15 @@ class DimoApp :
 
     ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 
-    val viewModel: AppViewModel = GlobalContext.get().get()
-
     messageProcessor = PackedMessageProcessor()
     applicationScope.launch {
       messageProcessor.start()
     }
 
     // init dji msdk
-    val callback: DjiCallback by lazy { GlobalContext.get().get() }
     CoroutineScope(Dispatchers.Main).launch {
       delay(3000)
+      val callback: DjiCallback by lazy { GlobalContext.get().get() }
       SDKManager
         .getInstance()
         .init(this@DimoApp, callback)
@@ -101,6 +99,8 @@ class DimoApp :
     applicationScope.launch {
       messageHandler.handle()
     }
+
+    val viewModel: AppViewModel = GlobalContext.get().get()
 
     // simulation
     applicationScope.launch {
