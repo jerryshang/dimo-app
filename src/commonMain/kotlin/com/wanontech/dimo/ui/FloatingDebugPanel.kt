@@ -1,16 +1,8 @@
 package com.wanontech.dimo.ui
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
@@ -18,18 +10,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.board.MockMode
-import com.wanontech.dimo.ui.components.SlimIconButton
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
-import compose.icons.TablerIcons
-import compose.icons.tablericons.ClearAll
-import compose.icons.tablericons.CloudOff
-import compose.icons.tablericons.CloudUpload
-import compose.icons.tablericons.Hexagon
-import compose.icons.tablericons.HexagonOff
+import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.ToggleIconButton
+import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.CarbonTheme
+import dev.tireless.meh.theme.LocalTheme
 
 @Composable
 fun FloatingDebugPanel(
@@ -51,102 +38,53 @@ fun FloatingDebugPanel(
 
   val scope = rememberCoroutineScope()
 
-  // vacuum data
-  Row(
-    modifier =
-      modifier
-        .background(
-          color = Colors.container,
-          shape = MaterialTheme.shapes.extraSmall,
-        ).border(
-          width = 1.dp,
-          color = Color.White,
-          shape = MaterialTheme.shapes.extraSmall,
-        ).padding(horizontal = Sizes.blockPadding),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceAround,
-  ) {
-    SlimIconButton(
-      onClick = { actions.vacuumData() },
-      icon = TablerIcons.ClearAll,
-      tooltip = "Vacuum data",
-    )
+  CompositionLocalProvider(LocalTheme provides CarbonTheme) {
+    // vacuum data
+    Row(
+      modifier =
+        modifier
+          .background(
+            color = Color.Black.copy(alpha = 0.6f),
+            shape = RectangleShape,
+          ),
+//        .padding(horizontal = Sizes.blockPadding)
+      //        .border(
+//          width = 1.dp,
+//          color = Color.White,
+//          shape = MaterialTheme.shapes.extraSmall,
+//        ).padding(horizontal = Sizes.blockPadding)
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceAround,
+    ) {
+      MonoIconButton(
+        onClick = { actions.vacuumData() },
+        icon = "clean",
+        size = ButtonSize.Medium,
+        dense = true,
+//      modifier = Modifier.size(36.dp),
+      )
 
-    // toggle simulation
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
-      IconButton(
+      ToggleIconButton(
         onClick = {
-          updateBoardConfig(
-            boardConfig.copy(
-              mockMode =
-                if (boardConfig.mockMode == MockMode.Disabled) {
-                  MockMode.Demonstration
-                } else {
-                  MockMode.Disabled
-                },
-            ),
-          )
+          updateBoardConfig(boardConfig.copy(mockMode = it))
         },
-        modifier =
-          Modifier
-            .size(Sizes.interactive)
-            .background(
-              color = if (boardConfig.mockMode == MockMode.Disabled) Color.Unspecified else Colors.background,
-              shape = RectangleShape,
-            ),
-      ) {
-        Crossfade(targetState = boardConfig.mockMode) { mode ->
-          if (mode == MockMode.Disabled) {
-            Icon(
-              modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.HexagonOff,
-              contentDescription = null,
-              tint = Colors.idle,
-            )
-          } else {
-            Icon(
-              modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.Hexagon,
-              contentDescription = null,
-              tint = Colors.active,
-            )
-          }
-        }
-      }
-    }
+        state = boardConfig.mockMode,
+        on = Pair(MockMode.Demonstration, "stop"),
+        off = Pair(MockMode.Disabled, "play"),
+//      modifier = Modifier.border(1.dp, Color.Blue),
+        dense = true,
+      )
 
-    // toggle upload
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.interactive) {
-      IconButton(
+      ToggleIconButton(
         onClick = {
           updatePrefs(prefs.copy(cloudData = prefs.cloudData.copy(enabled = !prefs.cloudData.enabled)))
         },
-        modifier =
-          Modifier
-            .size(Sizes.interactive)
-            .background(
-              color = if (!prefs.cloudData.enabled) Color.Unspecified else Colors.background,
-              shape = RectangleShape,
-            ),
-      ) {
-        Crossfade(targetState = prefs.cloudData.enabled) { enabled ->
-          if (enabled) {
-            Icon(
-              modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.CloudUpload,
-              contentDescription = null,
-              tint = Colors.active,
-            )
-          } else {
-            Icon(
-              modifier = Modifier.size(Sizes.icon),
-              imageVector = TablerIcons.CloudOff,
-              contentDescription = null,
-              tint = Colors.idle,
-            )
-          }
-        }
-      }
+        state = prefs.cloudData.enabled,
+        on = Pair(true, "cloud"),
+        off = Pair(false, "cloud--offline"),
+//      modifier = Modifier.border(1.dp, Color.Blue),
+        dense = true,
+      )
     }
   }
 }
