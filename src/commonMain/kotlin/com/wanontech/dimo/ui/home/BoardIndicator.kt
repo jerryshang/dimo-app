@@ -11,10 +11,7 @@ import com.wanontech.dimo.ui.alpha.BoardAlpha
 import com.wanontech.dimo.ui.beta.BoardBeta
 
 @Composable
-fun BoardIndicator(
-  enqueueRaw: (String) -> Unit,
-  modifier: Modifier = Modifier,
-) {
+fun BoardIndicator(modifier: Modifier = Modifier) {
   val board = LocalBoard.current
 
   Row(
@@ -23,7 +20,7 @@ fun BoardIndicator(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     when (board) {
-      is Board.BoardAlpha -> BoardAlpha(board = board, enqueueRaw = enqueueRaw)
+      is Board.BoardAlpha -> BoardAlpha(board = board)
       is Board.BoardBeta -> BoardBeta(board = board)
       else -> BoardStandby()
     }

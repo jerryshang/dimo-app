@@ -76,10 +76,7 @@ fun HomeScreen(
       )
 
       Column(modifier = Modifier.fillMaxWidth()) {
-        TopBar(
-          enqueueRaw = vm::enqueueRawOutStream,
-          modifier = Modifier.fillMaxWidth().requiredHeight(Sizes.topBarHeight),
-        )
+        TopBar(modifier = Modifier.fillMaxWidth().requiredHeight(Sizes.topBarHeight))
         HorizontalDivider(
           modifier = Modifier.fillMaxWidth(),
           thickness = 2.dp,

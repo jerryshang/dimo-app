@@ -56,6 +56,7 @@ fun App(
     LocalPrefs provides prefs,
     LocalUpdatePrefs provides vm::updatePrefs,
     LocalEnqueue provides vm::enqueueOutStream,
+    LocalEnqueueRaw provides vm::enqueueRawOutStream,
     LocalActions provides actions,
     LocalMission provides mission,
     LocalBoardConfig provides boardConfig,

@@ -15,6 +15,7 @@ import com.wanontech.dimo.update.ReleaseState
 
 // send message to board and device
 val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
+val LocalEnqueueRaw = compositionLocalOf<(String) -> Unit> { error("") }
 
 // grouped common actions
 val LocalActions = compositionLocalOf<Actions> { error("") }

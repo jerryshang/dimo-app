@@ -24,7 +24,6 @@ import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.module.alpha.GpsSyncState
 import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.temperatureThreshold
-import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.prefs.string
 import com.wanontech.dimo.ui.theme.Colors
@@ -43,11 +42,9 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun BoardAlpha(
   board: Board.BoardAlpha,
-  enqueueRaw: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val prefs = LocalPrefs.current
-  val enqueue = LocalEnqueue.current
 
   Row(
     horizontalArrangement = Arrangement.End,
@@ -167,11 +164,7 @@ fun BoardAlpha(
 
     // engineering
     if (prefs.engineering.engineeringEnabled) {
-      DebugMessagesMenu(
-        board = board,
-        enqueue = enqueue,
-        enqueueRaw = enqueueRaw,
-      )
+      DebugMessagesMenu(board = board)
     }
   }
 }

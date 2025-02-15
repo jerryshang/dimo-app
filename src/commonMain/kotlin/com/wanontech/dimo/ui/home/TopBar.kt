@@ -16,10 +16,7 @@ import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 
 @Composable
-fun TopBar(
-  enqueueRaw: (String) -> Unit,
-  modifier: Modifier = Modifier,
-) {
+fun TopBar(modifier: Modifier = Modifier) {
   Row(
     modifier = modifier.background(Colors.Dark.background, shape = RectangleShape),
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -29,7 +26,6 @@ fun TopBar(
 
     // 768-200-160-120 = 288
     BoardIndicator(
-      enqueueRaw = enqueueRaw,
       modifier = Modifier.padding(horizontal = Sizes.blockPadding),
     )
 

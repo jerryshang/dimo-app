@@ -28,6 +28,8 @@ import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
+import com.wanontech.dimo.ui.LocalEnqueue
+import com.wanontech.dimo.ui.LocalEnqueueRaw
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdateBoard
 import com.wanontech.dimo.ui.components.SlimIconButton
@@ -75,10 +77,10 @@ val fddMessages: List<String> =
 @Composable
 fun DebugMessagesMenu(
   board: Board,
-  enqueue: (MessageContent) -> Unit,
-  enqueueRaw: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val enqueue = LocalEnqueue.current
+  val enqueueRaw = LocalEnqueueRaw.current
   val updateBoard = LocalUpdateBoard.current
   val eventsHolder = LocalEventsHolder.current
 
