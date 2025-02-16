@@ -28,6 +28,8 @@ import com.wanontech.dimo.resources.label_prefs_cloud_data_credential
 import com.wanontech.dimo.resources.label_prefs_cloud_data_enabled
 import com.wanontech.dimo.resources.label_prefs_cloud_data_endpoint
 import com.wanontech.dimo.resources.label_prefs_cloud_data_subject
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
@@ -36,16 +38,19 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CloudPrefsEdit(
-  prefs: UserPreferences,
-  updatePrefs: (UserPreferences) -> Unit,
+//  prefs: UserPreferences,
+//  updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
   Column(
     modifier = modifier.semantics { contentDescription = "cloudData" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_cloud_data))
-
+    if (prefs.ui.layout == UserPreferences.Layout.Default) {
+      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_cloud_data))
+    }
     Column {
       Row(
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = "enable upload" },

@@ -21,9 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_close
@@ -56,10 +58,10 @@ fun PrefsModal() {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
 
-  AnimatedVisibility(modal == Modal.Prefs) {
+  AnimatedVisibility(modal == Modal.Prefs && prefs.ui.layout == UserPreferences.Layout.Default) {
     ScreenModal {
       Column(
-        modifier = Modifier.background(color = Colors.container),
+        modifier = Modifier.background(color = Color.Black.copy(alpha = 0.9f)),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
@@ -115,18 +117,20 @@ fun PrefsModal() {
               .weight(1.0f),
           verticalArrangement = Arrangement.spacedBy(Spacings.spacing05),
         ) {
-//            UiPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
-          BoardPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
-          FunctionPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
-          SecurityPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
-          MapPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+          if (defaults.featExperimental) {
+            UiPrefsEdit(modifier = Modifier.fillMaxWidth())
+          }
+          BoardPrefsEdit(modifier = Modifier.fillMaxWidth())
+          FunctionPrefsEdit(modifier = Modifier.fillMaxWidth())
+          SecurityPrefsEdit(modifier = Modifier.fillMaxWidth())
+          MapPrefsEdit(modifier = Modifier.fillMaxWidth())
           if (defaults.cloudData.featEnabled) {
-            CloudPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+            CloudPrefsEdit(modifier = Modifier.fillMaxWidth())
           }
           if (prefs.engineering.engineeringEnabled) {
-            EngineeringPrefsEdit(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+            EngineeringPrefsEdit(modifier = Modifier.fillMaxWidth())
           }
-          AppInfo(prefs, updatePrefs, modifier = Modifier.fillMaxWidth())
+          AppInfo(modifier = Modifier.fillMaxWidth())
 
           HorizontalDivider()
 

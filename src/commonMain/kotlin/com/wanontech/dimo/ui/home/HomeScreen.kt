@@ -27,6 +27,7 @@ import com.wanontech.dimo.ui.LocalUpdatePolling
 import com.wanontech.dimo.ui.board.ConfigModal
 import com.wanontech.dimo.ui.events.EventsModal
 import com.wanontech.dimo.ui.map.MapViewModel
+import com.wanontech.dimo.ui.prefs.PrefsDrawer
 import com.wanontech.dimo.ui.prefs.PrefsModal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -97,6 +98,9 @@ fun HomeScreen(
           )
         }
       }
+    }
+    if (prefs.ui.layout == com.wanontech.dimo.UserPreferences.Layout.Next) {
+      PrefsDrawer()
     }
   }
 }

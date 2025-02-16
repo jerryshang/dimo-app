@@ -19,21 +19,26 @@ import com.wanontech.dimo.resources.label_prefs_probability
 import com.wanontech.dimo.resources.label_prefs_vibration
 import com.wanontech.dimo.resources.prompt_prefs_probability
 import com.wanontech.dimo.resources.prompt_prefs_vibration
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FunctionPrefsEdit(
-  prefs: UserPreferences,
-  updatePrefs: (UserPreferences) -> Unit,
+//  prefs: UserPreferences,
+//  updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
   Column(
     modifier = modifier.semantics { contentDescription = "function" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_function))
-
+    if (prefs.ui.layout == UserPreferences.Layout.Default) {
+      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_function))
+    }
     Column {
       Row(
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = "vibration" },

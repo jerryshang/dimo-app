@@ -31,6 +31,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_OBSCURATION_MODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PASSCODE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PAYLOAD_POSITION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_PROBABILITY
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_SHOW_OUTLINE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SOUND
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SSI_SCALE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SUGGESTION
@@ -80,6 +81,7 @@ class UserPreferencesRepository(
         preferences[PREFS_THEME] = theme.name
         preferences[PREFS_LANGUAGE] = language.name
         preferences[PREFS_LAYOUT] = layout.name
+        preferences[PREFS_SHOW_OUTLINE] = showOutline
       }
       prefs.map.run {
         preferences[PREFS_MAP_TYPE] = type.name
@@ -135,6 +137,7 @@ class UserPreferencesRepository(
           theme = UserPreferences.Theme.of(preferences[PREFS_THEME]),
           language = UserPreferences.Language.of(preferences[PREFS_LANGUAGE]),
           layout = UserPreferences.Layout.of(preferences[PREFS_LAYOUT]),
+          showOutline = preferences[PREFS_SHOW_OUTLINE] ?: false,
         ),
       map =
         UserPreferences.MapOptions(
@@ -214,7 +217,7 @@ class UserPreferencesRepository(
         UserPreferences.Engineering(
           engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
           mockBoardType = MountableType.from(preferences[PREFS_MOCK_BOARD_TYPE]),
-          floatingEnabled = preferences[PREFS_FLOATING] ?: false,
+          floatingEnabled = preferences[PREFS_FLOATING] ?: true,
         ),
     )
 }

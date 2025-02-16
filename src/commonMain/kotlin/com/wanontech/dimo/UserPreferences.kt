@@ -21,6 +21,8 @@ import com.wanontech.dimo.resources.enum_alpha_ssi_source_ul
 import com.wanontech.dimo.resources.enum_lang_chinese
 import com.wanontech.dimo.resources.enum_lang_english
 import com.wanontech.dimo.resources.enum_lang_system
+import com.wanontech.dimo.resources.enum_layout_default
+import com.wanontech.dimo.resources.enum_layout_next
 import com.wanontech.dimo.resources.enum_map_type_normal
 import com.wanontech.dimo.resources.enum_map_type_satellite
 import com.wanontech.dimo.resources.enum_obscuration_hashing
@@ -47,6 +49,7 @@ data class UserPreferences(
     val theme: Theme = Theme.System,
     val language: Language = Language.System,
     val layout: Layout = Layout.Default,
+    val showOutline: Boolean = false,
   )
 
   data class MapOptions(
@@ -101,7 +104,7 @@ data class UserPreferences(
   data class Engineering(
     val engineeringEnabled: Boolean = false,
     val mockBoardType: MountableType = MountableType.Unspecified,
-    val floatingEnabled: Boolean = false,
+    val floatingEnabled: Boolean = true,
   )
 
   companion object {
@@ -113,6 +116,7 @@ data class UserPreferences(
     val PREFS_THEME = stringPreferencesKey("theme")
     val PREFS_LANGUAGE = stringPreferencesKey("language")
     val PREFS_LAYOUT = stringPreferencesKey("layout")
+    val PREFS_SHOW_OUTLINE = booleanPreferencesKey("show_outline")
 
     // map
     val PREFS_MAP_TYPE = stringPreferencesKey("map_type")
@@ -197,6 +201,12 @@ data class UserPreferences(
     Default,
     Next,
     ;
+
+    fun stringRes() =
+      when (this) {
+        Default -> Res.string.enum_layout_default
+        Next -> Res.string.enum_layout_next
+      }
 
     companion object {
       fun of(name: String?) = Layout.entries.firstOrNull { it.name == name } ?: Default

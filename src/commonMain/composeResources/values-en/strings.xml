@@ -152,7 +152,8 @@
   <string name="label_prefs_ui">UI</string>
   <string name="label_prefs_theme">Theme</string>
   <string name="label_prefs_language">Language</string>
-  <string name="label_prefs_layout">Language</string>
+  <string name="label_prefs_layout">Layout</string>
+  <string name="label_prefs_show_outline">Show outline</string>
 
   <string name="label_prefs_board">Board</string>
   <string name="label_prefs_payload_position">Payload Position</string>
@@ -216,6 +217,7 @@
   <string name="label_prefs_floating_enabled">Floating buttons</string>
   <string name="prompt_prefs_floating_enabled">Show floating buttons for debug.</string>
 
+  <string name="label_prefs_info">App Info</string>
   <string name="label_prefs_about">About</string>
   <string name="label_prefs_build">Build</string>
   <string name="label_prefs_copyright">Copyright</string>
@@ -272,6 +274,9 @@
   <string name="enum_lang_system">System</string>
   <string name="enum_lang_chinese">Chinese</string>
   <string name="enum_lang_english">English</string>
+
+  <string name="enum_layout_default">Default</string>
+  <string name="enum_layout_next">Next</string>
 
   <string name="enum_vacuum_none">Disabled</string>
   <string name="enum_vacuum_all">All</string>

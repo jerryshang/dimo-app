@@ -23,20 +23,26 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_security
 import com.wanontech.dimo.resources.label_prefs_vacuum_mode
 import com.wanontech.dimo.resources.prompt_prefs_vacuum_mode
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.theme.Sizes
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SecurityPrefsEdit(
-  prefs: UserPreferences,
-  updatePrefs: (UserPreferences) -> Unit,
+//  prefs: UserPreferences,
+//  updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
   Column(
     modifier = modifier.semantics { contentDescription = "security" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_security))
+    if (prefs.ui.layout == UserPreferences.Layout.Default) {
+      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_security))
+    }
     Column {
       Row(
         modifier = Modifier.fillMaxWidth(),

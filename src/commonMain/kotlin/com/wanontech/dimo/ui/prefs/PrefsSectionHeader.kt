@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.wanontech.dimo.ui.theme.Spacings
 
 @Composable
@@ -22,7 +23,7 @@ fun PrefsSectionHeader(
   ) {
     Text(
       text = text,
-      style = MaterialTheme.typography.titleSmall,
+      style = MaterialTheme.typography.titleSmall.copy(color = Color.White),
     )
   }
 }

@@ -48,6 +48,8 @@ import com.wanontech.dimo.resources.label_prefs_map_type
 import com.wanontech.dimo.resources.label_prefs_map_zoom
 import com.wanontech.dimo.resources.prompt_prefs_map_center
 import com.wanontech.dimo.resources.prompt_prefs_map_type
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.components.SlimTextField
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
@@ -56,17 +58,20 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 actual fun MapPrefsEdit(
-  prefs: UserPreferences,
-  updatePrefs: (UserPreferences) -> Unit,
+//  prefs: UserPreferences,
+//  updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier,
 ) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
   val context = LocalContext.current
   Column(
     modifier = modifier.semantics { contentDescription = "map" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_map))
-
+    if (prefs.ui.layout == UserPreferences.Layout.Default) {
+      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_map))
+    }
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,

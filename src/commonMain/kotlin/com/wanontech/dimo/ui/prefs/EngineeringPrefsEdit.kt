@@ -35,7 +35,9 @@ import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
 import com.wanontech.dimo.resources.prompt_prefs_mock_mode
 import com.wanontech.dimo.ui.LocalBoardConfig
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateBoardConfig
+import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.theme.Sizes
 import kotlinx.coroutines.Job
 import org.jetbrains.compose.resources.stringResource
@@ -43,10 +45,12 @@ import java.util.concurrent.atomic.AtomicInteger
 
 @Composable
 fun EngineeringPrefsEdit(
-  prefs: UserPreferences,
-  updatePrefs: (UserPreferences) -> Unit,
+//  prefs: UserPreferences,
+//  updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
   val threshold = 7
   val timeWindow = 2000L
   val clickCounter = remember { AtomicInteger(0) }
@@ -60,7 +64,9 @@ fun EngineeringPrefsEdit(
     modifier = modifier.semantics { contentDescription = "engineering" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_engineering))
+    if (prefs.ui.layout == UserPreferences.Layout.Default) {
+      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_engineering))
+    }
 
     Column {
       Row(
@@ -80,82 +86,84 @@ fun EngineeringPrefsEdit(
       PrefPrompt(text = stringResource(Res.string.prompt_prefs_engineering_enabled))
     }
 
-    Row(
-      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      PrefLabel(text = stringResource(Res.string.label_prefs_mock_mode))
+    Column {
+      Row(
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock mode" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        PrefLabel(text = stringResource(Res.string.label_prefs_mock_mode))
 
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-        MockMode.entries.forEachIndexed { index, item ->
-          SegmentedButton(
-            selected = boardConfig.mockMode == item,
-            onClick = { updateBoardConfig(boardConfig.copy(mockMode = item)) },
-            shape =
-              SegmentedButtonDefaults.itemShape(
-                index = index,
-                count = MockMode.entries.size,
-                baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
-              ),
-            modifier = Modifier.width(100.dp),
-          ) {
-            Text(text = stringResource(item.stringRes()))
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+          MockMode.entries.forEachIndexed { index, item ->
+            SegmentedButton(
+              selected = boardConfig.mockMode == item,
+              onClick = { updateBoardConfig(boardConfig.copy(mockMode = item)) },
+              shape =
+                SegmentedButtonDefaults.itemShape(
+                  index = index,
+                  count = MockMode.entries.size,
+                  baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
+                ),
+              modifier = Modifier.width(100.dp),
+            ) {
+              Text(text = stringResource(item.stringRes()))
+            }
           }
         }
       }
+      PrefPrompt(text = stringResource(Res.string.prompt_prefs_mock_mode))
     }
-    PrefPrompt(text = stringResource(Res.string.prompt_prefs_mock_mode))
-  }
 
-  Column {
-    Row(
-      modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock board" },
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      PrefLabel(text = stringResource(Res.string.label_prefs_board_type))
+    Column {
+      Row(
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "mock board" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        PrefLabel(text = stringResource(Res.string.label_prefs_board_type))
 
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-        MountableType.selectable.forEachIndexed { index, item ->
-          SegmentedButton(
-            selected = prefs.engineering.mockBoardType == item,
-            onClick = {
-              updatePrefs(prefs.copy(engineering = prefs.engineering.copy(mockBoardType = item)))
-            },
-            shape =
-              SegmentedButtonDefaults.itemShape(
-                index = index,
-                count = MountableType.selectable.size,
-                baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
-              ),
-            modifier = Modifier.width(100.dp),
-          ) {
-            Text(text = stringResource(item.stringForMock()))
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
+          MountableType.selectable.forEachIndexed { index, item ->
+            SegmentedButton(
+              selected = prefs.engineering.mockBoardType == item,
+              onClick = {
+                updatePrefs(prefs.copy(engineering = prefs.engineering.copy(mockBoardType = item)))
+              },
+              shape =
+                SegmentedButtonDefaults.itemShape(
+                  index = index,
+                  count = MountableType.selectable.size,
+                  baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
+                ),
+              modifier = Modifier.width(100.dp),
+            ) {
+              Text(text = stringResource(item.stringForMock()))
+            }
           }
         }
       }
+      PrefPrompt(text = stringResource(Res.string.prompt_prefs_board_type))
     }
-    PrefPrompt(text = stringResource(Res.string.prompt_prefs_board_type))
-  }
 
-  Column {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      PrefLabel(
-        text = stringResource(Res.string.label_prefs_floating_enabled),
-      )
-      Switch(
-        checked = prefs.engineering.floatingEnabled,
-        onCheckedChange = {
-          updatePrefs(prefs.copy(engineering = prefs.engineering.copy(floatingEnabled = it)))
-        },
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
+    Column {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        PrefLabel(
+          text = stringResource(Res.string.label_prefs_floating_enabled),
+        )
+        Switch(
+          checked = prefs.engineering.floatingEnabled,
+          onCheckedChange = {
+            updatePrefs(prefs.copy(engineering = prefs.engineering.copy(floatingEnabled = it)))
+          },
+          modifier = Modifier.padding(horizontal = 8.dp),
+        )
+      }
+      PrefPrompt(text = stringResource(Res.string.prompt_prefs_floating_enabled))
     }
-    PrefPrompt(text = stringResource(Res.string.prompt_prefs_floating_enabled))
   }
 }

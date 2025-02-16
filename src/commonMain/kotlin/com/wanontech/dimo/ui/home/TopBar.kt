@@ -12,8 +12,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
+import dev.tireless.meh.MonoIconButton
 
 @Composable
 fun TopBar(modifier: Modifier = Modifier) {
@@ -22,7 +27,12 @@ fun TopBar(modifier: Modifier = Modifier) {
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
+    val prefs = LocalPrefs.current
+    val updateUi = LocalUpdateUiState.current
+
+//    if (prefs.ui.layout == UserPreferences.Layout.Default) {
     MainMenu(modifier = Modifier.width(200.dp))
+//    }
 
     // 768-200-160-120 = 288
     BoardIndicator(
@@ -47,6 +57,19 @@ fun TopBar(modifier: Modifier = Modifier) {
       ClockBar(modifier = Modifier)
 
       ReleaseIndicator(modifier = Modifier)
+
+      VerticalDivider(
+        thickness = 1.dp,
+        color = Colors.divider,
+        modifier = Modifier.height(28.dp).padding(start = Sizes.colGutter),
+      )
+
+      if (prefs.ui.layout == UserPreferences.Layout.Next) {
+        MonoIconButton(
+          onClick = { updateUi(Modal.Prefs) },
+          icon = "overflow-menu--horizontal",
+        )
+      }
     }
   }
 }

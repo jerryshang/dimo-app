@@ -15,8 +15,8 @@ import com.wanontech.dimo.board.MockMode
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
 import dev.tireless.meh.theme.ButtonSize
-import dev.tireless.meh.theme.CarbonTheme
 import dev.tireless.meh.theme.LocalTheme
+import dev.tireless.meh.theme.MehTheme
 
 @Composable
 fun FloatingDebugPanel(
@@ -38,7 +38,7 @@ fun FloatingDebugPanel(
 
   val scope = rememberCoroutineScope()
 
-  CompositionLocalProvider(LocalTheme provides CarbonTheme) {
+  CompositionLocalProvider(LocalTheme provides MehTheme) {
     // vacuum data
     Row(
       modifier =

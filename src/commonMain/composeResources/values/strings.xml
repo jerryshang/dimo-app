@@ -153,6 +153,7 @@
   <string name="label_prefs_theme">主题</string>
   <string name="label_prefs_language">语言</string>
   <string name="label_prefs_layout">布局</string>
+  <string name="label_prefs_show_outline">参考线</string>
 
   <string name="label_prefs_board">业务板</string>
   <string name="label_prefs_payload_position">挂载位置</string>
@@ -216,6 +217,7 @@
   <string name="label_prefs_floating_enabled">浮动按钮</string>
   <string name="prompt_prefs_floating_enabled">显示用于开发调试的浮动按钮。</string>
 
+  <string name="label_prefs_info">应用信息</string>
   <string name="label_prefs_about">关于</string>
   <string name="label_prefs_build">版本号</string>
   <string name="label_prefs_copyright">版权所有</string>
@@ -272,6 +274,9 @@
   <string name="enum_lang_system">系统</string>
   <string name="enum_lang_chinese">中文</string>
   <string name="enum_lang_english">英文</string>
+
+  <string name="enum_layout_default">默认</string>
+  <string name="enum_layout_next">新布局</string>
 
   <string name="enum_vacuum_none">不清空</string>
   <string name="enum_vacuum_all">全部</string>

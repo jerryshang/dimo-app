@@ -23,6 +23,8 @@ import com.wanontech.dimo.resources.copyright
 import com.wanontech.dimo.resources.label_prefs_about
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_copyright
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.theme.Sizes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -32,10 +34,12 @@ import java.util.concurrent.atomic.AtomicInteger
 
 @Composable
 fun AppInfo(
-  prefs: UserPreferences,
-  updatePrefs: (UserPreferences) -> Unit,
+//  prefs: UserPreferences,
+//  updatePrefs: (UserPreferences) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
+  val updatePrefs = LocalUpdatePrefs.current
   val threshold = 5
   val timeWindow = 2000L
   val clickCounter = remember { AtomicInteger(0) }
@@ -46,7 +50,9 @@ fun AppInfo(
     modifier = modifier.semantics { contentDescription = "app info" },
     verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
   ) {
-    PrefsSectionHeader(text = stringResource(Res.string.label_prefs_about))
+    if (prefs.ui.layout == UserPreferences.Layout.Default) {
+      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_about))
+    }
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,

@@ -11,6 +11,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
@@ -32,7 +33,7 @@ fun SlimTextField(
     modifier = modifier.padding(4.dp),
     enabled = enabled,
     readOnly = readOnly,
-    textStyle = MaterialTheme.typography.bodyMedium, // .copy(color = MaterialTheme.colorScheme.onSurface),
+    textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
     keyboardOptions = keyboardOptions,
     singleLine = true,
     visualTransformation = visualTransformation,
