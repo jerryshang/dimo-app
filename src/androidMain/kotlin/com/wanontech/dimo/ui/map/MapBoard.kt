@@ -71,6 +71,10 @@ actual fun MapBoard(
   var mapViewSavedState by rememberSaveable { mutableStateOf<Bundle?>(null) }
   val mapView = remember { vm.mapView(ctx, mapViewSavedState) }
 
+  LaunchedEffect(Unit) {
+    mapView.onResume()
+  }
+
   DisposableEffect(Unit) {
     onDispose {
       val bundle = Bundle()
