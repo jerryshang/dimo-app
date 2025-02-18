@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -19,13 +21,23 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.buildInfo
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.action_quit
 import com.wanontech.dimo.resources.copyright
 import com.wanontech.dimo.resources.label_prefs_about
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_copyright
+import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
+import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Types
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Power
+import dev.tireless.meh.Label
+import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.CarbonTypography.label02
+import dev.tireless.meh.theme.Colors.textSecondary
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -33,11 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.atomic.AtomicInteger
 
 @Composable
-fun AppInfo(
-//  prefs: UserPreferences,
-//  updatePrefs: (UserPreferences) -> Unit,
-  modifier: Modifier = Modifier,
-) {
+fun AppInfo(modifier: Modifier = Modifier) {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
   val threshold = 5
@@ -58,9 +66,16 @@ fun AppInfo(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      PrefLabel(text = stringResource(Res.string.label_prefs_build))
-      Text(
+      Label(
+        text = stringResource(Res.string.label_prefs_build),
+        size = ButtonSize.Small,
+        style = label02,
+      )
+      Label(
         text = buildInfo(),
+        size = ButtonSize.Small,
+        style = label02,
+        color = textSecondary,
         modifier =
           Modifier
             .clickable(enabled = defaults.featEngineering && !prefs.engineering.engineeringEnabled) {
@@ -80,7 +95,6 @@ fun AppInfo(
                 job.value?.cancel()
               }
             },
-        color = MaterialTheme.colorScheme.outline,
       )
     }
 
@@ -89,11 +103,40 @@ fun AppInfo(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      PrefLabel(text = stringResource(Res.string.label_prefs_copyright))
-      Text(
-        text = stringResource(Res.string.copyright),
-        color = MaterialTheme.colorScheme.outline,
+      Label(
+        text = stringResource(Res.string.label_prefs_copyright),
+        size = ButtonSize.Small,
+        style = label02,
       )
+      Label(
+        text = stringResource(Res.string.copyright),
+        size = ButtonSize.Small,
+        style = label02,
+        color = textSecondary,
+      )
+    }
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.End,
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clickable { shutdown() },
+      ) {
+        Icon(
+          imageVector = TablerIcons.Power,
+          contentDescription = null,
+          tint = Colors.error,
+          modifier = Modifier.padding(Sizes.colGutter).size(Sizes.icon),
+        )
+        Text(
+          text = stringResource(Res.string.action_quit),
+          style = Types.bold,
+          color = Colors.error,
+        )
+      }
     }
   }
 }

@@ -2,7 +2,6 @@ package com.wanontech.dimo.ui.prefs
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,13 +28,10 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_close
-import com.wanontech.dimo.resources.action_quit
 import com.wanontech.dimo.resources.desc_prefs
 import com.wanontech.dimo.resources.title_dialog_prefs
-import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUiState
-import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.components.ScreenModal
@@ -46,7 +42,6 @@ import com.wanontech.dimo.ui.theme.Sizes.dialogBarHeight
 import com.wanontech.dimo.ui.theme.Spacings
 import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Power
 import compose.icons.tablericons.Settings
 import compose.icons.tablericons.X
 import org.jetbrains.compose.resources.stringResource
@@ -56,7 +51,6 @@ fun PrefsModal() {
   val modal = LocalUiState.current.modal
   val updateUi = LocalUpdateUiState.current
   val prefs = LocalPrefs.current
-  val updatePrefs = LocalUpdatePrefs.current
 
   AnimatedVisibility(modal == Modal.Prefs && prefs.ui.layout == UserPreferences.Layout.Default) {
     ScreenModal {
@@ -131,31 +125,6 @@ fun PrefsModal() {
             EngineeringPrefsEdit(modifier = Modifier.fillMaxWidth())
           }
           AppInfo(modifier = Modifier.fillMaxWidth())
-
-          HorizontalDivider()
-
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start,
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              modifier = Modifier.clickable { shutdown() },
-            ) {
-              Icon(
-                imageVector = TablerIcons.Power,
-                contentDescription = null,
-                tint = Colors.error,
-                modifier = Modifier.padding(Sizes.colGutter).size(Sizes.icon),
-              )
-              Text(
-                text = stringResource(Res.string.action_quit),
-                style = Types.bold,
-                color = Colors.error,
-              )
-            }
-          }
         }
       }
     }
