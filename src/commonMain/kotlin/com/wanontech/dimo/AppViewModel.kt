@@ -17,8 +17,8 @@ import com.wanontech.dimo.board.beta.next
 import com.wanontech.dimo.board.beta.updateBetaSubjects
 import com.wanontech.dimo.cloud.handleUpload
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.data.createMission
 import com.wanontech.dimo.data.from
-import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.EinCount
@@ -404,12 +404,7 @@ class AppViewModel :
 
   fun deactivateSubjects() = db.subjectQueries.deactivateAll()
 
-  fun newMission() =
-    viewModelScope.launch {
-      val mission = Mission(id())
-      db.missionQueries.insert(mission.saveable())
-      missionStream.emit(mission)
-    }
+  fun newMission() = viewModelScope.launch { createMission(db, missionStream) }
 
   fun deleteMission(id: Uuid) = db.missionQueries.delete(id.toString())
 
@@ -419,13 +414,17 @@ class AppViewModel :
       .executeAsList()
       .map(Metric::from)
 
+  fun vacuum() =
+    viewModelScope.launch(Dispatchers.IO) {
+      db.functionalQueries.vacuumDataExceptSubjects()
+      createMission(db, missionStream)
+    }
+
   init {
     viewModelScope.launch(Dispatchers.IO) {
       // init mission, only when app first loaded
       prefsStream.firstOrNull { !it.dummy }?.let {
-        val mission = Mission(id())
-        db.missionQueries.insert(mission.saveable())
-        missionStream.emit(mission)
+        createMission(db, missionStream)
       }
     }
 

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.data.createMission
 import com.wanontech.dimo.domain.EinSummaryWithNote
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
@@ -48,6 +49,8 @@ class HistoryViewModel(
   fun vacuum() =
     viewModelScope.launch(Dispatchers.IO) {
       db.functionalQueries.vacuumDataExceptSubjects()
+      val id = createMission(db, missionStream)
+      _criteriaStream.value = MetricCriteria(listOf(id))
     }
 
   @OptIn(ExperimentalCoroutinesApi::class)

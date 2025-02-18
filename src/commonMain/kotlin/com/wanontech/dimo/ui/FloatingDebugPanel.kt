@@ -57,7 +57,7 @@ fun FloatingDebugPanel(
       horizontalArrangement = Arrangement.SpaceAround,
     ) {
       MonoIconButton(
-        onClick = { actions.vacuumData() },
+        onClick = vm::vacuum,
         icon = "clean",
         size = ButtonSize.Medium,
         dense = true,
