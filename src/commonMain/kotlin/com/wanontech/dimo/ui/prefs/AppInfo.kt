@@ -36,6 +36,7 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.Power
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.Colors.textSecondary
 import dev.tireless.meh.theme.Typography.label02
 import kotlinx.coroutines.Job
@@ -70,6 +71,7 @@ fun AppInfo(modifier: Modifier = Modifier) {
         text = stringResource(Res.string.label_prefs_build),
         size = ButtonSize.Small,
         style = label02,
+        color = textPrimary,
       )
       Text(
         text = buildInfo(),
@@ -107,6 +109,7 @@ fun AppInfo(modifier: Modifier = Modifier) {
         text = stringResource(Res.string.label_prefs_copyright),
         size = ButtonSize.Small,
         style = label02,
+        color = textPrimary,
       )
       Text(
         text = stringResource(Res.string.copyright),

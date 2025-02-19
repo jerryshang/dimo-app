@@ -103,10 +103,17 @@
   <!-- ^^^ events beta ^^^ -->
 
   <!-- blacklist -->
-  <string name="title_dialog_subjects">Targets</string>
+  <string name="title_dialog_subjects">Subjects</string>
   <string name="label_imsi">IMSI</string>
+  <string name="label_subject_edit">Input IMSI and some note.</string>
   <string name="label_subject_ein">IMSI</string>
+  <string name="input_subject_ein_helper">International Mobile Subscriber Identity</string>
+  <string name="input_subject_ein_error">Should be 14/15 digits</string>
+  <string name="input_subject_ein_placeholder">460001234567890</string>
   <string name="label_subject_note">Note</string>
+  <string name="input_subject_note_helper">Description for subject</string>
+  <string name="input_subject_note_error">Duplicate subject name</string>
+  <string name="input_subject_note_placeholder">John Doe</string>
 
   <!-- history -->
   <string name="title_history">History</string>

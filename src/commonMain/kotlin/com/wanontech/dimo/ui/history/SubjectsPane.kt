@@ -56,7 +56,7 @@ fun SubjectsPane(
   var editingSubject by remember { mutableStateOf(Subject.template()) }
   val showDialog = remember { MutableTransitionState(false) }
 
-  SubjectEditNew(
+  SubjectEdit(
     isOpen = showDialog.targetState,
     subject = editingSubject,
     onDismiss = {
@@ -69,21 +69,6 @@ fun SubjectsPane(
       editingSubject = Subject.template()
     },
   )
-
-//  AnimatedVisibility(showDialog) {
-//    SubjectEdit(
-//      subject = editingSubject,
-//      onDismiss = {
-//        showDialog.targetState = false
-//        editingSubject = Subject.template()
-//      },
-//      onConfirm = {
-//        showDialog.targetState = false
-//        actions.saveSubject(it)
-//        editingSubject = Subject.template()
-//      },
-//    )
-//  }
 
   val syncState by viewModel.syncState.collectAsState()
   if (syncState != SubjectSyncState.Idle) {

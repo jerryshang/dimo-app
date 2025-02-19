@@ -28,6 +28,7 @@ import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.Text
 import dev.tireless.meh.Toggle
 import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.LocalBorder
 import dev.tireless.meh.theme.ToggleSize
 import dev.tireless.meh.theme.Typography.label02
@@ -69,13 +70,9 @@ fun UiPrefsEdit(
           text = stringResource(Res.string.label_prefs_layout),
           size = ButtonSize.Small,
           style = label02,
-          //              fontSize = 18.sp,
-          //          color = Color.White,
-          //          textAlign = TextAlign.Center,
-          //          modifier = Modifier.weight(1.0f),
+          color = textPrimary,
         )
 
-//        PrefLabel(text = stringResource(Res.string.label_prefs_layout))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
           UserPreferences.Layout.entries.forEachIndexed { index, selected ->
             SegmentedButton(
@@ -88,7 +85,11 @@ fun UiPrefsEdit(
                   baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
                 ),
             ) {
-              Text(text = stringResource(selected.stringRes()))
+              Text(
+                text = stringResource(selected.stringRes()),
+                style = label02,
+                color = textPrimary,
+              )
             }
           }
         }
@@ -103,8 +104,8 @@ fun UiPrefsEdit(
           text = stringResource(Res.string.label_prefs_show_outline),
           size = ButtonSize.Small,
           style = label02,
+          color = textPrimary,
         )
-//        PrefLabel(text = stringResource(Res.string.label_prefs_show_outline))
         Switch(
           checked = prefs.ui.showOutline,
           onCheckedChange = {

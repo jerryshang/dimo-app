@@ -42,6 +42,7 @@ import dev.tireless.meh.FocusableIconButton
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.Typography.heading04
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -124,8 +125,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
               text = stringResource(sections[selectedTabIndex].title),
               size = ButtonSize.Large,
               style = heading04,
-//              fontSize = 18.sp,
-//              color = Color.White,
+              color = textPrimary,
               textAlign = TextAlign.Center,
               modifier = Modifier.weight(1.0f),
             )
