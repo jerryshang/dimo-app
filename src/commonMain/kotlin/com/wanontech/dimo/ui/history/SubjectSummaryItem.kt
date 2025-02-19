@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui.history
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -32,12 +32,13 @@ import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_delete
 import com.wanontech.dimo.resources.prompt_delete_subject
 import com.wanontech.dimo.resources.title_delete_subject
-import com.wanontech.dimo.ui.theme.colorDetectMode
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Edit
-import compose.icons.tablericons.Trash
 import compose.icons.tablericons.User
 import compose.icons.tablericons.UserCheck
+import dev.tireless.meh.ConfirmationModal
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.theme.ButtonSize
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -49,13 +50,21 @@ fun SubjectSummaryItem(
   onSelect: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val showDialog = remember { MutableTransitionState(false) }
-  AnimatedVisibility(showDialog) {
-    DeleteConfirm(
-      onDismiss = { showDialog.targetState = false },
-      onConfirm = { deleteSubject(subject) },
-    )
-  }
+  val showConfirm = remember { MutableTransitionState(false) }
+//  AnimatedVisibility(showConfirm) {
+//    DeleteConfirm(
+//      onDismiss = { showConfirm.targetState = false },
+//      onConfirm = { deleteSubject(subject) },
+//    )
+//  }
+
+  ConfirmationModal(
+    visible = showConfirm.targetState,
+    title = stringResource(Res.string.title_delete_subject),
+    content = stringResource(Res.string.prompt_delete_subject),
+    onDismiss = { showConfirm.targetState = false },
+    onConfirm = { deleteSubject(subject) },
+  )
 
   Row(
     modifier = modifier.clickable { onSelect(subject.ein) },
@@ -64,7 +73,7 @@ fun SubjectSummaryItem(
   ) {
     Icon(
       imageVector = if (subject.active) TablerIcons.UserCheck else TablerIcons.User,
-      tint = if (subject.active) colorDetectMode else MaterialTheme.colorScheme.onSurface,
+//      tint = if (subject.active) colorDetectMode else MaterialTheme.colorScheme.onSurface,
       contentDescription = null,
       modifier =
         Modifier
@@ -78,32 +87,47 @@ fun SubjectSummaryItem(
         text = subject.note ?: "",
         style = MaterialTheme.typography.titleMedium,
         fontFamily = FontFamily.SansSerif,
-        color = MaterialTheme.colorScheme.onSurface,
+//        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(4.dp),
       )
     }
     Spacer(Modifier.weight(1f))
     Row {
-      Icon(
-        imageVector = TablerIcons.Edit,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
-        modifier =
-          Modifier.requiredSize(24.dp).clickable {
-            editSubject()
-          },
+//      Icon(
+//        imageVector = TablerIcons.Edit,
+//        contentDescription = null,
+// //        tint = MaterialTheme.colorScheme.onSurface,
+//        modifier =
+//          Modifier.requiredSize(24.dp).clickable {
+//            editSubject()
+//          },
+//      )
+      MonoIconButton(
+        onClick = editSubject,
+        icon = "edit",
+        size = ButtonSize.Small,
+        gap = GapSize.Unspecified,
+        color = Color.Black,
       )
-      Icon(
-        imageVector = TablerIcons.Trash,
-        tint = MaterialTheme.colorScheme.onSurface,
-        contentDescription = null,
-        modifier =
-          Modifier
-            .requiredSize(24.dp)
-            .clickable {
-              showDialog.targetState = true
-            },
+
+      MonoIconButton(
+        onClick = { showConfirm.targetState = true },
+        icon = "trash-can",
+        size = ButtonSize.Small,
+        gap = GapSize.Unspecified,
+        color = Color.Black,
       )
+//      Icon(
+//        imageVector = TablerIcons.Trash,
+// //        tint = MaterialTheme.colorScheme.onSurface,
+//        contentDescription = null,
+//        modifier =
+//          Modifier
+//            .requiredSize(24.dp)
+//            .clickable {
+//              showConfirm.targetState = true
+//            },
+//      )
     }
   }
 }

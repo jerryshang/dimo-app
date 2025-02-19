@@ -17,10 +17,9 @@ import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_purge_metrics
 import com.wanontech.dimo.resources.title_purge_metrics
-import dev.tireless.meh.DangerModal
+import dev.tireless.meh.ConfirmationModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
-import dev.tireless.meh.Text
 import dev.tireless.meh.ToggleIconButton
 import dev.tireless.meh.theme.ButtonSize
 import dev.tireless.meh.theme.LocalTheme
@@ -66,17 +65,13 @@ fun FloatingDebugPanel(
         size = ButtonSize.Medium,
         gap = GapSize.Dense,
       )
-      DangerModal(
-        isOpen = showConfirm.targetState,
+      ConfirmationModal(
+        visible = showConfirm.targetState,
         title = stringResource(Res.string.title_purge_metrics),
+        content = stringResource(Res.string.prompt_purge_metrics),
         onDismiss = { showConfirm.targetState = false },
         onConfirm = vm::vacuum,
-      ) {
-        Text(
-          text = stringResource(Res.string.prompt_purge_metrics),
-          style = MehTheme.typography.body01,
-        )
-      }
+      )
 
       ToggleIconButton(
         onClick = {

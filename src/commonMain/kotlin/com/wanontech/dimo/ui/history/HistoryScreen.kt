@@ -59,11 +59,10 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.Filter
 import compose.icons.tablericons.Notebook
 import compose.icons.tablericons.X
-import dev.tireless.meh.DangerModal
+import dev.tireless.meh.ConfirmationModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.ButtonSize
-import dev.tireless.meh.theme.MehTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -310,17 +309,13 @@ fun HistoryScreen(
 @Composable
 private fun VacuumInvoker(onConfirm: () -> Unit) {
   val showConfirm = remember { MutableTransitionState(false) }
-  DangerModal(
-    isOpen = showConfirm.targetState,
+  ConfirmationModal(
+    visible = showConfirm.targetState,
     title = stringResource(Res.string.title_purge_metrics),
+    content = stringResource(Res.string.prompt_purge_metrics),
     onDismiss = { showConfirm.targetState = false },
     onConfirm = onConfirm,
-  ) {
-    dev.tireless.meh.Text(
-      text = stringResource(Res.string.prompt_purge_metrics),
-      style = MehTheme.typography.body01,
-    )
-  }
+  )
   MonoIconButton(
     onClick = { showConfirm.targetState = true },
     icon = "clean",
