@@ -39,10 +39,10 @@ import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import dev.tireless.meh.FocusableIconButton
-import dev.tireless.meh.Label
 import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.Text
 import dev.tireless.meh.theme.ButtonSize
-import dev.tireless.meh.theme.CarbonTypography.heading04
+import dev.tireless.meh.theme.Typography.heading04
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -120,7 +120,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
 //            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            Label(
+            Text(
               text = stringResource(sections[selectedTabIndex].title),
               size = ButtonSize.Large,
               style = heading04,

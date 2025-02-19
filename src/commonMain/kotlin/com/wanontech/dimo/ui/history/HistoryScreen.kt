@@ -40,7 +40,6 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_abort
 import com.wanontech.dimo.resources.action_apply
 import com.wanontech.dimo.resources.action_close
-import com.wanontech.dimo.resources.action_confirm
 import com.wanontech.dimo.resources.prompt_purge_metrics
 import com.wanontech.dimo.resources.title_history
 import com.wanontech.dimo.resources.title_history_criteria
@@ -57,10 +56,14 @@ import com.wanontech.dimo.ui.theme.Sizes.dialogBarHeight
 import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.helper.time
 import compose.icons.TablerIcons
-import compose.icons.tablericons.ClearAll
 import compose.icons.tablericons.Filter
 import compose.icons.tablericons.Notebook
 import compose.icons.tablericons.X
+import dev.tireless.meh.DangerModal
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.MehTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -307,91 +310,21 @@ fun HistoryScreen(
 @Composable
 private fun VacuumInvoker(onConfirm: () -> Unit) {
   val showConfirm = remember { MutableTransitionState(false) }
-  AnimatedVisibility(showConfirm) {
-    Dialog(
-      onDismissRequest = {
-        showConfirm.targetState = false
-      },
-      properties =
-        DialogProperties(
-          dismissOnBackPress = true,
-          dismissOnClickOutside = false,
-          usePlatformDefaultWidth = true,
-        ),
-    ) {
-      Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-      ) {
-        Column(
-          modifier = Modifier,
-          verticalArrangement = Arrangement.SpaceBetween,
-          horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          Row(
-            modifier =
-              Modifier
-                .fillMaxWidth()
-                .requiredHeight(48.dp)
-                .padding(horizontal = 16.dp)
-                .padding(vertical = 8.dp)
-                .semantics {
-                  contentDescription = "confirm"
-                },
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = stringResource(Res.string.title_purge_metrics),
-              style = MaterialTheme.typography.titleLarge,
-            )
-          }
-
-          Text(
-            text = stringResource(Res.string.prompt_purge_metrics),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-          )
-
-          Row(
-            modifier =
-              Modifier
-                .fillMaxWidth()
-                .requiredHeight(60.dp)
-                .padding(horizontal = 16.dp)
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Spacer(modifier = Modifier.weight(1.0f))
-            TextButton(
-              onClick = {
-                showConfirm.targetState = false
-              },
-              shape = MaterialTheme.shapes.extraSmall,
-            ) {
-              Text(text = stringResource(Res.string.action_abort))
-            }
-            TextButton(
-              onClick = {
-                showConfirm.targetState = false
-                onConfirm()
-              },
-              shape = MaterialTheme.shapes.extraSmall,
-            ) {
-              Text(text = stringResource(Res.string.action_confirm))
-            }
-          }
-        }
-      }
-    }
+  DangerModal(
+    isOpen = showConfirm.targetState,
+    title = stringResource(Res.string.title_purge_metrics),
+    onDismiss = { showConfirm.targetState = false },
+    onConfirm = onConfirm,
+  ) {
+    dev.tireless.meh.Text(
+      text = stringResource(Res.string.prompt_purge_metrics),
+      style = MehTheme.typography.body01,
+    )
   }
-
-  SlimIconButton(
-    onClick = {
-      showConfirm.targetState = true
-    },
-    icon = TablerIcons.ClearAll,
-    tint = Colors.Dark.idle,
+  MonoIconButton(
+    onClick = { showConfirm.targetState = true },
+    icon = "clean",
+    size = ButtonSize.Medium,
+    gap = GapSize.Dense,
   )
 }

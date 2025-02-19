@@ -34,10 +34,10 @@ import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Power
-import dev.tireless.meh.Label
+import dev.tireless.meh.Text
 import dev.tireless.meh.theme.ButtonSize
-import dev.tireless.meh.theme.CarbonTypography.label02
 import dev.tireless.meh.theme.Colors.textSecondary
+import dev.tireless.meh.theme.Typography.label02
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,12 +66,12 @@ fun AppInfo(modifier: Modifier = Modifier) {
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Label(
+      Text(
         text = stringResource(Res.string.label_prefs_build),
         size = ButtonSize.Small,
         style = label02,
       )
-      Label(
+      Text(
         text = buildInfo(),
         size = ButtonSize.Small,
         style = label02,
@@ -103,12 +103,12 @@ fun AppInfo(modifier: Modifier = Modifier) {
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Label(
+      Text(
         text = stringResource(Res.string.label_prefs_copyright),
         size = ButtonSize.Small,
         style = label02,
       )
-      Label(
+      Text(
         text = stringResource(Res.string.copyright),
         size = ButtonSize.Small,
         style = label02,

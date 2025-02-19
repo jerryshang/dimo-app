@@ -36,6 +36,8 @@ import org.koin.core.qualifier.named
 
 fun main() =
   application {
+    java.util.Locale.setDefault(java.util.Locale("zh", "CN"))
+
     Napier.base(DebugAntilog())
 
     startKoin {

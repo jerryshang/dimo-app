@@ -1,10 +1,12 @@
 package com.wanontech.dimo.ui
 
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -12,11 +14,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.board.MockMode
+import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.prompt_purge_metrics
+import com.wanontech.dimo.resources.title_purge_metrics
+import dev.tireless.meh.DangerModal
+import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.Text
 import dev.tireless.meh.ToggleIconButton
 import dev.tireless.meh.theme.ButtonSize
 import dev.tireless.meh.theme.LocalTheme
 import dev.tireless.meh.theme.MehTheme
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FloatingDebugPanel(
@@ -39,7 +48,6 @@ fun FloatingDebugPanel(
   val scope = rememberCoroutineScope()
 
   CompositionLocalProvider(LocalTheme provides MehTheme) {
-    // vacuum data
     Row(
       modifier =
         modifier
@@ -47,22 +55,28 @@ fun FloatingDebugPanel(
             color = Color.Black.copy(alpha = 0.6f),
             shape = RectangleShape,
           ),
-//        .padding(horizontal = Sizes.blockPadding)
-      //        .border(
-//          width = 1.dp,
-//          color = Color.White,
-//          shape = MaterialTheme.shapes.extraSmall,
-//        ).padding(horizontal = Sizes.blockPadding)
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceAround,
     ) {
+      // vacuum data
+      val showConfirm = remember { MutableTransitionState(false) }
       MonoIconButton(
-        onClick = vm::vacuum,
+        onClick = { showConfirm.targetState = true },
         icon = "clean",
         size = ButtonSize.Medium,
-        dense = true,
-//      modifier = Modifier.size(36.dp),
+        gap = GapSize.Dense,
       )
+      DangerModal(
+        isOpen = showConfirm.targetState,
+        title = stringResource(Res.string.title_purge_metrics),
+        onDismiss = { showConfirm.targetState = false },
+        onConfirm = vm::vacuum,
+      ) {
+        Text(
+          text = stringResource(Res.string.prompt_purge_metrics),
+          style = MehTheme.typography.body01,
+        )
+      }
 
       ToggleIconButton(
         onClick = {
@@ -71,8 +85,7 @@ fun FloatingDebugPanel(
         state = boardConfig.mockMode,
         on = Pair(MockMode.Demonstration, "stop"),
         off = Pair(MockMode.Disabled, "play"),
-//      modifier = Modifier.border(1.dp, Color.Blue),
-        dense = true,
+        gap = GapSize.Dense,
       )
 
       ToggleIconButton(
@@ -82,8 +95,7 @@ fun FloatingDebugPanel(
         state = prefs.cloudData.enabled,
         on = Pair(true, "cloud"),
         off = Pair(false, "cloud--offline"),
-//      modifier = Modifier.border(1.dp, Color.Blue),
-        dense = true,
+        gap = GapSize.Dense,
       )
     }
   }
