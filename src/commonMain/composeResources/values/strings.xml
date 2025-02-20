@@ -55,10 +55,11 @@
   <!-- beta -->
   <string name="label_bandwidth">带宽</string>
   <string name="label_plmn">PLMN</string>
-  <string name="title_sys_mode">系统模式</string>
-  <string name="label_sys_mode">系统模式</string>
-  <string name="prompt_sys_mode">注意：模式切换成功后，模块会自动重启。频点需要重新手动设置。</string>
+  <string name="title_switch_sys_mode">切换采集制式</string>
+  <string name="prompt_switch_sys_mode">业务板需要重启以完成制式切换，时间大约1-2分钟。</string>
+  <string name="label_sys_mode">业务板制式</string>
   <string name="label_arfcn">频点</string>
+  <string name="prompt_sys_mode">TDD: 中国移动/广电；FDD: 中国电信/联通</string>
   <string name="label_arfcns">多频点</string>
   <string name="label_dlearfcn">下行</string>
   <string name="label_ulearfcn">上行</string>

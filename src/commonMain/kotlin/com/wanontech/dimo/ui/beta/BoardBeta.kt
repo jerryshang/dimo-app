@@ -11,15 +11,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.RfStatus
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.home.widget.icon
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
@@ -60,7 +57,7 @@ fun BoardBeta(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.padding(horizontal = Sizes.blockPadding),
     ) {
-      DuplexModeDialog(board = board)
+      DuplexModeInvoker(board = board)
       if (board.arfcnState.band.isActive()) {
         Column(
           modifier =

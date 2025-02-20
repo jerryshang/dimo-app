@@ -55,9 +55,10 @@
   <!-- beta -->
   <string name="label_bandwidth">Bandwidth</string>
   <string name="label_plmn">PLMN</string>
-  <string name="title_sys_mode">Sys Mode</string>
-  <string name="label_sys_mode">Sys mode</string>
-  <string name="prompt_sys_mode">Attention: The device will reboot if the sys mode successful changed.  You might need to re-configure station work mode.</string>
+  <string name="title_switch_sys_mode">Switch Duplex Mode</string>
+  <string name="prompt_switch_sys_mode">The device will reboot to apply new sys mode. It will take 1-2 minutes.</string>
+  <string name="label_sys_mode">Duplex mode</string>
+  <string name="prompt_sys_mode">TDD: China Mobile/Broadcast; FDD: China Telecom/Unicom</string>
   <string name="label_arfcn">Arfcn</string>
   <string name="label_arfcns">Arfcns</string>
   <string name="label_dlearfcn">Downlink</string>
