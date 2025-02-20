@@ -1,8 +1,5 @@
 package com.wanontech.dimo.ui.history
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,11 +18,8 @@ import com.wanontech.dimo.resources.label_subject_edit
 import com.wanontech.dimo.resources.label_subject_ein
 import com.wanontech.dimo.resources.label_subject_note
 import com.wanontech.dimo.resources.title_edit_subject
-import dev.tireless.meh.FormHelper
-import dev.tireless.meh.FormLabel
 import dev.tireless.meh.FormModal
 import dev.tireless.meh.Input
-import dev.tireless.meh.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -47,45 +41,28 @@ fun SubjectEdit(
     onConfirm = { onConfirm(current) },
     modifier = modifier,
   ) {
-    Column {
-      FormLabel(
-        text = stringResource(Res.string.label_subject_ein),
-      )
-      Box(modifier = Modifier.size(Spacing.spacing03.dp))
-      Input(
-        value = current.ein,
-        onValueChange = {
-          if (it.matches(pattern)) {
-            current = current.copy(ein = it)
-          }
-        },
-        placeholder = stringResource(Res.string.input_subject_ein_placeholder),
-        readOnly = current.source == Subject.Source.Cloud,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      )
-      Box(modifier = Modifier.size(Spacing.spacing02.dp))
-      FormHelper(
-        text = stringResource(Res.string.input_subject_ein_helper),
-      )
-    }
+    Input(
+      value = current.ein,
+      onValueChange = {
+        if (it.matches(pattern)) {
+          current = current.copy(ein = it)
+        }
+      },
+      placeholder = stringResource(Res.string.input_subject_ein_placeholder),
+      readOnly = current.source == Subject.Source.Cloud,
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+      label = stringResource(Res.string.label_subject_ein),
+      helper = stringResource(Res.string.input_subject_ein_helper),
+    )
 
-    Column {
-      FormLabel(
-        text = stringResource(Res.string.label_subject_note),
-      )
-      Box(modifier = Modifier.size(Spacing.spacing03.dp))
-
-      Input(
-        value = current.note ?: "",
-        onValueChange = {
-          current = current.copy(note = it)
-        },
-        placeholder = stringResource(Res.string.input_subject_note_placeholder),
-      )
-      Box(modifier = Modifier.size(Spacing.spacing02.dp))
-      FormHelper(
-        text = stringResource(Res.string.input_subject_note_helper),
-      )
-    }
+    Input(
+      value = current.note ?: "",
+      onValueChange = {
+        current = current.copy(note = it)
+      },
+      placeholder = stringResource(Res.string.input_subject_note_placeholder),
+      label = stringResource(Res.string.label_subject_note),
+      helper = stringResource(Res.string.input_subject_note_helper),
+    )
   }
 }

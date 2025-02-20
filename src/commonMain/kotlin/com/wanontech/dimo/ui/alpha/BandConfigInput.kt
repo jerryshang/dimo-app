@@ -33,10 +33,10 @@ import com.wanontech.dimo.module.alpha.ALPHA_BANDS
 import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.module.alpha.ChinaOperator
 import com.wanontech.dimo.resources.Res
+import com.wanontech.dimo.resources.label_arfcn_dl
+import com.wanontech.dimo.resources.label_arfcn_ul
 import com.wanontech.dimo.resources.label_band
-import com.wanontech.dimo.resources.label_dlearfcn
 import com.wanontech.dimo.resources.label_gpsoffset
-import com.wanontech.dimo.resources.label_ulearfcn
 import com.wanontech.dimo.resources.text_earfcn
 import com.wanontech.dimo.resources.text_offset
 import compose.icons.TablerIcons
@@ -126,7 +126,7 @@ fun BandConfigInput(
               },
           label = {
             Text(
-              text = stringResource(Res.string.label_dlearfcn),
+              text = stringResource(Res.string.label_arfcn_dl),
               style = MaterialTheme.typography.labelSmall,
             )
           },
@@ -141,7 +141,7 @@ fun BandConfigInput(
           modifier = Modifier.requiredWidth(100.dp).padding(horizontal = 4.dp),
           label = {
             Text(
-              text = stringResource(Res.string.label_ulearfcn),
+              text = stringResource(Res.string.label_arfcn_ul),
               style = MaterialTheme.typography.labelSmall,
             )
           },

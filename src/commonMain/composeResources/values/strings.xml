@@ -23,14 +23,22 @@
   <string name="label_mode_capture">采集</string>
   <string name="label_mode_detect">强度</string>
 
+  <!-- board -->
+  <string name="label_arfcn_polling">多频点轮询</string>
+  <string name="label_group_arfcn">工作频点</string>
+  <string name="label_group_arfcns">轮询频点</string>
+  <string name="label_band">频段</string>
+<!--  <string name="label_arfcn">频点</string>-->
+  <string name="label_arfcn_dl">下行频点</string>
+  <string name="label_arfcn_ul">上行频点</string>
+
   <!-- alpha -->
   <string name="title_config">配置</string>
+  <string name="prompt_board_config">配置业务板参数，点击确认后生效。</string>
   <string name="label_operator">运营商</string>
   <string name="label_power">功率</string>
   <string name="label_power_low">低</string>
   <string name="label_power_high">高</string>
-  <string name="label_band">频段</string>
-  <string name="label_earfcn">频点</string>
   <string name="text_earfcn">频点范围：%1$s，常用频点：%2$s</string>
   <string name="text_offset">常用频偏：%1$s</string>
   <string name="label_gpsoffset">帧偏</string>
@@ -58,11 +66,7 @@
   <string name="title_switch_sys_mode">切换采集制式</string>
   <string name="prompt_switch_sys_mode">业务板需要重启以完成制式切换，时间大约1-2分钟。</string>
   <string name="label_sys_mode">业务板制式</string>
-  <string name="label_arfcn">频点</string>
   <string name="prompt_sys_mode">TDD: 中国移动/广电；FDD: 中国电信/联通</string>
-  <string name="label_arfcns">多频点</string>
-  <string name="label_dlearfcn">下行</string>
-  <string name="label_ulearfcn">上行</string>
   <string name="label_decrease">降功</string>
   <string name="prompt_bands_polling">频点每 %1$d 秒切换。功能停用或应用停止后，设备仅保留最后生效频点。</string>
   <string name="event_polling_started">开始频点轮询。</string>

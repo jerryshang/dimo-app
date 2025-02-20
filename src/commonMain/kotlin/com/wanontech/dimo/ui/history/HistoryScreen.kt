@@ -62,7 +62,7 @@ import compose.icons.tablericons.X
 import dev.tireless.meh.ConfirmationModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
-import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.ControlSize
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -320,7 +320,7 @@ private fun VacuumInvoker(onConfirm: () -> Unit) {
   MonoIconButton(
     onClick = { showConfirm.targetState = true },
     icon = "clean",
-    size = ButtonSize.Medium,
+    size = ControlSize.Medium,
     gap = GapSize.Dense,
   )
 }

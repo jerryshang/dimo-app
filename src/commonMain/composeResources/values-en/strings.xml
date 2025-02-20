@@ -23,14 +23,23 @@
   <string name="label_mode_capture">Cpt.</string>
   <string name="label_mode_detect">Det.</string>
 
+  <!-- board -->
+  <string name="label_arfcn_polling">Arfcn Polling</string>
+  <string name="label_group_arfcn">Arfcn</string>
+  <string name="label_group_arfcns">Arfcns</string>
+  <string name="label_band">Band</string>
+<!--  <string name="label_arfcn">Arfcn</string>-->
+  <string name="label_arfcn_dl">Downlink</string>
+  <string name="label_arfcn_ul">Uplink</string>
+
+
   <!-- alpha -->
   <string name="title_config">Config</string>
+  <string name="prompt_board_config">Config board, click "Confirm" to apply.</string>
   <string name="label_operator">Operator</string>
   <string name="label_power">RF Power</string>
   <string name="label_power_low">Low</string>
   <string name="label_power_high">High</string>
-  <string name="label_band">Band</string>
-  <string name="label_earfcn">EARFCN</string>
   <string name="text_earfcn">Range：%1$s，common：%2$s</string>
   <string name="text_offset">Common offsets：%1$s</string>
   <string name="label_gpsoffset">GPS offset</string>
@@ -59,10 +68,6 @@
   <string name="prompt_switch_sys_mode">The device will reboot to apply new sys mode. It will take 1-2 minutes.</string>
   <string name="label_sys_mode">Duplex mode</string>
   <string name="prompt_sys_mode">TDD: China Mobile/Broadcast; FDD: China Telecom/Unicom</string>
-  <string name="label_arfcn">Arfcn</string>
-  <string name="label_arfcns">Arfcns</string>
-  <string name="label_dlearfcn">Downlink</string>
-  <string name="label_ulearfcn">Uplink</string>
   <string name="label_decrease">Power⌄</string>
   <string name="prompt_bands_polling">Arfcn polls every %1$d seconds. Module will run on the main arfcn after polling stopped.</string>
   <string name="event_polling_started">Start arfcn polling.</string>

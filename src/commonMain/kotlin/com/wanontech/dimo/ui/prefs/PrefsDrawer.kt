@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,16 +33,17 @@ import com.wanontech.dimo.resources.label_prefs_function
 import com.wanontech.dimo.resources.label_prefs_info
 import com.wanontech.dimo.resources.label_prefs_map
 import com.wanontech.dimo.resources.label_prefs_security
-import com.wanontech.dimo.resources.label_prefs_ui
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import dev.tireless.meh.FocusableIconButton
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.Colors.textPrimary
-import dev.tireless.meh.theme.Typography.heading04
+import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.Typography.heading03
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -55,25 +55,30 @@ data class DrawerTab(
 
 @Composable
 fun PrefsDrawer(modifier: Modifier = Modifier) {
+  val engineeringEnabled = LocalPrefs.current.engineering.engineeringEnabled
   val modal = LocalUiState.current.modal
   val updateUi = LocalUpdateUiState.current
   val drawerWidthDp = 540.dp
   val density = LocalDensity.current
 
   val sections =
-    remember {
+    remember(engineeringEnabled) {
       listOf(
-        DrawerTab(Res.string.label_prefs_ui, "row") { UiPrefsEdit() },
+        DrawerTab(Res.string.label_prefs_info, "information") { AppInfo() },
+//        DrawerTab(Res.string.label_prefs_ui, "row") { UiPrefsEdit() },
         DrawerTab(Res.string.label_prefs_board, "chip") { BoardPrefsEdit() },
         DrawerTab(Res.string.label_prefs_security, "security") { SecurityPrefsEdit() },
         DrawerTab(Res.string.label_prefs_map, "map") { MapPrefsEdit() },
         DrawerTab(Res.string.label_prefs_cloud_data, "cloud--upload") { CloudPrefsEdit() },
         DrawerTab(Res.string.label_prefs_function, "development") { FunctionPrefsEdit() },
-        DrawerTab(Res.string.label_prefs_engineering, "debug") { EngineeringPrefsEdit() },
-        DrawerTab(Res.string.label_prefs_info, "information") { AppInfo() },
-      )
+      ) +
+        if (engineeringEnabled) {
+          listOf(DrawerTab(Res.string.label_prefs_engineering, "debug") { EngineeringPrefsEdit() })
+        } else {
+          emptyList()
+        }
     }
-  var selectedTabIndex by remember { mutableStateOf(0) }
+  var selectedTabIndex by remember(engineeringEnabled) { mutableStateOf(0) }
 
   AnimatedVisibility(
     visible = modal == Modal.Prefs,
@@ -81,7 +86,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
     exit = slideOutHorizontally(targetOffsetX = { with(density) { drawerWidthDp.roundToPx() } }),
   ) {
     Box(
-      modifier = modifier.fillMaxSize().clickable(enabled = false) {},
+      modifier = modifier.fillMaxSize().clickable(enabled = false) { },
       contentAlignment = Alignment.CenterEnd,
     ) {
       Row(
@@ -97,19 +102,13 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
               icon = tab.icon,
               onClick = { selectedTabIndex = index },
               active = selectedTabIndex == index,
-              size = ButtonSize.Medium,
+              size = ControlSize.Medium,
             )
-//            SvgIcon(name = tab.icon)
-//            Tab(
-//              selected = selectedTabIndex == index,
-//              onClick = { selectedTabIndex = index },
-//              text = { Text(stringResource(tab.title)) },
-//            )
           }
         }
         VerticalDivider(
           thickness = 1.dp,
-          color = Color.Gray,
+          color = Colors.borderInverse, // FIXME ???
           modifier = Modifier,
         )
         Column(modifier = Modifier.fillMaxSize()) {
@@ -123,8 +122,8 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
           ) {
             Text(
               text = stringResource(sections[selectedTabIndex].title),
-              size = ButtonSize.Large,
-              style = heading04,
+              size = ControlSize.Large,
+              style = heading03,
               color = textPrimary,
               textAlign = TextAlign.Center,
               modifier = Modifier.weight(1.0f),
@@ -132,10 +131,10 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
             MonoIconButton(
               onClick = { updateUi(Modal.None) },
               icon = "close",
-              size = ButtonSize.Large,
+              size = ControlSize.Large,
             )
           }
-          HorizontalDivider(thickness = 1.dp, color = Color.Gray)
+//          HorizontalDivider(thickness = 1.dp, color = Color.Gray)
 
           // Content
           Box(

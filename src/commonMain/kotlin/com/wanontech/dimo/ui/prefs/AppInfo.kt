@@ -35,9 +35,9 @@ import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Power
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.ButtonSize
 import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.Colors.textSecondary
+import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.Typography.label02
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -69,13 +69,13 @@ fun AppInfo(modifier: Modifier = Modifier) {
     ) {
       Text(
         text = stringResource(Res.string.label_prefs_build),
-        size = ButtonSize.Small,
+        size = ControlSize.Small,
         style = label02,
         color = textPrimary,
       )
       Text(
         text = buildInfo(),
-        size = ButtonSize.Small,
+        size = ControlSize.Small,
         style = label02,
         color = textSecondary,
         modifier =
@@ -107,13 +107,13 @@ fun AppInfo(modifier: Modifier = Modifier) {
     ) {
       Text(
         text = stringResource(Res.string.label_prefs_copyright),
-        size = ButtonSize.Small,
+        size = ControlSize.Small,
         style = label02,
         color = textPrimary,
       )
       Text(
         text = stringResource(Res.string.copyright),
-        size = ButtonSize.Small,
+        size = ControlSize.Small,
         style = label02,
         color = textSecondary,
       )

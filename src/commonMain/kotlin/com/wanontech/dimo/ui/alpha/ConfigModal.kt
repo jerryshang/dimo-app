@@ -1,10 +1,11 @@
 package com.wanontech.dimo.ui.alpha
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -33,13 +34,12 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvFunctionPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPlmnPara
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand
 import com.wanontech.dimo.module.alpha.ap.MessageRecvPollBand.Companion.TOTAL_INTER_BANDS
-import com.wanontech.dimo.module.alpha.ap.MessageRecvRfPara
 import com.wanontech.dimo.module.alpha.duplexMode
 import com.wanontech.dimo.module.alpha.powerLevels
 import com.wanontech.dimo.module.alpha.toFrameStructureType
 import com.wanontech.dimo.module.alpha.toPowerLevel
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.label_band
+import com.wanontech.dimo.resources.label_group_arfcns
 import com.wanontech.dimo.resources.label_operator
 import com.wanontech.dimo.resources.label_power
 import com.wanontech.dimo.resources.label_power_high
@@ -50,9 +50,12 @@ import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
-import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.toArfcn
 import com.wanontech.dimo.ui.toBandConfig
+import dev.tireless.meh.FormLabel
+import dev.tireless.meh.FormModal
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.sizeModalWide
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -107,10 +110,14 @@ fun ConfigModal(
   val currentRfPara by remember(board.rfPara) { mutableStateOf(board.rfPara) }
   val currentFunPara by remember(board.funcPara) { mutableStateOf(board.funcPara) }
 
-  FormDialog(
-    stringResource(Res.string.title_config),
-    board.rfPara ?: MessageRecvRfPara.Default,
-    action = {
+  FormModal(
+    visible = true,
+    title = stringResource(Res.string.title_config),
+//    board.rfPara ?: MessageRecvRfPara.Default,
+    onDismiss = {
+      updateUi(Modal.None)
+    },
+    onConfirm = {
       val main = currentBands[0]
 
       CoroutineScope(Job()).launch {
@@ -200,48 +207,37 @@ fun ConfigModal(
       }
       updateUi(Modal.None)
     },
-    cancel = {
-      updateUi(Modal.None)
-    },
-    modifier = modifier.padding(horizontal = 12.dp),
+    modifier = modifier.width(sizeModalWide),
   ) {
     // power level
-    Row(
-      modifier = Modifier.padding(4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        stringResource(Res.string.label_power),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      Text(
-        text = stringResource(Res.string.label_power_low),
-        color = MaterialTheme.colorScheme.outline,
-      )
-      Slider(
-        value = currentPowerLevel.toFloat(),
-        onValueChange = { currentPowerLevel = it.toInt() },
-        valueRange = 0f..10f,
-        onValueChangeFinished = {},
-        steps = 9,
-        modifier = Modifier.weight(1.0f).padding(horizontal = 16.dp),
-      )
-      Text(
-        text = stringResource(Res.string.label_power_high),
-        color = MaterialTheme.colorScheme.outline,
-      )
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+      FormLabel(text = stringResource(Res.string.label_power))
+      Row(
+        modifier = Modifier.padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = stringResource(Res.string.label_power_low),
+          color = MaterialTheme.colorScheme.outline,
+        )
+        Slider(
+          value = currentPowerLevel.toFloat(),
+          onValueChange = { currentPowerLevel = it.toInt() },
+          valueRange = 0f..10f,
+          onValueChangeFinished = {},
+          steps = 9,
+          modifier = Modifier.weight(1.0f).padding(horizontal = 16.dp),
+        )
+        Text(
+          text = stringResource(Res.string.label_power_high),
+          color = MaterialTheme.colorScheme.outline,
+        )
+      }
     }
 
-    Row(
-      modifier = Modifier.padding(4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        stringResource(Res.string.label_operator),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleMedium,
-      )
+    // operator
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+      FormLabel(text = stringResource(Res.string.label_operator))
       val options =
         ChinaOperator.entries
           .filterNot { it == ChinaOperator.Unknown }
@@ -260,24 +256,19 @@ fun ConfigModal(
     }
 
     // bands
-    Row(
-      modifier = Modifier.padding(4.dp),
-      verticalAlignment = Alignment.Top,
-    ) {
-      Text(
-        stringResource(Res.string.label_band),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      Column(modifier = Modifier.fillMaxWidth()) {
-        currentBands.forEachIndexed { index, bandConfig ->
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+      FormLabel(text = stringResource(Res.string.label_group_arfcns))
+      Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.spacing02.dp)) {
+        currentBands.forEachIndexed { idx, bandConfig ->
           ArfcnInput(
             arfcn = bandConfig.toArfcn(),
-            updateArfcn = { currentBands[index] = it.toBandConfig() },
+            updateArfcn = { currentBands[idx] = it.toBandConfig() },
             bands = ALPHA_BANDS.toList(),
             modifier = Modifier,
+            showLabel = idx == 0,
           )
         }
+//      }
       }
     }
   }

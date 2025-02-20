@@ -38,7 +38,7 @@ import compose.icons.tablericons.UserCheck
 import dev.tireless.meh.ConfirmationModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
-import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.ControlSize
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -106,7 +106,7 @@ fun SubjectSummaryItem(
       MonoIconButton(
         onClick = editSubject,
         icon = "edit",
-        size = ButtonSize.Small,
+        size = ControlSize.Small,
         gap = GapSize.Unspecified,
         color = Color.Black,
       )
@@ -114,7 +114,7 @@ fun SubjectSummaryItem(
       MonoIconButton(
         onClick = { showConfirm.targetState = true },
         icon = "trash-can",
-        size = ButtonSize.Small,
+        size = ControlSize.Small,
         gap = GapSize.Unspecified,
         color = Color.Black,
       )

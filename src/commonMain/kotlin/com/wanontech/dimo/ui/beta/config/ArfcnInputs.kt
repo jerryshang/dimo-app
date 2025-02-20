@@ -17,6 +17,7 @@ fun ArfcnInputs(
   duplexMode: DuplexMode,
   fields: InputFields,
   enabled: Boolean,
+  showLabel: Boolean,
   updateField: (String, String) -> Unit,
 ) {
   val fieldBand: InputField<Band> = fields.holder.getTyped("band")
@@ -47,5 +48,6 @@ fun ArfcnInputs(
     },
     bands = Band.entries.filter { it.mode == duplexMode },
     modifier = Modifier,
+    showLabel = showLabel,
   )
 }

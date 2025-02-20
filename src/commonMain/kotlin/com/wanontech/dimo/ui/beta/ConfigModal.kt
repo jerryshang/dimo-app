@@ -1,25 +1,20 @@
 package com.wanontech.dimo.ui.beta
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.board.beta.POLLING_INTERVAL_SECS
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
+import com.wanontech.dimo.module.Bandwidth
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.module.beta.ServingCellCfgInfo
@@ -30,10 +25,12 @@ import com.wanontech.dimo.module.beta.plmn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_polling_stopped
 import com.wanontech.dimo.resources.event_sent_secondary_plmns_set
-import com.wanontech.dimo.resources.label_arfcn
-import com.wanontech.dimo.resources.label_arfcns
+import com.wanontech.dimo.resources.label_arfcn_polling
 import com.wanontech.dimo.resources.label_bandwidth
+import com.wanontech.dimo.resources.label_group_arfcn
+import com.wanontech.dimo.resources.label_group_arfcns
 import com.wanontech.dimo.resources.prompt_bands_polling
+import com.wanontech.dimo.resources.prompt_board_config
 import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.Arfcn
 import com.wanontech.dimo.ui.ArfcnInput
@@ -46,10 +43,14 @@ import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.beta.config.ArfcnInputs
-import com.wanontech.dimo.ui.beta.config.BandwidthSelect
-import com.wanontech.dimo.ui.components.FormDialog
 import com.wanontech.dimo.ui.shared.InputField
 import com.wanontech.dimo.ui.shared.InputFields
+import dev.tireless.meh.Dropdown
+import dev.tireless.meh.FormLabel
+import dev.tireless.meh.FormModal
+import dev.tireless.meh.Toggle
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.sizeModalWide
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -115,10 +116,11 @@ fun ConfigModal(
   // status on -> pause does not trigger changes
   var snapshotPollingStatus by remember(polling.status.active()) { mutableStateOf(polling.status) }
 
-  FormDialog(
+  FormModal(
+    visible = true,
     title = stringResource(Res.string.title_config),
-    initial = snapshotConfig,
-    action = {
+    onDismiss = { updateUi(Modal.None) },
+    onConfirm = {
       updateUi(Modal.None)
 
       eventsHolder.post(
@@ -148,10 +150,6 @@ fun ConfigModal(
         ),
       )
       if (snapshotPollingStatus.active() && arfcns.isNotEmpty()) {
-//          eventsHolder.post(
-//            Event.Type.Info,
-//            Res.string.event_polling_started,
-//          )
         updatePolling(PollingState.PollingStatus.On)
       } else {
         eventsHolder.post(
@@ -175,136 +173,95 @@ fun ConfigModal(
         snapshotPollingStatus = PollingState.PollingStatus.Off
       }
     },
-    cancel = {
-      updateUi(Modal.None)
-    },
-    modifier = modifier,
+    modifier = modifier.width(sizeModalWide),
+    label = stringResource(Res.string.prompt_board_config),
   ) {
-    // bandwidth
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_bandwidth),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      BandwidthSelect(snapshotConfig.bandwidth) {
-        snapshotConfig = snapshotConfig.copy(bandwidth = it)
-      }
-    }
-
-    // polling bands
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = stringResource(Res.string.label_arfcns),
-        modifier = Modifier.requiredWidth(120.dp),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Switch(
-          checked = snapshotPollingStatus.active(),
-          onCheckedChange = { checked ->
-            if (!checked) {
-              snapshotPollingStatus = PollingState.PollingStatus.Off
-            } else {
-              if (!snapshotPollingStatus.active()) {
-                snapshotPollingStatus = PollingState.PollingStatus.On
-              }
-            }
-          },
-          modifier = Modifier.padding(horizontal = 8.dp),
-        )
-        Text(
-          text = stringResource(Res.string.prompt_bands_polling, POLLING_INTERVAL_SECS),
-          style = MaterialTheme.typography.labelMedium,
-        )
-      }
-    }
+    Toggle(
+      checked = snapshotPollingStatus.active(),
+      onCheckedChange = { checked ->
+        if (!checked) {
+          snapshotPollingStatus = PollingState.PollingStatus.Off
+        } else {
+          if (!snapshotPollingStatus.active()) {
+            snapshotPollingStatus = PollingState.PollingStatus.On
+          }
+        }
+      },
+      label = stringResource(Res.string.label_arfcn_polling),
+      helper = stringResource(Res.string.prompt_bands_polling, POLLING_INTERVAL_SECS),
+    )
 
     if (snapshotPollingStatus.active()) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        verticalAlignment = Alignment.Top,
-      ) {
-        Text(
-          text = "",
-          modifier = Modifier.requiredWidth(120.dp),
-          style = MaterialTheme.typography.titleMedium,
-        )
+      FormLabel(text = stringResource(Res.string.label_group_arfcns))
 
-        Column {
-          arfcnInputsList.forEachIndexed { idx, fields ->
-            ArfcnInputs(
-              duplexMode = board.sysMode.mode,
-              fields = fields,
-              enabled = snapshotPollingStatus.active(),
-            ) { name, value ->
-              arfcnInputsList =
-                arfcnInputsList.mapIndexed { index, arfcnInputs ->
-                  if (idx == index) {
-                    arfcnInputs.copy(
-                      holder =
-                        arfcnInputs.holder.mapValues { e ->
-                          if (e.key == name) {
-                            e.value.copy(value = value)
-                          } else {
-                            e.value
-                          }
-                        },
-                    )
-                  } else {
-                    arfcnInputs
-                  }
+      Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+        arfcnInputsList.forEachIndexed { idx, fields ->
+          ArfcnInputs(
+            duplexMode = board.sysMode.mode,
+            fields = fields,
+            enabled = snapshotPollingStatus.active(),
+            showLabel = idx == 0,
+          ) { name, value ->
+            arfcnInputsList =
+              arfcnInputsList.mapIndexed { index, arfcnInputs ->
+                if (idx == index) {
+                  arfcnInputs.copy(
+                    holder =
+                      arfcnInputs.holder.mapValues { e ->
+                        if (e.key == name) {
+                          e.value.copy(value = value)
+                        } else {
+                          e.value
+                        }
+                      },
+                  )
+                } else {
+                  arfcnInputs
                 }
-            }
+              }
           }
         }
       }
     } else {
       // arfcn
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = stringResource(Res.string.label_arfcn),
-          modifier = Modifier.requiredWidth(120.dp),
-          style = MaterialTheme.typography.titleMedium,
-        )
-        ArfcnInput(
-          arfcn =
-            Arfcn(
-              band = snapshotConfig.band,
-              dl = snapshotConfig.dlEarfcn,
-              gpsOffset = null,
-            ),
-          updateArfcn = {
-            snapshotConfig =
-              snapshotConfig.copy(
-                band = it.band,
-                dlEarfcn = it.dl ?: 0,
-                ulEarfcn =
-                  if (DuplexMode.FDD == board.sysMode.mode) {
+      FormLabel(text = stringResource(Res.string.label_group_arfcn))
+
+      ArfcnInput(
+        arfcn =
+          Arfcn(
+            band = snapshotConfig.band,
+            dl = snapshotConfig.dlEarfcn,
+            gpsOffset = null,
+          ),
+        updateArfcn = {
+          snapshotConfig =
+            snapshotConfig.copy(
+              band = it.band,
+              dlEarfcn = it.dl ?: 0,
+              ulEarfcn =
+                if (DuplexMode.FDD == board.sysMode.mode) {
+                  (
                     (
-                      (
-                        it.dl
-                          ?: 0
-                      ) + 18_000
-                    )
-                  } else {
-                    255
-                  },
-              )
-          },
-          bands = Band.entries.filter { it.mode == board.sysMode.mode },
-          modifier = Modifier,
-        )
-      }
+                      it.dl
+                        ?: 0
+                    ) + 18_000
+                  )
+                } else {
+                  255
+                },
+            )
+        },
+        bands = Band.entries.filter { it.mode == board.sysMode.mode },
+        modifier = Modifier,
+      )
     }
+
+    // bandwidth
+    Dropdown(
+      options = Bandwidth.entries.associateWith { it.note },
+      selectedOption = snapshotConfig.bandwidth,
+      onOptionSelected = { snapshotConfig = snapshotConfig.copy(bandwidth = it) },
+      label = stringResource(Res.string.label_bandwidth),
+    )
   }
 }

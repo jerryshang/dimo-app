@@ -2,44 +2,24 @@ package com.wanontech.dimo.ui.prefs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.label_prefs_layout
 import com.wanontech.dimo.resources.label_prefs_show_outline
 import com.wanontech.dimo.resources.label_prefs_ui
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.theme.Sizes
-import dev.tireless.meh.Text
 import dev.tireless.meh.Toggle
-import dev.tireless.meh.theme.ButtonSize
-import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.LocalBorder
 import dev.tireless.meh.theme.ToggleSize
-import dev.tireless.meh.theme.Typography.label02
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun UiPrefsEdit(
-//  prefs: UserPreferences,
-//  updatePrefs: (UserPreferences) -> Unit,
-  modifier: Modifier = Modifier,
-) {
+fun UiPrefsEdit(modifier: Modifier = Modifier) {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
 
@@ -60,61 +40,9 @@ fun UiPrefsEdit(
       label = stringResource(Res.string.label_prefs_show_outline),
     )
 
-    if (defaults.featEngineering && prefs.engineering.engineeringEnabled) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        Text(
-          text = stringResource(Res.string.label_prefs_layout),
-          size = ButtonSize.Small,
-          style = label02,
-          color = textPrimary,
-        )
-
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-          UserPreferences.Layout.entries.forEachIndexed { index, selected ->
-            SegmentedButton(
-              selected = prefs.ui.layout == selected,
-              onClick = { updatePrefs(prefs.copy(ui = prefs.ui.copy(layout = selected))) },
-              shape =
-                SegmentedButtonDefaults.itemShape(
-                  index = index,
-                  count = UserPreferences.Layout.entries.size,
-                  baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
-                ),
-            ) {
-              Text(
-                text = stringResource(selected.stringRes()),
-                style = label02,
-                color = textPrimary,
-              )
-            }
-          }
-        }
-      }
-
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        Text(
-          text = stringResource(Res.string.label_prefs_show_outline),
-          size = ButtonSize.Small,
-          style = label02,
-          color = textPrimary,
-        )
-        Switch(
-          checked = prefs.ui.showOutline,
-          onCheckedChange = {
-            updatePrefs(prefs.copy(ui = prefs.ui.copy(showOutline = it)))
-          },
-          modifier = Modifier.padding(horizontal = 8.dp),
-        )
-      }
-    }
+//    if (defaults.featEngineering && prefs.engineering.engineeringEnabled) {
+//
+//    }
 
 //    Row(
 //      modifier = Modifier.fillMaxWidth(),

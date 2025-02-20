@@ -1,42 +1,33 @@
 package com.wanontech.dimo.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.alpha.BandConfig
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.cd_arfcn_band_dropdown_collapsed
-import com.wanontech.dimo.resources.cd_arfcn_band_dropdown_expanded
-import com.wanontech.dimo.ui.components.ComboInput
-import com.wanontech.dimo.ui.components.SlimTextField
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Trash
+import com.wanontech.dimo.resources.label_arfcn_dl
+import com.wanontech.dimo.resources.label_arfcn_ul
+import com.wanontech.dimo.resources.label_band
+import com.wanontech.dimo.resources.label_gpsoffset
+import dev.tireless.meh.ComboBox
+import dev.tireless.meh.Dropdown
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.Input
+import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
 fun BandConfig.toArfcn(): Arfcn = Arfcn(this.band, this.earfcn, this.gpsOffset)
@@ -58,7 +49,6 @@ data class Arfcn(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ArfcnInput(
   arfcn: Arfcn,
@@ -66,83 +56,47 @@ fun ArfcnInput(
   bands: List<Band> = listOf(),
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
+  showLabel: Boolean = true,
 ) {
-  var bandExpanded by remember { mutableStateOf(false) }
-  val bandContentDescription =
-    if (bandExpanded) {
-      stringResource(Res.string.cd_arfcn_band_dropdown_expanded)
-    } else {
-      stringResource(Res.string.cd_arfcn_band_dropdown_collapsed)
-    }
-  Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+  Row(
+    modifier = modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.Bottom,
+    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing05.dp),
+  ) {
     // band
-    ExposedDropdownMenuBox(
-      expanded = bandExpanded,
-      onExpandedChange = { bandExpanded = !bandExpanded },
-      modifier = Modifier.semantics { contentDescription = bandContentDescription },
-    ) {
-      SlimTextField(
-        modifier =
-          Modifier
-            .menuAnchor(MenuAnchorType.PrimaryEditable, true)
-            .width(80.dp),
-        readOnly = true,
-        value = if (arfcn.band == Band.Unspecified || arfcn.band == Band.Unknown) "" else arfcn.band.note,
-        onValueChange = {
-        },
-        enabled = enabled,
-      )
-      ExposedDropdownMenu(
-        expanded = bandExpanded,
-        onDismissRequest = { bandExpanded = false },
-      ) {
-        bands.forEach { option ->
-          DropdownMenuItem(
-            text = {
-              Text(text = if (option == Band.Unspecified || option == Band.Unknown) "" else option.note)
-            },
-            onClick = {
-              bandExpanded = false
-              updateArfcn(arfcn.copy(band = option, dl = option.defaultArfcn))
-            },
-            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-          )
-        }
-      }
-    }
+    Dropdown(
+      options = bands.associateWith { if (it == Band.Unspecified || it == Band.Unknown) "" else it.note },
+      onOptionSelected = { updateArfcn(arfcn.copy(band = it, dl = it.defaultArfcn)) },
+      label = if (showLabel) stringResource(Res.string.label_band) else null,
+      selectedOption = arfcn.band,
+      enabled = enabled,
+      modifier = Modifier.width(120.dp),
+    )
 
     // dl arfcn
-    ComboInput(
+    ComboBox(
       value = arfcn.dl?.toString() ?: "",
-      onValueChange = {
-        updateArfcn(arfcn.copy(dl = it.toIntOrNull()))
-      },
+      onValueChange = { updateArfcn(arfcn.copy(dl = it.toIntOrNull())) },
       options =
         arfcn.band.commonDownlinkEarfcns
           .toList()
-          .map { it.toString() },
-      modifier =
-        Modifier
-          .requiredWidth(100.dp)
-          .onFocusChanged {
-            if (!it.isFocused) {
-              updateArfcn(arfcn.copy(dl = arfcn.dl ?: 0))
-            }
-          },
+          .associateWith { it.toString() },
+      label = if (showLabel) stringResource(Res.string.label_arfcn_dl) else null,
       enabled = enabled,
+      modifier = Modifier.weight(1.0f),
     )
 
-    SlimTextField(
+    Input(
       readOnly = true,
       value = arfcn.ul?.toString() ?: "",
       onValueChange = {},
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      modifier = Modifier.requiredWidth(100.dp),
+      modifier = Modifier.requiredWidth(80.dp),
       enabled = enabled,
+      label = if (showLabel) stringResource(Res.string.label_arfcn_ul) else null,
     )
 
     if (arfcn.gpsOffset != null) {
-      SlimTextField(
+      Input(
         value = arfcn.gpsOffset.toString(),
         onValueChange = {
           if (it.isNotBlank()) {
@@ -150,20 +104,24 @@ fun ArfcnInput(
           }
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.requiredWidth(100.dp),
+        modifier = Modifier.requiredWidth(60.dp),
         enabled = enabled,
+        label = if (showLabel) stringResource(Res.string.label_gpsoffset) else null,
       )
     }
 
-    Icon(
-      imageVector = TablerIcons.Trash,
-      "reset",
-      modifier =
-        Modifier.size(24.dp).clickable {
-          if (enabled) {
-            updateArfcn(Arfcn.Unspecified)
-          }
-        },
+    MonoIconButton(
+      onClick = {
+        if (enabled) {
+          updateArfcn(Arfcn.Unspecified)
+        }
+      },
+      icon = "trash-can",
+      iconSize = IconSize.Small,
+      size = ControlSize.Medium,
+      gap = GapSize.Dense,
+      color = Colors.iconPrimary,
+      modifier = Modifier,
     )
   }
 }

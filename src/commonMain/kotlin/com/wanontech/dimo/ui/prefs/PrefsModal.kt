@@ -111,9 +111,9 @@ fun PrefsModal() {
               .weight(1.0f),
           verticalArrangement = Arrangement.spacedBy(Spacings.spacing05),
         ) {
-          if (defaults.featExperimental) {
-            UiPrefsEdit(modifier = Modifier.fillMaxWidth())
-          }
+//          if (defaults.featExperimental) {
+//            UiPrefsEdit(modifier = Modifier.fillMaxWidth())
+//          }
           BoardPrefsEdit(modifier = Modifier.fillMaxWidth())
           FunctionPrefsEdit(modifier = Modifier.fillMaxWidth())
           SecurityPrefsEdit(modifier = Modifier.fillMaxWidth())

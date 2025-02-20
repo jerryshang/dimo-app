@@ -21,7 +21,7 @@ import dev.tireless.meh.ConfirmationModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.ButtonSize
+import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.LocalTheme
 import dev.tireless.meh.theme.MehTheme
 import org.jetbrains.compose.resources.stringResource
@@ -62,7 +62,7 @@ fun FloatingDebugPanel(
       MonoIconButton(
         onClick = { showConfirm.targetState = true },
         icon = "clean",
-        size = ButtonSize.Medium,
+        size = ControlSize.Medium,
         gap = GapSize.Dense,
       )
       ConfirmationModal(
