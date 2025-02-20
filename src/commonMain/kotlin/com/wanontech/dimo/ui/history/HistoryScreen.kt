@@ -315,6 +315,7 @@ private fun VacuumInvoker(onConfirm: () -> Unit) {
     content = stringResource(Res.string.prompt_purge_metrics),
     onDismiss = { showConfirm.targetState = false },
     onConfirm = onConfirm,
+    danger = true,
   )
   MonoIconButton(
     onClick = { showConfirm.targetState = true },

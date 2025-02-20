@@ -71,6 +71,7 @@ fun FloatingDebugPanel(
         content = stringResource(Res.string.prompt_purge_metrics),
         onDismiss = { showConfirm.targetState = false },
         onConfirm = vm::vacuum,
+        danger = true,
       )
 
       ToggleIconButton(

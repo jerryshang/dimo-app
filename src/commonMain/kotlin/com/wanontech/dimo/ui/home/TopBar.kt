@@ -19,6 +19,7 @@ import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.theme.IconSize
 
 @Composable
 fun TopBar(modifier: Modifier = Modifier) {
@@ -56,7 +57,7 @@ fun TopBar(modifier: Modifier = Modifier) {
 
       ClockBar(modifier = Modifier)
 
-      ReleaseIndicator(modifier = Modifier)
+      UpdaterInvoker(modifier = Modifier)
 
       VerticalDivider(
         thickness = 1.dp,
@@ -68,6 +69,7 @@ fun TopBar(modifier: Modifier = Modifier) {
         MonoIconButton(
           onClick = { updateUi(Modal.Prefs) },
           icon = "overflow-menu--horizontal",
+          iconSize = IconSize.Expressive,
         )
       }
     }

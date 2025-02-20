@@ -64,6 +64,7 @@ fun SubjectSummaryItem(
     content = stringResource(Res.string.prompt_delete_subject),
     onDismiss = { showConfirm.targetState = false },
     onConfirm = { deleteSubject(subject) },
+    danger = true,
   )
 
   Row(
