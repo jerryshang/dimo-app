@@ -17,10 +17,11 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
+// import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.Spacing
 
 @Composable
 fun TopBar(modifier: Modifier = Modifier) {
@@ -38,32 +39,32 @@ fun TopBar(modifier: Modifier = Modifier) {
 
     // 768-200-160-120 = 288
     BoardIndicator(
-      modifier = Modifier.padding(horizontal = Sizes.blockPadding),
+      modifier = Modifier.weight(1.0f).padding(horizontal = Spacing.spacing02.dp),
     )
 
     Row(
       horizontalArrangement = Arrangement.End,
       verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.padding(horizontal = Sizes.blockPadding),
+//      modifier = Modifier.padding(horizontal = Sizes.blockPadding),
     ) {
+      UpdaterInvoker(modifier = Modifier)
+
       DeviceIndicator(modifier = Modifier)
 
-      CloudIndicator(modifier = Modifier)
+      CloudIndicator(modifier = Modifier.padding(horizontal = Spacing.spacing03.dp))
 
       VerticalDivider(
         thickness = 1.dp,
         color = Colors.divider,
-        modifier = Modifier.height(28.dp).padding(start = Sizes.colGutter),
+        modifier = Modifier.height(28.dp).padding(horizontal = Spacing.spacing02.dp),
       )
 
       ClockBar(modifier = Modifier)
 
-      UpdaterInvoker(modifier = Modifier)
-
       VerticalDivider(
         thickness = 1.dp,
         color = Colors.divider,
-        modifier = Modifier.height(28.dp).padding(start = Sizes.colGutter),
+        modifier = Modifier.height(28.dp).padding(horizontal = Spacing.spacing02.dp),
       )
 
       if (prefs.ui.layout == UserPreferences.Layout.Next) {

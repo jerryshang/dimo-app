@@ -5,9 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,16 +19,19 @@ import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalUpdateBoard
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.theme.Colors.active
 import compose.icons.FontAwesomeIcons
 import compose.icons.TablerIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.BroadcastTower
-import compose.icons.tablericons.ArrowsUpDown
 import compose.icons.tablericons.QuestionMark
 import compose.icons.tablericons.Run
 import compose.icons.tablericons.Satellite
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.IconSize
 import com.wanontech.dimo.module.alpha.SyncMode as AlphaSyncMode
 import com.wanontech.dimo.module.beta.SyncMode as BetaSyncMode
 
@@ -86,54 +86,52 @@ fun SyncSwitcher() {
     }
 
   var expanded by remember { mutableStateOf(false) }
-  Box(modifier = Modifier.size(Sizes.buttonBigger)) {
-    IconButton(
-      onClick = { expanded = !expanded },
+  Box(modifier = Modifier) {
+    MonoIconButton(
+      onClick = {
+        expanded = !expanded
+      },
+      icon = "trigger",
+      iconSize = IconSize.Expressive,
+      size = ControlSize.Medium,
       enabled = board.active,
-      modifier =
-        Modifier
-          .size(Sizes.buttonBigger)
-          .background(
-            color = if (board.active) Colors.background else Colors.container,
-            shape = MaterialTheme.shapes.extraSmall,
-          ),
-    ) {
-      Icon(
-        imageVector = TablerIcons.ArrowsUpDown,
-        contentDescription = null,
-        tint = if (board.active) Colors.active else Colors.idle,
-        modifier = Modifier.size(Sizes.iconBigger),
-      )
-    }
+      gap = GapSize.Compact,
+    )
+
     AnimatedVisibility(expanded && board.active) {
       availableModes.forEachIndexed { idx, mode ->
-        IconButton(
+        MonoIconButton(
           onClick = {
+            println("mode: $mode")
             expanded = false
             if (mode != syncMode) {
               setSyncMode(mode)
             }
           },
+          icon = mode.iconName,
+          iconSize = IconSize.Expressive,
+          size = ControlSize.Medium,
+          enabled = board.active,
+          gap = GapSize.Compact,
+          color = Colors.iconPrimary,
           modifier =
             Modifier
-              .size(Sizes.buttonBigger)
-              .offset(-(Sizes.buttonBigger * (idx + 1)))
-              .background(
-                color = if (mode == syncMode) Colors.background else Colors.container,
-                shape = MaterialTheme.shapes.extraSmall,
-              ),
-        ) {
-          Icon(
-            imageVector = mode.icon(),
-            contentDescription = null,
-            tint = if (mode == syncMode) Colors.active else Colors.idle,
-            modifier = Modifier.size(Sizes.iconBigger),
-          )
-        }
+              .offset(-((IconSize.Expressive.dp + GapSize.Compact.dp * 2) * (idx + 1)))
+              .background(Colors.layer02),
+        )
       }
     }
   }
 }
+
+val SyncMode.iconName
+  get() =
+    when (this) {
+      SyncMode.Free -> "update-now"
+      SyncMode.Gps -> "satellite"
+      SyncMode.Air -> "transmission-lte"
+      else -> "warning--alt-inverted"
+    }
 
 fun SyncMode.icon() =
   when (this) {

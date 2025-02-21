@@ -1,7 +1,6 @@
 package com.wanontech.dimo.ui.home
 
 import androidx.compose.animation.Animatable
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -12,7 +11,6 @@ import com.wanontech.dimo.ui.PushState
 import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -57,6 +55,6 @@ fun CloudIndicator(modifier: Modifier = Modifier) {
     name = "cloud--upload",
     tint = color,
     size = IconSize.Expressive,
-    modifier = Modifier.padding(horizontal = Spacing.spacing03.dp),
+    modifier = modifier,
   )
 }
