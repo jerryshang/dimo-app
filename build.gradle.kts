@@ -247,8 +247,8 @@ android {
     buildConfigField("String", "UPDATER_SUBJECT", "\"\"")
     buildConfigField("String", "UPDATER_CREDENTIAL", "\"\"")
 
-    buildConfigField("float", "HOME_LATITUDE", "23.137937")
-    buildConfigField("float", "HOME_LONGITUDE", "113.262937")
+    buildConfigField("float", "HOME_LATITUDE", "23.30339")
+    buildConfigField("float", "HOME_LONGITUDE", "113.466152")
     buildConfigField("float", "TILE_SIZE_METERS", "7.5")
 
     resValue("raw", "preset", "@raw/preset_wanon")

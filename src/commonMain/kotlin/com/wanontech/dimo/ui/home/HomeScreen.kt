@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.ui.FloatingDebugPanel
 import com.wanontech.dimo.ui.LocalBoard
@@ -99,7 +100,7 @@ fun HomeScreen(
         }
       }
     }
-    if (prefs.ui.layout == com.wanontech.dimo.UserPreferences.Layout.Next) {
+    if (prefs.ui.layout == UserPreferences.Layout.Next) {
       PrefsDrawer()
     }
   }

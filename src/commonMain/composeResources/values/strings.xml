@@ -144,6 +144,7 @@
 
   <!-- device -->
   <string name="title_device">设备信息</string>
+  <string name="prompt_device">设备唯一编码及授权信息。</string>
   <string name="label_device_id">设备标识码</string>
   <string name="label_license">授权</string>
   <string name="label_update_license">更新授权</string>

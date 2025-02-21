@@ -18,6 +18,7 @@ import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
+import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.IconSize
 
@@ -70,6 +71,7 @@ fun TopBar(modifier: Modifier = Modifier) {
           onClick = { updateUi(Modal.Prefs) },
           icon = "overflow-menu--horizontal",
           iconSize = IconSize.Expressive,
+          gap = GapSize.Compact,
         )
       }
     }

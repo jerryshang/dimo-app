@@ -8,14 +8,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.label_prefs_show_outline
 import com.wanontech.dimo.resources.label_prefs_ui
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.theme.Sizes
-import dev.tireless.meh.Toggle
 import dev.tireless.meh.theme.LocalBorder
-import dev.tireless.meh.theme.ToggleSize
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -30,15 +27,6 @@ fun UiPrefsEdit(modifier: Modifier = Modifier) {
     if (prefs.ui.layout == UserPreferences.Layout.Default) {
       PrefsSectionHeader(text = stringResource(Res.string.label_prefs_ui))
     }
-
-    Toggle(
-      checked = prefs.ui.showOutline,
-      onCheckedChange = {
-        updatePrefs(prefs.copy(ui = prefs.ui.copy(showOutline = it)))
-      },
-      size = ToggleSize.Default,
-      label = stringResource(Res.string.label_prefs_show_outline),
-    )
 
 //    if (defaults.featEngineering && prefs.engineering.engineeringEnabled) {
 //

@@ -144,6 +144,7 @@
 
   <!-- device -->
   <string name="title_device">Device</string>
+  <string name="prompt_device">Device id and license info.</string>
   <string name="label_device_id">SN</string>
   <string name="label_license">License</string>
   <string name="label_update_license">Update license</string>

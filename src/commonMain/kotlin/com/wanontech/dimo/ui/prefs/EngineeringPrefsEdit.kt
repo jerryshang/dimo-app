@@ -51,11 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.atomic.AtomicInteger
 
 @Composable
-fun EngineeringPrefsEdit(
-//  prefs: UserPreferences,
-//  updatePrefs: (UserPreferences) -> Unit,
-  modifier: Modifier = Modifier,
-) {
+fun EngineeringPrefsEdit(modifier: Modifier = Modifier) {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
   val threshold = 7

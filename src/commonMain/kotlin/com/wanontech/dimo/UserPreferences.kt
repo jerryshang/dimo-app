@@ -48,7 +48,7 @@ data class UserPreferences(
   data class Ui(
     val theme: Theme = Theme.System,
     val language: Language = Language.System,
-    val layout: Layout = Layout.Default,
+    val layout: Layout = Layout.Next,
     val showOutline: Boolean = false,
   )
 
@@ -209,7 +209,7 @@ data class UserPreferences(
       }
 
     companion object {
-      fun of(name: String?) = Layout.entries.firstOrNull { it.name == name } ?: Default
+      fun of(name: String?) = Layout.entries.firstOrNull { it.name == name } ?: Next
     }
   }
 

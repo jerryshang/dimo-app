@@ -63,7 +63,7 @@ fun FloatingDebugPanel(
         onClick = { showConfirm.targetState = true },
         icon = "clean",
         size = ControlSize.Medium,
-        gap = GapSize.Dense,
+        gap = GapSize.Compact,
       )
       ConfirmationModal(
         visible = showConfirm.targetState,
@@ -81,7 +81,7 @@ fun FloatingDebugPanel(
         state = boardConfig.mockMode,
         on = Pair(MockMode.Demonstration, "stop"),
         off = Pair(MockMode.Disabled, "play"),
-        gap = GapSize.Dense,
+        gap = GapSize.Compact,
       )
 
       ToggleIconButton(
@@ -89,9 +89,9 @@ fun FloatingDebugPanel(
           updatePrefs(prefs.copy(cloudData = prefs.cloudData.copy(enabled = !prefs.cloudData.enabled)))
         },
         state = prefs.cloudData.enabled,
-        on = Pair(true, "cloud"),
-        off = Pair(false, "cloud--offline"),
-        gap = GapSize.Dense,
+        on = Pair(true, "cloud--offline"),
+        off = Pair(false, "cloud"),
+        gap = GapSize.Compact,
       )
 
       ToggleIconButton(
@@ -101,7 +101,7 @@ fun FloatingDebugPanel(
         state = prefs.ui.showOutline,
         on = Pair(true, "border--full"),
         off = Pair(false, "border--none"),
-        gap = GapSize.Dense,
+        gap = GapSize.Compact,
       )
     }
   }
