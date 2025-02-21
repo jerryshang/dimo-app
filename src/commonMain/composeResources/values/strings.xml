@@ -121,7 +121,7 @@
   <string name="input_subject_note_placeholder">张三</string>
 
   <!-- history -->
-  <string name="title_history">历史</string>
+  <string name="title_history">采集历史</string>
   <string name="title_subjects">目标</string>
   <string name="title_captures">采集记录</string>
   <string name="title_delete_subject">删除目标</string>
@@ -129,6 +129,7 @@
   <string name="prompt_delete_subject">删除目标不会影响已采集记录。确认删除？</string>
   <string name="prompt_error_download_subjects">目标下载失败。</string>
   <string name="title_history_criteria">筛选历史数据</string>
+  <string name="prompt_history_criteria">根据任务分组筛选历史数据。全部不选择则不做过滤。</string>
   <string name="title_purge_metrics">清空数据</string>
   <string name="prompt_purge_metrics">全部采集数据都将被清空，是否执行？</string>
 

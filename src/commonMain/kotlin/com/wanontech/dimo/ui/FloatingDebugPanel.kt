@@ -93,6 +93,16 @@ fun FloatingDebugPanel(
         off = Pair(false, "cloud--offline"),
         gap = GapSize.Dense,
       )
+
+      ToggleIconButton(
+        onClick = {
+          updatePrefs(prefs.copy(ui = prefs.ui.copy(showOutline = !prefs.ui.showOutline)))
+        },
+        state = prefs.ui.showOutline,
+        on = Pair(true, "border--full"),
+        off = Pair(false, "border--none"),
+        gap = GapSize.Dense,
+      )
     }
   }
 }

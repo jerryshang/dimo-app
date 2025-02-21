@@ -1,27 +1,24 @@
 package com.wanontech.dimo.ui.history
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,35 +31,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.action_abort
-import com.wanontech.dimo.resources.action_apply
-import com.wanontech.dimo.resources.action_close
+import com.wanontech.dimo.resources.prompt_history_criteria
 import com.wanontech.dimo.resources.prompt_purge_metrics
 import com.wanontech.dimo.resources.title_history
 import com.wanontech.dimo.resources.title_history_criteria
 import com.wanontech.dimo.resources.title_purge_metrics
 import com.wanontech.dimo.ui.LocalMission
 import com.wanontech.dimo.ui.components.ScreenModal
-import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.shared.BackpressHandler
 import com.wanontech.dimo.ui.subjects.SubjectActions
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
-import com.wanontech.dimo.ui.theme.Colors
+import com.wanontech.dimo.ui.theme.Colors.Dark
+import com.wanontech.dimo.ui.theme.Colors.background
+import com.wanontech.dimo.ui.theme.Colors.container
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Sizes.dialogBarHeight
-import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.helper.time
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Filter
-import compose.icons.tablericons.Notebook
-import compose.icons.tablericons.X
+import dev.tireless.meh.CheckOption
 import dev.tireless.meh.ConfirmationModal
+import dev.tireless.meh.FormModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.Typography
+import dev.tireless.meh.theme.sizeModalFit
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -105,36 +101,46 @@ fun HistoryScreen(
         modifier =
           Modifier
             .fillMaxWidth()
-            .background(color = Colors.Dark.background)
+            .background(color = Dark.background)
             .requiredHeight(dialogBarHeight)
+            .padding(horizontal = Spacing.spacing05.dp)
             .semantics {
               contentDescription = "history title bar"
             },
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(
-          imageVector = TablerIcons.Notebook,
-          contentDescription = null,
-          tint = Colors.Dark.active,
-          modifier = Modifier.padding(Sizes.colGutter).size(Sizes.icon),
-        )
+//        Icon(
+//          imageVector = TablerIcons.Notebook,
+//          contentDescription = null,
+//          tint = Dark.active,
+//          modifier = Modifier.padding(Sizes.colGutter).size(Sizes.icon),
+//        )
         Text(
           text = stringResource(Res.string.title_history),
-          style = Types.dialog,
-          color = Colors.Dark.active,
-          modifier = Modifier.padding(Sizes.colGutter),
+          style = Typography.heading03,
+//          modifier = Modifier.padding(Sizes.colGutter),
         )
 
         Spacer(Modifier.weight(1.0f))
 
         if (!currentOnly) {
-          SlimIconButton(
+//          SlimIconButton(
+//            onClick = {
+//              snapshotMissions = historyViewModel.missionSummariesStream.value
+//              showDialog.targetState = true
+//            },
+//            icon = TablerIcons.Filter,
+//            tint = Dark.idle,
+//          )
+
+          MonoIconButton(
             onClick = {
               snapshotMissions = historyViewModel.missionSummariesStream.value
               showDialog.targetState = true
             },
-            icon = TablerIcons.Filter,
-            tint = Colors.Dark.idle,
+            icon = "filter",
+            size = ControlSize.Medium,
+            gap = GapSize.Compact,
           )
         }
 
@@ -143,14 +149,23 @@ fun HistoryScreen(
           }
         }
 
-        SlimIconButton(
+        MonoIconButton(
           onClick = {
             onBack()
           },
-          icon = TablerIcons.X,
-          tint = Colors.Dark.idle,
-          tooltip = stringResource(Res.string.action_close),
+          icon = "close",
+          size = ControlSize.Medium,
+          gap = GapSize.Compact,
         )
+
+//        SlimIconButton(
+//          onClick = {
+//            onBack()
+//          },
+//          icon = TablerIcons.X,
+//          tint = Dark.idle,
+//          tooltip = stringResource(Res.string.action_close),
+//        )
       }
 
       val subjectActions =
@@ -170,7 +185,7 @@ fun HistoryScreen(
         modifier =
           Modifier
             .weight(1f)
-            .background(color = Colors.background)
+            .background(color = background)
             .padding(Sizes.containerPadding),
       ) {
         SubjectsPane(
@@ -183,7 +198,7 @@ fun HistoryScreen(
               .weight(0.6f)
               .fillMaxHeight()
               .background(
-                color = Colors.container,
+                color = container,
                 shape = MaterialTheme.shapes.extraSmall,
               ),
         )
@@ -199,107 +214,74 @@ fun HistoryScreen(
               .weight(1.0f)
               .fillMaxHeight()
               .background(
-                color = Colors.container,
+                color = container,
                 shape = MaterialTheme.shapes.extraSmall,
               ),
         )
       }
     }
 
-    AnimatedVisibility(showDialog) {
-      Dialog(
-        onDismissRequest = { showDialog.targetState = false },
-        properties =
-          DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = true,
-          ),
+    FormModal(
+      visible = showDialog.targetState,
+      title = stringResource(Res.string.title_history_criteria),
+      onDismiss = {
+        showDialog.targetState = false
+        historyViewModel.updateCriteria(snapshotCriteria)
+      },
+      onConfirm = {
+        showDialog.targetState = false
+        snapshotCriteria = criteria
+      },
+      label = stringResource(Res.string.prompt_history_criteria),
+      innerScroll = true,
+      modifier = Modifier.width(sizeModalFit),
+    ) {
+      LazyColumn(
+//        state = rememberLazyListState(),
+        modifier = Modifier.requiredHeightIn(min = 120.dp, max = 160.dp).fillMaxWidth(),
+//        verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
       ) {
-        Surface(
-          shape = MaterialTheme.shapes.extraSmall,
-          color = Colors.dialog,
-        ) {
-          Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally,
+        items(snapshotMissions) { mission ->
+          Row(
+            modifier = Modifier.height(ControlSize.Small.dp).background(color = Colors.layer02),
+            verticalAlignment = Alignment.CenterVertically,
+//            horizontalArrangement = Arrangement.spacedBy(4.dp),
           ) {
-            Row(
-              modifier =
-                Modifier
-                  .fillMaxWidth()
-                  .requiredHeight(48.dp)
-                  .padding(vertical = 8.dp)
-                  .semantics {
-                    contentDescription = "criteria"
-                  },
-              horizontalArrangement = Arrangement.Start,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                text = stringResource(Res.string.title_history_criteria),
-                style = MaterialTheme.typography.titleLarge,
-              )
-            }
+            val selected = mission.id in snapshotCriteria.missionIds
+            CheckOption(
+              isSelected = selected,
+              onClick = {
+                snapshotCriteria =
+                  if (!selected) {
+                    snapshotCriteria.copy(missionIds = snapshotCriteria.missionIds + mission.id)
+                  } else {
+                    snapshotCriteria.copy(missionIds = snapshotCriteria.missionIds - mission.id)
+                  }
+              },
+              color = Colors.iconSecondary,
+              modifier = Modifier.padding(horizontal = Spacing.spacing04.dp),
+            )
 
-            LazyColumn(
-              state = rememberLazyListState(),
-              modifier = Modifier.fillMaxWidth().weight(1f),
-            ) {
-              items(snapshotMissions) { mission ->
-                Row(
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                  Checkbox(
-                    checked = mission.id in snapshotCriteria.missionIds,
-                    onCheckedChange = {
-                      snapshotCriteria =
-                        if (it) {
-                          snapshotCriteria.copy(missionIds = snapshotCriteria.missionIds + mission.id)
-                        } else {
-                          snapshotCriteria.copy(missionIds = snapshotCriteria.missionIds - mission.id)
-                        }
-                    },
-                  )
-                  Text(text = mission.tMin.time)
-                  Text(text = mission.tMax.time)
-                  Text(text = mission.total.toString())
-                }
-              }
-            }
-
-            Row(
-              modifier =
-                Modifier
-                  .fillMaxWidth()
-                  .requiredHeight(60.dp)
-                  .padding(vertical = 8.dp),
-              horizontalArrangement = Arrangement.End,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Spacer(modifier = Modifier.weight(1.0f))
-              TextButton(
-                onClick = {
-                  showDialog.targetState = false
-                  snapshotCriteria = criteria
-                },
-                shape = MaterialTheme.shapes.extraSmall,
-              ) {
-                Text(text = stringResource(Res.string.action_abort))
-              }
-              TextButton(
-                onClick = {
-                  showDialog.targetState = false
-                  historyViewModel.updateCriteria(snapshotCriteria)
-                },
-                shape = MaterialTheme.shapes.extraSmall,
-              ) {
-                Text(text = stringResource(Res.string.action_apply))
-              }
-            }
+            Text(
+              text = mission.tMin.time,
+              color = Colors.textSecondary,
+              style = Typography.body01,
+              modifier = Modifier.weight(1.0f),
+            )
+            Text(
+              text = mission.tMax.time,
+              color = Colors.textSecondary,
+              style = Typography.body01,
+              modifier = Modifier.weight(1.0f),
+            )
+            Text(
+              text = mission.total.toString(),
+              color = Colors.textSecondary,
+              style = Typography.body01,
+              modifier = Modifier.width(40.dp),
+            )
           }
+          Box(modifier = Modifier.height(1.dp).background(color = Colors.borderSubtle02))
         }
       }
     }
@@ -321,6 +303,6 @@ private fun VacuumInvoker(onConfirm: () -> Unit) {
     onClick = { showConfirm.targetState = true },
     icon = "clean",
     size = ControlSize.Medium,
-    gap = GapSize.Dense,
+    gap = GapSize.Compact,
   )
 }

@@ -32,7 +32,6 @@
   <string name="label_arfcn_dl">Downlink</string>
   <string name="label_arfcn_ul">Uplink</string>
 
-
   <!-- alpha -->
   <string name="title_config">Config</string>
   <string name="prompt_board_config">Config board, click "Confirm" to apply.</string>
@@ -130,6 +129,7 @@
   <string name="prompt_delete_subject">Will you delete this target? Metrics related to it will be kept. </string>
   <string name="prompt_error_download_subjects">Failed to download subjects.</string>
   <string name="title_history_criteria">Filter history</string>
+  <string name="prompt_history_criteria">Filter metrics by missions. Keep all deselected to unfiltered.</string>
   <string name="title_purge_metrics">Purge data</string>
   <string name="prompt_purge_metrics">All data will be purged, are you sure?</string>
 

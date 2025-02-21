@@ -192,9 +192,8 @@ fun ConfigModal(
     )
 
     if (snapshotPollingStatus.active()) {
-      FormLabel(text = stringResource(Res.string.label_group_arfcns))
-
       Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+        FormLabel(text = stringResource(Res.string.label_group_arfcns))
         arfcnInputsList.forEachIndexed { idx, fields ->
           ArfcnInputs(
             duplexMode = board.sysMode.mode,
@@ -224,36 +223,37 @@ fun ConfigModal(
       }
     } else {
       // arfcn
-      FormLabel(text = stringResource(Res.string.label_group_arfcn))
-
-      ArfcnInput(
-        arfcn =
-          Arfcn(
-            band = snapshotConfig.band,
-            dl = snapshotConfig.dlEarfcn,
-            gpsOffset = null,
-          ),
-        updateArfcn = {
-          snapshotConfig =
-            snapshotConfig.copy(
-              band = it.band,
-              dlEarfcn = it.dl ?: 0,
-              ulEarfcn =
-                if (DuplexMode.FDD == board.sysMode.mode) {
-                  (
+      Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+        FormLabel(text = stringResource(Res.string.label_group_arfcn))
+        ArfcnInput(
+          arfcn =
+            Arfcn(
+              band = snapshotConfig.band,
+              dl = snapshotConfig.dlEarfcn,
+              gpsOffset = null,
+            ),
+          updateArfcn = {
+            snapshotConfig =
+              snapshotConfig.copy(
+                band = it.band,
+                dlEarfcn = it.dl ?: 0,
+                ulEarfcn =
+                  if (DuplexMode.FDD == board.sysMode.mode) {
                     (
-                      it.dl
-                        ?: 0
-                    ) + 18_000
-                  )
-                } else {
-                  255
-                },
-            )
-        },
-        bands = Band.entries.filter { it.mode == board.sysMode.mode },
-        modifier = Modifier,
-      )
+                      (
+                        it.dl
+                          ?: 0
+                      ) + 18_000
+                    )
+                  } else {
+                    255
+                  },
+              )
+          },
+          bands = Band.entries.filter { it.mode == board.sysMode.mode },
+          modifier = Modifier,
+        )
+      }
     }
 
     // bandwidth

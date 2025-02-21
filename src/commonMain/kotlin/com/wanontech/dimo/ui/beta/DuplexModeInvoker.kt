@@ -77,7 +77,7 @@ fun DuplexModeInvoker(
         )
       }
     },
-    modifier = modifier,
+    modifier = Modifier,
   ) {
     Radio(
       value = current.ordinal,
