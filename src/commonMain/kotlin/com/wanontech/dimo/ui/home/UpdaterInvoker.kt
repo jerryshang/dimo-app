@@ -28,7 +28,7 @@ fun UpdaterInvoker(modifier: Modifier = Modifier) {
   }
   var showConfirm by remember { mutableStateOf(false) }
 
-  if (showIndicator || true) {
+  if (showIndicator) {
     MonoIconButton(
       onClick = {
         showConfirm = true

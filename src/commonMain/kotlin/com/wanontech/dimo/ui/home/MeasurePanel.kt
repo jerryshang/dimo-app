@@ -58,7 +58,6 @@ fun MeasurePanel(
   ) {
     CapturesIndicator(
       einCount = einCount,
-      einSummaries = einSummaries,
       modifier = Modifier.requiredWidth(if (detecting) 100.dp else 160.dp),
       style = if (detecting) Types.body else Types.hud,
     )
