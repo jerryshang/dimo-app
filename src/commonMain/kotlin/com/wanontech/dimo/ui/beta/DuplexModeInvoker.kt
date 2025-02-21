@@ -2,6 +2,8 @@ package com.wanontech.dimo.ui.beta
 
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +33,8 @@ import com.wanontech.dimo.ui.theme.Types
 import dev.tireless.meh.FormModal
 import dev.tireless.meh.Radio
 import dev.tireless.meh.RadioLayout
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.sizeModalFit
 import io.github.aakira.napier.Napier
 import org.jetbrains.compose.resources.stringResource
 
@@ -77,7 +81,8 @@ fun DuplexModeInvoker(
         )
       }
     },
-    modifier = Modifier,
+    innerScroll = true,
+    modifier = Modifier.width(sizeModalFit),
   ) {
     Radio(
       value = current.ordinal,
@@ -90,6 +95,7 @@ fun DuplexModeInvoker(
       label = stringResource(Res.string.label_sys_mode),
       helper = stringResource(Res.string.prompt_sys_mode),
       layout = RadioLayout.Horizontal,
+      modifier = Modifier.padding(horizontal = Spacing.spacing05.dp),
     )
   }
 }

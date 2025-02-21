@@ -1,5 +1,6 @@
 package com.wanontech.dimo.ui.history
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import com.wanontech.dimo.resources.label_subject_note
 import com.wanontech.dimo.resources.title_edit_subject
 import dev.tireless.meh.FormModal
 import dev.tireless.meh.Input
+import dev.tireless.meh.theme.sizeModalFit
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -39,7 +41,7 @@ fun SubjectEdit(
     label = stringResource(Res.string.label_subject_edit),
     onDismiss = onDismiss,
     onConfirm = { onConfirm(current) },
-    modifier = modifier,
+    modifier = modifier.width(sizeModalFit),
   ) {
     Input(
       value = current.ein,
