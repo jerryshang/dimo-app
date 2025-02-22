@@ -1,24 +1,20 @@
 package com.wanontech.dimo.ui.events
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wanontech.dimo.Event
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.helper.ts
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.Typography
 
 @Composable
 fun EventItem(
@@ -26,35 +22,43 @@ fun EventItem(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = modifier.padding(horizontal = Sizes.colGutter, vertical = Sizes.rowGutter),
+    modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    val targetColor = event.level.color()
-    Text(
-      text = event.t.ts,
-      color = targetColor,
-      style = Types.body,
-      textAlign = TextAlign.Start,
-      letterSpacing = 0.sp,
-      fontFamily = FontFamily.Monospace,
-      modifier = Modifier.requiredWidth(120.dp),
-    )
+    Box(
+      modifier = Modifier.requiredWidth(100.dp),
+      contentAlignment = Alignment.CenterStart,
+    ) {
+      Text(
+        text = event.t.ts,
+        style = Typography.bodyCompact01,
+        color = event.level.color,
+      )
+    }
 
-    Spacer(Modifier.width(Sizes.colGutter))
+    Box(modifier = Modifier.size(Spacing.spacing02.dp))
 
     Text(
       text = event.message,
-      color = targetColor,
-      style = Types.body,
-      fontFamily = FontFamily.SansSerif,
+      style = Typography.bodyCompact01,
+      color = event.level.color,
     )
 
-    Spacer(Modifier.weight(1.0f))
+    Box(modifier = Modifier.weight(1.0f))
 
     if (event.occurs > 1) {
-      Badge(containerColor = Colors.tag) {
+      Badge(containerColor = event.level.color) {
         Text(text = event.occurs.toString())
       }
     }
   }
 }
+
+val Event.Level.color
+  get() =
+    when (this) {
+      Event.Level.Debug -> Colors.textSecondary
+      Event.Level.Info -> Colors.textPrimary
+      Event.Level.Warning -> Colors.supportWarning
+      Event.Level.Error -> Colors.supportError
+    }

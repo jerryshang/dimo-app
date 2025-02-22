@@ -135,6 +135,7 @@
 
   <!-- events -->
   <string name="title_events">应用日志</string>
+  <string name="prompt_events">长按可复制消息内容到剪切板。</string>
   <string name="prompt_event_copied">已复制到剪贴板。</string>">
 
   <!-- vvv events subjects vvv -->

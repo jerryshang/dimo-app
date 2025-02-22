@@ -28,7 +28,7 @@ fun DataActions(modifier: Modifier = Modifier) {
       onClick = {
         updateUi(Screen.History(currentOnly = false))
       },
-      icon = "document--multiple-01",
+      icon = "archive",
       size = ControlSize.Medium,
       iconSize = IconSize.Expressive,
       gap = GapSize.Compact,

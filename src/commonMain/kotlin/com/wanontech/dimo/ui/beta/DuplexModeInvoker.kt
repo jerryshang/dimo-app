@@ -81,7 +81,7 @@ fun DuplexModeInvoker(
         )
       }
     },
-    innerScroll = true,
+    scroll = false,
     modifier = Modifier.width(sizeModalFit),
   ) {
     Radio(

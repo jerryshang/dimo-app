@@ -134,8 +134,9 @@
   <string name="prompt_purge_metrics">All data will be purged, are you sure?</string>
 
   <!-- events -->
-  <string name="title_events">应用日志</string>
-  <string name="prompt_event_copied">已复制到剪贴板。</string>">
+  <string name="title_events">Events</string>
+  <string name="prompt_events">Long press to copy message to clipboard.</string>
+  <string name="prompt_event_copied">Message copied.</string>">
 
   <!-- vvv events subjects vvv -->
   <string name="event_pushed_subjects">Targets updated to module.</string>

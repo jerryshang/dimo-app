@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredHeightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -109,30 +108,14 @@ fun HistoryScreen(
             },
         verticalAlignment = Alignment.CenterVertically,
       ) {
-//        Icon(
-//          imageVector = TablerIcons.Notebook,
-//          contentDescription = null,
-//          tint = Dark.active,
-//          modifier = Modifier.padding(Sizes.colGutter).size(Sizes.icon),
-//        )
         Text(
           text = stringResource(Res.string.title_history),
           style = Typography.heading03,
-//          modifier = Modifier.padding(Sizes.colGutter),
         )
 
         Spacer(Modifier.weight(1.0f))
 
         if (!currentOnly) {
-//          SlimIconButton(
-//            onClick = {
-//              snapshotMissions = historyViewModel.missionSummariesStream.value
-//              showDialog.targetState = true
-//            },
-//            icon = TablerIcons.Filter,
-//            tint = Dark.idle,
-//          )
-
           MonoIconButton(
             onClick = {
               snapshotMissions = historyViewModel.missionSummariesStream.value
@@ -157,15 +140,6 @@ fun HistoryScreen(
           size = ControlSize.Medium,
           gap = GapSize.Compact,
         )
-
-//        SlimIconButton(
-//          onClick = {
-//            onBack()
-//          },
-//          icon = TablerIcons.X,
-//          tint = Dark.idle,
-//          tooltip = stringResource(Res.string.action_close),
-//        )
       }
 
       val subjectActions =
@@ -233,19 +207,16 @@ fun HistoryScreen(
         snapshotCriteria = criteria
       },
       label = stringResource(Res.string.prompt_history_criteria),
-      innerScroll = true,
+      scroll = false,
       modifier = Modifier.width(sizeModalFit),
     ) {
       LazyColumn(
-//        state = rememberLazyListState(),
         modifier = Modifier.requiredHeightIn(min = 120.dp, max = 160.dp).fillMaxWidth(),
-//        verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
       ) {
         items(snapshotMissions) { mission ->
           Row(
             modifier = Modifier.height(ControlSize.Small.dp).background(color = Colors.layer02),
             verticalAlignment = Alignment.CenterVertically,
-//            horizontalArrangement = Arrangement.spacedBy(4.dp),
           ) {
             val selected = mission.id in snapshotCriteria.missionIds
             CheckOption(
