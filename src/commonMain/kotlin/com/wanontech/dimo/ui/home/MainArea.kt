@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
@@ -21,6 +20,7 @@ import com.wanontech.dimo.ui.home.widget.MissionPanel
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.theme.Sizes.bottomBarHeight
+import com.wanontech.dimo.ui.theme.Sizes.topBarHeight
 import dev.tireless.meh.theme.Spacing
 
 @Composable
@@ -38,12 +38,21 @@ fun MainArea(
     )
 
     if (LocalPrefs.current.ui.layout == UserPreferences.Layout.Next) {
-      DataActions(
+      FunctionTabs(
         modifier =
           Modifier
-            .align(Alignment.CenterStart)
-            .offset(x = Spacing.spacing03.dp),
+            .align(Alignment.TopStart)
+            .offset(x = Spacing.spacing03.dp, y = Spacing.spacing03.dp + topBarHeight),
       )
+
+      if (false) {
+        DataActions(
+          modifier =
+            Modifier
+              .align(Alignment.CenterStart)
+              .offset(x = Spacing.spacing03.dp),
+        )
+      }
 
       MissionPanel(
         einCount = einCount,

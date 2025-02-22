@@ -10,6 +10,7 @@ import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.update.ReleaseState
@@ -34,6 +35,8 @@ val LocalPrefs = compositionLocalOf<UserPreferences> { error("") }
 val LocalUpdatePrefs = compositionLocalOf<(UserPreferences) -> Unit> { error("") }
 
 val LocalMission = compositionLocalOf<Mission> { error("") }
+
+val LocalSubjects = compositionLocalOf<List<Subject>> { error("") }
 
 // focused subject, shared between indicator and map
 val LocalFocusedEin = compositionLocalOf<String> { error("") }

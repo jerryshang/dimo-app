@@ -33,6 +33,7 @@ fun App(
   val uiState by vm.uiStateStream.collectAsState()
   val prefs by vm.prefsStream.collectAsState()
   val mission by vm.missionStream.collectAsState()
+  val subjects by vm.subjectsStream.collectAsState(listOf())
   val events by vm.eventsStream.collectAsState()
   val device by vm.deviceStream.collectAsState()
   val cloudState by vm.cloudStateStream.collectAsState()
@@ -62,6 +63,7 @@ fun App(
     LocalEnqueueRaw provides vm::enqueueRawOutStream,
     LocalActions provides actions,
     LocalMission provides mission,
+    LocalSubjects provides subjects,
     LocalBoardConfig provides boardConfig,
     LocalUpdateBoardConfig provides { vm.boardConfigStream.value = it },
     LocalUiState provides uiState,
