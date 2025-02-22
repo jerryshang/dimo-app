@@ -32,7 +32,7 @@ import com.wanontech.dimo.ui.prefs.PrefsDrawer
 import com.wanontech.dimo.ui.prefs.PrefsModal
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.dimo.ui.theme.Spacings
+import dev.tireless.meh.theme.Spacing
 
 @Composable
 fun HomeScreen(
@@ -87,17 +87,13 @@ fun HomeScreen(
       }
 
       if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {
-        Box(
+        FloatingDebugPanel(
+          vm = vm,
           modifier =
             Modifier
-              .align(Alignment.TopStart)
-              .offset(x = Spacings.spacing04, y = Sizes.topBarHeight + Spacings.spacing04),
-        ) {
-          FloatingDebugPanel(
-            vm = vm,
-            modifier = Modifier,
-          )
-        }
+              .align(Alignment.BottomStart)
+              .offset(x = Spacing.spacing07.dp, y = -Spacing.spacing07.dp),
+        )
       }
     }
     if (prefs.ui.layout == UserPreferences.Layout.Next) {

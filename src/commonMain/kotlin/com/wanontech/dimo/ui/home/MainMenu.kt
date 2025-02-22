@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.title_app
@@ -63,11 +62,9 @@ fun MainMenu(modifier: Modifier = Modifier) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        if (prefs.ui.layout == UserPreferences.Layout.Default) {
-          SlimIconButton(TablerIcons.Settings, tint = Colors.Dark.active) {
-            expanded = false
-            updateUi(Modal.Prefs)
-          }
+        SlimIconButton(TablerIcons.Settings, tint = Colors.Dark.active) {
+          expanded = false
+          updateUi(Modal.Prefs)
         }
 
 //        SlimIconButton(icon = TablerIcons.Users) {

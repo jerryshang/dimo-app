@@ -16,7 +16,7 @@ fun BoardIndicator(modifier: Modifier = Modifier) {
 
   Row(
     modifier = modifier,
-    horizontalArrangement = Arrangement.End,
+    horizontalArrangement = Arrangement.Center,
     verticalAlignment = Alignment.CenterVertically,
   ) {
     when (board) {

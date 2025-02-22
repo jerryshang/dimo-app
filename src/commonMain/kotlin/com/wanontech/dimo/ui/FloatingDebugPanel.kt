@@ -4,14 +4,14 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Color.Companion.Black
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.resources.Res
@@ -51,8 +51,8 @@ fun FloatingDebugPanel(
       modifier =
         modifier
           .background(
-            color = Color.Black.copy(alpha = 0.6f),
-            shape = RectangleShape,
+            color = Black.copy(alpha = 0.3f),
+            shape = CircleShape,
           ),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceAround,

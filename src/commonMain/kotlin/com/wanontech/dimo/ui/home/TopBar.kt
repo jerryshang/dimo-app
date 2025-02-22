@@ -17,7 +17,6 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.theme.Colors
-// import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.IconSize
@@ -33,9 +32,11 @@ fun TopBar(modifier: Modifier = Modifier) {
     val prefs = LocalPrefs.current
     val updateUi = LocalUpdateUiState.current
 
-//    if (prefs.ui.layout == UserPreferences.Layout.Default) {
-    MainMenu(modifier = Modifier.width(200.dp))
-//    }
+    if (prefs.ui.layout == UserPreferences.Layout.Default) {
+      MainMenu(modifier = Modifier.width(200.dp))
+    } else {
+      ClockBar(modifier = Modifier)
+    }
 
     // 768-200-160-120 = 288
     BoardIndicator(
@@ -53,13 +54,15 @@ fun TopBar(modifier: Modifier = Modifier) {
 
       CloudIndicator(modifier = Modifier.padding(horizontal = Spacing.spacing03.dp))
 
-      VerticalDivider(
-        thickness = 1.dp,
-        color = Colors.divider,
-        modifier = Modifier.height(28.dp).padding(horizontal = Spacing.spacing02.dp),
-      )
+      if (prefs.ui.layout == UserPreferences.Layout.Default) {
+        VerticalDivider(
+          thickness = 1.dp,
+          color = Colors.divider,
+          modifier = Modifier.height(28.dp).padding(horizontal = Spacing.spacing02.dp),
+        )
 
-      ClockBar(modifier = Modifier)
+        ClockBar(modifier = Modifier)
+      }
 
       VerticalDivider(
         thickness = 1.dp,

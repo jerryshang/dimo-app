@@ -37,6 +37,7 @@ fun App(
   val device by vm.deviceStream.collectAsState()
   val cloudState by vm.cloudStateStream.collectAsState()
   val release by vm.releaseStateStream.collectAsState()
+  val gridMode by vm.gridModeStream.collectAsState()
 
   val actions =
     Actions(
@@ -71,6 +72,8 @@ fun App(
     LocalUpdateReleaseState provides vm::updateReleaseState,
     LocalUpdateCloudState provides vm::updateCloudState,
     LocalSetBoardType provides setBoardType,
+    LocalGridMode provides gridMode,
+    LocalUpdateGridMode provides vm::updateGridMode,
   ) {
     MehTheme(border = defaults.featEngineering && prefs.engineering.engineeringEnabled && prefs.ui.showOutline) {
       AppTheme(prefs.ui.theme) {

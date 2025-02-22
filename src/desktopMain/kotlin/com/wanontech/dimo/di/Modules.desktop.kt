@@ -16,6 +16,8 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.ui.map.GridMode
+import com.wanontech.helper.dummyEin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,6 +60,9 @@ val globals =
 
     // for data viz
     single(named("metric")) { MutableStateFlow(Metric.None) }
+
+    single(named("gridMode")) { MutableStateFlow(GridMode.Unspecified) }
+    single(named("focusedEin")) { MutableStateFlow(dummyEin) }
 
     single { UserPreferencesRepository(createDataStore()) }
     single(named("prefs")) {

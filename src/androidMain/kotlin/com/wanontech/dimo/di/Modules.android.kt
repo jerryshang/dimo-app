@@ -18,9 +18,11 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.recombine2
+import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.DjiDataListener
 import com.wanontech.dimo.vehicle.MessageHandler
+import com.wanontech.helper.dummyEin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -75,6 +77,9 @@ val globals =
 
     // for data viz
     single(named("metric")) { MutableStateFlow(Metric.None) }
+
+    single(named("gridMode")) { MutableStateFlow(GridMode.Unspecified) }
+    single(named("focusedEin")) { MutableStateFlow(dummyEin) }
 
     single { UserPreferencesRepository(createDataStore(androidContext())) }
     single(named("prefs")) {

@@ -31,7 +31,6 @@ import com.wanontech.dimo.resources.label_prefs_engineering_enabled
 import com.wanontech.dimo.resources.label_prefs_floating_enabled
 import com.wanontech.dimo.resources.label_prefs_layout
 import com.wanontech.dimo.resources.label_prefs_mock_mode
-import com.wanontech.dimo.resources.label_prefs_show_outline
 import com.wanontech.dimo.resources.prompt_prefs_board_type
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
@@ -41,10 +40,8 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateBoardConfig
 import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.theme.Sizes
-import dev.tireless.meh.Toggle
 import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.ControlSize
-import dev.tireless.meh.theme.ToggleSize
 import dev.tireless.meh.theme.Typography.label02
 import kotlinx.coroutines.Job
 import org.jetbrains.compose.resources.stringResource
@@ -105,14 +102,14 @@ fun EngineeringPrefsEdit(modifier: Modifier = Modifier) {
       }
     }
 
-    Toggle(
-      checked = prefs.ui.showOutline,
-      onCheckedChange = {
-        updatePrefs(prefs.copy(ui = prefs.ui.copy(showOutline = it)))
-      },
-      size = ToggleSize.Default,
-      label = stringResource(Res.string.label_prefs_show_outline),
-    )
+//    Toggle(
+//      checked = prefs.ui.showOutline,
+//      onCheckedChange = {
+//        updatePrefs(prefs.copy(ui = prefs.ui.copy(showOutline = it)))
+//      },
+//      size = ToggleSize.Default,
+//      label = stringResource(Res.string.label_prefs_show_outline),
+//    )
 
     Column {
       Row(

@@ -38,6 +38,7 @@ import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
 import com.wanontech.dimo.ui.CloudState
 import com.wanontech.dimo.ui.UiState
+import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.ReleaseState
 import com.wanontech.dimo.update.UpdateInfo
@@ -96,8 +97,20 @@ class AppViewModel :
   val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
   private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
 
+  val gridModeStream: MutableStateFlow<GridMode> by inject(named("gridMode"))
+
+  fun updateGridMode(mode: GridMode) =
+    viewModelScope.launch {
+      gridModeStream.value = mode
+    }
+
   private val _focusedEinStream = MutableStateFlow(dummyEin)
   val focusedEinStream: StateFlow<String> get() = _focusedEinStream
+
+  fun updateFocusedEin(ein: String) =
+    viewModelScope.launch {
+      _focusedEinStream.emit(ein)
+    }
 
   val tileStateManager =
     TileStateManager(
@@ -229,11 +242,6 @@ class AppViewModel :
         }
     }
   }
-
-  fun updateFocusedEin(ein: String) =
-    viewModelScope.launch {
-      _focusedEinStream.emit(ein)
-    }
 
   private val _pollingStateStream: MutableStateFlow<PollingState> =
     MutableStateFlow(PollingState.None)

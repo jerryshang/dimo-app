@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import com.wanontech.dimo.board.alpha.toggleRf
 import com.wanontech.dimo.board.beta.toggleRf
 import com.wanontech.dimo.domain.Board
@@ -19,7 +18,7 @@ import com.wanontech.dimo.ui.Modal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.Colors.layer01OnMap
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
 
@@ -30,11 +29,7 @@ fun BoardActions(modifier: Modifier = Modifier) {
   val updateUi = LocalUpdateUiState.current
 
   Column(
-    modifier =
-      modifier.background(
-        color = Colors.layer01.copy(alpha = 0.8f),
-        shape = RectangleShape,
-      ),
+    modifier = modifier.background(color = layer01OnMap),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.SpaceBetween,
   ) {

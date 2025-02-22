@@ -11,6 +11,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.module.PollingState
+import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.update.ReleaseState
 
 // send message to board and device
@@ -61,3 +62,7 @@ val LocalUpdatePolling = compositionLocalOf<(PollingState.PollingStatus) -> Unit
 
 // desktop
 val LocalSetBoardType = compositionLocalOf<(MountableType) -> Unit> { error("") }
+
+// map
+val LocalGridMode = compositionLocalOf<GridMode> { error("") }
+val LocalUpdateGridMode = compositionLocalOf<(GridMode) -> Unit> { error("") }

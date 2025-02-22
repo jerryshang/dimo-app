@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui.home
+package com.wanontech.dimo.ui.home.widget
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,15 +22,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.EinCount
-import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.LocalActions
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Screen
-import com.wanontech.dimo.ui.home.widget.CapturesIndicator
+import com.wanontech.dimo.ui.home.SubjectMetricItem
 import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
@@ -38,6 +39,7 @@ import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 
 val widthMissionPanel = 240.dp
@@ -45,7 +47,6 @@ val widthMissionPanel = 240.dp
 @Composable
 fun MissionPanel(
   einCount: EinCount,
-  einSummaries: List<EinSummary>,
   subjectSummaries: List<SubjectSummary>,
   modifier: Modifier = Modifier,
 ) {
@@ -65,17 +66,17 @@ fun MissionPanel(
       LocalBorder.current then
         modifier
           .width(widthMissionPanel)
-          .background(Colors.layer01OnMap),
+          .background(Colors.backgroundOnMap)
+          .padding(horizontal = Spacing.spacing03.dp),
   ) {
     if (detecting) {
       Row(
-        modifier = Modifier.height(ControlSize.XLarge.dp),
+        modifier = Modifier.height(ControlSize.Large.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         LazyColumn(
           modifier =
             Modifier
-//              .requiredWidth(240.dp)
               .weight(1.0f)
               .heightIn(min = 0.dp, max = 96.dp),
           verticalArrangement = Arrangement.spacedBy(Sizes.rowGutter),
@@ -85,7 +86,7 @@ fun MissionPanel(
               subjectSummary = it,
               modifier =
                 Modifier
-                  .padding(Sizes.blockPadding)
+//                  .padding(Sizes.blockPadding)
                   .fillMaxWidth()
                   .background(
                     color = Color.Unspecified,
@@ -94,6 +95,7 @@ fun MissionPanel(
             )
           }
         }
+        MapActions(modifier = LocalBorder.current then Modifier.size(Dp.Unspecified))
       }
 
       Box(

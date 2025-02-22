@@ -1,4 +1,4 @@
-package com.wanontech.dimo.ui.home
+package com.wanontech.dimo.ui.home.widget
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +25,7 @@ import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.LocalBoard
-import com.wanontech.dimo.ui.home.widget.CapturesIndicator
+import com.wanontech.dimo.ui.home.SubjectMetricItem
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Types

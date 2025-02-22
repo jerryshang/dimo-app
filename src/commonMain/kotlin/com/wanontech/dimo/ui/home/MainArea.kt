@@ -7,19 +7,20 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.home.widget.BoardActions
+import com.wanontech.dimo.ui.home.widget.DataActions
+import com.wanontech.dimo.ui.home.widget.MeasurePanel
 import com.wanontech.dimo.ui.home.widget.MissionActions
+import com.wanontech.dimo.ui.home.widget.MissionPanel
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.theme.Sizes.bottomBarHeight
-import com.wanontech.dimo.ui.theme.Sizes.topBarHeight
-import com.wanontech.dimo.ui.theme.Spacings.spacing04
-import com.wanontech.dimo.ui.theme.Spacings.spacing06
 import dev.tireless.meh.theme.Spacing
 
 @Composable
@@ -37,15 +38,20 @@ fun MainArea(
     )
 
     if (LocalPrefs.current.ui.layout == UserPreferences.Layout.Next) {
+      DataActions(
+        modifier =
+          Modifier
+            .align(Alignment.CenterStart)
+            .offset(x = Spacing.spacing03.dp),
+      )
+
       MissionPanel(
         einCount = einCount,
-        einSummaries = einSummaries,
         subjectSummaries = subjectSummaries,
         modifier =
           Modifier
             .align(Alignment.BottomCenter)
-            .offset(y = -Spacing.spacing05.dp),
-//            .requiredHeight(bottomBarHeight)
+            .offset(y = -Spacing.spacing03.dp),
       )
     } else {
       MeasurePanel(
@@ -55,7 +61,7 @@ fun MainArea(
         modifier =
           Modifier
             .align(Alignment.BottomCenter)
-            .offset(y = -spacing06)
+            .offset(y = -Spacing.spacing06.dp)
             .requiredHeight(bottomBarHeight),
       )
 
@@ -64,15 +70,15 @@ fun MainArea(
         modifier =
           Modifier
             .align(Alignment.BottomStart)
-            .offset(x = spacing04, y = -spacing06),
+            .offset(x = Spacing.spacing04.dp, y = -Spacing.spacing06.dp),
       )
     }
 
     BoardActions(
       modifier =
         Modifier
-          .align(Alignment.TopEnd)
-          .offset(x = -spacing04, y = topBarHeight + spacing04),
+          .align(Alignment.CenterEnd)
+          .offset(x = -Spacing.spacing04.dp),
     )
   }
 }
