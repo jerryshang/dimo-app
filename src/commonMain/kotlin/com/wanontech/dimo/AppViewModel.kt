@@ -282,7 +282,7 @@ class AppViewModel :
       db.subjectQueries
         .activeSubjectsOfMission(mission.id.toString()) { id, ein, note, ssi, hits, lastSeen, ext ->
           SubjectSummary(
-            subject = Subject(id = Uuid.parse(id), ein = ein, note = note),
+            subject = Subject(id = Uuid.parse(id), ein = ein, note = note, active = true),
             summaries =
               mapOf(
                 mission.id to
@@ -350,29 +350,6 @@ class AppViewModel :
 //        }
       }.distinctUntilChanged()
 
-  @Suppress("ktlint:standard:backing-property-naming")
-  val _einSummariesStream: Flow<List<EinSummary>> =
-    db.metricQueries
-      .summarizeCapturesByLastMission()
-      .asFlow()
-      .mapToList(Dispatchers.IO)
-      .map { list ->
-        list.map {
-          EinSummary(
-            ein = it.ein,
-            lastLocation =
-              Location(
-                t = Instant.fromEpochMilliseconds(it.t),
-                latitude = it.latitude?.toFloat() ?: Float.NaN,
-                longitude = it.longitude?.toFloat() ?: Float.NaN,
-                altitude = it.altitude?.toFloat() ?: Float.NaN,
-              ),
-            avgSsi = it.avg_ssi.toFloat(),
-            total = it.total.toInt(),
-          )
-        }
-      }
-
   val einCountsStream: Flow<EinCount> =
     db.metricQueries
       .countCapturesByLastMission()
@@ -411,6 +388,10 @@ class AppViewModel :
 
   fun deactivateSubjects() = db.subjectQueries.deactivateAll()
 
+  fun activateSubject(id: Uuid) = db.subjectQueries.activate(id.toString())
+
+  fun deactivateSubject(id: Uuid) = db.subjectQueries.deactivate(id.toString())
+
   fun newMission() = viewModelScope.launch { createMission(db, missionStream) }
 
   fun deleteMission(id: Uuid) = db.missionQueries.delete(id.toString())
@@ -425,6 +406,17 @@ class AppViewModel :
     viewModelScope.launch(Dispatchers.IO) {
       db.functionalQueries.vacuumDataExceptSubjects()
       createMission(db, missionStream)
+    }
+
+  val missionMetricsStream: Flow<List<Metric>> =
+    missionStream.flatMapLatest {
+      db.metricQueries
+        .selectMetricsByMission(false, listOf(it.id.toString()))
+        .asFlow()
+        .mapToList(Dispatchers.IO)
+        .map { rows ->
+          rows.map { row -> Metric.from(row) }
+        }
     }
 
   init {

@@ -1,6 +1,7 @@
 package com.wanontech.dimo.data
 
 import com.wanontech.dimo.domain.SegmentState
+import com.wanontech.dimo.domain.Subject
 import kotlinx.datetime.Instant
 import kotlin.uuid.Uuid
 import com.wanontech.dimo.data.Metric as MetricRecord
@@ -96,4 +97,28 @@ fun SyncLogDomain.saveable() =
     dest = dest,
     state = state.name,
     t = t.toEpochMilliseconds(),
+  )
+
+fun MetricDomain.Companion.from(row: SelectMetricsByMission) =
+  MetricDomain(
+    id = Uuid.parse(row.id),
+    missionId = Uuid.parse(row.mission_id),
+    t = Instant.fromEpochMilliseconds(row.t),
+    latitude = row.latitude?.toFloat() ?: Float.NaN,
+    longitude = row.longitude?.toFloat() ?: Float.NaN,
+    altitude = row.altitude?.toFloat() ?: Float.NaN,
+    olc = row.olc,
+    ein = row.ein,
+    ssi = row.ssi?.toFloat() ?: Float.NaN,
+    deviceId = row.device_id,
+    subject =
+      row.id_?.let {
+        Subject(
+          id = Uuid.parse(it),
+          ein = row.ein,
+          note = row.note,
+          active = row.active != 0L,
+          source = Subject.Source.of(row.source),
+        )
+      },
   )

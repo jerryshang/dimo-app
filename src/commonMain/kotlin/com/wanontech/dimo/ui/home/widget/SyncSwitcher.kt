@@ -102,7 +102,6 @@ fun SyncSwitcher() {
       availableModes.forEachIndexed { idx, mode ->
         MonoIconButton(
           onClick = {
-            println("mode: $mode")
             expanded = false
             if (mode != syncMode) {
               setSyncMode(mode)

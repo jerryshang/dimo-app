@@ -1,24 +1,16 @@
-package com.wanontech.dimo.ui.home
+package com.wanontech.dimo.ui.home.tab
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,24 +19,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.Event
-import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.merged
 import com.wanontech.dimo.resources.Res
-import com.wanontech.dimo.resources.prompt_event_copied
 import com.wanontech.dimo.resources.title_events
-import com.wanontech.dimo.resources.title_history
+import com.wanontech.dimo.resources.title_mission_metrics
 import com.wanontech.dimo.resources.title_subjects
-import com.wanontech.dimo.ui.LocalEvents
 import com.wanontech.dimo.ui.LocalEventsHolder
-import com.wanontech.dimo.ui.LocalFocusedEin
-import com.wanontech.dimo.ui.LocalSubjects
-import com.wanontech.dimo.ui.events.EventItem
-import com.wanontech.dimo.ui.history.SubjectEdit
-import com.wanontech.dimo.ui.history.SubjectSummaryItem
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Screen
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
@@ -53,7 +35,6 @@ import dev.tireless.meh.theme.Colors.iconPrimary
 import dev.tireless.meh.theme.Colors.iconSecondary
 import dev.tireless.meh.theme.Colors.layer01OnMap
 import dev.tireless.meh.theme.Colors.layer02OnMap
-import dev.tireless.meh.theme.Colors.supportAccent
 import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.Colors.textSecondary
 import dev.tireless.meh.theme.ControlSize
@@ -75,28 +56,75 @@ val tabHeight = 240.dp
 
 @Composable
 fun FunctionTabs(modifier: Modifier = Modifier) {
+  val updateUiState = LocalUpdateUiState.current
+  val eventsHolder = LocalEventsHolder.current
+  var autoScroll by remember { mutableStateOf(true) }
+  var eventsAutoScroll by remember { mutableStateOf(true) }
+
   val functions =
     listOf(
       "archive" to
         FunctionDef(
-          title = stringResource(Res.string.title_history),
+          title = stringResource(Res.string.title_mission_metrics),
           label = null,
-          content = { MetricsTab() },
-          actions = { },
+          content = {
+            MetricsTab(autoScroll) { autoScroll = it }
+          },
+          actions = {
+            MonoIconButton(
+              onClick = { autoScroll = true },
+              icon = "down-to-bottom",
+              iconSize = IconSize.Small,
+              size = ControlSize.Medium,
+              gap = GapSize.Compact,
+            )
+
+            MonoIconButton(
+              onClick = { updateUiState(Screen.History(currentOnly = true, popup = true)) },
+              icon = "launch",
+              iconSize = IconSize.Small,
+              size = ControlSize.Medium,
+              gap = GapSize.Compact,
+            )
+          },
         ),
       "identification" to
         FunctionDef(
           title = stringResource(Res.string.title_subjects),
           label = null,
           content = { SubjectsTab() },
-          actions = { },
+          actions = {
+            MonoIconButton(
+              onClick = { updateUiState(Screen.History(currentOnly = true, popup = true)) },
+              icon = "launch",
+              iconSize = IconSize.Small,
+              size = ControlSize.Medium,
+              gap = GapSize.Compact,
+            )
+          },
         ),
       "result" to
         FunctionDef(
           title = stringResource(Res.string.title_events),
           label = null,
-          content = { EventsTab() },
-          actions = { },
+          content = { EventsTab(eventsAutoScroll) { eventsAutoScroll = it } },
+          actions = {
+            MonoIconButton(
+              onClick = { eventsAutoScroll = true },
+              icon = "down-to-bottom",
+              iconSize = IconSize.Small,
+              size = ControlSize.Medium,
+              gap = GapSize.Compact,
+            )
+
+            MonoIconButton(
+              onClick = { eventsHolder.reset() },
+              icon = "trash-can",
+              iconSize = IconSize.Small,
+              size = ControlSize.Medium,
+              gap = GapSize.Compact,
+            )
+          },
         ),
     )
   var activeTab by remember { mutableStateOf(-1) }
@@ -144,6 +172,7 @@ fun FunctionTabs(modifier: Modifier = Modifier) {
           onDismiss = { activeTab = -1 },
           title = functions[activeTab].second.title,
           modifier = Modifier.width(280.dp).height(tabHeight).background(color = layer02OnMap),
+          actions = { functions[activeTab].second.actions() },
         ) {
           functions[activeTab].second.content()
         }
@@ -159,6 +188,7 @@ fun FunctionTab(
   title: String,
   modifier: Modifier = Modifier,
   label: String? = null,
+  actions: @Composable () -> Unit = {},
   content: @Composable () -> Unit,
 ) {
   AnimatedVisibility(visible) {
@@ -192,7 +222,9 @@ fun FunctionTab(
           }
         }
 
-        Box(modifier = LocalBorder.current then Modifier.align(Alignment.TopEnd)) {
+        Row(modifier = LocalBorder.current then Modifier.align(Alignment.TopEnd)) {
+          actions()
+
           MonoIconButton(
             onClick = onDismiss,
             icon = "chevron--left",
@@ -205,106 +237,10 @@ fun FunctionTab(
 
       Box(modifier = LocalBorder.current then Modifier.size(Spacing.spacing04.dp))
 
-      content()
-    }
-  }
-}
-
-@Composable
-fun MetricsTab() {
-  Column(modifier = LocalBorder.current then Modifier.padding(horizontal = Spacing.spacing04.dp)) {
-    Text(text = "TBD", style = label01, color = supportAccent)
-  }
-}
-
-@Composable
-fun SubjectsTab() {
-  val subjects = LocalSubjects.current
-
-  val ein = LocalFocusedEin.current
-  var editingSubject by remember { mutableStateOf(Subject.template()) }
-  val showDialog = remember { MutableTransitionState(false) }
-
-  SubjectEdit(
-    isOpen = showDialog.targetState,
-    subject = editingSubject,
-    onDismiss = {
-      showDialog.targetState = false
-      editingSubject = Subject.template()
-    },
-    onConfirm = {
-      showDialog.targetState = false
-//      actions.saveSubject(it)
-      editingSubject = Subject.template()
-    },
-  )
-  Column(modifier = LocalBorder.current then Modifier.padding(horizontal = Spacing.spacing04.dp)) {
-    LazyColumn(
-      modifier =
-        Modifier
-          .fillMaxWidth(),
-    ) {
-      items(subjects) { subject ->
-        SubjectSummaryItem(
-          subject = subject,
-          saveSubject = {},
-          deleteSubject = {},
-          editSubject = {
-            editingSubject = subject
-            showDialog.targetState = true
-          },
-          onSelect = {},
-          modifier =
-            Modifier
-              .fillMaxWidth()
-              .border(
-                1.dp,
-                color = if (subject.ein == ein) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
-                shape = MaterialTheme.shapes.extraSmall,
-              ).padding(2.dp),
-        )
+      Column(modifier = Modifier.weight(1.0f)) {
+        content()
       }
-    }
-  }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun EventsTab() {
-  val events =
-    LocalEvents.current
-      .filter { it.mode != Event.Mode.Transient }
-      .merged
-      .sortedByDescending { it.id.toHexString() }
-  val eventsHolder = LocalEventsHolder.current
-
-  val clipboardManager = LocalClipboardManager.current
-  Column(modifier = LocalBorder.current then Modifier.padding(horizontal = Spacing.spacing04.dp)) {
-    LazyColumn(
-      modifier =
-        Modifier
-          .fillMaxWidth(),
-    ) {
-      items(events) { event ->
-        EventItem(
-          event = event,
-          modifier =
-            Modifier
-              .fillMaxWidth()
-              .heightIn(min = ControlSize.XSmall.dp)
-              .combinedClickable(
-                onLongClick = {
-                  clipboardManager.setText(
-                    annotatedString =
-                      buildAnnotatedString {
-                        append(text = event.message)
-                      },
-                  )
-                  eventsHolder.notify(message = Res.string.prompt_event_copied)
-                },
-              ) {},
-        )
-      }
+      Box(modifier = LocalBorder.current then Modifier.size(Spacing.spacing07.dp))
     }
   }
 }

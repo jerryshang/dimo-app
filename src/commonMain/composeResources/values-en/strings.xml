@@ -119,9 +119,11 @@
   <string name="input_subject_note_helper">Description for subject</string>
   <string name="input_subject_note_error">Duplicate subject name</string>
   <string name="input_subject_note_placeholder">John Doe</string>
+  <string name="label_subject_note_null">No name</string>
 
   <!-- history -->
   <string name="title_history">History</string>
+  <string name="title_mission_metrics">Current Metrics</string>
   <string name="title_subjects">Targets</string>
   <string name="title_captures">Captured Items</string>
   <string name="title_delete_subject">Delete target</string>

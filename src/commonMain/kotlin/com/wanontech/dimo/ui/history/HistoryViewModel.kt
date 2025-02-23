@@ -6,10 +6,10 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.createMission
+import com.wanontech.dimo.data.from
 import com.wanontech.dimo.domain.EinSummaryWithNote
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.Subject
 import com.wanontech.helper.dummyEin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,31 +61,7 @@ class HistoryViewModel(
         .asFlow()
         .mapToList(Dispatchers.IO)
         .map { rows ->
-          rows
-            .map { row ->
-              Metric(
-                id = Uuid.parse(row.id),
-                missionId = Uuid.parse(row.mission_id),
-                t = Instant.fromEpochMilliseconds(row.t),
-                latitude = row.latitude?.toFloat() ?: Float.NaN,
-                longitude = row.longitude?.toFloat() ?: Float.NaN,
-                altitude = row.altitude?.toFloat() ?: Float.NaN,
-                olc = row.olc,
-                ein = row.ein,
-                ssi = row.ssi?.toFloat() ?: Float.NaN,
-                deviceId = row.device_id,
-                subject =
-                  row.id_?.let {
-                    Subject(
-                      id = Uuid.parse(it),
-                      ein = row.ein,
-                      note = row.note,
-                      active = row.active != 0L,
-                      source = Subject.Source.of(row.source),
-                    )
-                  },
-              )
-            }
+          rows.map { row -> Metric.from(row) }
         }
     }
 

@@ -44,9 +44,26 @@ DELETE FROM Subject
 ;
 
 deactivateAll:
+UPDATE Subject
+   SET active = 0
+;
+
+deactivate:
+UPDATE Subject
+   SET active = 0
+ WHERE id = :id
+;
+
+
+activate {
 UPDATE Subject SET
   active = 0
 ;
+UPDATE Subject
+   SET active = 1
+ WHERE id = :id
+;
+}
 
 summarizeSubjectsByMissions:
 SELECT t.id t_id, t.ein t_ein, t.note t_note, t.active t_active, t.source t_source, m.*

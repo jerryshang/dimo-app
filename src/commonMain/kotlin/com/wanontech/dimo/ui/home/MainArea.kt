@@ -12,6 +12,7 @@ import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.home.tab.FunctionTabs
 import com.wanontech.dimo.ui.home.widget.BoardActions
 import com.wanontech.dimo.ui.home.widget.DataActions
 import com.wanontech.dimo.ui.home.widget.MeasurePanel

@@ -8,12 +8,14 @@ import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.update.ReleaseState
+import kotlin.uuid.Uuid
 
 // send message to board and device
 val LocalEnqueue = compositionLocalOf<(MessageContent) -> Unit> { error("") }
@@ -35,8 +37,12 @@ val LocalPrefs = compositionLocalOf<UserPreferences> { error("") }
 val LocalUpdatePrefs = compositionLocalOf<(UserPreferences) -> Unit> { error("") }
 
 val LocalMission = compositionLocalOf<Mission> { error("") }
+val LocalMetrics = compositionLocalOf<List<Metric>> { error("") }
 
 val LocalSubjects = compositionLocalOf<List<Subject>> { error("") }
+val LocalSaveSubject = compositionLocalOf<(Subject) -> Unit> { error("") }
+val LocalActivateSubject = compositionLocalOf<(Uuid) -> Unit> { error("") }
+val LocalDeactivateSubject = compositionLocalOf<(Uuid) -> Unit> { error("") }
 
 // focused subject, shared between indicator and map
 val LocalFocusedEin = compositionLocalOf<String> { error("") }
