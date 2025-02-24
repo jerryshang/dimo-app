@@ -1,7 +1,5 @@
 package com.wanontech.dimo.ui.home
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,10 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.helper.time
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.Typography
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 
@@ -29,10 +28,8 @@ fun ClockBar(modifier: Modifier = Modifier) {
 
   Text(
     text = currentTime,
-//    fontFamily = FontFamily.Monospace,
-//    style = Types.body,
-    color = Colors.Dark.active,
-    textAlign = TextAlign.Right,
-    modifier = modifier.padding(Sizes.barGutter),
+    style = Typography.bodyCompact01,
+    color = Colors.textPrimary,
+    modifier = LocalBorder.current then modifier,
   )
 }

@@ -1,12 +1,13 @@
 package com.wanontech.dimo.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -30,8 +31,9 @@ import com.wanontech.dimo.ui.events.EventsModal
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.prefs.PrefsDrawer
 import com.wanontech.dimo.ui.prefs.PrefsModal
-import com.wanontech.dimo.ui.theme.Colors
+// import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
+import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.Spacing
 
 @Composable
@@ -79,10 +81,12 @@ fun HomeScreen(
 
       Column(modifier = Modifier.fillMaxWidth()) {
         TopBar(modifier = Modifier.fillMaxWidth().requiredHeight(Sizes.topBarHeight))
-        HorizontalDivider(
-          modifier = Modifier.fillMaxWidth(),
-          thickness = 2.dp,
-          color = Colors.divider,
+        Box(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .height(1.dp)
+              .background(Colors.borderSubtle00),
         )
       }
 

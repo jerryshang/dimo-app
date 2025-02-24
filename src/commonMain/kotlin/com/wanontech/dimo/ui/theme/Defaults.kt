@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.tireless.meh.theme.ControlSize
 
 // carbon palette
 // colors for texts and icons, on grey100
@@ -86,7 +87,9 @@ object Sizes {
   val sub = 14.dp
   val buttonBigger = 48.dp
   val iconBigger = 36.dp
-  val topBarHeight = 40.dp
+
+//  val topBarHeight = 40.dp
+  val topBarHeight = ControlSize.Medium.dp
   val bottomBarHeight = 60.dp
   val dialogBarHeight = 48.dp
 

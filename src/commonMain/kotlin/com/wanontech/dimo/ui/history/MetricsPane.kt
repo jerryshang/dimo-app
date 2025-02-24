@@ -1,18 +1,21 @@
 package com.wanontech.dimo.ui.history
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,18 +23,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.datetimePattern
 import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.patternDatetime
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.export_headers
 import com.wanontech.dimo.resources.prompt_no_data
 import com.wanontech.dimo.resources.title_captures
-import com.wanontech.dimo.ui.components.SlimIconButton
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.dimo.ui.theme.Types
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Download
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.Typography
 import io.github.vinceglb.filekit.compose.rememberFileSaverLauncher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,35 +61,31 @@ fun MetricsPane(
 ) {
   val summaries by vm.einSummaries.collectAsState(listOf())
   val listState = rememberLazyListState()
+  val launcher = rememberFileSaverLauncher {}
 
   Column(
     modifier = modifier,
     verticalArrangement = Arrangement.Top,
   ) {
     Row(
-      horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
-      modifier =
-        Modifier
-          .requiredHeight(36.dp)
-          .fillMaxWidth()
-          .padding(horizontal = Sizes.blockPadding),
+      modifier = Modifier.height(ControlSize.Medium.dp).background(Colors.layer02),
     ) {
+      Spacer(Modifier.size(Spacing.spacing04.dp))
       Text(
         text = stringResource(Res.string.title_captures),
-        style = Types.bold,
-        color = Colors.active,
+        style = Typography.headingCompact01,
       )
-
+      Spacer(Modifier.weight(1.0f))
       Text(
         text = "${summaries.size}/${summaries.sumOf { it.total }}",
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
+        style = Typography.label01,
+        color = Colors.textSecondary,
       )
 
-      val launcher = rememberFileSaverLauncher {}
+      Spacer(Modifier.weight(1.0f))
 
-      SlimIconButton(
+      MonoIconButton(
         onClick = {
           CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             val header = getString(Res.string.export_headers)
@@ -101,49 +102,44 @@ fun MetricsPane(
             )
           }
         },
-        icon = TablerIcons.Download,
+        icon = "document--export",
+        iconSize = IconSize.Expressive,
+        size = ControlSize.Medium,
+        gap = GapSize.Compact,
       )
     }
-
-    HorizontalDivider(
-      thickness = 1.dp,
-      color = Colors.divider,
-    )
 
     if (summaries.isNotEmpty()) {
       LazyColumn(
         state = listState,
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .weight(1.0f)
-            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.spacing02.dp),
+        modifier = Modifier.fillMaxSize().padding(vertical = Spacing.spacing03.dp),
       ) {
         items(summaries) { summary ->
           MetricSummaryItem(
             summary = summary,
             saveAsSubject = saveAsSubject,
+            selected = summary.ein == currentEin,
             onSelect = onMetricSelect,
             modifier =
               Modifier
                 .fillMaxWidth()
+                .heightIn(min = ControlSize.XSmall.dp)
                 .border(
                   1.dp,
-                  color = if (summary.ein == currentEin) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
-                  shape = MaterialTheme.shapes.extraSmall,
-                ).padding(2.dp),
+                  color = if (summary.ein == currentEin) Colors.borderInteractive else Color.Transparent,
+                ),
           )
         }
       }
     } else {
-      Text(
-        text = stringResource(Res.string.prompt_no_data),
-        color = MaterialTheme.colorScheme.outlineVariant,
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-      )
+      Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+          text = stringResource(Res.string.prompt_no_data),
+          style = Typography.label02,
+          color = Colors.textSecondary,
+        )
+      }
     }
   }
 }
@@ -152,7 +148,7 @@ fun Metric.recordLine(): String =
   listOf(
     "\t" +
       DateTimeFormatter
-        .ofPattern(datetimePattern)
+        .ofPattern(patternDatetime)
         .format(t.toLocalDateTime(TimeZone.currentSystemDefault()).toJavaLocalDateTime()),
     "\t" + ein,
     if (longitude.isNaN()) "" else longitude.toString(),

@@ -122,7 +122,7 @@
   <string name="label_subject_note_null">No name</string>
 
   <!-- history -->
-  <string name="title_history">History</string>
+  <string name="title_history">Data management</string>
   <string name="title_mission_metrics">Current Metrics</string>
   <string name="title_subjects">Targets</string>
   <string name="title_captures">Captured Items</string>

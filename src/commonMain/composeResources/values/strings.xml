@@ -122,7 +122,7 @@
   <string name="label_subject_note_null">无备注</string>
 
   <!-- history -->
-  <string name="title_history">采集历史</string>
+  <string name="title_history">数据管理</string>
   <string name="title_mission_metrics">当前采集结果</string>
   <string name="title_subjects">目标</string>
   <string name="title_captures">采集记录</string>

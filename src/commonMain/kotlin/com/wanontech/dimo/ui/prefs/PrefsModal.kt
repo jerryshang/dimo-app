@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
@@ -34,7 +36,6 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
-import com.wanontech.dimo.ui.components.ScreenModal
 import com.wanontech.dimo.ui.components.SlimIconButton
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
@@ -53,7 +54,15 @@ fun PrefsModal() {
   val prefs = LocalPrefs.current
 
   AnimatedVisibility(modal == Modal.Prefs && prefs.ui.layout == UserPreferences.Layout.Default) {
-    ScreenModal {
+    Dialog(
+      onDismissRequest = { updateUi(Modal.None) },
+      properties =
+        DialogProperties(
+          dismissOnBackPress = true,
+          dismissOnClickOutside = true,
+          usePlatformDefaultWidth = false,
+        ),
+    ) {
       Column(
         modifier = Modifier.background(color = Color.Black.copy(alpha = 0.9f)),
         verticalArrangement = Arrangement.SpaceBetween,
