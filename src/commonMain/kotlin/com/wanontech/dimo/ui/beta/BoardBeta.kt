@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +20,10 @@ import com.wanontech.dimo.ui.theme.Sizes
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Bolt
 import compose.icons.tablericons.BoltOff
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors.textDisabled
+import dev.tireless.meh.theme.Colors.textPrimary
+import dev.tireless.meh.theme.Typography
 
 @Composable
 fun BoardBeta(
@@ -68,13 +70,13 @@ fun BoardBeta(
         ) {
           Text(
             text = "${board.arfcnState.band}",
-            color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
-            style = MaterialTheme.typography.labelSmall,
+            style = Typography.label01,
+            color = if (board.active) textPrimary else textDisabled,
           )
           Text(
             text = "${board.arfcnState.current}",
-            color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
-            style = MaterialTheme.typography.labelSmall,
+            style = Typography.label01,
+            color = if (board.active) textPrimary else textDisabled,
           )
         }
       }

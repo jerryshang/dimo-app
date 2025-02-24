@@ -11,12 +11,9 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
@@ -29,12 +26,15 @@ import com.wanontech.dimo.ui.prefs.string
 import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.Spacings
-import com.wanontech.dimo.ui.theme.Types
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Bolt
 import compose.icons.tablericons.BoltOff
 import compose.icons.tablericons.QuestionMark
 import compose.icons.tablericons.Temperature
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors.textDisabled
+import dev.tireless.meh.theme.Colors.textPrimary
+import dev.tireless.meh.theme.Typography
 import kotlinx.datetime.Clock
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
@@ -85,9 +85,8 @@ fun BoardAlpha(
     ) {
       Text(
         text = stringResource(board.type.string()),
-        color = if (board.active) Colors.Dark.emphasized else Colors.Dark.disabled,
-        style = Types.hud,
-        fontFamily = FontFamily.SansSerif,
+        style = Typography.headingCompact02,
+        color = if (board.active) textPrimary else textDisabled,
       )
       if (board.arfcnState.band != Band.Unspecified && board.arfcnState.band != Band.Unknown) {
         if (board.arfcnState.band.isActive()) {
@@ -100,13 +99,13 @@ fun BoardAlpha(
           ) {
             Text(
               text = "${board.arfcnState.band}",
-              color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
-              style = MaterialTheme.typography.labelSmall,
+              style = Typography.label01,
+              color = if (board.active) textPrimary else textDisabled,
             )
             Text(
               text = "${board.arfcnState.current}",
-              color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
-              style = MaterialTheme.typography.labelSmall,
+              style = Typography.label01,
+              color = if (board.active) textPrimary else textDisabled,
             )
           }
         }

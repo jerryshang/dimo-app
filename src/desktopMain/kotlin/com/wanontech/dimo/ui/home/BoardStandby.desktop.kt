@@ -4,7 +4,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -14,6 +13,10 @@ import com.wanontech.dimo.ui.LocalSetBoardType
 import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.prefs.string
 import com.wanontech.dimo.ui.theme.Colors
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors.borderSubtle01
+import dev.tireless.meh.theme.Colors.textPrimary
+import dev.tireless.meh.theme.Typography
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -43,9 +46,13 @@ actual fun BoardStandby(modifier: Modifier) {
             inactiveContainerColor = Color.Transparent,
             inactiveContentColor = Colors.Dark.idle,
           ),
-        border = SegmentedButtonDefaults.borderStroke(color = MaterialTheme.colorScheme.outline),
+        border = SegmentedButtonDefaults.borderStroke(color = borderSubtle01),
       ) {
-        Text(text = stringResource(selected.string()), color = Colors.Dark.idle)
+        Text(
+          text = stringResource(selected.string()),
+          style = Typography.body01,
+          color = textPrimary,
+        )
       }
     }
   }

@@ -4,14 +4,12 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.PollingState
@@ -28,14 +26,15 @@ import com.wanontech.dimo.resources.title_switch_sys_mode
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdatePolling
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Types
 import dev.tireless.meh.FormModal
 import dev.tireless.meh.Radio
 import dev.tireless.meh.RadioLayout
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Colors.textDisabled
+import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.Typography
 import dev.tireless.meh.theme.sizeModalFit
-import io.github.aakira.napier.Napier
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -58,9 +57,8 @@ fun DuplexModeInvoker(
 
   Text(
     text = stringResource(board.sysMode.stringRes()),
-    color = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
-    style = Types.hud,
-    fontFamily = FontFamily.SansSerif,
+    style = Typography.headingCompact02,
+    color = if (board.active) textPrimary else textDisabled,
     modifier = modifier.clickable(enabled = board.configurable) { showDialog.targetState = true },
   )
 
@@ -70,7 +68,6 @@ fun DuplexModeInvoker(
     label = stringResource(Res.string.prompt_switch_sys_mode),
     onDismiss = { showDialog.targetState = false },
     onConfirm = {
-      Napier.i("current: $current, sysmode: $sysMode")
       if (current != sysMode) {
         enqueue(MessageSysModeCfg(current))
         updatePolling(PollingState.PollingStatus.Off)
