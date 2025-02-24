@@ -61,3 +61,10 @@ fun GpsSyncState.icon() =
     GpsSyncState.Failed -> TablerIcons.CircleOff
     GpsSyncState.Unknown -> TablerIcons.CircleDashed
   }
+
+val GpsSyncState.iconName get() =
+  when (this) {
+    GpsSyncState.Success -> "checkmark--outline"
+    GpsSyncState.Failed -> "error--outline"
+    GpsSyncState.Unknown -> "warning"
+  }

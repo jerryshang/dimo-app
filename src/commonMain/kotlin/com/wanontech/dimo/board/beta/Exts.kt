@@ -3,7 +3,7 @@ package com.wanontech.dimo.board.beta
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.SyncMode
+import com.wanontech.dimo.module.SyncSource
 import com.wanontech.dimo.module.beta.SysMode
 import com.wanontech.dimo.module.beta.lmt.MessageRemModeCfg
 import com.wanontech.dimo.module.beta.lmt.MessageSetAdminStateCfg
@@ -27,17 +27,17 @@ fun Board.BoardBeta.toggleRf(enqueue: (MessageContent) -> Unit) {
 }
 
 fun Board.BoardBeta.setSyncMode(
-  mode: SyncMode,
+  mode: SyncSource,
   enqueue: (MessageContent) -> Unit,
 ) {
-  val syncMode: BetaSyncMode =
+  val syncSource: BetaSyncMode =
     when (mode) {
-      SyncMode.Gps -> BetaSyncMode.Gps
-      SyncMode.Air -> BetaSyncMode.Air
-      SyncMode.Free -> BetaSyncMode.Air
+      SyncSource.Gps -> BetaSyncMode.Gps
+      SyncSource.Air -> BetaSyncMode.Air
+      SyncSource.Free -> BetaSyncMode.Air
       else -> BetaSyncMode.Gps
     }
   enqueue(
-    MessageRemModeCfg(syncMode),
+    MessageRemModeCfg(syncSource),
   )
 }

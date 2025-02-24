@@ -57,7 +57,7 @@ fun DuplexModeInvoker(
 
   Text(
     text = stringResource(board.sysMode.stringRes()),
-    style = Typography.headingCompact02,
+    style = Typography.heading03,
     color = if (board.active) textPrimary else textDisabled,
     modifier = modifier.clickable(enabled = board.configurable) { showDialog.targetState = true },
   )

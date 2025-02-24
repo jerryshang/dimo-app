@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
@@ -45,11 +43,13 @@ import com.wanontech.dimo.resources.title_power
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.components.FormDialog
-import com.wanontech.dimo.ui.components.SlimIconButton
-import com.wanontech.dimo.ui.theme.Colors
-import compose.icons.TablerIcons
-import compose.icons.tablericons.CaretDown
-import compose.icons.tablericons.CaretLeft
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.Text
+import dev.tireless.meh.ToggleIconButton
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.Typography
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -65,16 +65,21 @@ fun DebugMenu(
   Box(
     modifier = modifier.wrapContentSize(Alignment.TopStart),
   ) {
-    SlimIconButton(
-      onClick = { expanded = true },
-      icon = if (expanded) TablerIcons.CaretDown else TablerIcons.CaretLeft,
-      tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
+    ToggleIconButton(
+      onClick = { expanded = !expanded },
+      state = expanded,
+      enabled = board.active,
+      iconSize = IconSize.Small,
+      gap = GapSize.Compact,
+      on = true to "caret--down",
+      off = false to "caret--left",
     )
   }
   AnimatedVisibility(expanded) {
     DropdownMenu(
       expanded = expanded,
       onDismissRequest = { expanded = false },
+      offset = DpOffset(x = ControlSize.Medium.dp, y = 0.dp),
       modifier = Modifier,
     ) {
       PowerDecreaseDefMenuItem(
@@ -119,12 +124,11 @@ fun MessageMenuItem(
         modifier =
           Modifier
             .background(
-              color = MaterialTheme.colorScheme.inverseSurface,
+              color = Colors.layer02,
               shape = RectangleShape,
             ).padding(2.dp),
-        color = MaterialTheme.colorScheme.inverseOnSurface,
-        style = MaterialTheme.typography.bodySmall,
-        fontFamily = FontFamily.Monospace,
+        color = Colors.textSecondary,
+        style = Typography.body01,
       )
     },
   )
@@ -152,12 +156,11 @@ fun PowerDecreaseDefMenuItem(
         modifier =
           Modifier
             .background(
-              color = MaterialTheme.colorScheme.inverseSurface,
+              color = Colors.layer02,
               shape = RectangleShape,
             ).padding(2.dp),
-        color = MaterialTheme.colorScheme.inverseOnSurface,
-        style = MaterialTheme.typography.bodySmall,
-        fontFamily = FontFamily.Monospace,
+        color = Colors.textPrimary,
+        style = Typography.body01,
       )
     },
   )
@@ -210,7 +213,7 @@ fun PowerDecreaseCfgEdit(
         Text(
           text = it.band.note,
           modifier = Modifier.fillMaxWidth().weight(1f),
-          style = MaterialTheme.typography.labelLarge,
+          style = Typography.label02,
         )
       }
     }
@@ -266,7 +269,7 @@ fun PowerDecreaseCfgEdit(
         Text(
           text = it.band.note,
           modifier = Modifier.fillMaxWidth().weight(1f),
-          style = MaterialTheme.typography.labelLarge,
+          style = Typography.label02,
         )
       }
     }

@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.Board
@@ -32,10 +30,13 @@ import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEnqueueRaw
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.LocalUpdateBoard
-import com.wanontech.dimo.ui.components.SlimIconButton
-import com.wanontech.dimo.ui.theme.Colors
-import compose.icons.TablerIcons
-import compose.icons.tablericons.CaretDown
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.Text
+import dev.tireless.meh.ToggleIconButton
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.Typography
 import hexToBytes
 import segment
 import toInt
@@ -89,16 +90,21 @@ fun DebugMessagesMenu(
   Box(
     modifier = modifier.wrapContentSize(Alignment.TopStart),
   ) {
-    SlimIconButton(
-      onClick = { expanded = true },
-      icon = TablerIcons.CaretDown,
-      tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
+    ToggleIconButton(
+      onClick = { expanded = !expanded },
+      state = expanded,
+      enabled = board.active,
+      iconSize = IconSize.Small,
+      gap = GapSize.Compact,
+      on = true to "caret--down",
+      off = false to "caret--left",
     )
+
     AnimatedVisibility(expanded) {
       DropdownMenu(
         expanded = expanded,
         onDismissRequest = { expanded = false },
-        modifier = Modifier,
+        offset = DpOffset(x = ControlSize.Medium.dp, y = ControlSize.Medium.dp * 2),
       ) {
         HorizontalDivider()
         DropdownMenuItem(
@@ -124,12 +130,11 @@ fun DebugMessagesMenu(
               modifier =
                 Modifier
                   .background(
-                    color = MaterialTheme.colorScheme.inverseSurface,
+                    color = Colors.layer02,
                     shape = RectangleShape,
                   ).padding(2.dp),
-              color = MaterialTheme.colorScheme.inverseOnSurface,
-              style = MaterialTheme.typography.bodySmall,
-              fontFamily = FontFamily.Monospace,
+              color = Colors.textSecondary,
+              style = Typography.body01,
             )
           },
         )
@@ -155,12 +160,11 @@ fun DebugMessagesMenu(
               modifier =
                 Modifier
                   .background(
-                    color = MaterialTheme.colorScheme.inverseSurface,
+                    color = Colors.layer02,
                     shape = RectangleShape,
                   ).padding(2.dp),
-              color = MaterialTheme.colorScheme.inverseOnSurface,
-              style = MaterialTheme.typography.bodySmall,
-              fontFamily = FontFamily.Monospace,
+              color = Colors.textSecondary,
+              style = Typography.body01,
             )
           },
         )
@@ -229,12 +233,11 @@ fun MessageNowParaMenuItem(
         modifier =
           Modifier
             .background(
-              color = MaterialTheme.colorScheme.inverseSurface,
+              color = Colors.layer02,
               shape = RectangleShape,
             ).padding(2.dp),
-        color = MaterialTheme.colorScheme.inverseOnSurface,
-        style = MaterialTheme.typography.bodySmall,
-        fontFamily = FontFamily.Monospace,
+        color = Colors.textPrimary,
+        style = Typography.body01,
       )
     },
   )
@@ -256,12 +259,11 @@ fun MessageMenuItem(
         modifier =
           Modifier
             .background(
-              color = MaterialTheme.colorScheme.inverseSurface,
+              color = Colors.layer02,
               shape = RectangleShape,
             ).padding(2.dp),
-        color = MaterialTheme.colorScheme.inverseOnSurface,
-        style = MaterialTheme.typography.bodySmall,
-        fontFamily = FontFamily.Monospace,
+        color = Colors.textPrimary,
+        style = Typography.body01,
       )
     },
   )

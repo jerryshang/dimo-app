@@ -5,35 +5,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.RfStatus
+import com.wanontech.dimo.module.SyncSource
 import com.wanontech.dimo.module.alpha.GpsSyncState
-import com.wanontech.dimo.module.alpha.SyncMode
 import com.wanontech.dimo.module.alpha.temperatureThreshold
+import com.wanontech.dimo.module.syncSource
 import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.board.iconName
 import com.wanontech.dimo.ui.prefs.string
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.dimo.ui.theme.Spacings
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Bolt
-import compose.icons.tablericons.BoltOff
-import compose.icons.tablericons.QuestionMark
-import compose.icons.tablericons.Temperature
+import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors.textDisabled
-import dev.tireless.meh.theme.Colors.textPrimary
+import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import kotlinx.datetime.Clock
 import org.jetbrains.compose.resources.stringResource
@@ -51,116 +43,106 @@ fun BoardAlpha(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    val tint =
-      if (!board.active) {
-        Colors.Dark.disabled
-      } else {
-        if (board.rfStatus == RfStatus.On) {
-          Colors.Dark.active
-        } else {
-          Colors.Dark.idle
-        }
-      }
     Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
-      if (!state) {
-        Icon(
-          modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
-          imageVector = TablerIcons.BoltOff,
-          contentDescription = null,
-          tint = tint,
+      if (state) {
+        SvgIcon(
+          name = "flash",
+          size = IconSize.Small,
+          tint = if (board.active) Colors.supportSuccess else Colors.iconDisabled,
         )
       } else {
-        Icon(
-          modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
-          imageVector = TablerIcons.Bolt,
-          contentDescription = null,
-          tint = tint,
+        SvgIcon(
+          name = "flash--off",
+          size = IconSize.Small,
+          tint = if (board.active) Colors.iconSecondary else Colors.iconDisabled,
         )
       }
     }
+    Spacer(Modifier.size(Spacing.spacing02.dp))
 
     Row(
       verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.padding(horizontal = Sizes.blockPadding),
+      modifier = Modifier,
     ) {
       Text(
         text = stringResource(board.type.string()),
-        style = Typography.headingCompact02,
-        color = if (board.active) textPrimary else textDisabled,
+        style = Typography.heading03,
+        color = if (board.active) Colors.textPrimary else Colors.textDisabled,
       )
       if (board.arfcnState.band != Band.Unspecified && board.arfcnState.band != Band.Unknown) {
         if (board.arfcnState.band.isActive()) {
+          Spacer(Modifier.size(Spacing.spacing01.dp))
           Column(
-            modifier =
-              Modifier
-                .requiredWidth(48.dp)
-                .padding(horizontal = Sizes.colGutter),
             verticalArrangement = Arrangement.Center,
           ) {
             Text(
               text = "${board.arfcnState.band}",
               style = Typography.label01,
-              color = if (board.active) textPrimary else textDisabled,
+              color = if (board.active) Colors.textPrimary else Colors.textDisabled,
             )
+            Spacer(Modifier.size(Spacing.spacing01.dp))
             Text(
               text = "${board.arfcnState.current}",
               style = Typography.label01,
-              color = if (board.active) textPrimary else textDisabled,
+              color = if (board.active) Colors.textPrimary else Colors.textDisabled,
             )
           }
         }
       }
     }
 
+    Spacer(Modifier.size(Spacing.spacing02.dp))
     Box {
-      Icon(
-        modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
-        imageVector = board.workMode?.syncMode?.icon() ?: TablerIcons.QuestionMark,
-        contentDescription = null,
-        tint = if (board.active) Colors.Dark.active else Colors.Dark.disabled,
+      SvgIcon(
+        name = board.syncSource.iconName,
+        size = IconSize.Small,
+        tint = if (board.active) Colors.iconPrimary else Colors.iconDisabled,
       )
-      if (board.workMode?.syncMode == SyncMode.Gps) {
-        Icon(
-          imageVector = board.gpsSyncState.icon(),
-          contentDescription = null,
-          modifier =
-            Modifier
-              .requiredSize(Sizes.sub)
-              .align(Alignment.TopEnd)
-              .offset(x = Spacings.spacing02, y = -Spacings.spacing02),
+
+      if (board.syncSource == SyncSource.Gps) {
+        SvgIcon(
+          name = board.gpsSyncState.iconName,
+          size = IconSize.XSmall,
           tint =
             if (board.active) {
               when (board.gpsSyncState) {
-                GpsSyncState.Success -> Colors.success
-                GpsSyncState.Failed -> Colors.warning
-                GpsSyncState.Unknown -> Colors.idle
+                GpsSyncState.Success -> Colors.supportSuccess
+                GpsSyncState.Failed -> Colors.supportError
+                GpsSyncState.Unknown -> Colors.supportWarning
               }
             } else {
-              Colors.Dark.disabled
+              Colors.iconDisabled
             },
+          modifier =
+            Modifier
+              .align(Alignment.TopEnd)
+              .offset(x = Spacing.spacing02.dp, y = -Spacing.spacing02.dp),
         )
       }
     }
 
+    Spacer(Modifier.size(Spacing.spacing01.dp))
+
     val temperatureWarning =
       (board.temperature ?: 0) > temperatureThreshold &&
         board.temperatureTime > Clock.System.now() - 5.seconds
-    Icon(
-      modifier = Modifier.padding(Sizes.iconPadding).size(Sizes.icon),
-      imageVector = TablerIcons.Temperature,
-      contentDescription = null,
+
+    SvgIcon(
+      name = "temperature",
+      size = IconSize.Small,
       tint =
         if (board.active) {
           if (temperatureWarning) {
-            Colors.error
+            Colors.supportWarning
           } else {
-            Colors.Dark.active
+            Colors.iconPrimary
           }
         } else {
-          Colors.Dark.disabled
+          Colors.iconDisabled
         },
     )
 
+    Spacer(Modifier.size(Spacing.spacing02.dp))
     // engineering
     if (prefs.engineering.engineeringEnabled) {
       DebugMessagesMenu(board = board)

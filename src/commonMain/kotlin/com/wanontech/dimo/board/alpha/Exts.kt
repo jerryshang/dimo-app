@@ -3,7 +3,7 @@ package com.wanontech.dimo.board.alpha
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.SyncMode
+import com.wanontech.dimo.module.SyncSource
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.alpha.RecvPktType
 import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
@@ -20,24 +20,24 @@ fun Board.BoardAlpha.toggleRf(enqueue: (MessageContent) -> Unit) {
   )
 }
 
-fun Board.BoardAlpha.setSyncMode(
-  mode: SyncMode,
+fun Board.BoardAlpha.setSyncSource(
+  source: SyncSource,
   enqueue: (MessageContent) -> Unit,
 ) {
-  val syncMode: AlphaSyncMode =
-    when (mode) {
-      SyncMode.Gps -> AlphaSyncMode.Gps
-      SyncMode.Air -> AlphaSyncMode.Sniffer
-      SyncMode.Free -> AlphaSyncMode.Free
+  val syncSource: AlphaSyncMode =
+    when (source) {
+      SyncSource.Gps -> AlphaSyncMode.Gps
+      SyncSource.Air -> AlphaSyncMode.Sniffer
+      SyncSource.Free -> AlphaSyncMode.Free
       else -> AlphaSyncMode.Gps
     }
   val workMode = workMode ?: MessageRecvWorkModeConfig()
   enqueue(
     MessageAlpha(
       RecvPktType.RecvWorkModeConfig,
-      workMode.copy(syncMode = syncMode),
+      workMode.copy(syncMode = syncSource),
     ),
   ).also {
-    Napier.d("alpha, setSyncMode: $syncMode")
+    Napier.d("alpha, setSyncMode: $syncSource")
   }
 }

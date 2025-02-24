@@ -4,22 +4,22 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.board.alpha.setSyncMode
+import com.wanontech.dimo.board.alpha.setSyncSource
 import com.wanontech.dimo.board.beta.setSyncMode
 import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.module.SyncMode
+import com.wanontech.dimo.module.SyncSource
 import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.module.syncSource
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalUpdateBoard
-import com.wanontech.dimo.ui.theme.Colors.active
+import com.wanontech.dimo.ui.board.iconName
 import compose.icons.FontAwesomeIcons
 import compose.icons.TablerIcons
 import compose.icons.fontawesomeicons.Solid
@@ -41,12 +41,12 @@ fun SyncSwitcher() {
   val updateBoard = LocalUpdateBoard.current
   val enqueue = LocalEnqueue.current
 
-  val setSyncMode: (mode: SyncMode) -> Unit = { mode ->
+  val setSyncMode: (mode: SyncSource) -> Unit = { mode ->
     when (board) {
       is Board.BoardAlpha -> {
         val workMode = board.workMode ?: MessageRecvWorkModeConfig()
         updateBoard(board.copy(workMode = workMode.copy(syncMode = mode.alpha())))
-        board.setSyncMode(mode, enqueue)
+        board.setSyncSource(mode, enqueue)
       }
 
       is Board.BoardBeta -> {
@@ -58,30 +58,10 @@ fun SyncSwitcher() {
     }
   }
 
-  val syncMode: SyncMode =
-    when (board) {
-      is Board.BoardAlpha ->
-        when (board.workMode?.syncMode) {
-          AlphaSyncMode.Free -> SyncMode.Free
-          AlphaSyncMode.Gps -> SyncMode.Gps
-          AlphaSyncMode.Sniffer -> SyncMode.Air
-          else -> SyncMode.Unspecified
-        }
-
-      is Board.BoardBeta ->
-        when (board.syncMode) {
-          BetaSyncMode.Air -> SyncMode.Air
-          BetaSyncMode.Gps -> SyncMode.Gps
-          BetaSyncMode.Unknown -> SyncMode.Unspecified
-        }
-
-      else -> SyncMode.Unspecified
-    }
-
   val availableModes =
     when (board) {
-      is Board.BoardAlpha -> listOf(SyncMode.Gps, SyncMode.Free, SyncMode.Air)
-      is Board.BoardBeta -> listOf(SyncMode.Gps, SyncMode.Air)
+      is Board.BoardAlpha -> listOf(SyncSource.Gps, SyncSource.Free, SyncSource.Air)
+      is Board.BoardBeta -> listOf(SyncSource.Gps, SyncSource.Air)
       else -> listOf()
     }
 
@@ -103,7 +83,7 @@ fun SyncSwitcher() {
         MonoIconButton(
           onClick = {
             expanded = false
-            if (mode != syncMode) {
+            if (mode != board.syncSource) {
               setSyncMode(mode)
             }
           },
@@ -123,34 +103,25 @@ fun SyncSwitcher() {
   }
 }
 
-val SyncMode.iconName
-  get() =
-    when (this) {
-      SyncMode.Free -> "update-now"
-      SyncMode.Gps -> "satellite"
-      SyncMode.Air -> "transmission-lte"
-      else -> "warning--alt-inverted"
-    }
-
-fun SyncMode.icon() =
+fun SyncSource.icon() =
   when (this) {
-    SyncMode.Free -> TablerIcons.Run
-    SyncMode.Gps -> TablerIcons.Satellite
-    SyncMode.Air -> FontAwesomeIcons.Solid.BroadcastTower
+    SyncSource.Free -> TablerIcons.Run
+    SyncSource.Gps -> TablerIcons.Satellite
+    SyncSource.Air -> FontAwesomeIcons.Solid.BroadcastTower
     else -> TablerIcons.QuestionMark
   }
 
-fun SyncMode.alpha() =
+fun SyncSource.alpha() =
   when (this) {
-    SyncMode.Free -> AlphaSyncMode.Free
-    SyncMode.Gps -> AlphaSyncMode.Gps
-    SyncMode.Air -> AlphaSyncMode.Sniffer
+    SyncSource.Free -> AlphaSyncMode.Free
+    SyncSource.Gps -> AlphaSyncMode.Gps
+    SyncSource.Air -> AlphaSyncMode.Sniffer
     else -> AlphaSyncMode.Gps
   }
 
-fun SyncMode.beta() =
+fun SyncSource.beta() =
   when (this) {
-    SyncMode.Gps -> BetaSyncMode.Gps
-    SyncMode.Air -> BetaSyncMode.Air
+    SyncSource.Gps -> BetaSyncMode.Gps
+    SyncSource.Air -> BetaSyncMode.Air
     else -> BetaSyncMode.Gps
   }
