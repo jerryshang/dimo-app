@@ -18,7 +18,6 @@ import com.wanontech.dimo.ui.home.HomeScreen
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.theme.AppTheme
-import dev.tireless.meh.theme.MehTheme
 import io.github.aakira.napier.Napier
 import kotlin.uuid.Uuid
 
@@ -82,48 +81,47 @@ fun App(
     LocalGridMode provides gridMode,
     LocalUpdateGridMode provides vm::updateGridMode,
   ) {
-    MehTheme(border = defaults.featEngineering && prefs.engineering.engineeringEnabled && prefs.ui.showOutline) {
-      AppTheme(prefs.ui.theme) {
-        EventsToaster(
-          onRemoveMessage = { vm.eventManager.markRead(Uuid.parse(it)) },
-        )
+    val showOutline =
+      defaults.featEngineering && prefs.engineering.engineeringEnabled && prefs.ui.showOutline
+    AppTheme(theme = prefs.ui.theme, outline = showOutline) {
+      EventsToaster(
+        onRemoveMessage = { vm.eventManager.markRead(Uuid.parse(it)) },
+      )
 
-        when (uiState.screen) {
-          Screen.Home -> {
-            HomeScreen(
-              vm = vm,
-              mapViewModel = mapViewModel,
-              modifier = Modifier.fillMaxSize(),
-            )
-          }
-
-          is Screen.History -> {
-            HistoryScreen(
-              currentOnly = (uiState.screen as Screen.History).currentOnly,
-              historyViewModel =
-                viewModel {
-                  HistoryViewModel(
-                    db = vm.db,
-                    missionStream = vm.missionStream,
-                  )
-                },
-              subjectViewModel =
-                viewModel {
-                  SubjectViewModel(
-                    subjectRepo = SubjectRepository(vm.db),
-                    prefsStream = vm.prefsStream,
-                    eventsHolder = vm.eventManager,
-                  )
-                },
-              onBack = { vm.updateUiState(Screen.Home) },
-            )
-          }
-
-          Screen.Subjects -> TODO()
-
-          Screen.Landing -> TODO()
-          Screen.Prefs -> TODO()
+      when (uiState.screen) {
+        Screen.Home -> {
+          HomeScreen(
+            vm = vm,
+            mapViewModel = mapViewModel,
+            modifier = Modifier.fillMaxSize(),
+          )
         }
+
+        is Screen.History -> {
+          HistoryScreen(
+            currentOnly = (uiState.screen as Screen.History).currentOnly,
+            historyViewModel =
+              viewModel {
+                HistoryViewModel(
+                  db = vm.db,
+                  missionStream = vm.missionStream,
+                )
+              },
+            subjectViewModel =
+              viewModel {
+                SubjectViewModel(
+                  subjectRepo = SubjectRepository(vm.db),
+                  prefsStream = vm.prefsStream,
+                  eventsHolder = vm.eventManager,
+                )
+              },
+            onBack = { vm.updateUiState(Screen.Home) },
+          )
+        }
+
+        Screen.Subjects -> TODO()
+        Screen.Landing -> TODO()
+        Screen.Prefs -> TODO()
       }
     }
   }

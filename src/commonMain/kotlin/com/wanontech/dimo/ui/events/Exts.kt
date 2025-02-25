@@ -1,11 +1,11 @@
 package com.wanontech.dimo.ui.events
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.ui.theme.Colors
+import dev.tireless.meh.theme.MehTheme
 
 @Composable
 fun Event.Level.color() =
@@ -28,12 +28,12 @@ fun Event.Level.toastLevel() =
 @Composable
 fun ToastType.color() =
   when (this) {
-    ToastType.Normal -> Colors.Dark.idle
-    ToastType.Warning -> Colors.warning
-    ToastType.Error -> Colors.error
+    ToastType.Normal -> MehTheme.colors.textPrimary
+    ToastType.Warning -> MehTheme.colors.supportWarning
+    ToastType.Error -> MehTheme.colors.supportError
     // should not happen
-    ToastType.Info -> Colors.Dark.idle
-    ToastType.Success -> Colors.success
+    ToastType.Info -> MehTheme.colors.textSecondary
+    ToastType.Success -> MehTheme.colors.supportSuccess
   }
 
 fun Event.toToast() =

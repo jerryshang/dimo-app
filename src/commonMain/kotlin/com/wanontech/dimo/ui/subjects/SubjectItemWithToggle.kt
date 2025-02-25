@@ -16,9 +16,7 @@ import com.wanontech.dimo.ui.LocalActivateSubject
 import com.wanontech.dimo.ui.LocalDeactivateSubject
 import dev.tireless.meh.Text
 import dev.tireless.meh.Toggle
-import dev.tireless.meh.theme.Colors.textPrimary
-import dev.tireless.meh.theme.Colors.textSecondary
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.ToggleSize
 import dev.tireless.meh.theme.Typography
@@ -48,8 +46,8 @@ fun SubjectItemWithToggle(
       },
       size = ToggleSize.Small,
     )
-    Column(modifier = LocalBorder.current then Modifier.weight(1.0f)) {
-      Text(text = subject.ein, style = Typography.label02, color = textPrimary)
+    Column(modifier = MehTheme.outline then Modifier.weight(1.0f)) {
+      Text(text = subject.ein, style = Typography.label02, color = MehTheme.colors.textPrimary)
       Box(modifier = Modifier.size(Spacing.spacing02.dp))
       Text(
         text =
@@ -64,7 +62,7 @@ fun SubjectItemWithToggle(
           } else {
             Typography.label01
           },
-        color = textSecondary,
+        color = MehTheme.colors.textSecondary,
       )
     }
   }

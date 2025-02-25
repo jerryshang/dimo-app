@@ -15,9 +15,7 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_subject_note_null
 import com.wanontech.helper.time
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors.textPrimary
-import dev.tireless.meh.theme.Colors.textSecondary
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import org.jetbrains.compose.resources.stringResource
@@ -33,10 +31,10 @@ fun MetricItemWithAction(
     horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
     verticalAlignment = Alignment.Top,
   ) {
-    Text(text = metric.t.time, style = Typography.label02, color = textPrimary)
+    Text(text = metric.t.time, style = Typography.label02, color = MehTheme.colors.textPrimary)
 
-    Column(modifier = LocalBorder.current then modifier.weight(1.0f)) {
-      Text(text = metric.ein, style = Typography.label02, color = textPrimary)
+    Column(modifier = MehTheme.outline then modifier.weight(1.0f)) {
+      Text(text = metric.ein, style = Typography.label02, color = MehTheme.colors.textPrimary)
       metric.subject?.let {
         Box(modifier = Modifier.size(Spacing.spacing02.dp))
         Text(
@@ -53,7 +51,7 @@ fun MetricItemWithAction(
             } else {
               Typography.label01
             },
-          color = textSecondary,
+          color = MehTheme.colors.textSecondary,
         )
       }
     }

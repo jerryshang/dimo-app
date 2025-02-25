@@ -17,9 +17,9 @@ import com.wanontech.dimo.ui.Modal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.Colors.layer01OnMap
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 
 @Composable
 fun BoardActions(modifier: Modifier = Modifier) {
@@ -28,7 +28,7 @@ fun BoardActions(modifier: Modifier = Modifier) {
   val updateUi = LocalUpdateUiState.current
 
   Column(
-    modifier = modifier.background(color = layer01OnMap),
+    modifier = modifier.background(color = MehTheme.colors.layer01OnMap),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.SpaceBetween,
   ) {

@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import com.wanontech.dimo.UserPreferences
+import dev.tireless.meh.theme.MehTheme
+import dev.tireless.meh.theme.gray90Colors
+import dev.tireless.meh.theme.whiteColors
 
 private val lightScheme =
   lightColorScheme(
@@ -260,7 +263,7 @@ val unspecified_scheme =
   )
 
 @Composable
-fun AppTheme(
+fun AppMaterialTheme(
   theme: UserPreferences.Theme = UserPreferences.Theme.System,
   content: @Composable () -> Unit,
 ) {
@@ -272,6 +275,24 @@ fun AppTheme(
         UserPreferences.Theme.Dark -> darkScheme
       },
     typography = PlexTypography(),
+    content = content,
+  )
+}
+
+@Composable
+fun AppTheme(
+  theme: UserPreferences.Theme = UserPreferences.Theme.System,
+  outline: Boolean = false,
+  content: @Composable () -> Unit,
+) {
+  MehTheme(
+    colors =
+      when (theme) {
+        UserPreferences.Theme.System -> if (isSystemInDarkTheme()) gray90Colors else whiteColors
+        UserPreferences.Theme.Light -> whiteColors
+        UserPreferences.Theme.Dark -> gray90Colors
+      },
+    outline = outline,
     content = content,
   )
 }

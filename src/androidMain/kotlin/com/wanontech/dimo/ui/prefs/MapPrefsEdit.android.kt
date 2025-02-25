@@ -1,24 +1,16 @@
 package com.wanontech.dimo.ui.prefs
 
 import android.content.Intent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,92 +19,60 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.amap.api.maps.offlinemap.OfflineMapActivity
 import com.wanontech.dimo.DEFAULT_ZOOM_LEVEL
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.geo.GridType
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_grid_type
-import com.wanontech.dimo.resources.label_prefs_map
 import com.wanontech.dimo.resources.label_prefs_map_center
 import com.wanontech.dimo.resources.label_prefs_map_center_lat
 import com.wanontech.dimo.resources.label_prefs_map_center_lng
 import com.wanontech.dimo.resources.label_prefs_map_download
 import com.wanontech.dimo.resources.label_prefs_map_offline
-import com.wanontech.dimo.resources.label_prefs_map_type
 import com.wanontech.dimo.resources.label_prefs_map_zoom
 import com.wanontech.dimo.resources.prompt_prefs_map_center
-import com.wanontech.dimo.resources.prompt_prefs_map_type
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
-import com.wanontech.dimo.ui.components.SlimTextField
-import com.wanontech.dimo.ui.theme.Sizes
-import compose.icons.TablerIcons
-import compose.icons.tablericons.DeviceFloppy
+import dev.tireless.meh.FormLabel
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.Input
+import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.Radio
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.ControlSize
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.Typography.body01
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-actual fun MapPrefsEdit(
-//  prefs: UserPreferences,
-//  updatePrefs: (UserPreferences) -> Unit,
-  modifier: Modifier,
-) {
+actual fun MapPrefsEdit(modifier: Modifier) {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
   val context = LocalContext.current
   Column(
-    modifier = modifier.semantics { contentDescription = "map" },
-    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
+    modifier = modifier.verticalScroll(rememberScrollState(0)),
+    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07.dp),
   ) {
-    if (prefs.ui.layout == UserPreferences.Layout.Default) {
-      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_map))
-    }
-    Row(
+    Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      PrefLabel(text = stringResource(Res.string.label_prefs_map_offline))
-      TextButton(onClick = {
-        val intent = Intent(context, OfflineMapActivity::class.java)
-        context.startActivity(intent)
-      }) {
-        Text(text = stringResource(Res.string.label_prefs_map_download))
-      }
-    }
+      FormLabel(text = stringResource(Res.string.label_prefs_map_offline))
 
-    Column {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        PrefLabel(text = stringResource(Res.string.label_prefs_map_type))
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-          UserPreferences.MapType.entries.forEachIndexed { index, item ->
-            SegmentedButton(
-              selected = prefs.map.type == item,
-              onClick = { updatePrefs(prefs.copy(map = prefs.map.copy(type = item))) },
-              shape =
-                SegmentedButtonDefaults.itemShape(
-                  index = index,
-                  count = UserPreferences.MapType.entries.size,
-                  baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
-                ),
-              modifier = Modifier.width(100.dp),
-            ) {
-              Text(text = stringResource(item.stringRes()))
-            }
-          }
-        }
-      }
-      PrefPrompt(
-        text = stringResource(Res.string.prompt_prefs_map_type),
+      Spacer(Modifier.size(Spacing.spacing03.dp))
+
+      Text(
+        text = stringResource(Res.string.label_prefs_map_download),
+        style = body01,
+        color = MehTheme.colors.linkPrimary,
+        modifier =
+          Modifier.clickable {
+            val intent = Intent(context, OfflineMapActivity::class.java)
+            context.startActivity(intent)
+          },
       )
     }
 
@@ -121,41 +81,38 @@ actual fun MapPrefsEdit(
         prefs.map.zoom.toString(),
       )
     }
-    Row(
-      modifier = modifier,
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      PrefLabel(
-        text = stringResource(Res.string.label_prefs_map_zoom),
-      )
-      SlimTextField(
-        value = zoom,
-        onValueChange = {
-          zoom = it
-        },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
-      )
-      IconButton(
-        onClick = {
-          updatePrefs(
-            prefs.copy(
-              map =
-                prefs.map.copy(
-                  zoom = zoom.toFloatOrNull() ?: DEFAULT_ZOOM_LEVEL,
-                ),
-            ),
-          )
-        },
-        modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
-        enabled = zoom.isNotBlank(),
-      ) {
-        Icon(
-          imageVector = TablerIcons.DeviceFloppy,
-          contentDescription = null,
-          modifier = Modifier.size(24.dp),
-          tint = MaterialTheme.colorScheme.onSurface,
+
+    Column {
+      FormLabel(text = stringResource(Res.string.label_prefs_map_zoom))
+      Spacer(Modifier.size(Spacing.spacing03.dp))
+
+      Row {
+        Input(
+          value = zoom,
+          onValueChange = {
+            zoom = it
+          },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+          modifier = Modifier.weight(1.0f),
+        )
+        MonoIconButton(
+          onClick = {
+            updatePrefs(
+              prefs.copy(
+                map =
+                  prefs.map.copy(
+                    zoom = zoom.toFloatOrNull() ?: DEFAULT_ZOOM_LEVEL,
+                  ),
+              ),
+            )
+          },
+          icon = "save",
+          enabled = zoom.isNotBlank(),
+          iconSize = IconSize.Expressive,
+          size = ControlSize.Medium,
+          gap = GapSize.Compact,
+          color = MehTheme.colors.iconPrimary,
+          modifier = Modifier,
         )
       }
     }
@@ -173,29 +130,29 @@ actual fun MapPrefsEdit(
       )
     }
     Column {
+      FormLabel(text = stringResource(Res.string.label_prefs_map_center))
+      Spacer(Modifier.size(Spacing.spacing03.dp))
+
       Row(
         modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom,
       ) {
-        PrefLabel(
-          text = stringResource(Res.string.label_prefs_map_center),
-        )
-        Text(text = stringResource(Res.string.label_prefs_map_center_lat))
-        SlimTextField(
+        Input(
           value = lat,
           onValueChange = { lat = it },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
+          label = stringResource(Res.string.label_prefs_map_center_lat),
+          modifier = Modifier.weight(1.0f),
         )
-        Text(text = stringResource(Res.string.label_prefs_map_center_lng))
-        SlimTextField(
+        Spacer(Modifier.size(Spacing.spacing03.dp))
+        Input(
           value = lng,
           onValueChange = { lng = it },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-          modifier = Modifier.weight(1.0f).padding(horizontal = 8.dp),
+          label = stringResource(Res.string.label_prefs_map_center_lng),
+          modifier = Modifier.weight(1.0f),
         )
-        IconButton(
+        MonoIconButton(
           onClick = {
             updatePrefs(
               prefs.copy(
@@ -210,49 +167,29 @@ actual fun MapPrefsEdit(
               ),
             )
           },
-          modifier = Modifier.padding(end = 12.dp).requiredSize(24.dp),
+          icon = "save",
           enabled = lat.isNotBlank() && lng.isNotBlank(),
-        ) {
-          Icon(
-            imageVector = TablerIcons.DeviceFloppy,
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurface,
-          )
-        }
+          iconSize = IconSize.Expressive,
+          size = ControlSize.Medium,
+          gap = GapSize.Compact,
+          color = MehTheme.colors.iconPrimary,
+          modifier = Modifier,
+        )
       }
-      PrefPrompt(
+
+      Spacer(Modifier.size(Spacing.spacing03.dp))
+      FormLabel(
         text = stringResource(Res.string.prompt_prefs_map_center),
       )
     }
 
     if (defaults.featExperimental) {
-      Column {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-          PrefLabel(text = stringResource(Res.string.label_prefs_grid_type))
-          SingleChoiceSegmentedButtonRow(modifier = Modifier.padding(horizontal = 8.dp)) {
-            GridType.entries.forEachIndexed { index, item ->
-              SegmentedButton(
-                selected = prefs.map.gridType == item,
-                onClick = { updatePrefs(prefs.copy(map = prefs.map.copy(gridType = item))) },
-                shape =
-                  SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    count = GridType.entries.size,
-                    baseShape = RoundedCornerShape(size = Sizes.cornerRadius),
-                  ),
-                modifier = Modifier.width(100.dp),
-              ) {
-                Text(text = stringResource(item.stringRes()))
-              }
-            }
-          }
-        }
-      }
+      Radio(
+        value = GridType.entries.indexOf(prefs.map.gridType),
+        onValueChange = { updatePrefs(prefs.copy(map = prefs.map.copy(gridType = GridType.entries[it]))) },
+        values = GridType.entries.map { stringResource(it.stringRes()) },
+        label = stringResource(Res.string.label_prefs_grid_type),
+      )
     }
   }
 }

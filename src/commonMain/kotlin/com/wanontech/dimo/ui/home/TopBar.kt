@@ -11,40 +11,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.Screen
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 
 @Composable
 fun TopBar(modifier: Modifier = Modifier) {
-  Row(
-    modifier = LocalBorder.current then modifier.background(Colors.background),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
+  Box(
+    modifier = modifier.background(MehTheme.colors.background),
   ) {
-    val prefs = LocalPrefs.current
     val updateUi = LocalUpdateUiState.current
 
-    if (prefs.ui.layout == UserPreferences.Layout.Default) {
-      MainMenu(modifier = Modifier.width(200.dp))
-    } else {
-      ClockBar(modifier = Modifier.padding(horizontal = Spacing.spacing04.dp)) // 12 for 40 height
-    }
+    ClockBar(modifier = Modifier.padding(horizontal = Spacing.spacing04.dp).align(Alignment.CenterStart)) // 12 for 40 height
 
     // 768-200-160-120 = 288
     BoardIndicator(
-      modifier = Modifier.weight(1.0f),
+      modifier = Modifier.align(Alignment.Center),
     )
 
     Row(
+      modifier = Modifier.align(Alignment.CenterEnd),
       horizontalArrangement = Arrangement.End,
       verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -54,41 +45,27 @@ fun TopBar(modifier: Modifier = Modifier) {
 
       CloudIndicator(modifier = Modifier.padding(horizontal = Spacing.spacing03.dp))
 
-      if (prefs.ui.layout == UserPreferences.Layout.Default) {
-        Box(
-          modifier =
-            Modifier
-              .fillMaxHeight()
-              .padding(vertical = Spacing.spacing02.dp)
-              .width(1.dp)
-              .background(Colors.borderSubtle00),
-        )
-        ClockBar(modifier = Modifier)
-      }
-
       Box(
         modifier =
           Modifier
             .fillMaxHeight()
             .padding(vertical = Spacing.spacing02.dp)
             .width(1.dp)
-            .background(Colors.borderSubtle00),
+            .background(MehTheme.colors.borderSubtle00),
       )
 
-      if (prefs.ui.layout == UserPreferences.Layout.Next) {
-        MonoIconButton(
-          onClick = { updateUi(Screen.History(currentOnly = false, popup = true)) },
-          icon = "data--base--alt",
-          iconSize = IconSize.Expressive,
-          gap = GapSize.Compact,
-        )
-        MonoIconButton(
-          onClick = { updateUi(Modal.Prefs) },
-          icon = "overflow-menu--horizontal",
-          iconSize = IconSize.Expressive,
-          gap = GapSize.Compact,
-        )
-      }
+      MonoIconButton(
+        onClick = { updateUi(Screen.History(currentOnly = false, popup = true)) },
+        icon = "data--base--alt",
+        iconSize = IconSize.Expressive,
+        gap = GapSize.Compact,
+      )
+      MonoIconButton(
+        onClick = { updateUi(Modal.Prefs) },
+        icon = "overflow-menu--horizontal",
+        iconSize = IconSize.Expressive,
+        gap = GapSize.Compact,
+      )
     }
   }
 }

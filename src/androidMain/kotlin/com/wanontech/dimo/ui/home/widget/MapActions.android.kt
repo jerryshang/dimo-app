@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui.home.widget
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.ui.LocalFocusedEin
@@ -10,9 +9,9 @@ import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.helper.dummyEin
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 
 @Composable
 actual fun MapActions(modifier: Modifier) {
@@ -31,6 +30,6 @@ actual fun MapActions(modifier: Modifier) {
     on = Pair(false, "assembly--reference"),
     off = Pair(true, "hexagon--vertical--outline"),
     gap = GapSize.Compact,
-    offColor = Colors.supportAccent,
+    offColor = MehTheme.colors.supportAccent,
   )
 }

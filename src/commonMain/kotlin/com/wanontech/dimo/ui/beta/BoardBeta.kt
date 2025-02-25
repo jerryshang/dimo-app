@@ -16,10 +16,8 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.board.iconName
 import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors
-import dev.tireless.meh.theme.Colors.textDisabled
-import dev.tireless.meh.theme.Colors.textPrimary
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 
@@ -40,13 +38,13 @@ fun BoardBeta(
         SvgIcon(
           name = "flash",
           size = IconSize.Small,
-          tint = if (board.active) Colors.supportSuccess else Colors.iconDisabled,
+          tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
         )
       } else {
         SvgIcon(
           name = "flash--off",
           size = IconSize.Small,
-          tint = if (board.active) Colors.iconSecondary else Colors.iconDisabled,
+          tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
         )
       }
     }
@@ -66,13 +64,13 @@ fun BoardBeta(
           Text(
             text = "${board.arfcnState.band}",
             style = Typography.label01,
-            color = if (board.active) textPrimary else textDisabled,
+            color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
           )
           Spacer(Modifier.size(Spacing.spacing01.dp))
           Text(
             text = "${board.arfcnState.current}",
             style = Typography.label01,
-            color = if (board.active) textPrimary else textDisabled,
+            color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
           )
         }
       }
@@ -82,7 +80,7 @@ fun BoardBeta(
     SvgIcon(
       name = board.syncSource.iconName,
       size = IconSize.Small,
-      tint = if (board.active) Colors.iconPrimary else Colors.iconDisabled,
+      tint = if (board.active) MehTheme.colors.iconPrimary else MehTheme.colors.iconDisabled,
     )
 
     Spacer(Modifier.size(Spacing.spacing02.dp))

@@ -24,9 +24,9 @@ import dev.tireless.meh.Dropdown
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.Input
 import dev.tireless.meh.MonoIconButton
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,8 +41,6 @@ data class Arfcn(
 ) {
   val ul: Int? =
     dl?.let { it + (if (DuplexMode.FDD == band.mode && 4 == band.generation) 18_000 else 0) }
-
-  val valid: Boolean = dl != null && dl in band.dlEarfcn
 
   companion object {
     val Unspecified = Arfcn(Band.Unspecified, 0, 0)
@@ -120,7 +118,7 @@ fun ArfcnInput(
       iconSize = IconSize.Small,
       size = ControlSize.Medium,
       gap = GapSize.Dense,
-      color = Colors.iconPrimary,
+      color = MehTheme.colors.iconPrimary,
       modifier = Modifier,
     )
   }

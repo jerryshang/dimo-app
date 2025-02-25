@@ -22,11 +22,9 @@ import com.wanontech.helper.dummyEin
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors.textPrimary
-import dev.tireless.meh.theme.Colors.textSecondary
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import kotlinx.datetime.TimeZone
@@ -62,8 +60,8 @@ fun MetricSummaryItem(
     )
     Spacer(Modifier.size(Spacing.spacing03.dp))
 
-    Column(modifier = LocalBorder.current then Modifier.weight(1.0f)) {
-      Text(text = summary.ein, style = Typography.body01, color = textPrimary)
+    Column(modifier = MehTheme.outline then Modifier.weight(1.0f)) {
+      Text(text = summary.ein, style = Typography.body01, color = MehTheme.colors.textPrimary)
       summary.note?.let {
         Box(modifier = Modifier.size(Spacing.spacing02.dp))
         Text(
@@ -77,7 +75,7 @@ fun MetricSummaryItem(
             } else {
               Typography.label01
             },
-          color = textSecondary,
+          color = MehTheme.colors.textSecondary,
         )
       }
     }
@@ -89,7 +87,7 @@ fun MetricSummaryItem(
         if (summary.note == null) {
           MonoIconButton(
             onClick = { saveAsSubject(summary.ein) },
-            icon = "page--first",
+            icon = "exit",
             iconSize = IconSize.Expressive,
             size = ControlSize.Medium,
             gap = GapSize.Compact,

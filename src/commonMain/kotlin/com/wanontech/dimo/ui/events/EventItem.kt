@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.helper.ts
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 
@@ -21,6 +21,14 @@ fun EventItem(
   event: Event,
   modifier: Modifier = Modifier,
 ) {
+  val color =
+    when (event.level) {
+      Event.Level.Debug -> MehTheme.colors.textSecondary
+      Event.Level.Info -> MehTheme.colors.textPrimary
+      Event.Level.Warning -> MehTheme.colors.supportWarning
+      Event.Level.Error -> MehTheme.colors.supportError
+    }
+
   Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
@@ -32,7 +40,7 @@ fun EventItem(
       Text(
         text = event.t.ts,
         style = Typography.bodyCompact01,
-        color = event.level.color,
+        color = color,
       )
     }
 
@@ -41,24 +49,15 @@ fun EventItem(
     Text(
       text = event.message,
       style = Typography.bodyCompact01,
-      color = event.level.color,
+      color = color,
     )
 
     Box(modifier = Modifier.weight(1.0f))
 
     if (event.occurs > 1) {
-      Badge(containerColor = event.level.color) {
+      Badge(containerColor = color) {
         Text(text = event.occurs.toString())
       }
     }
   }
 }
-
-val Event.Level.color
-  get() =
-    when (this) {
-      Event.Level.Debug -> Colors.textSecondary
-      Event.Level.Info -> Colors.textPrimary
-      Event.Level.Warning -> Colors.supportWarning
-      Event.Level.Error -> Colors.supportError
-    }

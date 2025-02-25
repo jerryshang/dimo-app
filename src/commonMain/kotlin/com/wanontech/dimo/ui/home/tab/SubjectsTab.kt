@@ -13,8 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.ui.LocalSubjects
 import com.wanontech.dimo.ui.subjects.SubjectItemWithToggle
-import dev.tireless.meh.theme.Colors
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 
 @Composable
@@ -23,7 +22,7 @@ fun SubjectsTab() {
 
   LazyColumn(
     modifier =
-      LocalBorder.current then
+      MehTheme.outline then
         Modifier
           .fillMaxWidth()
           .padding(horizontal = Spacing.spacing04.dp),
@@ -32,7 +31,7 @@ fun SubjectsTab() {
       SubjectItemWithToggle(subject = subject)
       if (idx < subjects.lastIndex) {
         Box(modifier = Modifier.size(Spacing.spacing03.dp))
-        Box(modifier = Modifier.height(1.dp).fillMaxWidth().background(Colors.borderSubtle02))
+        Box(modifier = Modifier.height(1.dp).fillMaxWidth().background(MehTheme.colors.borderSubtle02))
         Box(modifier = Modifier.size(Spacing.spacing03.dp))
       }
     }

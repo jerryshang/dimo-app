@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -50,10 +51,9 @@ import dev.tireless.meh.FormModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import dev.tireless.meh.theme.sizeModalFit
@@ -115,16 +115,17 @@ fun HistoryScreen(
       ),
   ) {
     Column(
+      modifier = Modifier.fillMaxSize(),
       verticalArrangement = Arrangement.Top,
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       // header
       Row(
         modifier =
-          LocalBorder.current then
+          MehTheme.outline then
             Modifier
               .fillMaxWidth()
-              .background(color = Colors.background)
+              .background(color = MehTheme.colors.background)
               .requiredHeight(topBarHeight),
         verticalAlignment = Alignment.CenterVertically,
       ) {
@@ -140,7 +141,7 @@ fun HistoryScreen(
         Text(
           text = stringResource(Res.string.title_history),
           style = Typography.headingCompact02,
-          color = Colors.textPrimary,
+          color = MehTheme.colors.textPrimary,
         )
 
         Spacer(Modifier.weight(1.0f))
@@ -182,7 +183,7 @@ fun HistoryScreen(
             Modifier
               .weight(2.0f)
               .fillMaxHeight()
-              .background(color = Colors.layer01),
+              .background(color = MehTheme.colors.layer01),
         )
 
         MetricsPane(
@@ -195,7 +196,7 @@ fun HistoryScreen(
             Modifier
               .weight(3.0f)
               .fillMaxHeight()
-              .background(color = Colors.layer01),
+              .background(color = MehTheme.colors.layer01),
         )
       }
     }
@@ -220,7 +221,7 @@ fun HistoryScreen(
       ) {
         items(snapshotMissions) { mission ->
           Row(
-            modifier = Modifier.height(ControlSize.Small.dp).background(color = Colors.layer02),
+            modifier = Modifier.height(ControlSize.Small.dp).background(color = MehTheme.colors.layer02),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             val selected = mission.id in snapshotCriteria.missionIds
@@ -234,30 +235,30 @@ fun HistoryScreen(
                     snapshotCriteria.copy(missionIds = snapshotCriteria.missionIds - mission.id)
                   }
               },
-              color = Colors.iconSecondary,
+              color = MehTheme.colors.iconSecondary,
               modifier = Modifier.padding(horizontal = Spacing.spacing04.dp),
             )
 
             Text(
               text = mission.tMin.time,
-              color = Colors.textSecondary,
+              color = MehTheme.colors.textSecondary,
               style = Typography.body01,
               modifier = Modifier.weight(1.0f),
             )
             Text(
               text = mission.tMax.time,
-              color = Colors.textSecondary,
+              color = MehTheme.colors.textSecondary,
               style = Typography.body01,
               modifier = Modifier.weight(1.0f),
             )
             Text(
               text = mission.total.toString(),
-              color = Colors.textSecondary,
+              color = MehTheme.colors.textSecondary,
               style = Typography.body01,
               modifier = Modifier.width(40.dp),
             )
           }
-          Box(modifier = Modifier.height(1.dp).background(color = Colors.borderSubtle02))
+          Box(modifier = Modifier.height(1.dp).background(color = MehTheme.colors.borderSubtle02))
         }
       }
     }

@@ -74,6 +74,7 @@
   <string name="prompt_trigger_capturing">Switch to capturing mode.</string>
   <string name="prompt_trigger_detecting">Switch to detecting mode.</string>
   <string name="title_power">Power decrease for bands</string>
+  <string name="prompt_power_config">Config power decrease for bands.</string>
   <string name="label_power_defs">Power Decreases</string>
 
   <!-- vvv events beta vvv -->

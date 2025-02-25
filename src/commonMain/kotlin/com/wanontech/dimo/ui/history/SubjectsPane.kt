@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-// import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,9 +38,9 @@ import com.wanontech.helper.dummyEin
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import org.jetbrains.compose.resources.stringResource
@@ -99,7 +98,7 @@ fun SubjectsPane(
     Row(
       horizontalArrangement = Arrangement.Start,
       verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.background(Colors.layer02),
+      modifier = Modifier.background(MehTheme.colors.layer02),
     ) {
       Spacer(Modifier.size(Spacing.spacing04.dp))
       Text(
@@ -137,7 +136,7 @@ fun SubjectsPane(
       )
     }
 
-    Spacer(modifier = Modifier.height(1.dp).background(Colors.borderSubtle01))
+    Spacer(modifier = Modifier.height(1.dp).background(MehTheme.colors.borderSubtle01))
 
     if (subjects.isNotEmpty()) {
       LazyColumn(modifier = Modifier.fillMaxSize().padding(vertical = Spacing.spacing03.dp)) {
@@ -166,7 +165,7 @@ fun SubjectsPane(
                 .height(ControlSize.Small.dp)
                 .border(
                   1.dp,
-                  color = if (subject.ein == currentEin) Colors.borderInteractive else Color.Transparent,
+                  color = if (subject.ein == currentEin) MehTheme.colors.borderInteractive else Color.Transparent,
                 ),
           )
         }

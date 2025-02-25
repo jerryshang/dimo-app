@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.merged
 import com.wanontech.dimo.resources.Res
@@ -21,7 +20,6 @@ import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.events.EventItem
 import dev.tireless.meh.AutoScrollList
 import dev.tireless.meh.theme.ControlSize
-import dev.tireless.meh.theme.LocalBorder
 import dev.tireless.meh.theme.Spacing
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -65,13 +63,7 @@ fun EventsTab(
     updateAutoScroll = updateAutoScroll,
   )
 
-  LazyColumn(
-    modifier =
-      LocalBorder.current then
-        Modifier
-          .fillMaxWidth()
-          .padding(horizontal = Spacing.spacing04.dp),
-  ) {
+  LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.spacing04.dp)) {
     items(events) { event ->
       EventItem(
         event = event,

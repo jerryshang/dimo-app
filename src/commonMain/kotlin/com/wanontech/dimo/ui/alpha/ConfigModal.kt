@@ -2,25 +2,15 @@ package com.wanontech.dimo.ui.alpha
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.alpha.queryAlphaParas
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.module.Band
@@ -44,6 +34,7 @@ import com.wanontech.dimo.resources.label_operator
 import com.wanontech.dimo.resources.label_power
 import com.wanontech.dimo.resources.label_power_high
 import com.wanontech.dimo.resources.label_power_low
+import com.wanontech.dimo.resources.prompt_board_config
 import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.ArfcnInput
 import com.wanontech.dimo.ui.LocalEnqueue
@@ -54,6 +45,8 @@ import com.wanontech.dimo.ui.toArfcn
 import com.wanontech.dimo.ui.toBandConfig
 import dev.tireless.meh.FormLabel
 import dev.tireless.meh.FormModal
+import dev.tireless.meh.Radio
+import dev.tireless.meh.Slider
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.sizeModalWide
 import io.github.aakira.napier.Napier
@@ -113,10 +106,8 @@ fun ConfigModal(
   FormModal(
     visible = true,
     title = stringResource(Res.string.title_config),
-//    board.rfPara ?: MessageRecvRfPara.Default,
-    onDismiss = {
-      updateUi(Modal.None)
-    },
+    label = stringResource(Res.string.prompt_board_config),
+    onDismiss = { updateUi(Modal.None) },
     onConfirm = {
       val main = currentBands[0]
 
@@ -210,55 +201,35 @@ fun ConfigModal(
     modifier = modifier.width(sizeModalWide),
   ) {
     // power level
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
-      FormLabel(text = stringResource(Res.string.label_power))
-      Row(
-        modifier = Modifier.padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = stringResource(Res.string.label_power_low),
-          color = MaterialTheme.colorScheme.outline,
-        )
-        Slider(
-          value = currentPowerLevel.toFloat(),
-          onValueChange = { currentPowerLevel = it.toInt() },
-          valueRange = 0f..10f,
-          onValueChangeFinished = {},
-          steps = 9,
-          modifier = Modifier.weight(1.0f).padding(horizontal = 16.dp),
-        )
-        Text(
-          text = stringResource(Res.string.label_power_high),
-          color = MaterialTheme.colorScheme.outline,
-        )
-      }
-    }
+    Slider(
+      value = currentPowerLevel.toFloat(),
+      onValueChange = { currentPowerLevel = it.toInt() },
+      valueRange = 0f..10f,
+      steps = 10,
+      startLabel = stringResource(Res.string.label_power_low),
+      endLabel = stringResource(Res.string.label_power_high),
+      label = stringResource(Res.string.label_power),
+    )
 
     // operator
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
-      FormLabel(text = stringResource(Res.string.label_operator))
-      val options =
-        ChinaOperator.entries
-          .filterNot { it == ChinaOperator.Unknown }
-          .filter { it.duplexMode == board.duplexMode() }
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, selected ->
-          SegmentedButton(
-            shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            onClick = { currentOperator = selected },
-            selected = currentOperator == selected,
-          ) {
-            Text(text = selected.note)
-          }
-        }
-      }
-    }
+    val options =
+      ChinaOperator.entries
+        .filterNot { it == ChinaOperator.Unknown }
+        .filter { it.duplexMode == board.duplexMode() }
+    Radio(
+      value = options.indexOf(currentOperator),
+      onValueChange = { currentOperator = options[it] },
+      values = options.map { it.note },
+      label = stringResource(Res.string.label_operator),
+    )
 
     // bands
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
       FormLabel(text = stringResource(Res.string.label_group_arfcns))
-      Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.spacing02.dp)) {
+      Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.spacing02.dp),
+      ) {
         currentBands.forEachIndexed { idx, bandConfig ->
           ArfcnInput(
             arfcn = bandConfig.toArfcn(),
@@ -268,7 +239,6 @@ fun ConfigModal(
             showLabel = idx == 0,
           )
         }
-//      }
       }
     }
   }

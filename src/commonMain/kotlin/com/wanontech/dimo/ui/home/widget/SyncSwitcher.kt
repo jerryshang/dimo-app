@@ -29,9 +29,9 @@ import compose.icons.tablericons.Run
 import compose.icons.tablericons.Satellite
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import com.wanontech.dimo.module.alpha.SyncMode as AlphaSyncMode
 import com.wanontech.dimo.module.beta.SyncMode as BetaSyncMode
 
@@ -92,11 +92,11 @@ fun SyncSwitcher() {
           size = ControlSize.Medium,
           enabled = board.active,
           gap = GapSize.Compact,
-          color = Colors.iconPrimary,
+          color = MehTheme.colors.iconPrimary,
           modifier =
             Modifier
               .offset(-((IconSize.Expressive.dp + GapSize.Compact.dp * 2) * (idx + 1)))
-              .background(Colors.layer02),
+              .background(MehTheme.colors.layer02),
         )
       }
     }

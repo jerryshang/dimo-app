@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -17,7 +14,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -34,24 +30,17 @@ import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.MarkerOptions
 import com.amap.api.maps.model.PolylineOptions
 import com.wanontech.dimo.R
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.VehicleExt
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.ui.LocalPrefs
 // import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
 import com.wanontech.dimo.ui.theme.colorMapLine
-import com.wanontech.helper.dummyEin
-import compose.icons.TablerIcons
-import compose.icons.tablericons.BoxMargin
-import compose.icons.tablericons.BoxPadding
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
-import kotlinx.coroutines.launch
 
 @Suppress("RememberReturnType")
 @Composable
@@ -61,11 +50,9 @@ actual fun MapBoard(
 ) {
   val ctx = LocalContext.current
   val prefs = LocalPrefs.current
-  val scope = rememberCoroutineScope()
 
   val amap by vm.amap
-  val gridMode by vm.gridModeStream.collectAsState()
-  val focusedEin by vm.focusedEinStream.collectAsState()
+
   val terminalLocation by vm.terminalLocationStream.collectAsState()
   val movement by vm.movementStream.collectAsState()
 
@@ -99,47 +86,9 @@ actual fun MapBoard(
         Modifier
           .align(Alignment.BottomEnd)
           .offset(x = -Spacing.spacing04.dp, y = -Spacing.spacing04.dp)
-          .background(Colors.layer01OnMap),
+          .background(MehTheme.colors.layer01OnMap),
       verticalArrangement = Arrangement.Top,
     ) {
-      if (prefs.ui.layout == UserPreferences.Layout.Default) {
-        if (focusedEin != dummyEin) {
-          IconToggleButton(
-            checked = gridMode == GridMode.Strength,
-            onCheckedChange = {
-              scope.launch {
-                vm.gridModeStream.emit(if (it) GridMode.Strength else GridMode.Unspecified)
-              }
-            },
-            modifier = Modifier.size(Sizes.buttonBigger),
-          ) {
-            Icon(
-              imageVector = TablerIcons.BoxPadding,
-              contentDescription = null,
-//            tint = Colors.active,
-              modifier = Modifier.size(Sizes.iconBigger),
-            )
-          }
-          if (prefs.function.probabilityEnabled) {
-            IconToggleButton(
-              checked = gridMode == GridMode.Probability,
-              onCheckedChange = {
-                scope.launch {
-                  vm.gridModeStream.emit(if (it) GridMode.Probability else GridMode.Unspecified)
-                }
-              },
-              modifier = Modifier.size(Sizes.buttonBigger),
-            ) {
-              Icon(
-                imageVector = TablerIcons.BoxMargin,
-                contentDescription = null,
-//              tint = Colors.active,
-                modifier = Modifier.size(Sizes.iconBigger),
-              )
-            }
-          }
-        }
-      }
       MonoIconButton(
         onClick = {
           if (movement.second != Location.None) {
@@ -151,21 +100,6 @@ actual fun MapBoard(
         size = ControlSize.Medium,
         gap = GapSize.Compact,
       )
-//      IconButton(
-//        onClick = {
-//          if (movement.second != Location.None) {
-//            amap?.center(movement.second.toLatLng().asGcj02())
-//          }
-//        },
-//        modifier = Modifier.size(Sizes.buttonBigger),
-//      ) {
-//        Icon(
-//          imageVector = TablerIcons.LiveView,
-//          contentDescription = null,
-//          tint = active,
-//          modifier = Modifier.size(Sizes.iconBigger),
-//        )
-//      }
     }
   }
 

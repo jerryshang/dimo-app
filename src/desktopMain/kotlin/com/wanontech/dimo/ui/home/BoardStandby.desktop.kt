@@ -14,8 +14,7 @@ import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.prefs.string
 import com.wanontech.dimo.ui.theme.Colors
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors.borderSubtle01
-import dev.tireless.meh.theme.Colors.textPrimary
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Typography
 import org.jetbrains.compose.resources.stringResource
 
@@ -26,7 +25,7 @@ actual fun BoardStandby(modifier: Modifier) {
   val updatePrefs = LocalUpdatePrefs.current
 
   SingleChoiceSegmentedButtonRow(modifier = modifier) {
-    MountableType.selectable.forEachIndexed { index, selected ->
+    MountableType.mockable.forEachIndexed { index, selected ->
       SegmentedButton(
         selected = false,
         onClick = {
@@ -36,7 +35,7 @@ actual fun BoardStandby(modifier: Modifier) {
         shape =
           SegmentedButtonDefaults.itemShape(
             index = index,
-            count = MountableType.selectable.size,
+            count = MountableType.mockable.size,
             baseShape = MaterialTheme.shapes.extraSmall,
           ),
         colors =
@@ -46,12 +45,12 @@ actual fun BoardStandby(modifier: Modifier) {
             inactiveContainerColor = Color.Transparent,
             inactiveContentColor = Colors.Dark.idle,
           ),
-        border = SegmentedButtonDefaults.borderStroke(color = borderSubtle01),
+        border = SegmentedButtonDefaults.borderStroke(color = MehTheme.colors.borderSubtle01),
       ) {
         Text(
           text = stringResource(selected.string()),
           style = Typography.body01,
-          color = textPrimary,
+          color = MehTheme.colors.textPrimary,
         )
       }
     }

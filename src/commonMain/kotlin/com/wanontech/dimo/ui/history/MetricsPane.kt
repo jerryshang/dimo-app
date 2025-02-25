@@ -32,9 +32,9 @@ import com.wanontech.dimo.resources.title_captures
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import io.github.vinceglb.filekit.compose.rememberFileSaverLauncher
@@ -69,7 +69,7 @@ fun MetricsPane(
   ) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.height(ControlSize.Medium.dp).background(Colors.layer02),
+      modifier = Modifier.height(ControlSize.Medium.dp).background(MehTheme.colors.layer02),
     ) {
       Spacer(Modifier.size(Spacing.spacing04.dp))
       Text(
@@ -80,7 +80,7 @@ fun MetricsPane(
       Text(
         text = "${summaries.size}/${summaries.sumOf { it.total }}",
         style = Typography.label01,
-        color = Colors.textSecondary,
+        color = MehTheme.colors.textSecondary,
       )
 
       Spacer(Modifier.weight(1.0f))
@@ -127,7 +127,7 @@ fun MetricsPane(
                 .heightIn(min = ControlSize.XSmall.dp)
                 .border(
                   1.dp,
-                  color = if (summary.ein == currentEin) Colors.borderInteractive else Color.Transparent,
+                  color = if (summary.ein == currentEin) MehTheme.colors.borderInteractive else Color.Transparent,
                 ),
           )
         }
@@ -137,7 +137,7 @@ fun MetricsPane(
         Text(
           text = stringResource(Res.string.prompt_no_data),
           style = Typography.label02,
-          color = Colors.textSecondary,
+          color = MehTheme.colors.textSecondary,
         )
       }
     }

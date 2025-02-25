@@ -30,8 +30,7 @@ import dev.tireless.meh.FormModal
 import dev.tireless.meh.Radio
 import dev.tireless.meh.RadioLayout
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors.textDisabled
-import dev.tireless.meh.theme.Colors.textPrimary
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import dev.tireless.meh.theme.sizeModalFit
@@ -58,7 +57,7 @@ fun DuplexModeInvoker(
   Text(
     text = stringResource(board.sysMode.stringRes()),
     style = Typography.heading03,
-    color = if (board.active) textPrimary else textDisabled,
+    color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
     modifier = modifier.clickable(enabled = board.configurable) { showDialog.targetState = true },
   )
 

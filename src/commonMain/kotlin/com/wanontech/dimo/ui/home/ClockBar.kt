@@ -9,8 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.wanontech.helper.time
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Typography
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
@@ -29,7 +28,7 @@ fun ClockBar(modifier: Modifier = Modifier) {
   Text(
     text = currentTime,
     style = Typography.bodyCompact01,
-    color = Colors.textPrimary,
-    modifier = LocalBorder.current then modifier,
+    color = MehTheme.colors.textPrimary,
+    modifier = MehTheme.outline then modifier,
   )
 }

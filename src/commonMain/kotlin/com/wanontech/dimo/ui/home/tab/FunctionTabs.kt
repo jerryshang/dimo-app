@@ -30,16 +30,9 @@ import com.wanontech.dimo.ui.Screen
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors.borderInteractive
-import dev.tireless.meh.theme.Colors.iconPrimary
-import dev.tireless.meh.theme.Colors.iconSecondary
-import dev.tireless.meh.theme.Colors.layer01OnMap
-import dev.tireless.meh.theme.Colors.layer02OnMap
-import dev.tireless.meh.theme.Colors.textPrimary
-import dev.tireless.meh.theme.Colors.textSecondary
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography.heading02
 import dev.tireless.meh.theme.Typography.label01
@@ -129,9 +122,9 @@ fun FunctionTabs(modifier: Modifier = Modifier) {
     )
   var activeTab by remember { mutableStateOf(-1) }
 
-  Row(modifier = LocalBorder.current then modifier) {
+  Row(modifier = MehTheme.outline then modifier) {
     Column(
-      modifier = LocalBorder.current then Modifier.background(color = layer01OnMap),
+      modifier = MehTheme.outline then Modifier.background(color = MehTheme.colors.layer01OnMap),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -142,7 +135,7 @@ fun FunctionTabs(modifier: Modifier = Modifier) {
               Modifier
                 .height(if (activeTab == idx) tabHeight - ControlSize.Medium.dp * (functions.size - 1) else ControlSize.Medium.dp)
                 .width(3.dp)
-                .background(if (activeTab == idx) borderInteractive else Color.Transparent),
+                .background(if (activeTab == idx) MehTheme.colors.borderInteractive else Color.Transparent),
           )
           Column(
             modifier =
@@ -158,7 +151,7 @@ fun FunctionTabs(modifier: Modifier = Modifier) {
               size = ControlSize.Medium,
               iconSize = IconSize.Expressive,
               gap = GapSize.Compact,
-              color = if (activeTab == idx) iconPrimary else iconSecondary,
+              color = if (activeTab == idx) MehTheme.colors.iconPrimary else MehTheme.colors.iconSecondary,
             )
           }
         }
@@ -171,7 +164,7 @@ fun FunctionTabs(modifier: Modifier = Modifier) {
           visible = true,
           onDismiss = { activeTab = -1 },
           title = functions[activeTab].second.title,
-          modifier = Modifier.width(280.dp).height(tabHeight).background(color = layer02OnMap),
+          modifier = Modifier.width(280.dp).height(tabHeight).background(color = MehTheme.colors.layer02OnMap),
           actions = { functions[activeTab].second.actions() },
         ) {
           functions[activeTab].second.content()
@@ -192,13 +185,13 @@ fun FunctionTab(
   content: @Composable () -> Unit,
 ) {
   AnimatedVisibility(visible) {
-    Column(modifier = LocalBorder.current then modifier) {
+    Column(modifier = MehTheme.outline then modifier) {
       // header
-      Box(modifier = LocalBorder.current) {
+      Box(modifier = MehTheme.outline) {
         Column(
           horizontalAlignment = Alignment.Start,
           modifier =
-            LocalBorder.current then
+            MehTheme.outline then
               Modifier
                 .fillMaxWidth()
                 .padding(
@@ -210,19 +203,19 @@ fun FunctionTab(
           Text(
             text = title,
             style = heading02,
-            color = textPrimary,
+            color = MehTheme.colors.textPrimary,
           )
           label?.let {
-            Box(modifier = LocalBorder.current then Modifier.size(Spacing.spacing02.dp))
+            Box(modifier = MehTheme.outline then Modifier.size(Spacing.spacing02.dp))
             Text(
               text = label,
               style = label01,
-              color = textSecondary,
+              color = MehTheme.colors.textSecondary,
             )
           }
         }
 
-        Row(modifier = LocalBorder.current then Modifier.align(Alignment.TopEnd)) {
+        Row(modifier = MehTheme.outline then Modifier.align(Alignment.TopEnd)) {
           actions()
 
           MonoIconButton(
@@ -235,12 +228,12 @@ fun FunctionTab(
         }
       }
 
-      Box(modifier = LocalBorder.current then Modifier.size(Spacing.spacing04.dp))
+      Box(modifier = MehTheme.outline then Modifier.size(Spacing.spacing04.dp))
 
       Column(modifier = Modifier.weight(1.0f)) {
         content()
       }
-      Box(modifier = LocalBorder.current then Modifier.size(Spacing.spacing07.dp))
+      Box(modifier = MehTheme.outline then Modifier.size(Spacing.spacing07.dp))
     }
   }
 }

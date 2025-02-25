@@ -4,10 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -17,28 +17,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.buildInfo
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.action_quit
 import com.wanontech.dimo.resources.copyright
-import com.wanontech.dimo.resources.label_prefs_about
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_copyright
 import com.wanontech.dimo.shutdown
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.dimo.ui.theme.Types
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Power
+import dev.tireless.meh.FormLabel
+import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors.textPrimary
-import dev.tireless.meh.theme.Colors.textSecondary
 import dev.tireless.meh.theme.ControlSize
-import dev.tireless.meh.theme.Typography.label02
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.Typography.body01
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -57,27 +53,18 @@ fun AppInfo(modifier: Modifier = Modifier) {
 
   Column(
     modifier = modifier.semantics { contentDescription = "app info" },
-    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
+    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07.dp),
   ) {
-    if (prefs.ui.layout == UserPreferences.Layout.Default) {
-      PrefsSectionHeader(text = stringResource(Res.string.label_prefs_about))
-    }
-    Row(
+    Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_build),
-        size = ControlSize.Small,
-        style = label02,
-        color = textPrimary,
-      )
+      FormLabel(text = stringResource(Res.string.label_prefs_build))
+      Spacer(Modifier.height(Spacing.spacing03.dp))
       Text(
         text = buildInfo(),
         size = ControlSize.Small,
-        style = label02,
-        color = textSecondary,
+        style = body01,
+        color = MehTheme.colors.textSecondary,
         modifier =
           Modifier
             .clickable(enabled = defaults.featEngineering && !prefs.engineering.engineeringEnabled) {
@@ -100,27 +87,23 @@ fun AppInfo(modifier: Modifier = Modifier) {
       )
     }
 
-    Row(
+    Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = stringResource(Res.string.label_prefs_copyright),
-        size = ControlSize.Small,
-        style = label02,
-        color = textPrimary,
-      )
+      FormLabel(text = stringResource(Res.string.label_prefs_copyright))
+      Spacer(Modifier.height(Spacing.spacing03.dp))
       Text(
         text = stringResource(Res.string.copyright),
         size = ControlSize.Small,
-        style = label02,
-        color = textSecondary,
+        style = body01,
+        color = MehTheme.colors.textSecondary,
       )
     }
 
+    Spacer(Modifier.weight(1.0f))
+
     Row(
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier.fillMaxWidth().height(ControlSize.Medium.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.End,
     ) {
@@ -128,16 +111,16 @@ fun AppInfo(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.clickable { shutdown() },
       ) {
-        Icon(
-          imageVector = TablerIcons.Power,
-          contentDescription = null,
-          tint = Colors.error,
-          modifier = Modifier.padding(Sizes.colGutter).size(Sizes.icon),
+        SvgIcon(
+          name = "power",
+          size = IconSize.Small,
+          tint = MehTheme.colors.supportError,
         )
+        Spacer(Modifier.size(Spacing.spacing02.dp))
         Text(
           text = stringResource(Res.string.action_quit),
-          style = Types.bold,
-          color = Colors.error,
+          style = MehTheme.typography.label02,
+          color = MehTheme.colors.supportError,
         )
       }
     }

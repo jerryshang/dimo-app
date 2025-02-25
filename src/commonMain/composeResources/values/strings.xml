@@ -74,6 +74,7 @@
   <string name="prompt_trigger_capturing">设置设备为采集模式。</string>
   <string name="prompt_trigger_detecting">设置设备为强度模式。</string>
   <string name="title_power">频段功率衰减配置</string>
+  <string name="prompt_power_config">配置各频段功率衰减值。内部参数，请谨慎操作。</string>
   <string name="label_power_defs">功率衰减配置</string>
 
   <!-- vvv events beta vvv -->

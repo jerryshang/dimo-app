@@ -21,8 +21,6 @@ import com.wanontech.dimo.resources.enum_alpha_ssi_source_ul
 import com.wanontech.dimo.resources.enum_lang_chinese
 import com.wanontech.dimo.resources.enum_lang_english
 import com.wanontech.dimo.resources.enum_lang_system
-import com.wanontech.dimo.resources.enum_layout_default
-import com.wanontech.dimo.resources.enum_layout_next
 import com.wanontech.dimo.resources.enum_map_type_normal
 import com.wanontech.dimo.resources.enum_map_type_satellite
 import com.wanontech.dimo.resources.enum_obscuration_hashing
@@ -171,7 +169,7 @@ data class UserPreferences(
       fun of(name: String?) = Theme.entries.firstOrNull { it.name == name } ?: System
     }
 
-    fun stringRes() =
+    val stringRes get() =
       when (this) {
         System -> Res.string.enum_theme_system
         Light -> Res.string.enum_theme_light
@@ -201,12 +199,6 @@ data class UserPreferences(
     Default,
     Next,
     ;
-
-    fun stringRes() =
-      when (this) {
-        Default -> Res.string.enum_layout_default
-        Next -> Res.string.enum_layout_next
-      }
 
     companion object {
       fun of(name: String?) = Layout.entries.firstOrNull { it.name == name } ?: Next
@@ -288,8 +280,6 @@ data class UserPreferences(
     ;
 
     companion object {
-      const val BASE = 100.0f
-
       fun of(name: String?) = SsiScale.entries.firstOrNull { it.name == name } ?: Hundred
     }
   }

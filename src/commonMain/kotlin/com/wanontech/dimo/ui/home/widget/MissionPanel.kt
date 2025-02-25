@@ -35,10 +35,9 @@ import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.LocalBorder
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 
@@ -63,10 +62,10 @@ fun MissionPanel(
 
   Column(
     modifier =
-      LocalBorder.current then
+      MehTheme.outline then
         modifier
           .width(widthMissionPanel)
-          .background(Colors.backgroundOnMap)
+          .background(MehTheme.colors.backgroundOnMap)
           .padding(horizontal = Spacing.spacing03.dp),
   ) {
     if (detecting) {
@@ -95,7 +94,7 @@ fun MissionPanel(
             )
           }
         }
-        MapActions(modifier = LocalBorder.current then Modifier.size(Dp.Unspecified))
+        MapActions(modifier = MehTheme.outline then Modifier.size(Dp.Unspecified))
       }
 
       Box(
@@ -103,7 +102,7 @@ fun MissionPanel(
           Modifier
             .height(1.dp)
             .fillMaxWidth()
-            .background(Colors.borderInverse.copy(alpha = 0.8f)),
+            .background(MehTheme.colors.borderInverse.copy(alpha = 0.8f)),
       )
     }
     Row(
@@ -124,7 +123,7 @@ fun MissionPanel(
             .width(1.dp)
             .height(ControlSize.Medium.dp - 4.dp)
             .padding(vertical = 2.dp)
-            .background(Colors.borderSubtle01.copy(alpha = 0.8f)),
+            .background(MehTheme.colors.borderSubtle01.copy(alpha = 0.8f)),
       )
       CapturesIndicator(
         einCount = einCount,
@@ -137,7 +136,7 @@ fun MissionPanel(
             .width(1.dp)
             .height(ControlSize.Medium.dp - 4.dp)
             .padding(vertical = 2.dp)
-            .background(Colors.borderSubtle01.copy(alpha = 0.8f)),
+            .background(MehTheme.colors.borderSubtle01.copy(alpha = 0.8f)),
       )
       ToggleIconButton(
         onClick = {
@@ -155,7 +154,7 @@ fun MissionPanel(
         on = Pair(true, "scan--disabled"),
         off = Pair(false, "scan--alt"),
         gap = GapSize.Compact,
-        offColor = Colors.supportInfo,
+        offColor = MehTheme.colors.supportInfo,
       )
     }
   }

@@ -9,8 +9,8 @@ import com.wanontech.dimo.ui.LocalCloudState
 import com.wanontech.dimo.ui.LocalUpdateCloudState
 import com.wanontech.dimo.ui.PushState
 import dev.tireless.meh.SvgIcon
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -21,18 +21,18 @@ fun CloudIndicator(modifier: Modifier = Modifier) {
   val updateCloudState = LocalUpdateCloudState.current
   val idleSeconds = 3.seconds
 
-  val colorAnimation = remember { Animatable(Colors.iconOnColorDisabled) }
+  val iconOnColorDisabled = MehTheme.colors.iconOnColorDisabled
+  val colorAnimation = remember { Animatable(iconOnColorDisabled) }
 
-  LaunchedEffect(cloudState) {
+  val targetColor =
     when (cloudState.pushState) {
-      is PushState.Uploading -> {
-        colorAnimation.snapTo(Colors.supportInfo)
-      }
-
-      PushState.Offline -> colorAnimation.snapTo(Colors.iconOnColorDisabled)
-      PushState.Idle -> colorAnimation.snapTo(Colors.iconSecondary)
-      is PushState.Error -> colorAnimation.snapTo(Colors.supportWarning)
+      is PushState.Uploading -> MehTheme.colors.supportInfo
+      PushState.Offline -> MehTheme.colors.iconOnColorDisabled
+      PushState.Idle -> MehTheme.colors.iconSecondary
+      is PushState.Error -> MehTheme.colors.supportWarning
     }
+  LaunchedEffect(targetColor) {
+    colorAnimation.snapTo(targetColor)
   }
 
   LaunchedEffect(cloudState) {
@@ -49,7 +49,7 @@ fun CloudIndicator(modifier: Modifier = Modifier) {
     if (cloudState.enabled) {
       colorAnimation.value
     } else {
-      Colors.iconOnColorDisabled
+      MehTheme.colors.iconOnColorDisabled
     }
   SvgIcon(
     name = "cloud--upload",

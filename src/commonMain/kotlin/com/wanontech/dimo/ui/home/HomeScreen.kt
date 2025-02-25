@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
-import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.ui.FloatingDebugPanel
 import com.wanontech.dimo.ui.LocalBoard
@@ -30,10 +29,9 @@ import com.wanontech.dimo.ui.board.ConfigModal
 import com.wanontech.dimo.ui.events.EventsModal
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.prefs.PrefsDrawer
-import com.wanontech.dimo.ui.prefs.PrefsModal
 // import com.wanontech.dimo.ui.theme.Colors
 import com.wanontech.dimo.ui.theme.Sizes
-import dev.tireless.meh.theme.Colors
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 
 @Composable
@@ -63,7 +61,6 @@ fun HomeScreen(
     LocalPolling provides pollingState,
     LocalUpdatePolling provides vm::updatePollingState,
   ) {
-    PrefsModal()
     EventsModal()
     LicenseModal()
     ConfigModal()
@@ -73,7 +70,6 @@ fun HomeScreen(
     ) {
       MainArea(
         einCount = einCount,
-        einSummaries = einSummaries,
         subjectSummaries = subjectSummaries,
         modifier = Modifier.fillMaxSize(),
         mapViewModel = mapViewModel,
@@ -86,7 +82,7 @@ fun HomeScreen(
             Modifier
               .fillMaxWidth()
               .height(1.dp)
-              .background(Colors.borderSubtle00),
+              .background(MehTheme.colors.borderSubtle00),
         )
       }
 
@@ -100,8 +96,7 @@ fun HomeScreen(
         )
       }
     }
-    if (prefs.ui.layout == UserPreferences.Layout.Next) {
-      PrefsDrawer()
-    }
+
+    PrefsDrawer()
   }
 }

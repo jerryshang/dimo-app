@@ -23,8 +23,8 @@ import com.wanontech.dimo.ui.board.iconName
 import com.wanontech.dimo.ui.prefs.string
 import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import kotlinx.datetime.Clock
@@ -48,13 +48,13 @@ fun BoardAlpha(
         SvgIcon(
           name = "flash",
           size = IconSize.Small,
-          tint = if (board.active) Colors.supportSuccess else Colors.iconDisabled,
+          tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
         )
       } else {
         SvgIcon(
           name = "flash--off",
           size = IconSize.Small,
-          tint = if (board.active) Colors.iconSecondary else Colors.iconDisabled,
+          tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
         )
       }
     }
@@ -67,7 +67,7 @@ fun BoardAlpha(
       Text(
         text = stringResource(board.type.string()),
         style = Typography.heading03,
-        color = if (board.active) Colors.textPrimary else Colors.textDisabled,
+        color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
       )
       if (board.arfcnState.band != Band.Unspecified && board.arfcnState.band != Band.Unknown) {
         if (board.arfcnState.band.isActive()) {
@@ -78,13 +78,13 @@ fun BoardAlpha(
             Text(
               text = "${board.arfcnState.band}",
               style = Typography.label01,
-              color = if (board.active) Colors.textPrimary else Colors.textDisabled,
+              color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
             )
-            Spacer(Modifier.size(Spacing.spacing01.dp))
+            Spacer(Modifier.size(Spacing.spacing02.dp))
             Text(
               text = "${board.arfcnState.current}",
               style = Typography.label01,
-              color = if (board.active) Colors.textPrimary else Colors.textDisabled,
+              color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
             )
           }
         }
@@ -96,7 +96,7 @@ fun BoardAlpha(
       SvgIcon(
         name = board.syncSource.iconName,
         size = IconSize.Small,
-        tint = if (board.active) Colors.iconPrimary else Colors.iconDisabled,
+        tint = if (board.active) MehTheme.colors.iconPrimary else MehTheme.colors.iconDisabled,
       )
 
       if (board.syncSource == SyncSource.Gps) {
@@ -106,12 +106,12 @@ fun BoardAlpha(
           tint =
             if (board.active) {
               when (board.gpsSyncState) {
-                GpsSyncState.Success -> Colors.supportSuccess
-                GpsSyncState.Failed -> Colors.supportError
-                GpsSyncState.Unknown -> Colors.supportWarning
+                GpsSyncState.Success -> MehTheme.colors.supportSuccess
+                GpsSyncState.Failed -> MehTheme.colors.supportError
+                GpsSyncState.Unknown -> MehTheme.colors.supportWarning
               }
             } else {
-              Colors.iconDisabled
+              MehTheme.colors.iconDisabled
             },
           modifier =
             Modifier
@@ -121,7 +121,7 @@ fun BoardAlpha(
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing01.dp))
+    Spacer(Modifier.size(Spacing.spacing02.dp))
 
     val temperatureWarning =
       (board.temperature ?: 0) > temperatureThreshold &&
@@ -133,12 +133,12 @@ fun BoardAlpha(
       tint =
         if (board.active) {
           if (temperatureWarning) {
-            Colors.supportWarning
+            MehTheme.colors.supportWarning
           } else {
-            Colors.iconPrimary
+            MehTheme.colors.iconPrimary
           }
         } else {
-          Colors.iconDisabled
+          MehTheme.colors.iconDisabled
         },
     )
 

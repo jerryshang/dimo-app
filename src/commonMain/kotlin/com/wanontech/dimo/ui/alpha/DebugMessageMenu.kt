@@ -33,9 +33,9 @@ import com.wanontech.dimo.ui.LocalUpdateBoard
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.Text
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.Colors
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Typography
 import hexToBytes
 import segment
@@ -102,6 +102,7 @@ fun DebugMessagesMenu(
 
     AnimatedVisibility(expanded) {
       DropdownMenu(
+        modifier = Modifier.background(MehTheme.colors.layer01),
         expanded = expanded,
         onDismissRequest = { expanded = false },
         offset = DpOffset(x = ControlSize.Medium.dp, y = ControlSize.Medium.dp * 2),
@@ -130,10 +131,10 @@ fun DebugMessagesMenu(
               modifier =
                 Modifier
                   .background(
-                    color = Colors.layer02,
+                    color = MehTheme.colors.layer02,
                     shape = RectangleShape,
                   ).padding(2.dp),
-              color = Colors.textSecondary,
+              color = MehTheme.colors.textSecondary,
               style = Typography.body01,
             )
           },
@@ -160,10 +161,10 @@ fun DebugMessagesMenu(
               modifier =
                 Modifier
                   .background(
-                    color = Colors.layer02,
+                    color = MehTheme.colors.layer02,
                     shape = RectangleShape,
                   ).padding(2.dp),
-              color = Colors.textSecondary,
+              color = MehTheme.colors.textSecondary,
               style = Typography.body01,
             )
           },
@@ -233,10 +234,10 @@ fun MessageNowParaMenuItem(
         modifier =
           Modifier
             .background(
-              color = Colors.layer02,
+              color = MehTheme.colors.layer02,
               shape = RectangleShape,
             ).padding(2.dp),
-        color = Colors.textPrimary,
+        color = MehTheme.colors.textPrimary,
         style = Typography.body01,
       )
     },
@@ -259,10 +260,10 @@ fun MessageMenuItem(
         modifier =
           Modifier
             .background(
-              color = Colors.layer02,
+              color = MehTheme.colors.layer02,
               shape = RectangleShape,
             ).padding(2.dp),
-        color = Colors.textPrimary,
+        color = MehTheme.colors.textPrimary,
         style = Typography.body01,
       )
     },
