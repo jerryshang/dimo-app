@@ -105,7 +105,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
             .fillMaxHeight()
             .background(MehTheme.colors.layer01OnMap),
       ) {
-        Column(modifier = Modifier.padding(vertical = Spacing.spacing03.dp)) {
+        Column(modifier = Modifier.padding(vertical = Spacing.spacing03)) {
           sections.forEachIndexed { index, tab ->
             FocusableIconButton(
               icon = tab.icon,
@@ -122,7 +122,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
             modifier =
               Modifier
                 .fillMaxWidth()
-                .padding(Spacing.spacing03.dp),
+                .padding(Spacing.spacing03),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Text(
@@ -144,7 +144,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
             modifier =
               Modifier
                 .fillMaxSize()
-                .padding(Spacing.spacing03.dp),
+                .padding(Spacing.spacing03),
           ) {
             sections[selectedTabIndex].content()
           }

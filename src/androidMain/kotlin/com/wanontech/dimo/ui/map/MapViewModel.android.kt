@@ -25,11 +25,11 @@ import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.geo.GridType
-import com.wanontech.dimo.ui.theme.colorMapLine
-import com.wanontech.dimo.ui.theme.colorMapText
-import com.wanontech.dimo.ui.theme.colorMapTextBackground
-import com.wanontech.dimo.ui.theme.colorMapTileBackground
-import com.wanontech.dimo.ui.theme.colorMapTileBorder
+import com.wanontech.dimo.ui.colorMapLine
+import com.wanontech.dimo.ui.colorMapText
+import com.wanontech.dimo.ui.colorMapTextBackground
+import com.wanontech.dimo.ui.colorMapTileBackground
+import com.wanontech.dimo.ui.colorMapTileBorder
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummyOlcString10

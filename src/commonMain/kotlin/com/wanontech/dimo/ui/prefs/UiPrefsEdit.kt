@@ -3,7 +3,9 @@ package com.wanontech.dimo.ui.prefs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,9 +16,9 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_theme
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
-import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.Radio
 import dev.tireless.meh.theme.MehTheme
+import dev.tireless.meh.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -26,7 +28,7 @@ fun UiPrefsEdit(modifier: Modifier = Modifier) {
 
   Column(
     modifier = MehTheme.outline then modifier.semantics { contentDescription = "ui" },
-    verticalArrangement = Arrangement.spacedBy(space = Sizes.rowGutter),
+    verticalArrangement = Arrangement.spacedBy(space = Spacing.spacing07),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
@@ -64,5 +66,7 @@ fun UiPrefsEdit(modifier: Modifier = Modifier) {
 //        }
 
     // TODO layout
+
+    Spacer(MehTheme.outline then Modifier.size(MehTheme.spacing.spacing09))
   }
 }

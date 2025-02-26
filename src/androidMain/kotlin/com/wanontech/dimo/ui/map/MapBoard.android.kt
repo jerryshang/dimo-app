@@ -33,8 +33,7 @@ import com.wanontech.dimo.R
 import com.wanontech.dimo.board.VehicleExt
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.ui.LocalPrefs
-// import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.colorMapLine
+import com.wanontech.dimo.ui.colorMapLine
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.ControlSize
@@ -85,7 +84,7 @@ actual fun MapBoard(
       modifier =
         Modifier
           .align(Alignment.BottomEnd)
-          .offset(x = -Spacing.spacing04.dp, y = -Spacing.spacing04.dp)
+          .offset(x = -Spacing.spacing04, y = -Spacing.spacing04)
           .background(MehTheme.colors.layer01OnMap),
       verticalArrangement = Arrangement.Top,
     ) {

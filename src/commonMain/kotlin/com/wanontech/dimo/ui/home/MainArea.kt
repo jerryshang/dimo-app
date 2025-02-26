@@ -13,7 +13,7 @@ import com.wanontech.dimo.ui.home.widget.BoardActions
 import com.wanontech.dimo.ui.home.widget.MissionPanel
 import com.wanontech.dimo.ui.map.MapBoard
 import com.wanontech.dimo.ui.map.MapViewModel
-import com.wanontech.dimo.ui.theme.Sizes.topBarHeight
+import com.wanontech.dimo.ui.topBarHeight
 import dev.tireless.meh.theme.Spacing
 
 @Composable
@@ -33,7 +33,7 @@ fun MainArea(
       modifier =
         Modifier
           .align(Alignment.TopStart)
-          .offset(x = Spacing.spacing03.dp, y = Spacing.spacing03.dp + topBarHeight),
+          .offset(x = Spacing.spacing03, y = Spacing.spacing03 + topBarHeight),
     )
 
     MissionPanel(
@@ -42,14 +42,14 @@ fun MainArea(
       modifier =
         Modifier
           .align(Alignment.BottomCenter)
-          .offset(y = -Spacing.spacing03.dp),
+          .offset(y = -Spacing.spacing03),
     )
 
     BoardActions(
       modifier =
         Modifier
           .align(Alignment.CenterEnd)
-          .offset(x = -Spacing.spacing04.dp),
+          .offset(x = -Spacing.spacing04),
     )
   }
 }

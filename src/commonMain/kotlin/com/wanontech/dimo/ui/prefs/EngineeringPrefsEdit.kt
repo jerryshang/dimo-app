@@ -2,6 +2,8 @@ package com.wanontech.dimo.ui.prefs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import com.wanontech.dimo.ui.LocalUpdateBoardConfig
 import com.wanontech.dimo.ui.LocalUpdatePrefs
 import dev.tireless.meh.Radio
 import dev.tireless.meh.Toggle
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -35,7 +38,7 @@ fun EngineeringPrefsEdit(modifier: Modifier = Modifier) {
 
   Column(
     modifier = modifier.verticalScroll(rememberScrollState(0)),
-    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07.dp),
+    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07),
   ) {
     Toggle(
       checked = prefs.engineering.engineeringEnabled,
@@ -84,5 +87,7 @@ fun EngineeringPrefsEdit(modifier: Modifier = Modifier) {
       label = stringResource(Res.string.label_prefs_floating_enabled),
       helper = stringResource(Res.string.prompt_prefs_floating_enabled),
     )
+
+    Spacer(MehTheme.outline then Modifier.size(MehTheme.spacing.spacing09))
   }
 }

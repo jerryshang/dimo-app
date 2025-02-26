@@ -215,12 +215,12 @@ fun PowerDecreaseCfgEdit(
     danger = true,
     modifier = Modifier.width(sizeModalWide),
   ) {
-    Column(modifier = Modifier.padding(horizontal = Spacing.spacing05.dp)) {
+    Column(modifier = Modifier.padding(horizontal = Spacing.spacing05)) {
       // tdd power decrease
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
       ) {
         current.filter { it.band.mode == DuplexMode.TDD }.map { bp ->
           Input(
@@ -257,7 +257,7 @@ fun PowerDecreaseCfgEdit(
         }
       }
 
-      Spacer(Modifier.height(Spacing.spacing07.dp))
+      Spacer(Modifier.height(Spacing.spacing07))
 
       // fdd power decrease
       Row(

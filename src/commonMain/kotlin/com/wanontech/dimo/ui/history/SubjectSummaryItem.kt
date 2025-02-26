@@ -56,7 +56,7 @@ fun SubjectSummaryItem(
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Spacer(Modifier.width(Spacing.spacing04.dp))
+    Spacer(Modifier.width(Spacing.spacing04))
     Toggle(
       checked = subject.active,
       onCheckedChange = {

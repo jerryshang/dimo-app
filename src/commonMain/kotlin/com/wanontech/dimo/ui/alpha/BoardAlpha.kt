@@ -58,7 +58,7 @@ fun BoardAlpha(
         )
       }
     }
-    Spacer(Modifier.size(Spacing.spacing02.dp))
+    Spacer(Modifier.size(Spacing.spacing02))
 
     Row(
       verticalAlignment = Alignment.CenterVertically,
@@ -71,7 +71,7 @@ fun BoardAlpha(
       )
       if (board.arfcnState.band != Band.Unspecified && board.arfcnState.band != Band.Unknown) {
         if (board.arfcnState.band.isActive()) {
-          Spacer(Modifier.size(Spacing.spacing01.dp))
+          Spacer(Modifier.size(Spacing.spacing01))
           Column(
             verticalArrangement = Arrangement.Center,
           ) {
@@ -80,7 +80,7 @@ fun BoardAlpha(
               style = Typography.label01,
               color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
             )
-            Spacer(Modifier.size(Spacing.spacing02.dp))
+            Spacer(Modifier.size(Spacing.spacing02))
             Text(
               text = "${board.arfcnState.current}",
               style = Typography.label01,
@@ -91,7 +91,7 @@ fun BoardAlpha(
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing02.dp))
+    Spacer(Modifier.size(Spacing.spacing02))
     Box {
       SvgIcon(
         name = board.syncSource.iconName,
@@ -116,12 +116,12 @@ fun BoardAlpha(
           modifier =
             Modifier
               .align(Alignment.TopEnd)
-              .offset(x = Spacing.spacing02.dp, y = -Spacing.spacing02.dp),
+              .offset(x = Spacing.spacing02, y = -Spacing.spacing02),
         )
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing02.dp))
+    Spacer(Modifier.size(Spacing.spacing02))
 
     val temperatureWarning =
       (board.temperature ?: 0) > temperatureThreshold &&
@@ -142,7 +142,7 @@ fun BoardAlpha(
         },
     )
 
-    Spacer(Modifier.size(Spacing.spacing02.dp))
+    Spacer(Modifier.size(Spacing.spacing02))
     // engineering
     if (prefs.engineering.engineeringEnabled) {
       DebugMessagesMenu(board = board)

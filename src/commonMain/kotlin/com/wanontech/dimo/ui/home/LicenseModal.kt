@@ -53,7 +53,7 @@ fun LicenseModal(modifier: Modifier = Modifier) {
   ) {
     Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
+      verticalArrangement = Arrangement.spacedBy(Spacing.spacing03),
     ) {
       FormLabel(text = stringResource(Res.string.label_device_id))
       Text(
@@ -65,7 +65,7 @@ fun LicenseModal(modifier: Modifier = Modifier) {
 
     Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
+      verticalArrangement = Arrangement.spacedBy(Spacing.spacing03),
     ) {
       FormLabel(text = stringResource(Res.string.label_license))
       Text(
@@ -79,7 +79,7 @@ fun LicenseModal(modifier: Modifier = Modifier) {
 
     Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
+      verticalArrangement = Arrangement.spacedBy(Spacing.spacing03),
     ) {
       var code by remember { mutableStateOf("") }
       FormLabel(text = stringResource(Res.string.label_update_license))

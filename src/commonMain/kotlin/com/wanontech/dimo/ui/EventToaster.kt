@@ -20,7 +20,6 @@ import com.wanontech.dimo.Event
 import com.wanontech.dimo.merged
 import com.wanontech.dimo.ui.events.color
 import com.wanontech.dimo.ui.events.toToast
-import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.theme.MehTheme
 
 @Composable
@@ -58,7 +57,7 @@ fun EventsToaster(
     border = { BorderStroke(0.dp, Color.Transparent) },
     shape = { RectangleShape },
     alignment = Alignment.TopCenter,
-    offset = IntOffset(0, with(density) { Sizes.topBarHeight.toPx() }.toInt()),
+    offset = IntOffset(0, with(density) { topBarHeight.toPx() }.toInt()),
     modifier = modifier,
   )
 }

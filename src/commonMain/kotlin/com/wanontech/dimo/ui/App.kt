@@ -17,9 +17,14 @@ import com.wanontech.dimo.ui.history.HistoryViewModel
 import com.wanontech.dimo.ui.home.HomeScreen
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
-import com.wanontech.dimo.ui.theme.AppTheme
+import dev.tireless.meh.theme.ControlSize
 import io.github.aakira.napier.Napier
 import kotlin.uuid.Uuid
+
+// screen dp
+// dji pm430 (pro enterprise): 768 * 432
+// dji rm700 768 * 480
+val topBarHeight = ControlSize.Medium.dp
 
 @Composable
 fun App(

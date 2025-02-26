@@ -48,7 +48,7 @@ fun MetricSummaryItem(
       },
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Spacer(Modifier.size(Spacing.spacing04.dp))
+    Spacer(Modifier.size(Spacing.spacing04))
     Text(
       text =
         DateTimeFormatter
@@ -58,12 +58,12 @@ fun MetricSummaryItem(
           ),
       style = Typography.body01,
     )
-    Spacer(Modifier.size(Spacing.spacing03.dp))
+    Spacer(Modifier.size(Spacing.spacing03))
 
     Column(modifier = MehTheme.outline then Modifier.weight(1.0f)) {
       Text(text = summary.ein, style = Typography.body01, color = MehTheme.colors.textPrimary)
       summary.note?.let {
-        Box(modifier = Modifier.size(Spacing.spacing02.dp))
+        Box(modifier = Modifier.size(Spacing.spacing02))
         Text(
           text =
             it.ifBlank {
@@ -80,7 +80,7 @@ fun MetricSummaryItem(
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing03.dp))
+    Spacer(Modifier.size(Spacing.spacing03))
 
     Row(modifier = Modifier.width(36.dp)) {
       AnimatedVisibility(selected) {
@@ -93,7 +93,7 @@ fun MetricSummaryItem(
             gap = GapSize.Compact,
           )
         } else {
-          Spacer(Modifier.width(IconSize.Expressive.dp + GapSize.Compact.dp * 2))
+          Spacer(Modifier.width(IconSize.Expressive.dp + Spacing.spacing03 * 2))
         }
       }
       AnimatedVisibility(!selected) {

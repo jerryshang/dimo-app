@@ -55,14 +55,14 @@ actual fun MapPrefsEdit(modifier: Modifier) {
   val context = LocalContext.current
   Column(
     modifier = modifier.verticalScroll(rememberScrollState(0)),
-    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07.dp),
+    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07),
   ) {
     Column(
       modifier = Modifier.fillMaxWidth(),
     ) {
       FormLabel(text = stringResource(Res.string.label_prefs_map_offline))
 
-      Spacer(Modifier.size(Spacing.spacing03.dp))
+      Spacer(Modifier.size(Spacing.spacing03))
 
       Text(
         text = stringResource(Res.string.label_prefs_map_download),
@@ -84,7 +84,7 @@ actual fun MapPrefsEdit(modifier: Modifier) {
 
     Column {
       FormLabel(text = stringResource(Res.string.label_prefs_map_zoom))
-      Spacer(Modifier.size(Spacing.spacing03.dp))
+      Spacer(Modifier.size(Spacing.spacing03))
 
       Row {
         Input(
@@ -131,7 +131,7 @@ actual fun MapPrefsEdit(modifier: Modifier) {
     }
     Column {
       FormLabel(text = stringResource(Res.string.label_prefs_map_center))
-      Spacer(Modifier.size(Spacing.spacing03.dp))
+      Spacer(Modifier.size(Spacing.spacing03))
 
       Row(
         modifier = modifier,
@@ -144,7 +144,7 @@ actual fun MapPrefsEdit(modifier: Modifier) {
           label = stringResource(Res.string.label_prefs_map_center_lat),
           modifier = Modifier.weight(1.0f),
         )
-        Spacer(Modifier.size(Spacing.spacing03.dp))
+        Spacer(Modifier.size(Spacing.spacing03))
         Input(
           value = lng,
           onValueChange = { lng = it },
@@ -177,7 +177,7 @@ actual fun MapPrefsEdit(modifier: Modifier) {
         )
       }
 
-      Spacer(Modifier.size(Spacing.spacing03.dp))
+      Spacer(Modifier.size(Spacing.spacing03))
       FormLabel(
         text = stringResource(Res.string.prompt_prefs_map_center),
       )
@@ -191,5 +191,7 @@ actual fun MapPrefsEdit(modifier: Modifier) {
         label = stringResource(Res.string.label_prefs_grid_type),
       )
     }
+
+    Spacer(MehTheme.outline then Modifier.size(MehTheme.spacing.spacing09))
   }
 }

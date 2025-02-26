@@ -29,8 +29,7 @@ import com.wanontech.dimo.ui.board.ConfigModal
 import com.wanontech.dimo.ui.events.EventsModal
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.prefs.PrefsDrawer
-// import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
+import com.wanontech.dimo.ui.topBarHeight
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 
@@ -45,7 +44,6 @@ fun HomeScreen(
   val board by vm.boardStream.collectAsState()
 
   val einCount by vm.einCountsStream.collectAsState(EinCount(0, 0))
-  val einSummaries by vm.einSummariesStream.collectAsState(listOf())
   val subjectSummaries by vm.subjectSummariesStream.collectAsState(listOf())
 
   val focusedEin by vm.focusedEinStream.collectAsState()
@@ -76,7 +74,7 @@ fun HomeScreen(
       )
 
       Column(modifier = Modifier.fillMaxWidth()) {
-        TopBar(modifier = Modifier.fillMaxWidth().requiredHeight(Sizes.topBarHeight))
+        TopBar(modifier = Modifier.fillMaxWidth().requiredHeight(topBarHeight))
         Box(
           modifier =
             Modifier
@@ -92,7 +90,7 @@ fun HomeScreen(
           modifier =
             Modifier
               .align(Alignment.BottomStart)
-              .offset(x = Spacing.spacing07.dp, y = -Spacing.spacing07.dp),
+              .offset(x = Spacing.spacing07, y = -Spacing.spacing07),
         )
       }
     }

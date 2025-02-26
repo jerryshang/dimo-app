@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -195,9 +196,9 @@ fun FunctionTab(
               Modifier
                 .fillMaxWidth()
                 .padding(
-                  top = Spacing.spacing04.dp, // smaller than normal modal
-                  start = Spacing.spacing04.dp,
-                  end = Spacing.spacing04.dp,
+                  top = Spacing.spacing04, // smaller than normal modal
+                  start = Spacing.spacing04,
+                  end = Spacing.spacing04,
                 ),
         ) {
           Text(
@@ -206,7 +207,7 @@ fun FunctionTab(
             color = MehTheme.colors.textPrimary,
           )
           label?.let {
-            Box(modifier = MehTheme.outline then Modifier.size(Spacing.spacing02.dp))
+            Box(modifier = MehTheme.outline then Modifier.size(Spacing.spacing02))
             Text(
               text = label,
               style = label01,
@@ -228,12 +229,12 @@ fun FunctionTab(
         }
       }
 
-      Box(modifier = MehTheme.outline then Modifier.size(Spacing.spacing04.dp))
+      Spacer(MehTheme.outline then Modifier.size(Spacing.spacing04))
 
       Column(modifier = Modifier.weight(1.0f)) {
         content()
       }
-      Box(modifier = MehTheme.outline then Modifier.size(Spacing.spacing07.dp))
+      Spacer(MehTheme.outline then Modifier.size(Spacing.spacing07))
     }
   }
 }

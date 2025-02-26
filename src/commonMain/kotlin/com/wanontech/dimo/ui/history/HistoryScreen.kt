@@ -42,7 +42,7 @@ import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.shared.BackpressHandler
 import com.wanontech.dimo.ui.subjects.SubjectActions
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
-import com.wanontech.dimo.ui.theme.Sizes.topBarHeight
+import com.wanontech.dimo.ui.topBarHeight
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.time
 import dev.tireless.meh.CheckOption
@@ -167,12 +167,12 @@ fun HistoryScreen(
 
       Row(
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
         modifier =
           Modifier
             .weight(1f)
             .background(color = Color.Transparent)
-            .padding(Spacing.spacing03.dp),
+            .padding(Spacing.spacing03),
       ) {
         SubjectsPane(
           viewModel = subjectViewModel,
@@ -236,7 +236,7 @@ fun HistoryScreen(
                   }
               },
               color = MehTheme.colors.iconSecondary,
-              modifier = Modifier.padding(horizontal = Spacing.spacing04.dp),
+              modifier = Modifier.padding(horizontal = Spacing.spacing04),
             )
 
             Text(

@@ -31,7 +31,6 @@ import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Screen
 import com.wanontech.dimo.ui.home.SubjectMetricItem
-import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
@@ -66,7 +65,7 @@ fun MissionPanel(
         modifier
           .width(widthMissionPanel)
           .background(MehTheme.colors.backgroundOnMap)
-          .padding(horizontal = Spacing.spacing03.dp),
+          .padding(horizontal = Spacing.spacing03),
   ) {
     if (detecting) {
       Row(
@@ -78,14 +77,13 @@ fun MissionPanel(
             Modifier
               .weight(1.0f)
               .heightIn(min = 0.dp, max = 96.dp),
-          verticalArrangement = Arrangement.spacedBy(Sizes.rowGutter),
+          verticalArrangement = Arrangement.spacedBy(Spacing.spacing02),
         ) {
           items(subjectSummaries) {
             SubjectMetricItem(
               subjectSummary = it,
               modifier =
                 Modifier
-//                  .padding(Sizes.blockPadding)
                   .fillMaxWidth()
                   .background(
                     color = Color.Unspecified,

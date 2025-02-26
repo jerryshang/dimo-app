@@ -1,11 +1,10 @@
 package com.wanontech.dimo.ui.home.tab
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -25,14 +24,17 @@ fun SubjectsTab() {
       MehTheme.outline then
         Modifier
           .fillMaxWidth()
-          .padding(horizontal = Spacing.spacing04.dp),
+          .padding(horizontal = Spacing.spacing04),
   ) {
     itemsIndexed(subjects) { idx, subject ->
       SubjectItemWithToggle(subject = subject)
       if (idx < subjects.lastIndex) {
-        Box(modifier = Modifier.size(Spacing.spacing03.dp))
-        Box(modifier = Modifier.height(1.dp).fillMaxWidth().background(MehTheme.colors.borderSubtle02))
-        Box(modifier = Modifier.size(Spacing.spacing03.dp))
+        Spacer(
+          Modifier
+            .padding(vertical = Spacing.spacing03)
+            .height(1.dp)
+            .background(MehTheme.colors.borderSubtle02),
+        )
       }
     }
   }

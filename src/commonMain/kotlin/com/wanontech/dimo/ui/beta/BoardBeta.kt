@@ -48,7 +48,7 @@ fun BoardBeta(
         )
       }
     }
-    Spacer(Modifier.size(Spacing.spacing02.dp))
+    Spacer(Modifier.size(Spacing.spacing02))
 
     Row(
       verticalAlignment = Alignment.CenterVertically,
@@ -57,7 +57,7 @@ fun BoardBeta(
       DuplexModeInvoker(board = board)
 
       if (board.arfcnState.band.isActive()) {
-        Spacer(Modifier.size(Spacing.spacing01.dp))
+        Spacer(Modifier.size(Spacing.spacing01))
         Column(
           verticalArrangement = Arrangement.Center,
         ) {
@@ -66,7 +66,7 @@ fun BoardBeta(
             style = Typography.label01,
             color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
           )
-          Spacer(Modifier.size(Spacing.spacing01.dp))
+          Spacer(Modifier.size(Spacing.spacing01))
           Text(
             text = "${board.arfcnState.current}",
             style = Typography.label01,
@@ -76,14 +76,14 @@ fun BoardBeta(
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing02.dp))
+    Spacer(Modifier.size(Spacing.spacing02))
     SvgIcon(
       name = board.syncSource.iconName,
       size = IconSize.Small,
       tint = if (board.active) MehTheme.colors.iconPrimary else MehTheme.colors.iconDisabled,
     )
 
-    Spacer(Modifier.size(Spacing.spacing02.dp))
+    Spacer(Modifier.size(Spacing.spacing02))
     // engineering
     if (prefs.engineering.engineeringEnabled && board.active) {
       DebugMenu(board = board)

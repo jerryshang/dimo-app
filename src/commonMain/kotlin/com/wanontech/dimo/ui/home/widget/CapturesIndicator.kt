@@ -11,8 +11,8 @@ import androidx.compose.ui.text.TextStyle
 import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Screen
-import com.wanontech.dimo.ui.theme.Sizes
 import dev.tireless.meh.Text
+import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography.heading04
 
 @Composable
@@ -27,7 +27,7 @@ fun CapturesIndicator(
     modifier =
       modifier
         .clickable { updateUi(Screen.History(true)) }
-        .padding(horizontal = Sizes.colGutter),
+        .padding(horizontal = Spacing.spacing02),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.Center,
   ) {
@@ -38,7 +38,7 @@ fun CapturesIndicator(
     Text(
       text = "/",
       style = style,
-      modifier = Modifier.padding(Sizes.blockPadding),
+      modifier = Modifier.padding(Spacing.spacing02),
     )
     Text(
       text = einCount.count.toString(),

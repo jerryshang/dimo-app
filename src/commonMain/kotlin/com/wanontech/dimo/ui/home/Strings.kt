@@ -13,7 +13,7 @@ import com.wanontech.dimo.resources.enum_position_right
 import com.wanontech.dimo.resources.enum_position_up
 import com.wanontech.dimo.resources.enum_unknown
 import com.wanontech.dimo.resources.enum_unspecified
-import com.wanontech.dimo.ui.theme.Colors
+import dev.tireless.meh.theme.MehTheme
 
 fun Device.LicenseState.stringRes() =
   when (this) {
@@ -35,7 +35,7 @@ fun PayloadPosition.stringRes() =
 @Composable
 fun Device.DeviceState.color() =
   when (this) {
-    Device.DeviceState.Active -> Colors.Dark.emphasized
-    Device.DeviceState.Inactive -> Colors.Dark.idle
-    Device.DeviceState.Unknown -> Colors.Dark.disabled
+    Device.DeviceState.Active -> MehTheme.colors.iconPrimary
+    Device.DeviceState.Inactive -> MehTheme.colors.iconSecondary
+    Device.DeviceState.Unknown -> MehTheme.colors.iconDisabled
   }

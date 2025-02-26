@@ -32,6 +32,7 @@ import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
+import dev.tireless.meh.theme.Spacing
 import com.wanontech.dimo.module.alpha.SyncMode as AlphaSyncMode
 import com.wanontech.dimo.module.beta.SyncMode as BetaSyncMode
 
@@ -95,7 +96,7 @@ fun SyncSwitcher() {
           color = MehTheme.colors.iconPrimary,
           modifier =
             Modifier
-              .offset(-((IconSize.Expressive.dp + GapSize.Compact.dp * 2) * (idx + 1)))
+              .offset(-((IconSize.Expressive.dp + Spacing.spacing03 * 2) * (idx + 1)))
               .background(MehTheme.colors.layer02),
         )
       }

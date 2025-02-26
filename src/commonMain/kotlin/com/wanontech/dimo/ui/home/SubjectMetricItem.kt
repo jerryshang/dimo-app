@@ -29,12 +29,10 @@ import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.theme.Colors
-import com.wanontech.dimo.ui.theme.Sizes
-import com.wanontech.dimo.ui.theme.Types
 import com.wanontech.dimo.ui.toAlpha
 import com.wanontech.helper.dummyEin
-import io.github.aakira.napier.Napier
+import dev.tireless.meh.theme.MehTheme
+import dev.tireless.meh.theme.Spacing
 import kotlinx.datetime.Clock
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -65,7 +63,6 @@ fun SubjectMetricItem(
       try {
         jsonSerde.decodeFromString<ModuleExt>(it)
       } catch (e: Exception) {
-        Napier.e("SubjectMetricItem: $e")
         null
       }
     } ?: ModuleExt.None
@@ -84,10 +81,10 @@ fun SubjectMetricItem(
           } else {
             focusOnEin(dummyEin)
           }
-        }.padding(Sizes.blockPadding)
+        }.padding(Spacing.spacing03)
         .border(
           2.dp,
-          if (focused) Colors.accent else Color.Unspecified,
+          if (focused) MehTheme.colors.supportAccent else Color.Unspecified,
           MaterialTheme.shapes.medium,
         ),
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -96,12 +93,12 @@ fun SubjectMetricItem(
     Box(modifier = Modifier.weight(1.0f), contentAlignment = Alignment.CenterStart) {
       LinearProgressIndicator(
         progress = { ssi / prefs.board.ssiScale.max },
-        trackColor = Colors.Dark.disabled,
-        color = Colors.accent.copy(alpha = summary.lastSsi.toAlpha() * 100f),
+        trackColor = MehTheme.colors.iconDisabled,
+        color = MehTheme.colors.supportAccent.copy(alpha = summary.lastSsi.toAlpha() * 100f),
         modifier = Modifier.fillMaxWidth().requiredHeight(32.dp),
       )
       Row(
-        modifier = Modifier.padding(horizontal = Sizes.blockPadding),
+        modifier = Modifier.padding(horizontal = Spacing.spacing03),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom,
       ) {
@@ -116,18 +113,18 @@ fun SubjectMetricItem(
             } else {
               subject.note
             },
-          style = Types.bold,
+          style = MehTheme.typography.body01,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
-          color = Colors.Dark.active,
+          color = MehTheme.colors.textPrimary,
         )
         Spacer(Modifier.weight(1f))
         Text(
           text = if (ssi.isNaN()) "" else ssi.roundToInt().positiveOrEmpty(),
-          style = Types.body,
+          style = MehTheme.typography.body01,
           fontFamily = FontFamily.SansSerif,
           fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
-          color = Colors.Dark.active,
+          color = MehTheme.colors.textPrimary,
         )
       }
     }
@@ -141,13 +138,13 @@ fun SubjectMetricItem(
           text = ssi.gtZeroOrEmpty(),
           style = MaterialTheme.typography.labelSmall,
           fontFamily = FontFamily.SansSerif,
-          color = if (expired) Colors.Dark.disabled else Colors.Dark.idle,
+          color = if (expired) MehTheme.colors.textDisabled else MehTheme.colors.textSecondary,
         )
         Text(
           text = ext.ssi.gtZeroOrEmpty(),
           style = MaterialTheme.typography.labelSmall,
           fontFamily = FontFamily.SansSerif,
-          color = if (expired) Colors.Dark.disabled else Colors.Dark.idle,
+          color = if (expired) MehTheme.colors.textDisabled else MehTheme.colors.textSecondary,
         )
       }
     }

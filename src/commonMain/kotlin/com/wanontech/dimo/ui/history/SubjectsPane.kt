@@ -100,7 +100,7 @@ fun SubjectsPane(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.background(MehTheme.colors.layer02),
     ) {
-      Spacer(Modifier.size(Spacing.spacing04.dp))
+      Spacer(Modifier.size(Spacing.spacing04))
       Text(
         text = stringResource(Res.string.title_subjects),
         style = Typography.headingCompact01,
@@ -139,7 +139,7 @@ fun SubjectsPane(
     Spacer(modifier = Modifier.height(1.dp).background(MehTheme.colors.borderSubtle01))
 
     if (subjects.isNotEmpty()) {
-      LazyColumn(modifier = Modifier.fillMaxSize().padding(vertical = Spacing.spacing03.dp)) {
+      LazyColumn(modifier = Modifier.fillMaxSize().padding(vertical = Spacing.spacing03)) {
         items(subjects) { subject ->
           SubjectSummaryItem(
             subject = subject,

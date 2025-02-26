@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -27,7 +27,7 @@ fun TopBar(modifier: Modifier = Modifier) {
   ) {
     val updateUi = LocalUpdateUiState.current
 
-    ClockBar(modifier = Modifier.padding(horizontal = Spacing.spacing04.dp).align(Alignment.CenterStart)) // 12 for 40 height
+    ClockBar(modifier = Modifier.padding(horizontal = Spacing.spacing04).align(Alignment.CenterStart)) // 12 for 40 height
 
     // 768-200-160-120 = 288
     BoardIndicator(
@@ -43,15 +43,13 @@ fun TopBar(modifier: Modifier = Modifier) {
 
       DeviceIndicator(modifier = Modifier)
 
-      CloudIndicator(modifier = Modifier.padding(horizontal = Spacing.spacing03.dp))
+      CloudIndicator(modifier = Modifier.padding(horizontal = Spacing.spacing03))
 
-      Box(
-        modifier =
-          Modifier
-            .fillMaxHeight()
-            .padding(vertical = Spacing.spacing02.dp)
-            .width(1.dp)
-            .background(MehTheme.colors.borderSubtle00),
+      Spacer(
+        Modifier
+          .padding(vertical = Spacing.spacing02)
+          .width(1.dp)
+          .background(MehTheme.colors.borderSubtle00),
       )
 
       MonoIconButton(

@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.board.beta.POLLING_INTERVAL_SECS
 import com.wanontech.dimo.domain.Board
@@ -192,7 +191,7 @@ fun ConfigModal(
     )
 
     if (snapshotPollingStatus.active()) {
-      Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03)) {
         FormLabel(text = stringResource(Res.string.label_group_arfcns))
         arfcnInputsList.forEachIndexed { idx, fields ->
           ArfcnInputs(
@@ -223,7 +222,7 @@ fun ConfigModal(
       }
     } else {
       // arfcn
-      Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03)) {
         FormLabel(text = stringResource(Res.string.label_group_arfcn))
         ArfcnInput(
           arfcn =

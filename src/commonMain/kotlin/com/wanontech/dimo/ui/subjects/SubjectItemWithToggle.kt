@@ -32,7 +32,7 @@ fun SubjectItemWithToggle(
 
   Row(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Toggle(
@@ -48,7 +48,7 @@ fun SubjectItemWithToggle(
     )
     Column(modifier = MehTheme.outline then Modifier.weight(1.0f)) {
       Text(text = subject.ein, style = Typography.label02, color = MehTheme.colors.textPrimary)
-      Box(modifier = Modifier.size(Spacing.spacing02.dp))
+      Box(modifier = Modifier.size(Spacing.spacing02))
       Text(
         text =
           if (subject.note.isNullOrBlank()) {

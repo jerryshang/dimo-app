@@ -44,7 +44,7 @@ fun EventItem(
       )
     }
 
-    Box(modifier = Modifier.size(Spacing.spacing02.dp))
+    Box(modifier = Modifier.size(Spacing.spacing02))
 
     Text(
       text = event.message,

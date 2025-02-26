@@ -53,13 +53,13 @@ fun AppInfo(modifier: Modifier = Modifier) {
 
   Column(
     modifier = modifier.semantics { contentDescription = "app info" },
-    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07.dp),
+    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07),
   ) {
     Column(
       modifier = Modifier.fillMaxWidth(),
     ) {
       FormLabel(text = stringResource(Res.string.label_prefs_build))
-      Spacer(Modifier.height(Spacing.spacing03.dp))
+      Spacer(Modifier.height(Spacing.spacing03))
       Text(
         text = buildInfo(),
         size = ControlSize.Small,
@@ -91,7 +91,7 @@ fun AppInfo(modifier: Modifier = Modifier) {
       modifier = Modifier.fillMaxWidth(),
     ) {
       FormLabel(text = stringResource(Res.string.label_prefs_copyright))
-      Spacer(Modifier.height(Spacing.spacing03.dp))
+      Spacer(Modifier.height(Spacing.spacing03))
       Text(
         text = stringResource(Res.string.copyright),
         size = ControlSize.Small,
@@ -116,7 +116,7 @@ fun AppInfo(modifier: Modifier = Modifier) {
           size = IconSize.Small,
           tint = MehTheme.colors.supportError,
         )
-        Spacer(Modifier.size(Spacing.spacing02.dp))
+        Spacer(Modifier.size(Spacing.spacing02))
         Text(
           text = stringResource(Res.string.action_quit),
           style = MehTheme.typography.label02,

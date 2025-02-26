@@ -71,7 +71,7 @@ fun MetricsPane(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.height(ControlSize.Medium.dp).background(MehTheme.colors.layer02),
     ) {
-      Spacer(Modifier.size(Spacing.spacing04.dp))
+      Spacer(Modifier.size(Spacing.spacing04))
       Text(
         text = stringResource(Res.string.title_captures),
         style = Typography.headingCompact01,
@@ -112,8 +112,8 @@ fun MetricsPane(
     if (summaries.isNotEmpty()) {
       LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(Spacing.spacing02.dp),
-        modifier = Modifier.fillMaxSize().padding(vertical = Spacing.spacing03.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+        modifier = Modifier.fillMaxSize().padding(vertical = Spacing.spacing03),
       ) {
         items(summaries) { summary ->
           MetricSummaryItem(

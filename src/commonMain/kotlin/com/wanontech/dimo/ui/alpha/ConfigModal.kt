@@ -224,11 +224,11 @@ fun ConfigModal(
     )
 
     // bands
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.spacing03)) {
       FormLabel(text = stringResource(Res.string.label_group_arfcns))
       Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.spacing02.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.spacing02),
       ) {
         currentBands.forEachIndexed { idx, bandConfig ->
           ArfcnInput(

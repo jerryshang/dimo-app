@@ -4,17 +4,7 @@ import androidx.compose.runtime.Composable
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.wanontech.dimo.Event
-import com.wanontech.dimo.ui.theme.Colors
 import dev.tireless.meh.theme.MehTheme
-
-@Composable
-fun Event.Level.color() =
-  when (this) {
-    Event.Level.Debug -> Colors.idle
-    Event.Level.Info -> Colors.active
-    Event.Level.Warning -> Colors.warning
-    Event.Level.Error -> Colors.error
-  }
 
 fun Event.Level.toastLevel() =
   when (this) {

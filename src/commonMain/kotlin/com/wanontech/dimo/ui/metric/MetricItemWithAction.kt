@@ -28,7 +28,7 @@ fun MetricItemWithAction(
 ) {
   Row(
     modifier = modifier.clickable { onClick() },
-    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03.dp),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
     verticalAlignment = Alignment.Top,
   ) {
     Text(text = metric.t.time, style = Typography.label02, color = MehTheme.colors.textPrimary)
@@ -36,7 +36,7 @@ fun MetricItemWithAction(
     Column(modifier = MehTheme.outline then modifier.weight(1.0f)) {
       Text(text = metric.ein, style = Typography.label02, color = MehTheme.colors.textPrimary)
       metric.subject?.let {
-        Box(modifier = Modifier.size(Spacing.spacing02.dp))
+        Box(modifier = Modifier.size(Spacing.spacing02))
         Text(
           text =
             if (it.note.isNullOrBlank()

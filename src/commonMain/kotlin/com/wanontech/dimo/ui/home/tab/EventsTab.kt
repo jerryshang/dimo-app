@@ -58,12 +58,12 @@ fun EventsTab(
             ) { onItemClick() },
       )
     },
-    modifier = Modifier.padding(horizontal = Spacing.spacing04.dp),
+    modifier = Modifier.padding(horizontal = Spacing.spacing04),
     autoScroll = autoScroll,
     updateAutoScroll = updateAutoScroll,
   )
 
-  LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.spacing04.dp)) {
+  LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.spacing04)) {
     items(events) { event ->
       EventItem(
         event = event,

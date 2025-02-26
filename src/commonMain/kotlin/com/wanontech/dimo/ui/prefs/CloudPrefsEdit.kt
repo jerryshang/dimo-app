@@ -2,6 +2,8 @@ package com.wanontech.dimo.ui.prefs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
 import dev.tireless.meh.InputWithSave
 import dev.tireless.meh.Toggle
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -25,7 +28,7 @@ fun CloudPrefsEdit(modifier: Modifier = Modifier) {
   val updatePrefs = LocalUpdatePrefs.current
   Column(
     modifier = modifier.verticalScroll(rememberScrollState(0)),
-    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07.dp),
+    verticalArrangement = Arrangement.spacedBy(Spacing.spacing07),
   ) {
     Toggle(
       checked = prefs.cloudData.enabled,
@@ -57,5 +60,7 @@ fun CloudPrefsEdit(modifier: Modifier = Modifier) {
       label = stringResource(Res.string.label_prefs_cloud_data_credential),
       visualTransformation = PasswordVisualTransformation(),
     )
+
+    Spacer(MehTheme.outline then Modifier.size(MehTheme.spacing.spacing09))
   }
 }

@@ -27,7 +27,6 @@ import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
-import dev.tireless.meh.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
 fun BandConfig.toArfcn(): Arfcn = Arfcn(this.band, this.earfcn, this.gpsOffset)
@@ -59,7 +58,7 @@ fun ArfcnInput(
   Row(
     modifier = modifier.fillMaxWidth(),
     verticalAlignment = Alignment.Bottom,
-    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing05.dp),
+    horizontalArrangement = Arrangement.spacedBy(MehTheme.spacing.spacing05),
   ) {
     // band
     Dropdown(

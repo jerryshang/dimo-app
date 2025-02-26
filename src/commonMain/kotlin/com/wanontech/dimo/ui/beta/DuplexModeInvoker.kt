@@ -91,7 +91,7 @@ fun DuplexModeInvoker(
       label = stringResource(Res.string.label_sys_mode),
       helper = stringResource(Res.string.prompt_sys_mode),
       layout = RadioLayout.Horizontal,
-      modifier = Modifier.padding(horizontal = Spacing.spacing05.dp),
+      modifier = Modifier.padding(horizontal = Spacing.spacing05),
     )
   }
 }

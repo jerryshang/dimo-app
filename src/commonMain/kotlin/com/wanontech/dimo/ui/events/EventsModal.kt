@@ -71,7 +71,7 @@ fun EventsModal() {
         Modifier
           .requiredHeight(160.dp)
           .fillMaxWidth()
-          .padding(horizontal = Spacing.spacing04.dp),
+          .padding(horizontal = Spacing.spacing04),
       verticalArrangement = Arrangement.Top,
     ) {
       items(events) { event ->
