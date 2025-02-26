@@ -4,9 +4,10 @@ import android.os.Bundle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +37,7 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.colorMapLine
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.Text
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
@@ -80,14 +82,22 @@ actual fun MapBoard(
       modifier = Modifier.fillMaxSize(),
     )
 
-    Column(
+    Row(
       modifier =
         Modifier
           .align(Alignment.BottomEnd)
           .offset(x = -Spacing.spacing04, y = -Spacing.spacing04)
           .background(MehTheme.colors.layer01OnMap),
-      verticalArrangement = Arrangement.Top,
+      horizontalArrangement = Arrangement.End,
     ) {
+      if (!movement.second.altitude.isNaN()) {
+        Text(
+          text = "%.1f".format(movement.second.altitude),
+          style = MehTheme.typography.label02,
+          size = ControlSize.Medium,
+          modifier = Modifier.padding(horizontal = Spacing.spacing03),
+        )
+      }
       MonoIconButton(
         onClick = {
           if (movement.second != Location.None) {

@@ -28,28 +28,27 @@ fun BoardBeta(
 ) {
   val prefs = LocalPrefs.current
 
+  Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
+    if (state) {
+      SvgIcon(
+        name = "flash",
+        size = IconSize.Expressive,
+        tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
+      )
+    } else {
+      SvgIcon(
+        name = "flash--off",
+        size = IconSize.Expressive,
+        tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
+      )
+    }
+  }
+
   Row(
-    horizontalArrangement = Arrangement.End,
+    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
-      if (state) {
-        SvgIcon(
-          name = "flash",
-          size = IconSize.Small,
-          tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
-        )
-      } else {
-        SvgIcon(
-          name = "flash--off",
-          size = IconSize.Small,
-          tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
-        )
-      }
-    }
-    Spacer(Modifier.size(Spacing.spacing02))
-
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier,
@@ -76,14 +75,12 @@ fun BoardBeta(
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing02))
     SvgIcon(
       name = board.syncSource.iconName,
       size = IconSize.Small,
       tint = if (board.active) MehTheme.colors.iconPrimary else MehTheme.colors.iconDisabled,
     )
 
-    Spacer(Modifier.size(Spacing.spacing02))
     // engineering
     if (prefs.engineering.engineeringEnabled && board.active) {
       DebugMenu(board = board)

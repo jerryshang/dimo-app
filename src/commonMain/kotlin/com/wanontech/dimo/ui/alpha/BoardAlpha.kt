@@ -38,28 +38,27 @@ fun BoardAlpha(
 ) {
   val prefs = LocalPrefs.current
 
+  Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
+    if (state) {
+      SvgIcon(
+        name = "flash",
+        size = IconSize.Expressive,
+        tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
+      )
+    } else {
+      SvgIcon(
+        name = "flash--off",
+        size = IconSize.Expressive,
+        tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
+      )
+    }
+  }
+
   Row(
-    horizontalArrangement = Arrangement.End,
+    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier,
   ) {
-    Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
-      if (state) {
-        SvgIcon(
-          name = "flash",
-          size = IconSize.Small,
-          tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
-        )
-      } else {
-        SvgIcon(
-          name = "flash--off",
-          size = IconSize.Small,
-          tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
-        )
-      }
-    }
-    Spacer(Modifier.size(Spacing.spacing02))
-
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier,
@@ -91,7 +90,6 @@ fun BoardAlpha(
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing02))
     Box {
       SvgIcon(
         name = board.syncSource.iconName,
@@ -121,8 +119,6 @@ fun BoardAlpha(
       }
     }
 
-    Spacer(Modifier.size(Spacing.spacing02))
-
     val temperatureWarning =
       (board.temperature ?: 0) > temperatureThreshold &&
         board.temperatureTime > Clock.System.now() - 5.seconds
@@ -142,7 +138,6 @@ fun BoardAlpha(
         },
     )
 
-    Spacer(Modifier.size(Spacing.spacing02))
     // engineering
     if (prefs.engineering.engineeringEnabled) {
       DebugMessagesMenu(board = board)

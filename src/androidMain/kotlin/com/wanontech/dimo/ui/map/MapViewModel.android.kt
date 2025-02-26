@@ -65,8 +65,7 @@ actual class MapViewModel actual constructor(
   actual val terminalLocationStream: MutableStateFlow<Location>,
   actual val vm: AppViewModel,
 ) : ViewModel() {
-//  val gridModeStream = MutableStateFlow(GridMode.Unspecified)
-  val gridModeStream = vm.gridModeStream
+  private val gridModeStream = vm.gridModeStream
 
   fun updateTerminalLocation(location: Location) = viewModelScope.launch { terminalLocationStream.emit(location) }
 
