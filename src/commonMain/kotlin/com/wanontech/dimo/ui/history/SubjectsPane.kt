@@ -162,7 +162,7 @@ fun SubjectsPane(
             modifier =
               Modifier
                 .fillMaxWidth()
-                .height(ControlSize.Small.dp)
+                .height(ControlSize.XLarge.dp)
                 .border(
                   1.dp,
                   color = if (subject.ein == currentEin) MehTheme.colors.borderInteractive else Color.Transparent,

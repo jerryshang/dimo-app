@@ -1,9 +1,9 @@
 package com.wanontech.dimo.ui.subjects
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,7 +48,7 @@ fun SubjectItemWithToggle(
     )
     Column(modifier = MehTheme.outline then Modifier.weight(1.0f)) {
       Text(text = subject.ein, style = Typography.label02, color = MehTheme.colors.textPrimary)
-      Box(modifier = Modifier.size(Spacing.spacing02))
+      Spacer(Modifier.size(Spacing.spacing02))
       Text(
         text =
           if (subject.note.isNullOrBlank()) {

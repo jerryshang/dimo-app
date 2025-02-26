@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import dev.tireless.meh.Text
 import dev.tireless.meh.Toggle
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.ToggleSize
 import dev.tireless.meh.theme.Typography
@@ -67,8 +69,15 @@ fun SubjectSummaryItem(
 
     Column(modifier = Modifier) {
       Text(
+        text = subject.ein,
+        style = Typography.label02,
+        color = MehTheme.colors.textPrimary,
+      )
+      Spacer(Modifier.size(Spacing.spacing02))
+      Text(
         text = subject.note ?: "",
         style = Typography.body01,
+        color = MehTheme.colors.textSecondary,
         modifier = Modifier.padding(4.dp),
       )
     }

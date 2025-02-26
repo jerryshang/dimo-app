@@ -124,7 +124,7 @@ fun MetricsPane(
             modifier =
               Modifier
                 .fillMaxWidth()
-                .heightIn(min = ControlSize.XSmall.dp)
+                .heightIn(min = ControlSize.Medium.dp)
                 .border(
                   1.dp,
                   color = if (summary.ein == currentEin) MehTheme.colors.borderInteractive else Color.Transparent,
