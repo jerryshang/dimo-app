@@ -43,7 +43,6 @@ import com.wanontech.dimo.update.ReleaseState
 import com.wanontech.dimo.update.UpdateInfo
 import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.helper.dummyEin
-import com.wanontech.helper.id
 import com.wanontech.helper.tickerFlow
 import hexToBytes
 import io.github.aakira.napier.Napier
@@ -104,7 +103,7 @@ class AppViewModel :
     TileStateManager(
       metricFlow =
         focusedEinStream.flatMapLatest { ein ->
-          metricStream.filter { it.ein == ein }
+          metricStream.filter { it.ein == ein && it.ssi > 0 }
         },
       missionFlow = missionStream,
       sizeMeters = defaults.tileSizeMeters,
