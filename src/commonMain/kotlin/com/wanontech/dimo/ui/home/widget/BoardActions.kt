@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import com.wanontech.dimo.board.alpha.toggleRf
 import com.wanontech.dimo.board.beta.toggleRf
 import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.module.RfStatus
+import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalUpdateUiState

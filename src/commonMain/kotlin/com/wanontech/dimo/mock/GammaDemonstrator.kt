@@ -1,14 +1,15 @@
 package com.wanontech.dimo.mock
 
-import com.wanontech.dimo.module.gamma.GAMMA_DEFAULT_PORT
-import com.wanontech.dimo.module.gamma.MessageDecoder
-import com.wanontech.dimo.module.gamma.ctl.HeartbeatResponse
-import com.wanontech.dimo.module.gamma.ctl.VersionMessage
-import com.wanontech.dimo.module.gamma.enb.HeartbeatMessage
-import com.wanontech.dimo.module.gamma.enb.VersionResponse
+import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
+import com.wanontech.dimo.board.gamma.MessageDecoder
+import com.wanontech.dimo.board.gamma.ctl.HeartbeatResponse
+import com.wanontech.dimo.board.gamma.ctl.VersionMessage
+import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.enb.VersionResponse
 import com.wanontech.helper.log
 import fmtHex
 import io.ktor.network.selector.ActorSelectorManager
+import io.ktor.network.sockets.ServerSocket
 import io.ktor.network.sockets.Socket
 import io.ktor.network.sockets.aSocket
 import io.ktor.network.sockets.openReadChannel
@@ -28,16 +29,24 @@ class GammaDemonstrator(
 ) : Simulator {
   private var serverJob: Job? = null
   private var heartbeatJob: Job? = null
+  private var serverSocket: ServerSocket? = null
 
   override fun start() {
     serverJob =
       CoroutineScope(Dispatchers.IO).launch {
         val selectorManager = ActorSelectorManager(Dispatchers.IO)
-        val serverSocket = aSocket(selectorManager).tcp().bind("0.0.0.0", port)
+        serverSocket = aSocket(selectorManager).tcp().bind("0.0.0.0", port)
         println("GammaDemonstrator started on port $port")
-        while (isActive) {
-          val socket = serverSocket.accept()
-          launch { handleClient(socket) }
+        try {
+          while (isActive) {
+            val socket = serverSocket!!.accept()
+            launch { handleClient(socket) }
+          }
+        } catch (e: Exception) {
+          println("Gamma Server stopped because of ${e.message}")
+        } finally {
+          serverSocket?.close()
+          println("Gamma Server stopped")
         }
       }
   }
@@ -45,6 +54,7 @@ class GammaDemonstrator(
   override fun stop() {
     serverJob?.cancel()
     heartbeatJob?.cancel()
+    serverSocket?.close()
     println("GammaDemonstrator stopped")
   }
 

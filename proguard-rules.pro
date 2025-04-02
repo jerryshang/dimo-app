@@ -68,7 +68,7 @@
 -keep class * implements com.google.gson.JsonDeserializer
 
 -keep class com.wanontech.dimo.domain.** { *; }
--keep class com.wanontech.dimo.module.** { *; }
+-keep class com.wanontech.dimo.board.** { *; }
 
 -keep class com.amap.api.maps.**{*;}
 -keep class com.autonavi.**{*;}

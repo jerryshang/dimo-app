@@ -12,7 +12,7 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.module.PollingState
+import com.wanontech.dimo.board.PollingState
 import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.update.ReleaseState
 import kotlin.uuid.Uuid

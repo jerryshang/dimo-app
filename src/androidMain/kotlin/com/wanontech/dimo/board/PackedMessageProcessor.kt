@@ -1,10 +1,14 @@
-package com.wanontech.dimo.module
+package com.wanontech.dimo.board
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
+import com.wanontech.dimo.board.alpha.MessageAlpha
 import com.wanontech.dimo.board.beta.BetaMessageProcessor
+import com.wanontech.dimo.board.beta.enb.MessageEnb
+import com.wanontech.dimo.board.gamma.BoardToControlMessage
+import com.wanontech.dimo.board.gamma.GammaMessageProcessor
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.device.DeviceHeartBeat
@@ -20,8 +24,6 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.PackedMessage
-import com.wanontech.dimo.module.alpha.MessageAlpha
-import com.wanontech.dimo.module.beta.enb.MessageEnb
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_lic_update_failed
 import com.wanontech.dimo.resources.event_lic_update_successfully
@@ -55,19 +57,21 @@ class PackedMessageProcessor : KoinComponent {
   private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
   private val locationStream: MutableStateFlow<Location> by inject(named("location"))
 
-  private val betaProcessor = BetaMessageProcessor()
-
   private val alphaProcessor = AlphaMessageProcessor()
+  private val betaProcessor = BetaMessageProcessor()
+  private val gammaProcessor = GammaMessageProcessor()
 
   suspend fun start(): Unit =
     coroutineScope {
       log("PackedMessageProcessor.start", "Initializing packed message processor")
       inStream.collect { pm ->
+        println("PackedMessageProcessor, got message: ${pm.encode().fmtHex()}")
         CoroutineScope(Dispatchers.IO).launch {
           when (pm.content) {
             is MessageDevice.MessageDeviceIn -> processDeviceMessage(pm)
             is MessageEnb -> betaProcessor.processBetaMessage(pm.content as MessageEnb, pm.pack)
             is MessageAlpha -> alphaProcessor.processMessage(pm.content as MessageAlpha, pm.pack)
+            is BoardToControlMessage -> gammaProcessor.processMessage(pm.content as BoardToControlMessage)
             else -> {
               log("PackedMessageProcessor.start", "Unknown packed message: ${pm.encode().fmtHex()}")
             }

@@ -11,6 +11,7 @@ import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
+import com.wanontech.dimo.board.PollingState
 import com.wanontech.dimo.board.alpha.updateAlphaSubjects
 import com.wanontech.dimo.board.beta.handlePolling
 import com.wanontech.dimo.board.beta.next
@@ -32,7 +33,6 @@ import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.geo.TileStateManager
 import com.wanontech.dimo.mock.LegacyMock
-import com.wanontech.dimo.module.PollingState
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
@@ -528,23 +528,27 @@ class AppViewModel :
       activeEins
         .combine(boardStream.distinctUntilChangedBy { it.active }) { subjects, board ->
           if (board.active) {
+            var updated = false
             when (board) {
               is Board.BoardBeta -> {
                 updateBetaSubjects(subjects, ::enqueueOutStream)
+                updated = true
               }
 
               is Board.BoardAlpha -> {
                 updateAlphaSubjects(subjects, board.funcPara, ::enqueueOutStream)
+                updated = true
               }
 
               else -> {
               }
             }
-
-            if (subjects.isEmpty()) {
-              eventManager.post(Level.Info, Res.string.event_cleared_subjects)
-            } else {
-              eventManager.post(Level.Info, Res.string.event_pushed_subjects)
+            if (updated) {
+              if (subjects.isEmpty()) {
+                eventManager.post(Level.Info, Res.string.event_cleared_subjects)
+              } else {
+                eventManager.post(Level.Info, Res.string.event_pushed_subjects)
+              }
             }
           }
         }.collect()

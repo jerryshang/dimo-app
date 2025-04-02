@@ -12,9 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.module.PollingState
-import com.wanontech.dimo.module.beta.SysMode
-import com.wanontech.dimo.module.beta.lmt.MessageSysModeCfg
+import com.wanontech.dimo.board.PollingState
+import com.wanontech.dimo.board.beta.SysMode
+import com.wanontech.dimo.board.beta.lmt.MessageSysModeCfg
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_fdd
 import com.wanontech.dimo.resources.enum_tdd

@@ -2,14 +2,12 @@ package com.wanontech.dimo.board.alpha
 
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.SyncSource
-import com.wanontech.dimo.module.alpha.MessageAlpha
-import com.wanontech.dimo.module.alpha.RecvPktType
-import com.wanontech.dimo.module.alpha.ap.MessageRecvStartRf
-import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.board.RfStatus
+import com.wanontech.dimo.board.SyncSource
+import com.wanontech.dimo.board.alpha.ap.MessageRecvStartRf
+import com.wanontech.dimo.board.alpha.ap.MessageRecvWorkModeConfig
 import io.github.aakira.napier.Napier
-import com.wanontech.dimo.module.alpha.SyncMode as AlphaSyncMode
+import com.wanontech.dimo.board.alpha.SyncMode as AlphaSyncMode
 
 fun Board.BoardAlpha.toggleRf(enqueue: (MessageContent) -> Unit) {
   enqueue(

@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import com.wanontech.dimo.board.alpha.setSyncSource
 import com.wanontech.dimo.board.beta.setSyncMode
 import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.module.SyncSource
-import com.wanontech.dimo.module.alpha.ap.MessageRecvWorkModeConfig
-import com.wanontech.dimo.module.syncSource
+import com.wanontech.dimo.board.SyncSource
+import com.wanontech.dimo.board.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.board.syncSource
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalUpdateBoard
@@ -33,8 +33,8 @@ import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
-import com.wanontech.dimo.module.alpha.SyncMode as AlphaSyncMode
-import com.wanontech.dimo.module.beta.SyncMode as BetaSyncMode
+import com.wanontech.dimo.board.alpha.SyncMode as AlphaSyncMode
+import com.wanontech.dimo.board.beta.SyncMode as BetaSyncMode
 
 @Composable
 fun SyncSwitcher() {

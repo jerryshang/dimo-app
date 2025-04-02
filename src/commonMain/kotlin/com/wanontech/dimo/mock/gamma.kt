@@ -1,38 +1,47 @@
+@file:Suppress("ktlint:standard:filename")
+
 package com.wanontech.dimo.mock
 
-import com.wanontech.dimo.module.gamma.DevState
-import com.wanontech.dimo.module.gamma.GnbState
-import com.wanontech.dimo.module.gamma.GnssSelect
-import com.wanontech.dimo.module.gamma.SyncState
-import com.wanontech.dimo.module.gamma.WorkMode
-import com.wanontech.dimo.module.gamma.enb.HeartbeatMessage
-import com.wanontech.dimo.module.gamma.enb.VersionResponse
+import com.wanontech.dimo.board.gamma.AirSyncState
+import com.wanontech.dimo.board.gamma.CellState
+import com.wanontech.dimo.board.gamma.DualCell
+import com.wanontech.dimo.board.gamma.DualStack
+import com.wanontech.dimo.board.gamma.GnbState
+import com.wanontech.dimo.board.gamma.GnssSelect
+import com.wanontech.dimo.board.gamma.GpsSyncState
+import com.wanontech.dimo.board.gamma.SysKickoff
+import com.wanontech.dimo.board.gamma.TimeSyncState
+import com.wanontech.dimo.board.gamma.WorkMode
+import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.enb.VersionResponse
 
 fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
   HeartbeatMessage(
-    gnbState0 = GnbState.RUNNING,
-    gnbState1 = GnbState.SYNC,
-    gpsSyncState = SyncState.SYNCED,
-    timeSyncState = SyncState.SYNCED,
-    airSyncState = SyncState.PARTIAL,
+    cellStates =
+      listOf(
+        CellState(0, GnbState.entries.random(), AirSyncState.Success),
+        CellState(1, GnbState.entries.random(), AirSyncState.Success),
+        CellState(2, GnbState.entries.random(), AirSyncState.Success),
+        CellState(3, GnbState.entries.random(), AirSyncState.Idle),
+      ),
+    gpsSyncState = GpsSyncState.Synchronized,
+    timeSyncState = TimeSyncState.Configured,
     wifiIp = "192.168.1.1",
     wifiSsid = "TestSSID",
     devId = "DUMMY-DEVICE-ID-001",
     btName = "DemoBT",
-    voltage = listOf(3700, 3650, 3600, 3550),
-    temperature = listOf(42, 43, 41, 40),
-    workMode = WorkMode.CONTROL,
-    devState = DevState.NORMAL,
+    voltage = listOf(3700, 3650),
+    temperature = listOf(42, 43, 41),
+    workMode = WorkMode.Capture,
+    devState = 0,
     devName = "GammaBoard",
     longitude = 120123456,
     latitude = 30123456,
-    dualCell = 1,
-    gnssSelect = GnssSelect.MIXED,
-    sysKickOff = 0,
+    dualCell = DualCell.Quad,
+    gnssSelect = GnssSelect.Gps,
+    sysKickOff = SysKickoff.Kickoff,
     fanSpeed = 2500,
-    gnbExtState = 0,
-    extAsyncState = 1,
-    dualStack = 1,
+    dualStack = DualStack.Dual,
   )
 
 fun VersionResponse.Companion.mock() =

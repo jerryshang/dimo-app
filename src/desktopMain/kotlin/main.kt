@@ -8,6 +8,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wanontech.dimo.APP_TITLE
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.Connector
+import com.wanontech.dimo.board.DirectMessageProcessor
+import com.wanontech.dimo.board.alpha.AlphaConnector
+import com.wanontech.dimo.board.beta.BetaConnector
+import com.wanontech.dimo.board.gamma.GammaConnector
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.di.appModules
 import com.wanontech.dimo.domain.Board
@@ -15,11 +20,6 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.mock.mock
-import com.wanontech.dimo.module.Connector
-import com.wanontech.dimo.module.DirectMessageProcessor
-import com.wanontech.dimo.module.alpha.AlphaConnector
-import com.wanontech.dimo.module.beta.BetaConnector
-import com.wanontech.dimo.module.gamma.GammaConnector
 import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.map.MapViewModel
 import io.github.aakira.napier.DebugAntilog
@@ -86,8 +86,8 @@ fun main() =
           MountableType.Gamma ->
             GammaConnector(
               host = "localhost",
-              inStream = inStream,
-              outStream = outStream,
+              toTerminalStream = inStream,
+              fromTerminalStream = outStream,
               deviceStream = GlobalContext.get().get(named("device")),
               boardStream = boardStream,
             )

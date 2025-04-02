@@ -1,8 +1,8 @@
 package com.wanontech.dimo.ui.alpha
 
-import com.wanontech.dimo.module.alpha.GpsSyncState
-import com.wanontech.dimo.module.alpha.SyncMode
-import com.wanontech.dimo.module.alpha.enb.MessageSendDlSniffer
+import com.wanontech.dimo.board.alpha.GpsSyncState
+import com.wanontech.dimo.board.alpha.SyncMode
+import com.wanontech.dimo.board.alpha.enb.MessageSendDlSniffer
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_sniffer_state_initial_sync_failed
 import com.wanontech.dimo.resources.enum_sniffer_state_initial_sync_success

@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.syncSource
+import com.wanontech.dimo.board.RfStatus
+import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.board.iconName
 import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.IconSize
@@ -23,7 +21,7 @@ import dev.tireless.meh.theme.Typography
 
 @Composable
 fun BoardGamma(
-  board: Board.BoardGamma,
+  board: BoardGamma,
   modifier: Modifier = Modifier,
 ) {
   val prefs = LocalPrefs.current
@@ -44,44 +42,46 @@ fun BoardGamma(
     }
   }
 
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = modifier,
-  ) {
-    Text(
-      text = "gamma",
-      style = Typography.label01,
-      color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
-    )
+  if (board.active) {
     Row(
+      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
       verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier,
+      modifier = modifier,
     ) {
-      if (board.arfcnState.band.isActive()) {
-        Spacer(Modifier.size(Spacing.spacing01))
-        Column(
-          verticalArrangement = Arrangement.Center,
+      board.cellStates.forEach { cellState ->
+
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier,
         ) {
           Text(
-            text = "${board.arfcnState.band}",
-            style = Typography.label01,
-            color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
+            text = cellState.idx.toString(),
+            style = Typography.label02,
+            color = MehTheme.colors.highlight,
           )
-          Spacer(Modifier.size(Spacing.spacing01))
-          Text(
-            text = "${board.arfcnState.current}",
-            style = Typography.label01,
-            color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
-          )
+          Column(
+            verticalArrangement = Arrangement.Center,
+          ) {
+            Text(
+              text = "${cellState.gnbState}",
+              style = Typography.label01,
+              color = MehTheme.colors.textPrimary,
+            )
+            Spacer(Modifier.size(Spacing.spacing01))
+            Text(
+              text = "${cellState.airSyncState}",
+              style = Typography.label01,
+              color = MehTheme.colors.textPrimary,
+            )
+          }
         }
       }
     }
-
-    SvgIcon(
-      name = board.syncSource.iconName,
-      size = IconSize.Small,
-      tint = if (board.active) MehTheme.colors.iconPrimary else MehTheme.colors.iconDisabled,
+  } else {
+    Text(
+      text = "gamma standby",
+      style = Typography.label02,
+      color = MehTheme.colors.textDisabled,
     )
   }
 }

@@ -22,43 +22,40 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.jsonSerde
-import com.wanontech.dimo.module.FunctionMode
-import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.beta.CellState
-import com.wanontech.dimo.module.beta.SysArfcn
-import com.wanontech.dimo.module.beta.enb.MessageArfcnInd
-import com.wanontech.dimo.module.beta.enb.MessageBaseInfoQueryAck
-import com.wanontech.dimo.module.beta.enb.MessageCellStateInfoQueryAck
-import com.wanontech.dimo.module.beta.enb.MessageCommonEnbAck
-import com.wanontech.dimo.module.beta.enb.MessageControlUeListCfgAck
-import com.wanontech.dimo.module.beta.enb.MessageEnb
-import com.wanontech.dimo.module.beta.enb.MessageMeasInfoRpt
-import com.wanontech.dimo.module.beta.enb.MessageMeasUeAck
-import com.wanontech.dimo.module.beta.enb.MessageMeasUeCfgQueryAck
-import com.wanontech.dimo.module.beta.enb.MessageMultiBandPowerDecreaseAck
-import com.wanontech.dimo.module.beta.enb.MessageMultiBandPowerDecreaseQueryAck
-import com.wanontech.dimo.module.beta.enb.MessageRebootAck
-import com.wanontech.dimo.module.beta.enb.MessageRemInfoRpt
-import com.wanontech.dimo.module.beta.enb.MessageRemModeCfgAck
-import com.wanontech.dimo.module.beta.enb.MessageSecondaryPlmnsQueryAck
-import com.wanontech.dimo.module.beta.enb.MessageSecondaryPlmnsSetAck
-import com.wanontech.dimo.module.beta.enb.MessageSelfCfgArfcnQueryAck
-import com.wanontech.dimo.module.beta.enb.MessageSetAdminStateAck
-import com.wanontech.dimo.module.beta.enb.MessageStateInd
-import com.wanontech.dimo.module.beta.enb.MessageSyncInfoQueryAck
-import com.wanontech.dimo.module.beta.enb.MessageSysArfcnAck
-import com.wanontech.dimo.module.beta.enb.MessageSysArfcnModAck
-import com.wanontech.dimo.module.beta.enb.MessageSysInitSuccInd
-import com.wanontech.dimo.module.beta.enb.MessageSysModeAck
-import com.wanontech.dimo.module.beta.enb.MessageSysPwr1DecreaseAck
-import com.wanontech.dimo.module.beta.enb.MessageUeInfoRpt
-import com.wanontech.dimo.module.beta.enb.MessageUnknown
-import com.wanontech.dimo.module.beta.lmt.MessageGetArfcn
-import com.wanontech.dimo.module.beta.lmt.MessageRebootCfg
-import com.wanontech.dimo.module.beta.lmt.MessageSecondaryPlmnSet
-import com.wanontech.dimo.module.beta.lmt.MessageSyncInfoQuery
-import com.wanontech.dimo.module.beta.lmt.MessageSysInitSuccRsp
-import com.wanontech.dimo.module.beta.plmn
+import com.wanontech.dimo.board.FunctionMode
+import com.wanontech.dimo.board.RfStatus
+import com.wanontech.dimo.board.beta.enb.MessageArfcnInd
+import com.wanontech.dimo.board.beta.enb.MessageBaseInfoQueryAck
+import com.wanontech.dimo.board.beta.enb.MessageCellStateInfoQueryAck
+import com.wanontech.dimo.board.beta.enb.MessageCommonEnbAck
+import com.wanontech.dimo.board.beta.enb.MessageControlUeListCfgAck
+import com.wanontech.dimo.board.beta.enb.MessageEnb
+import com.wanontech.dimo.board.beta.enb.MessageMeasInfoRpt
+import com.wanontech.dimo.board.beta.enb.MessageMeasUeAck
+import com.wanontech.dimo.board.beta.enb.MessageMeasUeCfgQueryAck
+import com.wanontech.dimo.board.beta.enb.MessageMultiBandPowerDecreaseAck
+import com.wanontech.dimo.board.beta.enb.MessageMultiBandPowerDecreaseQueryAck
+import com.wanontech.dimo.board.beta.enb.MessageRebootAck
+import com.wanontech.dimo.board.beta.enb.MessageRemInfoRpt
+import com.wanontech.dimo.board.beta.enb.MessageRemModeCfgAck
+import com.wanontech.dimo.board.beta.enb.MessageSecondaryPlmnsQueryAck
+import com.wanontech.dimo.board.beta.enb.MessageSecondaryPlmnsSetAck
+import com.wanontech.dimo.board.beta.enb.MessageSelfCfgArfcnQueryAck
+import com.wanontech.dimo.board.beta.enb.MessageSetAdminStateAck
+import com.wanontech.dimo.board.beta.enb.MessageStateInd
+import com.wanontech.dimo.board.beta.enb.MessageSyncInfoQueryAck
+import com.wanontech.dimo.board.beta.enb.MessageSysArfcnAck
+import com.wanontech.dimo.board.beta.enb.MessageSysArfcnModAck
+import com.wanontech.dimo.board.beta.enb.MessageSysInitSuccInd
+import com.wanontech.dimo.board.beta.enb.MessageSysModeAck
+import com.wanontech.dimo.board.beta.enb.MessageSysPwr1DecreaseAck
+import com.wanontech.dimo.board.beta.enb.MessageUeInfoRpt
+import com.wanontech.dimo.board.beta.enb.MessageUnknown
+import com.wanontech.dimo.board.beta.lmt.MessageGetArfcn
+import com.wanontech.dimo.board.beta.lmt.MessageRebootCfg
+import com.wanontech.dimo.board.beta.lmt.MessageSecondaryPlmnSet
+import com.wanontech.dimo.board.beta.lmt.MessageSyncInfoQuery
+import com.wanontech.dimo.board.beta.lmt.MessageSysInitSuccRsp
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_failed
 import com.wanontech.dimo.resources.enum_successful
@@ -122,7 +119,7 @@ class BetaMessageProcessor : KoinComponent {
 
   init {
     CoroutineScope(Dispatchers.Default).launch {
-      log(LM_BETA_PROC_INIT, "Handling board changing")
+      log(LM_BETA_PROC_INIT, "Handling beta board changing")
       boardStream
         .scan<Board, Board>(Board.BoardDummy) { previous, current ->
           if ((previous == Board.BoardBeta.None || previous == Board.BoardDummy || !previous.active) &&

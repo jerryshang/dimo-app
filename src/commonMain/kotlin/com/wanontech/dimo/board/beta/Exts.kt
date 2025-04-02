@@ -2,12 +2,11 @@ package com.wanontech.dimo.board.beta
 
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.SyncSource
-import com.wanontech.dimo.module.beta.SysMode
-import com.wanontech.dimo.module.beta.lmt.MessageRemModeCfg
-import com.wanontech.dimo.module.beta.lmt.MessageSetAdminStateCfg
-import com.wanontech.dimo.module.beta.SyncMode as BetaSyncMode
+import com.wanontech.dimo.board.RfStatus
+import com.wanontech.dimo.board.SyncSource
+import com.wanontech.dimo.board.beta.lmt.MessageRemModeCfg
+import com.wanontech.dimo.board.beta.lmt.MessageSetAdminStateCfg
+import com.wanontech.dimo.board.beta.SyncMode as BetaSyncMode
 
 fun Board.BoardBeta.toggleRf(enqueue: (MessageContent) -> Unit) {
   enqueue(

@@ -9,16 +9,27 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.cySdkyc.clx.Helper
 import com.wanontech.dimo.Event.Level
+import com.wanontech.dimo.board.MessageProcessor
+import com.wanontech.dimo.board.PackedMessageProcessor
+import com.wanontech.dimo.board.gamma.GammaConnector
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.device.License
 import com.wanontech.dimo.di.appModules
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.Location
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.MountableType
+import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.mock.mock
-import com.wanontech.dimo.module.PackedMessageProcessor
 import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.MessageHandler
 import dji.v5.manager.SDKManager
+import fmtHex
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import io.ktor.client.call.body
@@ -28,10 +39,18 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.io.readByteArray
 import org.koin.android.ext.koin.androidContext
@@ -40,6 +59,7 @@ import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import xcrash.XCrash
 import java.io.File
 
 class DimoApp :
@@ -51,11 +71,12 @@ class DimoApp :
 
   override fun attachBaseContext(base: Context?) {
     super.attachBaseContext(base)
-    com.cySdkyc.clx.Helper
+    Helper
       .install(this)
-    xcrash.XCrash.init(this)
+    XCrash.init(this)
   }
 
+  @OptIn(ExperimentalCoroutinesApi::class)
   override fun onCreate() {
     super<Application>.onCreate()
 
@@ -102,10 +123,68 @@ class DimoApp :
 
     val viewModel: AppViewModel = GlobalContext.get().get()
 
-    // simulation
+    // mock
     applicationScope.launch {
       mock(viewModel)
     }
+
+    // FIXME
+    // board <-> connector(tcp client) <-> processor(hb, pack) <-slice/combine-> terminal
+    applicationScope.launch {
+      val mockBoardToTerminalStream = MutableSharedFlow<MessageContent>()
+      val mockTerminalToBoardStream = MutableSharedFlow<MessageContent>()
+
+      launch {
+        GammaConnector(
+          host = "localhost",
+          toTerminalStream = mockBoardToTerminalStream,
+          fromTerminalStream = mockTerminalToBoardStream,
+          deviceStream = GlobalContext.get().get(named("device")),
+          boardStream = GlobalContext.get().get<MutableStateFlow<Board>>(named("board")),
+        ).start()
+      }
+
+      val outStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("out"))
+      val packedOutStream =
+        outStream
+          .map {
+            PackedMessage.pack(
+              content = it,
+              device = Device.None,
+              srcMountableType = MountableType.Terminal,
+              dstMountableType = MountableType.Gamma,
+            )
+          }.map {
+            it.slice(MAX_LEN__MSG_CONTENT)
+          }.flatMapConcat { it.asFlow() }
+          .shareIn(applicationScope, started = SharingStarted.Lazily, replay = 0)
+
+      val mockProcessorToTerminalStream = MutableSharedFlow<PackedMessage>()
+      launch {
+        MessageProcessor(
+          boardToProcessorStream = mockBoardToTerminalStream,
+          processorToBoardStream = mockTerminalToBoardStream,
+          processorToTerminalStream = mockProcessorToTerminalStream,
+          terminalToProcessorStream = packedOutStream,
+          deviceStream = MutableStateFlow(Device.None),
+          locationStream = MutableStateFlow(Location.None),
+          mountableType = MountableType.Gamma,
+          licenseStream = MutableStateFlow(License(MAC_DUMMY)),
+          updateLicense = { _ -> true },
+        ).start()
+      }
+
+      // like agent -> dji -> in, omitting the dji part
+      val inStream = GlobalContext.get().get<MutableSharedFlow<PackedMessage>>(named("in"))
+      mockProcessorToTerminalStream
+        .map { it.slice(MAX_LEN__MSG_CONTENT) }
+        .flatMapConcat { it.asFlow() }
+        .collect {
+          println("mock mock mock: ${it.content.encode().fmtHex()}")
+          inStream.emit(it.apply { raw = it.content.encode() })
+        }
+    }
+    // ^^^ mock
 
     applicationScope.launch {
       viewModel.releaseStateStream.collectLatest { release ->

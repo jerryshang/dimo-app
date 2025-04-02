@@ -1,10 +1,10 @@
 package com.wanontech.dimo.ui.beta
 
-import com.wanontech.dimo.module.beta.MessageTypeLmt
-import com.wanontech.dimo.module.beta.SyncMode
-import com.wanontech.dimo.module.beta.SysMode
-import com.wanontech.dimo.module.beta.WorkMode
-import com.wanontech.dimo.module.beta.enb.MessageStateInd
+import com.wanontech.dimo.board.beta.MessageTypeLmt
+import com.wanontech.dimo.board.beta.SyncMode
+import com.wanontech.dimo.board.beta.SysMode
+import com.wanontech.dimo.board.beta.WorkMode
+import com.wanontech.dimo.board.beta.enb.MessageStateInd
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_beta_activate_failed
 import com.wanontech.dimo.resources.enum_beta_activate_success

@@ -11,9 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.module.Band
-import com.wanontech.dimo.module.DuplexMode
-import com.wanontech.dimo.module.alpha.BandConfig
+import com.wanontech.dimo.board.Band
+import com.wanontech.dimo.board.DuplexMode
+import com.wanontech.dimo.board.alpha.BandConfig
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_arfcn_dl
 import com.wanontech.dimo.resources.label_arfcn_ul

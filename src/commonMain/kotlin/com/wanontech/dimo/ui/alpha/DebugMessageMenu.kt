@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.module.alpha.MessageAlpha
-import com.wanontech.dimo.module.alpha.RecvPktType
-import com.wanontech.dimo.module.alpha.ap.MessageRecvNowPara
-import com.wanontech.dimo.module.alpha.ap.MessageRecvQueryVer
-import com.wanontech.dimo.module.alpha.ap.MessageRecvRebootEnb
+import com.wanontech.dimo.board.alpha.MessageAlpha
+import com.wanontech.dimo.board.alpha.RecvPktType
+import com.wanontech.dimo.board.alpha.ap.MessageRecvNowPara
+import com.wanontech.dimo.board.alpha.ap.MessageRecvQueryVer
+import com.wanontech.dimo.board.alpha.ap.MessageRecvRebootEnb
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEnqueueRaw
 import com.wanontech.dimo.ui.LocalEventsHolder

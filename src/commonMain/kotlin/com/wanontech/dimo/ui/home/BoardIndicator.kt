@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.alpha.BoardAlpha
 import com.wanontech.dimo.ui.beta.BoardBeta
@@ -23,7 +24,7 @@ fun BoardIndicator(modifier: Modifier = Modifier) {
     when (board) {
       is Board.BoardAlpha -> BoardAlpha(board = board)
       is Board.BoardBeta -> BoardBeta(board = board)
-      is Board.BoardGamma -> BoardGamma(board = board)
+      is BoardGamma -> BoardGamma(board = board)
       else -> BoardStandby()
     }
   }

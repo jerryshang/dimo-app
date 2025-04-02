@@ -13,8 +13,8 @@ import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.geo.GridType
-import com.wanontech.dimo.module.DuplexMode
-import com.wanontech.dimo.module.beta.SysArfcn
+import com.wanontech.dimo.board.DuplexMode
+import com.wanontech.dimo.board.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_dl
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_ul

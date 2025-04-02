@@ -2,8 +2,8 @@ package com.wanontech.dimo.ui.beta.config
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.module.Band
-import com.wanontech.dimo.module.DuplexMode
+import com.wanontech.dimo.board.Band
+import com.wanontech.dimo.board.DuplexMode
 import com.wanontech.dimo.ui.Arfcn
 import com.wanontech.dimo.ui.ArfcnInput
 import com.wanontech.dimo.ui.shared.InputField

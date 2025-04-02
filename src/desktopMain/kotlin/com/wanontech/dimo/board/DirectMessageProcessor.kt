@@ -1,12 +1,12 @@
-package com.wanontech.dimo.module
+package com.wanontech.dimo.board
 
 import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.board.beta.BetaMessageProcessor
 import com.wanontech.dimo.board.gamma.GammaMessageProcessor
 import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.module.alpha.MessageAlpha
-import com.wanontech.dimo.module.beta.enb.MessageEnb
-import com.wanontech.dimo.module.gamma.BoardToControlMessage
+import com.wanontech.dimo.board.alpha.MessageAlpha
+import com.wanontech.dimo.board.beta.enb.MessageEnb
+import com.wanontech.dimo.board.gamma.BoardToControlMessage
 import com.wanontech.helper.log
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow

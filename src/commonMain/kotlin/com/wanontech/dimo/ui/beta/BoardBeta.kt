@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.module.RfStatus
-import com.wanontech.dimo.module.syncSource
+import com.wanontech.dimo.board.RfStatus
+import com.wanontech.dimo.board.syncSource
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.board.iconName
 import dev.tireless.meh.SvgIcon

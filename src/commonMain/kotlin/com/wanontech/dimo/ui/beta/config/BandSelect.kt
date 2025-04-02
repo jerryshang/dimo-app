@@ -17,8 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.module.Band
-import com.wanontech.dimo.module.DuplexMode
+import com.wanontech.dimo.board.Band
+import com.wanontech.dimo.board.DuplexMode
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_band
 import org.jetbrains.compose.resources.stringResource
