@@ -2,9 +2,11 @@ package com.wanontech.dimo.module
 
 import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.board.beta.BetaMessageProcessor
+import com.wanontech.dimo.board.gamma.GammaMessageProcessor
 import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.module.alpha.MessageAlpha
 import com.wanontech.dimo.module.beta.enb.MessageEnb
+import com.wanontech.dimo.module.gamma.BoardToControlMessage
 import com.wanontech.helper.log
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -17,6 +19,7 @@ class DirectMessageProcessor : KoinComponent {
   private val betaProcessor = BetaMessageProcessor()
 
   private val alphaProcessor = AlphaMessageProcessor()
+  private val gammaProcessor = GammaMessageProcessor()
 
   suspend fun start(): Nothing =
     coroutineScope {
@@ -26,6 +29,8 @@ class DirectMessageProcessor : KoinComponent {
           is MessageEnb -> betaProcessor.processBetaMessage(it)
 
           is MessageAlpha -> alphaProcessor.processMessage(it)
+
+          is BoardToControlMessage -> gammaProcessor.processMessage(it)
 
           else -> log("i don't know what it is!!! $it")
         }

@@ -19,6 +19,7 @@ import com.wanontech.dimo.module.Connector
 import com.wanontech.dimo.module.DirectMessageProcessor
 import com.wanontech.dimo.module.alpha.AlphaConnector
 import com.wanontech.dimo.module.beta.BetaConnector
+import com.wanontech.dimo.module.gamma.GammaConnector
 import com.wanontech.dimo.ui.App
 import com.wanontech.dimo.ui.map.MapViewModel
 import io.github.aakira.napier.DebugAntilog
@@ -48,7 +49,7 @@ fun main() =
 
     val inStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("in"))
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
-    val moduleConnectorStream: MutableStateFlow<MountableType> = MutableStateFlow(MountableType.Dummy)
+    val boardConnectorStream: MutableStateFlow<MountableType> = MutableStateFlow(MountableType.Dummy)
 
     val viewModel: AppViewModel = GlobalContext.get().get()
 
@@ -62,7 +63,7 @@ fun main() =
     val boardStream = GlobalContext.get().get<MutableStateFlow<Board>>(named("board"))
 
     applicationScope.launch {
-      moduleConnectorStream.collect { type ->
+      boardConnectorStream.collect { type ->
         when (type) {
           MountableType.Alpha, MountableType.Tdd, MountableType.Fdd -> {
             AlphaConnector(
@@ -76,6 +77,15 @@ fun main() =
 
           MountableType.Beta ->
             BetaConnector(
+              inStream = inStream,
+              outStream = outStream,
+              deviceStream = GlobalContext.get().get(named("device")),
+              boardStream = boardStream,
+            )
+
+          MountableType.Gamma ->
+            GammaConnector(
+              host = "localhost",
               inStream = inStream,
               outStream = outStream,
               deviceStream = GlobalContext.get().get(named("device")),
@@ -130,7 +140,7 @@ fun main() =
           },
         setBoardType = {
           applicationScope.launch {
-            moduleConnectorStream.emit(it)
+            boardConnectorStream.emit(it)
             boardStream.emit(Board.template(it))
           }
         },

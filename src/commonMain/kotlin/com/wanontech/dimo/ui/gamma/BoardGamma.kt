@@ -1,0 +1,87 @@
+package com.wanontech.dimo.ui.gamma
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.module.RfStatus
+import com.wanontech.dimo.module.syncSource
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.board.iconName
+import dev.tireless.meh.SvgIcon
+import dev.tireless.meh.Text
+import dev.tireless.meh.theme.IconSize
+import dev.tireless.meh.theme.MehTheme
+import dev.tireless.meh.theme.Spacing
+import dev.tireless.meh.theme.Typography
+
+@Composable
+fun BoardGamma(
+  board: Board.BoardGamma,
+  modifier: Modifier = Modifier,
+) {
+  val prefs = LocalPrefs.current
+
+  Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
+    if (state) {
+      SvgIcon(
+        name = "flash",
+        size = IconSize.Expressive,
+        tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
+      )
+    } else {
+      SvgIcon(
+        name = "flash--off",
+        size = IconSize.Expressive,
+        tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
+      )
+    }
+  }
+
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = modifier,
+  ) {
+    Text(
+      text = "gamma",
+      style = Typography.label01,
+      color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
+    )
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier,
+    ) {
+      if (board.arfcnState.band.isActive()) {
+        Spacer(Modifier.size(Spacing.spacing01))
+        Column(
+          verticalArrangement = Arrangement.Center,
+        ) {
+          Text(
+            text = "${board.arfcnState.band}",
+            style = Typography.label01,
+            color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
+          )
+          Spacer(Modifier.size(Spacing.spacing01))
+          Text(
+            text = "${board.arfcnState.current}",
+            style = Typography.label01,
+            color = if (board.active) MehTheme.colors.textPrimary else MehTheme.colors.textDisabled,
+          )
+        }
+      }
+    }
+
+    SvgIcon(
+      name = board.syncSource.iconName,
+      size = IconSize.Small,
+      tint = if (board.active) MehTheme.colors.iconPrimary else MehTheme.colors.iconDisabled,
+    )
+  }
+}

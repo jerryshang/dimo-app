@@ -9,6 +9,7 @@ import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.alpha.BoardAlpha
 import com.wanontech.dimo.ui.beta.BoardBeta
+import com.wanontech.dimo.ui.gamma.BoardGamma
 
 @Composable
 fun BoardIndicator(modifier: Modifier = Modifier) {
@@ -22,6 +23,7 @@ fun BoardIndicator(modifier: Modifier = Modifier) {
     when (board) {
       is Board.BoardAlpha -> BoardAlpha(board = board)
       is Board.BoardBeta -> BoardBeta(board = board)
+      is Board.BoardGamma -> BoardGamma(board = board)
       else -> BoardStandby()
     }
   }

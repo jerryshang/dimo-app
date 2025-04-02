@@ -50,7 +50,6 @@ import com.wanontech.dimo.module.Band
 import com.wanontech.dimo.module.DuplexMode
 import com.wanontech.dimo.module.beta.SysArfcn
 import com.wanontech.helper.log
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -70,9 +69,7 @@ class UserPreferencesRepository(
           throw exception
         }
       }.map {
-        mapUserPreferences(it).also {
-          Napier.i("repo map, lat: ${it.map.lastLocation.latitude}")
-        }
+        mapUserPreferences(it)
       }
 
   suspend fun updatePrefs(prefs: UserPreferences) =
@@ -91,7 +88,6 @@ class UserPreferencesRepository(
         preferences[PREFS_MAP_CENTER_MODE] = centerMode.name
         preferences[PREFS_MAP_LAST_LAT] = lastLocation.latitude
         preferences[PREFS_MAP_LAST_LNG] = lastLocation.longitude
-        Napier.i("save prefs, lat: ${lastLocation.latitude}")
       }
       prefs.board.run {
         preferences[PREFS_PAYLOAD_POSITION] = payloadPosition.name

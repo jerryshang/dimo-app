@@ -310,10 +310,11 @@
   <string name="enum_mountable_type_remote">遥控器</string>
   <string name="enum_mountable_type_dummy">示例</string>
 
-  <string name="enum_mock_module_alpha">A板</string>
-  <string name="enum_mock_module_tdd">A板TDD</string>
-  <string name="enum_mock_module_fdd">A板FDD</string>
-  <string name="enum_mock_module_beta">B板</string>
+  <string name="enum_mock_module_alpha">⍺板</string>
+  <string name="enum_mock_module_tdd">⍺板TDD</string>
+  <string name="enum_mock_module_fdd">⍺板FDD</string>
+  <string name="enum_mock_module_beta">β板</string>
+  <string name="enum_mock_module_gamma">𝛾板</string>
   <string name="enum_mock_module_unspecified">关闭</string>
 
   <string name="enum_mock_mode_disabled">不启用</string>

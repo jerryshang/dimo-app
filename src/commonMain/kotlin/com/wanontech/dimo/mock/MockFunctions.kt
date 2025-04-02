@@ -138,6 +138,7 @@ fun simulatorFor(
           )
 
         MountableType.Beta -> BetaDemonstrator(legacyMock = fallback)
+        MountableType.Gamma -> GammaDemonstrator()
         MountableType.Alpha -> NilSimulator
         else -> NilSimulator
       }.apply { start() }
@@ -148,6 +149,7 @@ fun simulatorFor(
         MountableType.Fdd -> AlphaGoldfinger(MountableType.Fdd)
         MountableType.Tdd -> AlphaGoldfinger(MountableType.Tdd)
         MountableType.Beta -> BetaGoldfinger
+        MountableType.Gamma -> NilSimulator
         MountableType.Alpha -> NilSimulator
         else -> NilSimulator
       }.apply { start() }

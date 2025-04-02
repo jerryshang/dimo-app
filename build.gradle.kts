@@ -62,9 +62,9 @@ kotlin {
 
     commonMain.dependencies {
 //      implementation(project.dependencies.platform(libs.androidx.compose.bom))
-//      implementation(compose.runtime)
-//      implementation(compose.foundation)
-//      implementation(compose.ui)
+      implementation(compose.runtime)
+      implementation(compose.foundation)
+      implementation(compose.ui)
       implementation(compose.components.resources)
       implementation(compose.material3)
       implementation(projects.shared)

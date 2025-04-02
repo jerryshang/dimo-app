@@ -1,9 +1,5 @@
 package com.wanontech.dimo.ui.home
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.wanontech.dimo.domain.MountableType
@@ -11,9 +7,8 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalSetBoardType
 import com.wanontech.dimo.ui.LocalUpdatePrefs
 import com.wanontech.dimo.ui.prefs.string
-import dev.tireless.meh.Text
-import dev.tireless.meh.theme.MehTheme
-import dev.tireless.meh.theme.Typography
+import dev.tireless.meh.Button
+import dev.tireless.meh.ButtonType
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -22,35 +17,14 @@ actual fun BoardStandby(modifier: Modifier) {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
 
-  SingleChoiceSegmentedButtonRow(modifier = modifier) {
-    MountableType.mockable.forEachIndexed { index, selected ->
-      SegmentedButton(
-        selected = false,
-        onClick = {
-          setBoardType(selected)
-          updatePrefs(prefs.copy(engineering = prefs.engineering.copy(mockBoardType = selected)))
-        },
-        shape =
-          SegmentedButtonDefaults.itemShape(
-            index = index,
-            count = MountableType.mockable.size,
-            baseShape = MaterialTheme.shapes.extraSmall,
-          ),
-        colors =
-          SegmentedButtonDefaults.colors().copy(
-            activeContainerColor = MehTheme.colors.layer01,
-            activeContentColor = MehTheme.colors.textPrimary,
-            inactiveContainerColor = MehTheme.colors.layer02,
-            inactiveContentColor = MehTheme.colors.textSecondary,
-          ),
-        border = SegmentedButtonDefaults.borderStroke(color = MehTheme.colors.borderSubtle01),
-      ) {
-        Text(
-          text = stringResource(selected.string()),
-          style = Typography.body01,
-          color = MehTheme.colors.textPrimary,
-        )
-      }
-    }
+  MountableType.mockable.forEachIndexed { _, selected ->
+    Button(
+      text = stringResource(selected.string()),
+      buttonType = ButtonType.Secondary,
+      onClick = {
+        setBoardType(selected)
+        updatePrefs(prefs.copy(engineering = prefs.engineering.copy(mockBoardType = selected)))
+      },
+    )
   }
 }

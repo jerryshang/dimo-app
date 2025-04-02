@@ -314,6 +314,7 @@
   <string name="enum_mock_module_tdd">Alpha-TDD</string>
   <string name="enum_mock_module_fdd">Alpha-FDD</string>
   <string name="enum_mock_module_beta">Beta</string>
+  <string name="enum_mock_module_gamma">Gamma</string>
   <string name="enum_mock_module_unspecified">Disabled</string>
 
   <string name="enum_mock_mode_disabled">Disabled</string>
