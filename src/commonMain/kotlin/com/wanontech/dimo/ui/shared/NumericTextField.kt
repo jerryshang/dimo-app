@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,10 +27,9 @@ fun NumericTextField(
       Modifier
         .background(Color.Transparent, RoundedCornerShape(4.dp))
         .border(
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+          border = BorderStroke(1.dp, Color.LightGray),
           shape = RoundedCornerShape(4.dp),
-        )
-        .padding(6.dp),
+        ).padding(6.dp),
     ) {
       innerTextField()
     }

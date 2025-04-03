@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Badge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,9 +54,7 @@ fun EventItem(
     Box(modifier = Modifier.weight(1.0f))
 
     if (event.occurs > 1) {
-      Badge(containerColor = color) {
-        Text(text = event.occurs.toString())
-      }
+      Text(text = event.occurs.toString())
     }
   }
 }

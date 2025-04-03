@@ -1,8 +1,9 @@
 package com.wanontech.dimo.ui.beta
 
+import DropdownMenu
+import DropdownMenuItem
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,12 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusEvent
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.DuplexMode
 import com.wanontech.dimo.board.beta.BandPowerDecrease
@@ -39,6 +34,8 @@ import com.wanontech.dimo.board.beta.lmt.MessageMultiBandPowerDecreaseCfg
 import com.wanontech.dimo.board.beta.lmt.MessageMultiBandPowerDecreaseQuery
 import com.wanontech.dimo.board.beta.lmt.MessageSecondaryPlmnsQuery
 import com.wanontech.dimo.board.beta.lmt.MessageSelfCfgArfcnQuery
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_sent_query_power_defs
 import com.wanontech.dimo.resources.label_power_defs
@@ -51,11 +48,8 @@ import dev.tireless.meh.GapSize
 import dev.tireless.meh.Input
 import dev.tireless.meh.Text
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
-import dev.tireless.meh.theme.Typography
 import dev.tireless.meh.theme.sizeModalWide
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,8 +80,8 @@ fun DebugMenu(
     DropdownMenu(
       expanded = expanded,
       onDismissRequest = { expanded = false },
-      offset = DpOffset(x = ControlSize.Medium.dp, y = 0.dp),
-      modifier = Modifier.background(MehTheme.colors.layer01),
+//      offset = DpOffset(x = ControlSize.Medium.dp, y = 0.dp),
+//      modifier = Modifier.background(MehTheme.colors.layer01),
     ) {
       PowerDecreaseDefMenuItem(
         enqueue = enqueue,
@@ -124,22 +118,23 @@ fun MessageMenuItem(
   onClick: () -> Unit,
 ) {
   DropdownMenuItem(
-    text = { Text(text = stringResource(type.stringRes())) },
     onClick = onClick,
-    leadingIcon = {
-      Text(
-        text = "0x" + type.code().toHexString().takeLast(4),
-        modifier =
-          Modifier
-            .background(
-              color = MehTheme.colors.layer02,
-              shape = RectangleShape,
-            ).padding(2.dp),
-        color = MehTheme.colors.textSecondary,
-        style = Typography.body01,
-      )
-    },
-  )
+//    leadingIcon = {
+//      Text(
+//        text = "0x" + type.code().toHexString().takeLast(4),
+//        modifier =
+//          Modifier
+//            .background(
+//              color = MehTheme.colors.layer02,
+//              shape = RectangleShape,
+//            ).padding(2.dp),
+//        color = MehTheme.colors.textSecondary,
+//        style = Typography.body01,
+//      )
+//    },
+  ) {
+    Text(text = stringResource(type.stringRes()))
+  }
 }
 
 @Composable
@@ -151,27 +146,27 @@ fun PowerDecreaseDefMenuItem(
   val eventsHolder = LocalEventsHolder.current
 
   DropdownMenuItem(
-    text = { Text(text = stringResource(Res.string.label_power_defs)) },
+//    text =,
     onClick = {
       eventsHolder.notify(message = Res.string.event_sent_query_power_defs)
       enqueue(MessageMultiBandPowerDecreaseQuery())
       showDialog()
       onClick()
     },
-    leadingIcon = {
-      Text(
-        text = "0xFA09",
-        modifier =
-          Modifier
-            .background(
-              color = MehTheme.colors.layer02,
-              shape = RectangleShape,
-            ).padding(2.dp),
-        color = MehTheme.colors.textPrimary,
-        style = Typography.body01,
-      )
-    },
-  )
+//    leadingIcon = {
+//      Text(
+//        text = "0xFA09",
+//        modifier =
+//          Modifier
+//            .background(
+//              color = MehTheme.colors.layer02,
+//              shape = RectangleShape,
+//            ).padding(2.dp),
+//        color = MehTheme.colors.textPrimary,
+//        style = Typography.body01,
+//      )
+//    }  ,
+  ) { Text(text = stringResource(Res.string.label_power_defs)) }
 }
 
 @Composable

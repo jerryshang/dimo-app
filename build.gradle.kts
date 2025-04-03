@@ -66,7 +66,7 @@ kotlin {
       implementation(compose.foundation)
       implementation(compose.ui)
       implementation(compose.components.resources)
-      implementation(compose.material3)
+//      implementation(compose.material3)
       implementation(projects.shared)
       implementation(projects.ui)
       implementation(libs.ktor.server.core)

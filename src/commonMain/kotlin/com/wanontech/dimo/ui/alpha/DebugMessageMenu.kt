@@ -1,13 +1,10 @@
 package com.wanontech.dimo.ui.alpha
 
+import DropdownMenu
+import DropdownMenuItem
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,17 +12,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.Event
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.board.alpha.MessageAlpha
 import com.wanontech.dimo.board.alpha.RecvPktType
 import com.wanontech.dimo.board.alpha.ap.MessageRecvNowPara
 import com.wanontech.dimo.board.alpha.ap.MessageRecvQueryVer
 import com.wanontech.dimo.board.alpha.ap.MessageRecvRebootEnb
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalEnqueueRaw
 import com.wanontech.dimo.ui.LocalEventsHolder
@@ -33,10 +27,7 @@ import com.wanontech.dimo.ui.LocalUpdateBoard
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.Text
 import dev.tireless.meh.ToggleIconButton
-import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
-import dev.tireless.meh.theme.MehTheme
-import dev.tireless.meh.theme.Typography
 import hexToBytes
 import segment
 import toInt
@@ -102,14 +93,10 @@ fun DebugMessagesMenu(
 
     AnimatedVisibility(expanded) {
       DropdownMenu(
-        modifier = Modifier.background(MehTheme.colors.layer01),
         expanded = expanded,
         onDismissRequest = { expanded = false },
-        offset = DpOffset(x = ControlSize.Medium.dp, y = ControlSize.Medium.dp * 2),
       ) {
-        HorizontalDivider()
         DropdownMenuItem(
-          text = { Text(text = "tdd") },
           onClick = {
             expanded = false
             tddMessages.forEach {
@@ -125,22 +112,21 @@ fun DebugMessagesMenu(
               )
             }
           },
-          leadingIcon = {
-            Text(
-              text = "0x??",
-              modifier =
-                Modifier
-                  .background(
-                    color = MehTheme.colors.layer02,
-                    shape = RectangleShape,
-                  ).padding(2.dp),
-              color = MehTheme.colors.textSecondary,
-              style = Typography.body01,
-            )
-          },
-        )
+//          leadingIcon = {
+//            Text(
+//              text = "0x??",
+//              modifier =
+//                Modifier
+//                  .background(
+//                    color = MehTheme.colors.layer02,
+//                    shape = RectangleShape,
+//                  ).padding(2.dp),
+//              color = MehTheme.colors.textSecondary,
+//              style = Typography.body01,
+//            )
+//          },
+        ) { Text(text = "tdd") }
         DropdownMenuItem(
-          text = { Text(text = "fdd") },
           onClick = {
             expanded = false
             fddMessages.forEach {
@@ -155,20 +141,20 @@ fun DebugMessagesMenu(
               )
             }
           },
-          leadingIcon = {
-            Text(
-              text = "0x??",
-              modifier =
-                Modifier
-                  .background(
-                    color = MehTheme.colors.layer02,
-                    shape = RectangleShape,
-                  ).padding(2.dp),
-              color = MehTheme.colors.textSecondary,
-              style = Typography.body01,
-            )
-          },
-        )
+//          leadingIcon = {
+//            Text(
+//              text = "0x??",
+//              modifier =
+//                Modifier
+//                  .background(
+//                    color = MehTheme.colors.layer02,
+//                    shape = RectangleShape,
+//                  ).padding(2.dp),
+//              color = MehTheme.colors.textSecondary,
+//              style = Typography.body01,
+//            )
+//          },
+        ) { Text(text = "fdd") }
 
         listOf(
           RecvPktType.RecvPollBand,
@@ -185,8 +171,6 @@ fun DebugMessagesMenu(
             expanded = false
           }
         }
-
-        HorizontalDivider()
 
         listOf(
           MessageAlpha(RecvPktType.RecvQueryVer, MessageRecvQueryVer()),
@@ -219,7 +203,7 @@ fun MessageNowParaMenuItem(
   enqueue: (MessageContent) -> Unit,
 ) {
   DropdownMenuItem(
-    text = { Text("NowPara(${type.name})") },
+//    text = ,
     onClick = {
       enqueue(
         MessageAlpha(
@@ -228,20 +212,20 @@ fun MessageNowParaMenuItem(
         ),
       )
     },
-    leadingIcon = {
-      Text(
-        text = "0x" + type.code().toHexString().takeLast(2),
-        modifier =
-          Modifier
-            .background(
-              color = MehTheme.colors.layer02,
-              shape = RectangleShape,
-            ).padding(2.dp),
-        color = MehTheme.colors.textPrimary,
-        style = Typography.body01,
-      )
-    },
-  )
+//    leadingIcon = {
+//      Text(
+//        text = "0x" + type.code().toHexString().takeLast(2),
+//        modifier =
+//          Modifier
+//            .background(
+//              color = MehTheme.colors.layer02,
+//              shape = RectangleShape,
+//            ).padding(2.dp),
+//        color = MehTheme.colors.textPrimary,
+//        style = Typography.body01,
+//      )
+//    },
+  ) { Text("NowPara(${type.name})") }
 }
 
 @OptIn(ExperimentalStdlibApi::class)
@@ -252,20 +236,20 @@ fun MessageMenuItem(
 ) {
   val type = msg.header.type as RecvPktType
   DropdownMenuItem(
-    text = { Text(type.name) },
+//    text = { Text(type.name) },
     onClick = { enqueue(msg) },
-    leadingIcon = {
-      Text(
-        text = "0x" + type.code().toHexString().takeLast(2),
-        modifier =
-          Modifier
-            .background(
-              color = MehTheme.colors.layer02,
-              shape = RectangleShape,
-            ).padding(2.dp),
-        color = MehTheme.colors.textPrimary,
-        style = Typography.body01,
-      )
-    },
-  )
+//    leadingIcon = {
+//      Text(
+//        text = "0x" + type.code().toHexString().takeLast(2),
+//        modifier =
+//          Modifier
+//            .background(
+//              color = MehTheme.colors.layer02,
+//              shape = RectangleShape,
+//            ).padding(2.dp),
+//        color = MehTheme.colors.textPrimary,
+//        style = Typography.body01,
+//      )
+//    },
+  ) { Text(type.name) }
 }
