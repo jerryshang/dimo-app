@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,6 +34,8 @@ import dev.tireless.meh.AnimatedLinearProgressIndicator
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.datetime.Clock
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -42,7 +49,15 @@ fun SubjectMetricItem(
   val subject = subjectSummary.subject
   val summary = subjectSummary.summaries.values.first()
   val prefs = LocalPrefs.current
-  val expired = summary.lastT < Clock.System.now() - 1.seconds
+  var expired by remember { mutableStateOf(false) }
+
+  LaunchedEffect(summary) {
+    while (isActive) {
+      expired = summary.lastT < Clock.System.now() - 1.seconds
+      delay(1000)
+    }
+  }
+
   val ssi =
     if (expired) {
       0.0f
@@ -87,14 +102,14 @@ fun SubjectMetricItem(
   ) {
     Box(modifier = Modifier.weight(1.0f), contentAlignment = Alignment.CenterStart) {
       AnimatedLinearProgressIndicator(
-        progress = ssi / prefs.board.ssiScale.max,
+        progress = (if (ssi.isNaN()) 0.0f else ssi) / prefs.board.ssiScale.max,
 //        progressColor = MehTheme.colors.supportAccent.copy(alpha = summary.lastSsi.toAlpha() * 100f),
         modifier = Modifier.fillMaxWidth().requiredHeight(32.dp),
       )
       Row(
         modifier = Modifier.padding(horizontal = Spacing.spacing03),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom,
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
           text =
@@ -112,7 +127,7 @@ fun SubjectMetricItem(
         )
         Spacer(Modifier.weight(1f))
         Text(
-          text = if (ssi.isNaN()) "" else ssi.roundToInt().positiveOrEmpty(),
+          text = if (ssi.isNaN() || expired) "--" else ssi.roundToInt().positiveOrEmpty(),
           style = MehTheme.typography.body01,
           color = MehTheme.colors.textPrimary,
         )
