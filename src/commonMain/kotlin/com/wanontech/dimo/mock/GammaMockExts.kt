@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.board.gamma.AirSyncState
@@ -14,8 +12,10 @@ import com.wanontech.dimo.board.gamma.TimeSyncState
 import com.wanontech.dimo.board.gamma.UeId
 import com.wanontech.dimo.board.gamma.WorkMode
 import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.enb.LteReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.enb.ReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.enb.VersionResponse
+import kotlin.random.Random
 
 fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
   HeartbeatMessage(
@@ -48,18 +48,19 @@ fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
 
 fun VersionResponse.Companion.mock() =
   VersionResponse(
+    result = true,
     hwVer = "HW_V1.2",
     logicVer = "LOGIC_V3.0",
     swVer = "SW_V5.6",
     boardSn = "SNMOCK12345678",
   )
 
-fun ReportUeInfoMessage.Companion.mock() =
+fun ReportUeInfoMessage.Companion.mock(subject: String = subjectEin) =
   ReportUeInfoMessage(
     cellId = (0..3).random(),
     ue =
       UeId(
-        imsi = "460005784602157",
+        imsi = (eins + List(20) { subject }).random(),
         guti = "",
       ),
     rsrp = (4..88).random(),
@@ -67,3 +68,28 @@ fun ReportUeInfoMessage.Companion.mock() =
     distance = 0,
     rnti = 0,
   )
+
+fun LteReportUeInfoMessage.Companion.mock(subject: String = subjectEin) =
+  ReportUeInfoMessage(
+    cellId = (0..3).random(),
+    ue =
+      UeId(
+        imsi = (eins + List(20) { subject }).random(),
+        guti = "",
+      ),
+    rsrp = (4..88).random(),
+    rssi = (4..88).random(),
+    distance = 0,
+    rnti = 0,
+  )
+
+val eins =
+  List(99) {
+    "460" + listOf("00", "01", "11", "15").random() +
+      Random
+        .nextLong(0, 9_999_999_999)
+        .toString()
+        .padStart(10, '0')
+  }
+
+val subjectEin = "460005784602157"

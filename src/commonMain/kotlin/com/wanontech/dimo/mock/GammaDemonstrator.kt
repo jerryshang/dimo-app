@@ -5,6 +5,7 @@ import com.wanontech.dimo.board.gamma.MessageDecoder
 import com.wanontech.dimo.board.gamma.ctl.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.ctl.VersionMessage
 import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.enb.LteReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.enb.ReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.enb.VersionResponse
 import com.wanontech.helper.log
@@ -30,7 +31,8 @@ class GammaDemonstrator(
 ) : Simulator {
   private var serverJob: Job? = null
   private var heartbeatJob: Job? = null
-  private var reportJob: Job? = null
+  private var reportUeInfoJob: Job? = null
+  private var lteReportUeInfoJob: Job? = null
   private var serverSocket: ServerSocket? = null
   private var ueEnabled: Boolean = true
 
@@ -57,7 +59,8 @@ class GammaDemonstrator(
   override fun stop() {
     serverJob?.cancel()
     heartbeatJob?.cancel()
-    reportJob?.cancel()
+    reportUeInfoJob?.cancel()
+    lteReportUeInfoJob?.cancel()
     serverSocket?.close()
     println("GammaDemonstrator stopped")
   }
@@ -68,6 +71,7 @@ class GammaDemonstrator(
     val writeChannel = socket.openWriteChannel(autoFlush = true)
     startHeartbeat(writeChannel)
     startReportUeInfo(writeChannel)
+    startLteReportUeInfo(writeChannel)
 
     val buffer = ByteArray(1024)
     while (!readChannel.isClosedForRead) {
@@ -78,10 +82,12 @@ class GammaDemonstrator(
       log("GBrd.  accept: ${bytes.fmtHex()}")
 
       val message = MessageDecoder.decodeFromControl(bytes)
+      log("GBrd.  decode: $message")
+
       val response =
         when (message) {
           is VersionMessage -> VersionResponse.mock().encode()
-          is HeartbeatResponse -> log(readBytes.toHexString()).let { null }
+          is HeartbeatResponse -> log("got hb from terminal").let { null }
           else -> null
         }
       response?.let { writeChannel.writeFully(it, 0, it.size) }
@@ -97,7 +103,6 @@ class GammaDemonstrator(
           val heartbeat = HeartbeatMessage.mock().encode()
           try {
             writeChannel.writeFully(heartbeat, 0, heartbeat.size)
-            log("Heartbeat sent")
           } catch (e: Exception) {
             log("Heartbeat failed: ${e.message}")
             break
@@ -108,8 +113,8 @@ class GammaDemonstrator(
   }
 
   private fun startReportUeInfo(writeChannel: ByteWriteChannel) {
-    reportJob?.cancel()
-    reportJob =
+    reportUeInfoJob?.cancel()
+    reportUeInfoJob =
       CoroutineScope(Dispatchers.IO).launch {
         while (isActive) {
           delay((500L..2500L).random())
@@ -117,7 +122,24 @@ class GammaDemonstrator(
           val msg = ReportUeInfoMessage.mock().encode()
           try {
             writeChannel.writeFully(msg, 0, msg.size)
-            log("Ue sent")
+          } catch (e: Exception) {
+            log("Ue failed: ${e.message}")
+            break
+          }
+        }
+      }
+  }
+
+  private fun startLteReportUeInfo(writeChannel: ByteWriteChannel) {
+    lteReportUeInfoJob?.cancel()
+    lteReportUeInfoJob =
+      CoroutineScope(Dispatchers.IO).launch {
+        while (isActive) {
+          delay((500L..2500L).random())
+          if (!ueEnabled) continue
+          val msg = LteReportUeInfoMessage.mock().encode()
+          try {
+            writeChannel.writeFully(msg, 0, msg.size)
           } catch (e: Exception) {
             log("Ue failed: ${e.message}")
             break
