@@ -11,8 +11,10 @@ import com.wanontech.dimo.board.gamma.GnssSelect
 import com.wanontech.dimo.board.gamma.GpsSyncState
 import com.wanontech.dimo.board.gamma.SysKickoff
 import com.wanontech.dimo.board.gamma.TimeSyncState
+import com.wanontech.dimo.board.gamma.UeId
 import com.wanontech.dimo.board.gamma.WorkMode
 import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.enb.ReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.enb.VersionResponse
 
 fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
@@ -50,4 +52,18 @@ fun VersionResponse.Companion.mock() =
     logicVer = "LOGIC_V3.0",
     swVer = "SW_V5.6",
     boardSn = "SNMOCK12345678",
+  )
+
+fun ReportUeInfoMessage.Companion.mock() =
+  ReportUeInfoMessage(
+    cellId = (0..3).random(),
+    ue =
+      UeId(
+        imsi = "460005784602157",
+        guti = "",
+      ),
+    rsrp = (4..88).random(),
+    rssi = (4..88).random(),
+    distance = 0,
+    rnti = 0,
   )

@@ -71,7 +71,7 @@ class PackedMessageProcessor : KoinComponent {
             is MessageDevice.MessageDeviceIn -> processDeviceMessage(pm)
             is MessageEnb -> betaProcessor.processBetaMessage(pm.content as MessageEnb, pm.pack)
             is MessageAlpha -> alphaProcessor.processMessage(pm.content as MessageAlpha, pm.pack)
-            is BoardToControlMessage -> gammaProcessor.processMessage(pm.content as BoardToControlMessage)
+            is BoardToControlMessage -> gammaProcessor.processMessage(pm.content as BoardToControlMessage, pack = pm.pack)
             else -> {
               log("PackedMessageProcessor.start", "Unknown packed message: ${pm.encode().fmtHex()}")
             }

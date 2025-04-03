@@ -5,6 +5,7 @@ import com.wanontech.dimo.board.gamma.MessageDecoder
 import com.wanontech.dimo.board.gamma.ctl.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.ctl.VersionMessage
 import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.enb.ReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.enb.VersionResponse
 import com.wanontech.helper.log
 import fmtHex
@@ -29,7 +30,9 @@ class GammaDemonstrator(
 ) : Simulator {
   private var serverJob: Job? = null
   private var heartbeatJob: Job? = null
+  private var reportJob: Job? = null
   private var serverSocket: ServerSocket? = null
+  private var ueEnabled: Boolean = true
 
   override fun start() {
     serverJob =
@@ -54,6 +57,7 @@ class GammaDemonstrator(
   override fun stop() {
     serverJob?.cancel()
     heartbeatJob?.cancel()
+    reportJob?.cancel()
     serverSocket?.close()
     println("GammaDemonstrator stopped")
   }
@@ -63,6 +67,8 @@ class GammaDemonstrator(
     val readChannel = socket.openReadChannel()
     val writeChannel = socket.openWriteChannel(autoFlush = true)
     startHeartbeat(writeChannel)
+    startReportUeInfo(writeChannel)
+
     val buffer = ByteArray(1024)
     while (!readChannel.isClosedForRead) {
       val readBytes = readChannel.readAvailable(buffer, 0, buffer.size)
@@ -91,11 +97,31 @@ class GammaDemonstrator(
           val heartbeat = HeartbeatMessage.mock().encode()
           try {
             writeChannel.writeFully(heartbeat, 0, heartbeat.size)
+            log("Heartbeat sent")
           } catch (e: Exception) {
             log("Heartbeat failed: ${e.message}")
             break
           }
           delay(5000)
+        }
+      }
+  }
+
+  private fun startReportUeInfo(writeChannel: ByteWriteChannel) {
+    reportJob?.cancel()
+    reportJob =
+      CoroutineScope(Dispatchers.IO).launch {
+        while (isActive) {
+          delay((500L..2500L).random())
+          if (!ueEnabled) continue
+          val msg = ReportUeInfoMessage.mock().encode()
+          try {
+            writeChannel.writeFully(msg, 0, msg.size)
+            log("Ue sent")
+          } catch (e: Exception) {
+            log("Ue failed: ${e.message}")
+            break
+          }
         }
       }
   }

@@ -53,7 +53,7 @@ fun SubjectMetricItem(
 
   LaunchedEffect(summary) {
     while (isActive) {
-      expired = summary.lastT < Clock.System.now() - 1.seconds
+      expired = summary.lastT < Clock.System.now() - 3.seconds
       delay(1000)
     }
   }

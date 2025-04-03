@@ -1,21 +1,29 @@
 package com.wanontech.dimo.board.gamma
 
+import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
+import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.board.gamma.ctl.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.enb.ReportUeInfoMessage
 import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.jsonSerde
+import com.wanontech.helper.id
 import com.wanontech.helper.log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.serialization.encodeToString
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
@@ -63,7 +72,10 @@ class GammaMessageProcessor : KoinComponent {
     }
   }
 
-  suspend fun processMessage(msg: BoardToControlMessage) {
+  suspend fun processMessage(
+    msg: BoardToControlMessage,
+    pack: MessagePack = MessagePack.GammaToTerminal,
+  ) {
     val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
     when (msg) {
       is HeartbeatMessage -> {
@@ -77,6 +89,37 @@ class GammaMessageProcessor : KoinComponent {
         )
 
         outStream.emit(HeartbeatResponse())
+      }
+
+      is ReportUeInfoMessage -> {
+        log(LM_GAMMA_PROC_PROCESS, "got reportUeInfo")
+        val metric =
+          Metric(
+            id = id(),
+            missionId = missionStream.value.id,
+            t = Clock.System.now(),
+            latitude = pack.latitude,
+            longitude = pack.longitude,
+            altitude = pack.altitude,
+            olc =
+              OpenLocationCode.encode(
+                pack.latitude.toDouble(),
+                pack.longitude.toDouble(),
+                OLC_DIGITS,
+              ),
+            ein = msg.ue.imsi,
+            ssi = msg.rssi / 100.0f,
+            deviceId = deviceStream.value.id,
+            boardExt =
+              jsonSerde.encodeToString(
+                ModuleExt(
+                  type = MountableType.Gamma,
+//                  earfcn = currentBoard.cellStates[msg.cellId], //FIXME get config from configs
+                ),
+              ),
+          )
+        db.metricQueries.insert(metric.saveable())
+        metricStream.value = metric
       }
 
       else -> {
