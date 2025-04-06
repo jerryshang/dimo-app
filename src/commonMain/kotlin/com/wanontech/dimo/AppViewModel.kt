@@ -21,6 +21,7 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.createMission
 import com.wanontech.dimo.data.from
 import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.EinSummary
@@ -515,7 +516,7 @@ class AppViewModel :
     }
   }
 
-  private val activeEins =
+  val activeSubjects =
     db.subjectQueries
       .selectAllActive()
       .asFlow()
@@ -525,7 +526,7 @@ class AppViewModel :
 
   init {
     viewModelScope.launch {
-      activeEins
+      activeSubjects
         .combine(boardStream.distinctUntilChangedBy { it.active }) { subjects, board ->
           if (board.active) {
             var updated = false
@@ -539,6 +540,8 @@ class AppViewModel :
                 updateAlphaSubjects(subjects, board.funcPara, ::enqueueOutStream)
                 updated = true
               }
+
+              is BoardGamma -> TODO()
 
               else -> {
               }

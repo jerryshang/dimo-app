@@ -10,12 +10,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.board.alpha.setSyncSource
-import com.wanontech.dimo.board.beta.setSyncMode
-import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.board.SyncSource
 import com.wanontech.dimo.board.alpha.ap.MessageRecvWorkModeConfig
+import com.wanontech.dimo.board.alpha.setSyncSource
+import com.wanontech.dimo.board.beta.setSyncMode
 import com.wanontech.dimo.board.syncSource
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
 import com.wanontech.dimo.ui.LocalUpdateBoard
@@ -54,6 +55,8 @@ fun SyncSwitcher() {
         updateBoard(board.copy(syncMode = mode.beta()))
         board.setSyncMode(mode, enqueue)
       }
+
+      is BoardGamma -> TODO()
 
       else -> {}
     }

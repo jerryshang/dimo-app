@@ -3,12 +3,8 @@ package com.wanontech.dimo.board.beta
 import androidx.compose.ui.util.fastAny
 import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.UserPreferences
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.DuplexMode
-import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.PollingState
 import com.wanontech.dimo.board.PollingState.PollingStatus
 import com.wanontech.dimo.board.beta.enb.MessageMeasInfoRpt
@@ -18,6 +14,9 @@ import com.wanontech.dimo.board.beta.lmt.MessageControlUeListCfg.Movement
 import com.wanontech.dimo.board.beta.lmt.MessageControlUeListCfg.UeProperty
 import com.wanontech.dimo.board.beta.lmt.MessageMeasUeCfg
 import com.wanontech.dimo.board.beta.lmt.MessageSysArfcnMod
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_start_polling
 import com.wanontech.helper.dummySsi
@@ -87,7 +86,7 @@ fun updateBetaSubjects(
 }
 
 fun pausePolling(
-  mode: FunctionMode,
+//  mode: FunctionMode,
   imsi: String,
   pollingStream: StateFlow<PollingState>,
   updatePollingState: (PollingStatus) -> Unit,
@@ -97,7 +96,7 @@ fun pausePolling(
     LM_BETA_PROC_PROCESS,
     "subjects: ${subjectsStream.value.filter { it.active }.joinToString { it.ein }}",
   )
-  log(LM_BETA_PROC_PROCESS, "imsi: $imsi, mode: $mode")
+//  log(LM_BETA_PROC_PROCESS, "imsi: $imsi, mode: $mode")
   if (subjectsStream.value.fastAny { it.active && it.ein == imsi }
   ) {
     log(LM_BETA_PROC_PROCESS, "subject matched, stop polling")

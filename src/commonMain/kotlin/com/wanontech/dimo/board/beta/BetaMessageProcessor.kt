@@ -10,19 +10,6 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
-import com.wanontech.dimo.data.Database
-import com.wanontech.dimo.data.saveable
-import com.wanontech.dimo.domain.ArfcnState
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.domain.Device
-import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.MessagePack
-import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.MountableType
-import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.jsonSerde
-import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.beta.enb.MessageArfcnInd
 import com.wanontech.dimo.board.beta.enb.MessageBaseInfoQueryAck
@@ -56,6 +43,18 @@ import com.wanontech.dimo.board.beta.lmt.MessageRebootCfg
 import com.wanontech.dimo.board.beta.lmt.MessageSecondaryPlmnSet
 import com.wanontech.dimo.board.beta.lmt.MessageSyncInfoQuery
 import com.wanontech.dimo.board.beta.lmt.MessageSysInitSuccRsp
+import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.data.saveable
+import com.wanontech.dimo.domain.ArfcnState
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.MessagePack
+import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.domain.MountableType
+import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_failed
 import com.wanontech.dimo.resources.enum_successful
@@ -216,7 +215,7 @@ class BetaMessageProcessor : KoinComponent {
       // periodic report
       is MessageUeInfoRpt -> {
         pausePolling(
-          mode = FunctionMode.Capture,
+//          mode = FunctionMode.Capture,
           imsi = msg.imsi,
           pollingStream = viewModel.pollingStateStream,
           updatePollingState = viewModel::updatePollingState,
@@ -256,7 +255,7 @@ class BetaMessageProcessor : KoinComponent {
       // 0xf008
       is MessageMeasInfoRpt -> {
         pausePolling(
-          mode = FunctionMode.Detect,
+//          mode = FunctionMode.Trace,
           imsi = msg.imsi,
           pollingStream = viewModel.pollingStateStream,
           updatePollingState = viewModel::updatePollingState,

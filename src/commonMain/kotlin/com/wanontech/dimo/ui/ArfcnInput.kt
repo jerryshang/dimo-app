@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.Band
-import com.wanontech.dimo.board.DuplexMode
 import com.wanontech.dimo.board.alpha.BandConfig
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_arfcn_dl
@@ -38,8 +37,7 @@ data class Arfcn(
   val dl: Int?,
   val gpsOffset: Int?,
 ) {
-  val ul: Int? =
-    dl?.let { it + (if (DuplexMode.FDD == band.mode && 4 == band.generation) 18_000 else 0) }
+  val ul: Int? = dl?.let { it + band.duplexSpacing }
 
   companion object {
     val Unspecified = Arfcn(Band.Unspecified, 0, 0)

@@ -2,12 +2,38 @@ package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
 import com.wanontech.dimo.board.gamma.MessageDecoder
-import com.wanontech.dimo.board.gamma.ctl.HeartbeatResponse
-import com.wanontech.dimo.board.gamma.ctl.VersionMessage
-import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
-import com.wanontech.dimo.board.gamma.enb.LteReportUeInfoMessage
-import com.wanontech.dimo.board.gamma.enb.ReportUeInfoMessage
-import com.wanontech.dimo.board.gamma.enb.VersionResponse
+import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
+import com.wanontech.dimo.board.gamma.brd.CfgNbAck
+import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
+import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
+import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
+import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
+import com.wanontech.dimo.board.gamma.brd.SetGpioModeAck
+import com.wanontech.dimo.board.gamma.brd.SetTxPowerOffsetAck
+import com.wanontech.dimo.board.gamma.brd.StartCatchAck
+import com.wanontech.dimo.board.gamma.brd.StartCatchLteAck
+import com.wanontech.dimo.board.gamma.brd.StartTraceAck
+import com.wanontech.dimo.board.gamma.brd.StartTraceLteAck
+import com.wanontech.dimo.board.gamma.brd.StopCatchAck
+import com.wanontech.dimo.board.gamma.brd.StopCatchLteAck
+import com.wanontech.dimo.board.gamma.brd.StopTraceAck
+import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
+import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
+import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
+import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
+import com.wanontech.dimo.board.gamma.trm.QueryVersionCmd
+import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
+import com.wanontech.dimo.board.gamma.trm.SetTxPowerOffsetCmd
+import com.wanontech.dimo.board.gamma.trm.StartCatchCmd
+import com.wanontech.dimo.board.gamma.trm.StartCatchLteCmd
+import com.wanontech.dimo.board.gamma.trm.StartTraceCmd
+import com.wanontech.dimo.board.gamma.trm.StartTraceLteCmd
+import com.wanontech.dimo.board.gamma.trm.StopCatchCmd
+import com.wanontech.dimo.board.gamma.trm.StopCatchLteCmd
+import com.wanontech.dimo.board.gamma.trm.StopTraceCmd
+import com.wanontech.dimo.board.gamma.trm.StopTraceLteCmd
+import com.wanontech.dimo.board.gamma.trm.UnknownTerminalMessage
 import com.wanontech.helper.log
 import fmtHex
 import io.ktor.network.selector.ActorSelectorManager
@@ -84,13 +110,29 @@ class GammaDemonstrator(
       val message = MessageDecoder.decodeFromControl(bytes)
       log("GBrd.  decode: $message")
 
-      val response =
+      val response: BoardToTerminalMessage? =
         when (message) {
-          is VersionMessage -> VersionResponse.mock().encode()
           is HeartbeatResponse -> log("got hb from terminal").let { null }
-          else -> null
+          is QueryVersionCmd -> QueryVersionAck.mock()
+          is SetGpioModeCmd -> SetGpioModeAck(result = true)
+          is SetTxPowerOffsetCmd -> SetTxPowerOffsetAck(result = true, cellId = message.cellId)
+          is CfgNbCmd -> CfgNbAck(result = true, cellId = message.cellId)
+          is CfgNbLteCmd -> CfgNbLteAck(result = true, cellId = message.cellId)
+          is StartCatchCmd -> StartCatchAck(result = true, cellId = message.cellId)
+          is StartCatchLteCmd -> StartCatchLteAck(result = true, cellId = message.cellId)
+          is StopCatchCmd -> StopCatchAck(result = true, cellId = message.cellId)
+          is StopCatchLteCmd -> StopCatchLteAck(result = true, cellId = message.cellId)
+          is StartTraceCmd -> StartTraceAck(result = true, cellId = message.cellId)
+          is StartTraceLteCmd -> StartTraceLteAck(result = true, cellId = message.cellId)
+          is StopTraceCmd -> StopTraceAck(result = true, cellId = message.cellId)
+          is StopTraceLteCmd -> StopTraceLteAck(result = true, cellId = message.cellId)
+          is UnknownTerminalMessage -> null
+          null -> null
         }
-      response?.let { writeChannel.writeFully(it, 0, it.size) }
+      response?.let {
+        val rspBytes = it.encode()
+        writeChannel.writeFully(rspBytes, 0, rspBytes.size)
+      }
     }
   }
 
@@ -137,7 +179,7 @@ class GammaDemonstrator(
         while (isActive) {
           delay((500L..2500L).random())
           if (!ueEnabled) continue
-          val msg = LteReportUeInfoMessage.mock().encode()
+          val msg = ReportUeInfoLteMessage.mock().encode()
           try {
             writeChannel.writeFully(msg, 0, msg.size)
           } catch (e: Exception) {

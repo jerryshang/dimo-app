@@ -108,6 +108,12 @@
   <string name="event_result_secondary_plmns_set">Set secondary PLMN: %1$s.</string>
   <!-- ^^^ events beta ^^^ -->
 
+  <!-- gamma -->
+  <string name="prompt_gamma_arfcn_cfg">Config arfcn for 4 cells. Please notice the support bands of each cell.</string>
+  <string name="label_gamma_cfg_cell">Cell</string>
+  <string name="label_gamma_cfg_arfcn">Arfcn(DL)</string>
+  <string name="label_gamma_cfg_pci">PCI</string>
+
   <!-- blacklist -->
   <string name="title_dialog_subjects">Subjects</string>
   <string name="label_imsi">IMSI</string>

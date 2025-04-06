@@ -53,7 +53,7 @@ fun MissionPanel(
 
   var detecting by remember(subjectSummaries, board) {
     mutableStateOf(
-//      board.functionMode == FunctionMode.Detect ||
+//      board.functionMode == FunctionMode.Trace ||
       subjectSummaries.isNotEmpty(),
     )
   }

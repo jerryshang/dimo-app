@@ -45,6 +45,7 @@ fun App(
   val gridMode by vm.gridModeStream.collectAsState()
 
   val subjects by vm.subjectsStream.collectAsState(listOf())
+  val activeSubjects by vm.activeSubjects.collectAsState(listOf())
 
   val actions =
     Actions(
@@ -71,6 +72,7 @@ fun App(
     LocalMission provides mission,
     LocalMetrics provides metrics,
     LocalSubjects provides subjects,
+    LocalActiveSubjects provides activeSubjects,
     LocalActivateSubject provides vm::activateSubject,
     LocalDeactivateSubject provides vm::deactivateSubject,
     LocalBoardConfig provides boardConfig,

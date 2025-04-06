@@ -6,12 +6,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.alpha.toggleRf
 import com.wanontech.dimo.board.beta.toggleRf
+import com.wanontech.dimo.board.gamma.toggleRf
 import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.board.RfStatus
+import com.wanontech.dimo.domain.BoardGamma
+import com.wanontech.dimo.ui.LocalActiveSubjects
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
+import com.wanontech.dimo.ui.LocalUpdateBoard
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import dev.tireless.meh.GapSize
@@ -24,6 +28,8 @@ import dev.tireless.meh.theme.MehTheme
 @Composable
 fun BoardActions(modifier: Modifier = Modifier) {
   val board = LocalBoard.current
+  val updateBoard = LocalUpdateBoard.current
+  val activeSubjects = LocalActiveSubjects.current
   val enqueue = LocalEnqueue.current
   val updateUi = LocalUpdateUiState.current
 
@@ -37,6 +43,7 @@ fun BoardActions(modifier: Modifier = Modifier) {
         when (board) {
           is Board.BoardAlpha -> board.toggleRf(enqueue)
           is Board.BoardBeta -> board.toggleRf(enqueue)
+          is BoardGamma -> board.toggleRf(enqueue, board, updateBoard, activeSubjects)
           else -> {}
         }
       },

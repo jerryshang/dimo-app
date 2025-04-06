@@ -11,10 +11,10 @@ import com.wanontech.dimo.board.gamma.SysKickoff
 import com.wanontech.dimo.board.gamma.TimeSyncState
 import com.wanontech.dimo.board.gamma.UeId
 import com.wanontech.dimo.board.gamma.WorkMode
-import com.wanontech.dimo.board.gamma.enb.HeartbeatMessage
-import com.wanontech.dimo.board.gamma.enb.LteReportUeInfoMessage
-import com.wanontech.dimo.board.gamma.enb.ReportUeInfoMessage
-import com.wanontech.dimo.board.gamma.enb.VersionResponse
+import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
+import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
+import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
+import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
 import kotlin.random.Random
 
 fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
@@ -46,8 +46,8 @@ fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
     dualStack = DualStack.Dual,
   )
 
-fun VersionResponse.Companion.mock() =
-  VersionResponse(
+fun QueryVersionAck.Companion.mock() =
+  QueryVersionAck(
     result = true,
     hwVer = "HW_V1.2",
     logicVer = "LOGIC_V3.0",
@@ -69,7 +69,7 @@ fun ReportUeInfoMessage.Companion.mock(subject: String = subjectEin) =
     rnti = 0,
   )
 
-fun LteReportUeInfoMessage.Companion.mock(subject: String = subjectEin) =
+fun ReportUeInfoLteMessage.Companion.mock(subject: String = subjectEin) =
   ReportUeInfoMessage(
     cellId = (0..3).random(),
     ue =

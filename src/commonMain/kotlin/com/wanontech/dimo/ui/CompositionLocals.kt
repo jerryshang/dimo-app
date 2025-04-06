@@ -5,6 +5,7 @@ import com.wanontech.dimo.Event
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.BoardConfig
+import com.wanontech.dimo.board.PollingState
 import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.domain.MessageContent
@@ -12,7 +13,6 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.board.PollingState
 import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.update.ReleaseState
 import kotlin.uuid.Uuid
@@ -40,6 +40,7 @@ val LocalMission = compositionLocalOf<Mission> { error("") }
 val LocalMetrics = compositionLocalOf<List<Metric>> { error("") }
 
 val LocalSubjects = compositionLocalOf<List<Subject>> { error("") }
+val LocalActiveSubjects = compositionLocalOf<List<Subject>> { error("") }
 val LocalSaveSubject = compositionLocalOf<(Subject) -> Unit> { error("") }
 val LocalActivateSubject = compositionLocalOf<(Uuid) -> Unit> { error("") }
 val LocalDeactivateSubject = compositionLocalOf<(Uuid) -> Unit> { error("") }

@@ -1,12 +1,12 @@
 package com.wanontech.dimo.board
 
 import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
-import com.wanontech.dimo.board.beta.BetaMessageProcessor
-import com.wanontech.dimo.board.gamma.GammaMessageProcessor
-import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.board.alpha.MessageAlpha
+import com.wanontech.dimo.board.beta.BetaMessageProcessor
 import com.wanontech.dimo.board.beta.enb.MessageEnb
-import com.wanontech.dimo.board.gamma.BoardToControlMessage
+import com.wanontech.dimo.board.gamma.GammaMessageProcessor
+import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
+import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.helper.log
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -30,7 +30,7 @@ class DirectMessageProcessor : KoinComponent {
 
           is MessageAlpha -> alphaProcessor.processMessage(it)
 
-          is BoardToControlMessage -> gammaProcessor.processMessage(it)
+          is BoardToTerminalMessage -> gammaProcessor.processMessage(it)
 
           else -> log("i don't know what it is!!! $it")
         }
