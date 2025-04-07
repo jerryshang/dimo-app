@@ -7,7 +7,6 @@ import com.wanontech.dimo.board.alpha.AlphaMessageProcessor
 import com.wanontech.dimo.board.alpha.MessageAlpha
 import com.wanontech.dimo.board.beta.BetaMessageProcessor
 import com.wanontech.dimo.board.beta.enb.MessageEnb
-import com.wanontech.dimo.board.gamma.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.GammaMessageProcessor
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.data.Database

@@ -1,17 +1,21 @@
 package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.board.FunctionMode
+import com.wanontech.dimo.board.gamma.CmdType
 import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
 import com.wanontech.dimo.board.gamma.MessageDecoder
 import com.wanontech.dimo.board.gamma.PaState
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.brd.CfgNbAck
 import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
+import com.wanontech.dimo.board.gamma.brd.GetCellCfgByCmdAck
+import com.wanontech.dimo.board.gamma.brd.GetCellCfgSimpleAck
 import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
 import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.brd.SetGpioModeAck
+import com.wanontech.dimo.board.gamma.brd.SetTimeAck
 import com.wanontech.dimo.board.gamma.brd.SetTxPowerOffsetAck
 import com.wanontech.dimo.board.gamma.brd.StartCatchAck
 import com.wanontech.dimo.board.gamma.brd.StartCatchLteAck
@@ -23,9 +27,11 @@ import com.wanontech.dimo.board.gamma.brd.StopTraceAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
 import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
 import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
+import com.wanontech.dimo.board.gamma.trm.GetCellCfgCmd
 import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.trm.QueryVersionCmd
 import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
+import com.wanontech.dimo.board.gamma.trm.SetTimeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTxPowerOffsetCmd
 import com.wanontech.dimo.board.gamma.trm.StartCatchCmd
 import com.wanontech.dimo.board.gamma.trm.StartCatchLteCmd
@@ -35,6 +41,7 @@ import com.wanontech.dimo.board.gamma.trm.StopCatchCmd
 import com.wanontech.dimo.board.gamma.trm.StopCatchLteCmd
 import com.wanontech.dimo.board.gamma.trm.StopTraceCmd
 import com.wanontech.dimo.board.gamma.trm.StopTraceLteCmd
+import com.wanontech.dimo.board.gamma.trm.TerminalToBoardMessage
 import com.wanontech.dimo.board.gamma.trm.UnknownTerminalMessage
 import com.wanontech.helper.log
 import fmtHex
@@ -64,6 +71,38 @@ class GammaDemonstrator(
   private var serverSocket: ServerSocket? = null
   private var funcMode: FunctionMode = FunctionMode.Unspecified
   private var paState: PaState = PaState.Standby
+
+  private val lastCmds: MutableMap<Int, MutableMap<CmdType, TerminalToBoardMessage>> =
+    mutableMapOf(
+      0 to
+        mutableMapOf(
+          CmdType.CfgNb to CfgNbCmd.template,
+          CmdType.SetTxPowerOffset to SetTxPowerOffsetCmd.template,
+          CmdType.StartCatch to StartCatchCmd.template,
+          CmdType.StartTrace to StartTraceCmd.template,
+        ),
+      1 to
+        mutableMapOf(
+          CmdType.CfgNbLte to CfgNbLteCmd.template.copy(cellId = 1),
+          CmdType.SetTxPowerOffset to SetTxPowerOffsetCmd.template.copy(cellId = 1),
+          CmdType.StartCatchLte to StartCatchLteCmd.template.copy(cellId = 1),
+          CmdType.StartTraceLte to StartTraceLteCmd.template.copy(cellId = 1),
+        ),
+      2 to
+        mutableMapOf(
+          CmdType.CfgNb to CfgNbCmd.template.copy(cellId = 2),
+          CmdType.SetTxPowerOffset to SetTxPowerOffsetCmd.template.copy(cellId = 2),
+          CmdType.StartCatch to StartCatchCmd.template.copy(cellId = 2),
+          CmdType.StartTrace to StartTraceCmd.template.copy(cellId = 2),
+        ),
+      3 to
+        mutableMapOf(
+          CmdType.CfgNbLte to CfgNbLteCmd.template.copy(cellId = 3),
+          CmdType.SetTxPowerOffset to SetTxPowerOffsetCmd.template.copy(cellId = 3),
+          CmdType.StartCatchLte to StartCatchLteCmd.template.copy(cellId = 3),
+          CmdType.StartTraceLte to StartTraceLteCmd.template.copy(cellId = 3),
+        ),
+    )
 
   override fun start() {
     serverJob =
@@ -115,7 +154,19 @@ class GammaDemonstrator(
       val response: BoardToTerminalMessage? =
         when (message) {
           is HeartbeatResponse -> null
+
           is QueryVersionCmd -> QueryVersionAck.mock()
+
+          is GetCellCfgCmd -> {
+            if (message.cmdParam == 0) {
+              GetCellCfgSimpleAck.mock(cellId = message.cellId)
+            } else {
+              lastCmds[message.cellId]?.get(CmdType.fromCode(message.cmdParam))?.let {
+                GetCellCfgByCmdAck(cellId = message.cellId, cfgData = it)
+              }
+            }
+          }
+
           is SetGpioModeCmd -> {
             paState =
               when (message) {
@@ -127,15 +178,29 @@ class GammaDemonstrator(
             SetGpioModeAck(result = true)
           }
 
-          is SetTxPowerOffsetCmd -> SetTxPowerOffsetAck(result = true, cellId = message.cellId)
-          is CfgNbCmd -> CfgNbAck(result = true, cellId = message.cellId)
-          is CfgNbLteCmd -> CfgNbLteAck(result = true, cellId = message.cellId)
+          is SetTxPowerOffsetCmd -> {
+            lastCmds[message.cellId]?.set(CmdType.SetTxPowerOffset, message)
+            SetTxPowerOffsetAck(result = true, cellId = message.cellId)
+          }
+
+          is CfgNbCmd -> {
+            lastCmds[message.cellId]?.set(CmdType.CfgNb, message)
+            CfgNbAck(result = true, cellId = message.cellId)
+          }
+
+          is CfgNbLteCmd -> {
+            lastCmds[message.cellId]?.set(CmdType.CfgNbLte, message)
+            CfgNbLteAck(result = true, cellId = message.cellId)
+          }
+
           is StartCatchCmd -> {
+            lastCmds[message.cellId]?.set(CmdType.StartCatch, message)
             funcMode = FunctionMode.Capture
             StartCatchAck(result = true, cellId = message.cellId)
           }
 
           is StartCatchLteCmd -> {
+            lastCmds[message.cellId]?.set(CmdType.StartCatchLte, message)
             funcMode = FunctionMode.Capture
             StartCatchLteAck(result = true, cellId = message.cellId)
           }
@@ -151,11 +216,13 @@ class GammaDemonstrator(
           }
 
           is StartTraceCmd -> {
+            lastCmds[message.cellId]?.set(CmdType.StartTrace, message)
             funcMode = FunctionMode.Trace
             StartTraceAck(result = true, cellId = message.cellId)
           }
 
           is StartTraceLteCmd -> {
+            lastCmds[message.cellId]?.set(CmdType.StartTraceLte, message)
             funcMode = FunctionMode.Trace
             StartTraceLteAck(result = true, cellId = message.cellId)
           }
@@ -169,6 +236,8 @@ class GammaDemonstrator(
             funcMode = FunctionMode.Unspecified
             StopTraceLteAck(result = true, cellId = message.cellId)
           }
+
+          is SetTimeCmd -> SetTimeAck(result = true)
 
           is UnknownTerminalMessage -> null
           null -> null

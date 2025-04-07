@@ -1,5 +1,6 @@
 package com.wanontech.dimo.mock
 
+import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.gamma.AirSyncState
 import com.wanontech.dimo.board.gamma.CellState
 import com.wanontech.dimo.board.gamma.DualCell
@@ -11,6 +12,7 @@ import com.wanontech.dimo.board.gamma.SysKickoff
 import com.wanontech.dimo.board.gamma.TimeSyncState
 import com.wanontech.dimo.board.gamma.UeId
 import com.wanontech.dimo.board.gamma.WorkMode
+import com.wanontech.dimo.board.gamma.brd.GetCellCfgSimpleAck
 import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
 import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
@@ -53,6 +55,17 @@ fun QueryVersionAck.Companion.mock() =
     logicVer = "LOGIC_V3.0",
     swVer = "SW_V5.6",
     boardSn = "SNMOCK12345678",
+  )
+
+fun GetCellCfgSimpleAck.Companion.mock(cellId: Int) =
+  GetCellCfgSimpleAck(
+    cellId = cellId,
+    generation = if (cellId == 0 || cellId == 2) Band.Generation.NR else Band.Generation.LTE,
+    gnbState = GnbState.entries.random(),
+    arfcnDl = 0,
+    arfcnUl = 0,
+    txAttenuation = 0,
+    rxGain = 0,
   )
 
 fun ReportUeInfoMessage.Companion.mock(subject: String = subjectEin) =

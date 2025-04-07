@@ -13,11 +13,14 @@ import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.brd.CfgNbAck
 import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
+import com.wanontech.dimo.board.gamma.brd.GetCellCfgAck
+import com.wanontech.dimo.board.gamma.brd.GetCellCfgSimpleAck
 import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
 import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
 import com.wanontech.dimo.board.gamma.brd.SetGpioModeAck
+import com.wanontech.dimo.board.gamma.brd.SetTimeAck
 import com.wanontech.dimo.board.gamma.brd.SetTxPowerOffsetAck
 import com.wanontech.dimo.board.gamma.brd.StartCatchAck
 import com.wanontech.dimo.board.gamma.brd.StartCatchLteAck
@@ -32,6 +35,7 @@ import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
 import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
 import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
+import com.wanontech.dimo.board.gamma.trm.SetTimeCmd
 import com.wanontech.dimo.board.gamma.trm.StartCatchCmd
 import com.wanontech.dimo.board.gamma.trm.StartCatchLteCmd
 import com.wanontech.dimo.board.gamma.trm.StartTraceCmd
@@ -109,8 +113,9 @@ class GammaMessageProcessor : KoinComponent {
           ) {
             current as BoardGamma
 
-            // first active, do something
-            // TODO
+            // set time when connected
+            // if lost and reconnected, will cause error
+            outStream.emit(SetTimeCmd(Clock.System.now()))
           }
           current
         }.collect {}
@@ -424,18 +429,45 @@ class GammaMessageProcessor : KoinComponent {
       }
 
       is QueryVersionAck -> eventManager.notify(message = "version info: $msg")
+      is GetCellCfgAck -> {
+        eventManager.notify(message = "got cell cfg")
+        if (msg is GetCellCfgSimpleAck) {
+          boardStream.emit(
+            currentBoard.copy(
+              cellStates =
+                currentBoard.cellStates.mapIndexed { idx, cellState ->
+                  if (idx == msg.cellId) {
+                    cellState.copy(arfcn = msg.arfcnDl)
+                  } else {
+                    cellState
+                  }
+                },
+            ),
+          )
+        } else {
+          TODO()
+        }
+      }
+
       is CfgNbAck -> eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
       is CfgNbLteAck -> eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
       is SetGpioModeAck -> eventManager.notify(message = "set gpio mode, success: ${msg.result}")
       is SetTxPowerOffsetAck -> eventManager.notify(message = "set tx power att cell ${msg.cellId}, success: ${msg.result}")
-      is StartCatchAck -> eventManager.notify(message = "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StartCatchLteAck -> eventManager.notify(message = "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+      is StartCatchAck -> {
+        log(LM_GAMMA_PROC_PROCESS, "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        eventManager.notify(message = "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
+      is StartCatchLteAck -> {
+        log(LM_GAMMA_PROC_PROCESS, "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        eventManager.notify(message = "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
       is StartTraceAck -> eventManager.notify(message = "start trace mode of cell ${msg.cellId}, success: ${msg.result}")
       is StartTraceLteAck -> eventManager.notify(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
       is StopCatchAck -> eventManager.notify(message = "stop catch mode of cell ${msg.cellId}, success: ${msg.result}")
       is StopCatchLteAck -> eventManager.notify(message = "stop lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
       is StopTraceAck -> eventManager.notify(message = "stop trace mode of cell ${msg.cellId}, success: ${msg.result}")
       is StopTraceLteAck -> eventManager.notify(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      is SetTimeAck -> eventManager.notify(message = "set time ack")
       is UnknownBoardMessage -> TODO()
     }
   }
