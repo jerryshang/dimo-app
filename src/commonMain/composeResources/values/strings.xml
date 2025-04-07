@@ -348,7 +348,7 @@
 
   <string name="enum_alpha_ssi_source_ul">设备上行</string>
   <string name="enum_alpha_ssi_source_dl">基站下行</string>
-  <!-- ^^^ beta enums ^^^ -->
+  <!-- ^^^ alpha enums ^^^ -->
 
   <!-- vvv beta enums vvv -->
   <string name="enum_beta_air_sync_success">空口同步成功</string>
@@ -379,6 +379,22 @@
   <string name="enum_beta_work_mode_redirect">重定向模式</string>
   <string name="enum_beta_work_mode_shielding">屏蔽模式</string>
   <!-- ^^^ beta enums ^^^ -->
+
+  <!-- vvv gamma enums vvv -->
+  <string name="enum_gamma_gnb_state_idle">待机</string>
+  <string name="enum_gamma_gnb_state_upgrading">升级中</string>
+  <string name="enum_gamma_gnb_state_catching">侦码中</string>
+  <string name="enum_gamma_gnb_state_tracing">定位中</string>
+  <string name="enum_gamma_gnb_state_controlling">管控中</string>
+  <string name="enum_gamma_gnb_state_stopping">停止中</string>
+  <string name="enum_gamma_gnb_state_configuring">配置中</string>
+  <string name="enum_gamma_gnb_state_config_failed">配置失败</string>
+  <string name="enum_gamma_gnb_state_scanning">扫频中</string>
+  <string name="enum_gamma_air_sync_state_idle">空闲</string>
+  <string name="enum_gamma_air_sync_state_success">成功</string>
+  <string name="enum_gamma_air_sync_state_failed">失败</string>
+  <!-- ^^^ gamma enums ^^^ -->
+
   <string name="export_headers">时间,识别码,经度,纬度,强度</string>
 
   <string name="title_updater">更新</string>

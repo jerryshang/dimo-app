@@ -69,6 +69,7 @@ kotlin {
 //      implementation(compose.material3)
       implementation(projects.shared)
       implementation(projects.ui)
+      implementation(libs.koin.compose)
       implementation(libs.ktor.server.core)
       implementation(libs.ktor.server.cio)
       implementation(libs.bundles.ktor.client)

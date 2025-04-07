@@ -45,9 +45,11 @@ import com.wanontech.dimo.update.ReleaseState
 import com.wanontech.dimo.update.UpdateInfo
 import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.helper.dummyEin
+import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import hexToBytes
 import io.github.aakira.napier.Napier
+import io.github.aakira.napier.log
 import io.ktor.client.call.body
 import io.ktor.client.statement.request
 import io.ktor.http.HttpStatusCode
@@ -541,7 +543,7 @@ class AppViewModel :
                 updated = true
               }
 
-              is BoardGamma -> TODO()
+              is BoardGamma -> log("GammaMessageProcessor handles this")
 
               else -> {
               }

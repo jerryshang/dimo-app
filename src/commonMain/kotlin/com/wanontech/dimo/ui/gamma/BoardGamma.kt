@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.ui.LocalPrefs
@@ -18,6 +20,7 @@ import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BoardGamma(
@@ -42,34 +45,36 @@ fun BoardGamma(
     }
   }
 
+  Spacer(Modifier.size(Spacing.spacing04))
+
   if (board.active) {
     Row(
-      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing04),
       verticalAlignment = Alignment.CenterVertically,
       modifier = modifier,
     ) {
       board.cellStates.forEach { cellState ->
-
         Row(
           verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
           modifier = Modifier,
         ) {
           Text(
             text = cellState.idx.toString(),
-            style = Typography.label02,
-            color = MehTheme.colors.highlight,
+            style = Typography.headingCompact02,
           )
           Column(
             verticalArrangement = Arrangement.Center,
+            modifier = Modifier.width(48.dp),
           ) {
             Text(
-              text = "${cellState.gnbState}",
+              text = stringResource(cellState.gnbState.stringRes()),
               style = Typography.label01,
               color = MehTheme.colors.textPrimary,
             )
-            Spacer(Modifier.size(Spacing.spacing01))
+            Spacer(Modifier.size(Spacing.spacing03))
             Text(
-              text = "${cellState.airSyncState}",
+              text = stringResource(cellState.airSyncState.stringRes()),
               style = Typography.label01,
               color = MehTheme.colors.textPrimary,
             )

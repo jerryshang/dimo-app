@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import org.koin.compose.KoinContext
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
@@ -49,7 +50,8 @@ fun main() =
 
     val inStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("in"))
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
-    val boardConnectorStream: MutableStateFlow<MountableType> = MutableStateFlow(MountableType.Dummy)
+    val boardConnectorStream: MutableStateFlow<MountableType> =
+      MutableStateFlow(MountableType.Dummy)
 
     val viewModel: AppViewModel = GlobalContext.get().get()
 
@@ -112,38 +114,40 @@ fun main() =
 
     val database: Database = GlobalContext.get().get()
     val prefsStream: StateFlow<UserPreferences> = GlobalContext.get().get(named("prefs"))
-    Window(
-      onCloseRequest = {
-        when (prefsStream.value.security.vacuumMode) {
-          UserPreferences.VacuumMode.KeepSubjects -> database.functionalQueries.vacuumData()
-          UserPreferences.VacuumMode.All -> database.functionalQueries.vacuumDataExceptSubjects()
-          UserPreferences.VacuumMode.None -> {}
-        }
-        exitApplication()
-      },
-      state = rememberWindowState(width = 768.dp, height = 432.dp),
-      title = APP_TITLE,
-    ) {
-      App(
-        vm = viewModel,
-        mapViewModel =
-          viewModel {
-            MapViewModel(
-              db = database,
-              prefsStream = viewModel.prefsStream,
-              missionStream = viewModel.missionStream,
-              focusedEinStream = viewModel.focusedEinStream,
-              locationStream = viewModel.locationStream,
-              terminalLocationStream = terminalLocationStream,
-              vm = viewModel,
-            )
-          },
-        setBoardType = {
-          applicationScope.launch {
-            boardConnectorStream.emit(it)
-            boardStream.emit(Board.template(it))
+    KoinContext {
+      Window(
+        onCloseRequest = {
+          when (prefsStream.value.security.vacuumMode) {
+            UserPreferences.VacuumMode.KeepSubjects -> database.functionalQueries.vacuumData()
+            UserPreferences.VacuumMode.All -> database.functionalQueries.vacuumDataExceptSubjects()
+            UserPreferences.VacuumMode.None -> {}
           }
+          exitApplication()
         },
-      )
+        state = rememberWindowState(width = 768.dp, height = 432.dp),
+        title = APP_TITLE,
+      ) {
+        App(
+          vm = viewModel,
+          mapViewModel =
+            viewModel {
+              MapViewModel(
+                db = database,
+                prefsStream = viewModel.prefsStream,
+                missionStream = viewModel.missionStream,
+                focusedEinStream = viewModel.focusedEinStream,
+                locationStream = viewModel.locationStream,
+                terminalLocationStream = terminalLocationStream,
+                vm = viewModel,
+              )
+            },
+          setBoardType = {
+            applicationScope.launch {
+              boardConnectorStream.emit(it)
+              boardStream.emit(Board.template(it))
+            }
+          },
+        )
+      }
     }
   }

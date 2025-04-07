@@ -71,6 +71,7 @@ fun ConfigModal(
     onDismiss = { updateUi(Modal.None) },
     onConfirm = {
       updateUi(Modal.None)
+      // update configs only, the message processor will handle this
       updateBoard(board.copy(cellConfigs = snapshotConfig))
     },
     modifier = modifier.width(sizeModalWide),

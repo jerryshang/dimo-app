@@ -9,6 +9,7 @@ import com.wanontech.dimo.board.beta.BetaMessageProcessor
 import com.wanontech.dimo.board.beta.enb.MessageEnb
 import com.wanontech.dimo.board.gamma.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.GammaMessageProcessor
+import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.device.DeviceHeartBeat
@@ -59,7 +60,7 @@ class PackedMessageProcessor : KoinComponent {
 
   private val alphaProcessor = AlphaMessageProcessor()
   private val betaProcessor = BetaMessageProcessor()
-  private val gammaProcessor = GammaMessageProcessor()
+  private val gammaProcessor: GammaMessageProcessor by inject(named("gammaProcessor"))
 
   suspend fun start(): Unit =
     coroutineScope {

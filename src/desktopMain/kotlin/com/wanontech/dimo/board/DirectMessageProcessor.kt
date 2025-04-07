@@ -19,7 +19,7 @@ class DirectMessageProcessor : KoinComponent {
   private val betaProcessor = BetaMessageProcessor()
 
   private val alphaProcessor = AlphaMessageProcessor()
-  private val gammaProcessor = GammaMessageProcessor()
+  private val gammaProcessor: GammaMessageProcessor by inject(named("gammaProcessor"))
 
   suspend fun start(): Nothing =
     coroutineScope {

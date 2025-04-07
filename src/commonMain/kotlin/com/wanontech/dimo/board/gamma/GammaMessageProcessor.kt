@@ -5,9 +5,11 @@ import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
+import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.brd.CfgNbAck
 import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
@@ -26,7 +28,18 @@ import com.wanontech.dimo.board.gamma.brd.StopCatchLteAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
 import com.wanontech.dimo.board.gamma.brd.UnknownBoardMessage
+import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
+import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
 import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
+import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
+import com.wanontech.dimo.board.gamma.trm.StartCatchCmd
+import com.wanontech.dimo.board.gamma.trm.StartCatchLteCmd
+import com.wanontech.dimo.board.gamma.trm.StartTraceCmd
+import com.wanontech.dimo.board.gamma.trm.StartTraceLteCmd
+import com.wanontech.dimo.board.gamma.trm.StopCatchCmd
+import com.wanontech.dimo.board.gamma.trm.StopCatchLteCmd
+import com.wanontech.dimo.board.gamma.trm.StopTraceCmd
+import com.wanontech.dimo.board.gamma.trm.StopTraceLteCmd
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
 import com.wanontech.dimo.domain.Board
@@ -37,19 +50,26 @@ import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
-import com.wanontech.dimo.domain.Subject
 import com.wanontech.dimo.jsonSerde
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.serialization.encodeToString
@@ -58,12 +78,13 @@ import org.koin.core.component.inject
 import org.koin.core.qualifier.named
 import kotlin.time.Duration.Companion.seconds
 
-const val LM_GAMMA_PROC_INIT = "gprc.    init"
-const val LM_GAMMA_PROC_PROCESS = "gprc. process"
+const val LM_GAMMA_PROC_INIT = "GPcs.    init"
+const val LM_GAMMA_PROC_PROCESS = "GPcs. process"
 
 class GammaMessageProcessor : KoinComponent {
+  val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
   private val eventManager by inject<EventManager>()
-  val viewModel: AppViewModel by inject()
+  private val viewModel: AppViewModel by inject()
   private val db: Database by inject()
   private val prefs: StateFlow<UserPreferences> by inject(named("prefs"))
   private val moduleSettingStates: MutableMap<ModuleSettingKey, ModuleSettingState> by inject()
@@ -71,11 +92,15 @@ class GammaMessageProcessor : KoinComponent {
   private val deviceStream: MutableStateFlow<Device> by inject(named("device"))
   private val boardStream: MutableStateFlow<Board> by inject(named("board"))
   private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
-  private val subjectsStream: StateFlow<List<Subject>> by inject(named("subjects"))
+  private val activeEinsStream: StateFlow<List<String>> by inject(named("activeEins"))
   private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
 
+  private val interval = 10_000L
+  private var cfgJob: Job? = null
+
   init {
-    CoroutineScope(Dispatchers.IO).launch {
+    // handle board online
+    coroutineScope.launch {
       log(LM_GAMMA_PROC_INIT, "Handling gamma board changing")
       boardStream
         .scan<Board, Board>(Board.BoardDummy) { previous, current ->
@@ -91,7 +116,8 @@ class GammaMessageProcessor : KoinComponent {
         }.collect {}
     }
 
-    CoroutineScope(Dispatchers.IO).launch {
+    // heartbeat to board, every 5 seconds
+    coroutineScope.launch {
       tickerFlow(period = 5.seconds)
         .onEach {
           if (boardStream.value.active) {
@@ -100,6 +126,221 @@ class GammaMessageProcessor : KoinComponent {
             )
           }
         }.collect()
+    }
+
+    // handle subjects change
+    coroutineScope.launch {
+      viewModel.activeSubjects
+        .map { subjects -> subjects.map { it.ein } }
+        .distinctUntilChanged()
+        .scan<List<String>, List<String>>(
+          emptyList(),
+        ) { previous, current ->
+          (boardStream.value as? BoardGamma)?.let { board ->
+            if (!board.active || board.rfStatus != RfStatus.On) return@scan current
+
+            if (previous.isEmpty() && current.isNotEmpty() && board.funcMode == FunctionMode.Capture) {
+              stopCatch()
+              startTrace()
+            } else if (previous.isNotEmpty() && current.isEmpty() && board.funcMode == FunctionMode.Trace) {
+              stopTrace()
+              startCatch()
+            }
+          }
+          current
+        }.collect()
+    }
+
+    // handle cell configs change
+    coroutineScope.launch {
+      boardStream
+        .map { it as? BoardGamma }
+        .filterNotNull()
+        .filter { it.active && it.rfStatus == RfStatus.On }
+        .map { it.cellConfigs }
+        .distinctUntilChanged()
+        .collect {
+          println("config by cell configs")
+          cfgNb()
+        }
+    }
+  }
+
+  private suspend fun updateBoard(
+    rfStatus: RfStatus = RfStatus.Unspecified,
+    funcMode: FunctionMode = FunctionMode.Unspecified,
+  ) {
+    (boardStream.value as? BoardGamma)?.let { board ->
+      boardStream.emit(
+        board.copy(
+          rfStatus = if (rfStatus == RfStatus.Unspecified) board.rfStatus else rfStatus,
+          funcMode = if (funcMode == FunctionMode.Unspecified) board.funcMode else funcMode,
+        ),
+      )
+    }
+  }
+
+  private suspend fun stopCatch() {
+    outStream.emit(StopCatchCmd(cellId = 0, keepCfg = false))
+    outStream.emit(StopCatchLteCmd(cellId = 1, keepCfg = false))
+    outStream.emit(StopCatchCmd(cellId = 2, keepCfg = false))
+    outStream.emit(StopCatchLteCmd(cellId = 3, keepCfg = false))
+
+    updateBoard(funcMode = FunctionMode.Unspecified)
+  }
+
+  private suspend fun stopTrace() {
+    outStream.emit(StopTraceCmd(cellId = 0))
+    outStream.emit(StopTraceLteCmd(cellId = 1))
+    outStream.emit(StopTraceCmd(cellId = 2))
+    outStream.emit(StopTraceLteCmd(cellId = 3))
+
+    updateBoard(funcMode = FunctionMode.Unspecified)
+  }
+
+  private suspend fun startCatch() {
+    val ueIds = activeEinsStream.value.map { UeId(imsi = it, guti = "0") }
+    // 各小区启动定位
+    outStream.emit(StartTraceCmd(cellId = 0, ueIds = ueIds))
+    outStream.emit(StartTraceLteCmd(cellId = 1, ueIds = ueIds))
+    outStream.emit(StartTraceCmd(cellId = 2, ueIds = ueIds))
+    outStream.emit(StartTraceLteCmd(cellId = 3, ueIds = ueIds))
+
+    updateBoard(funcMode = FunctionMode.Capture)
+  }
+
+  private suspend fun startTrace() {
+    outStream.emit(StartCatchCmd.template.copy(cellId = 0))
+    outStream.emit(StartCatchLteCmd.template.copy(cellId = 1))
+    outStream.emit(StartCatchCmd.template.copy(cellId = 2))
+    outStream.emit(StartCatchLteCmd.template.copy(cellId = 3))
+
+    updateBoard(funcMode = FunctionMode.Trace)
+  }
+
+  private fun cfgNb() {
+    cfgJob?.cancel()
+
+    println("config nb")
+    cfgJob =
+      coroutineScope.launch {
+        (boardStream.value as? BoardGamma)?.let { board ->
+          listOf(0, 2).forEach { cellId ->
+            delay(50)
+            launch {
+              println("config cell $cellId")
+              val cellConfig = board.cellConfigs[cellId]
+              val channels = board.cellConfigs[cellId].channels
+              if (channels.size == 1) {
+                outStream.emit(
+                  CfgNbCmd.template.copy(
+                    cellId = cellId,
+                    mnc = cellConfig.mnc ?: 0,
+                    arfcnDl = channels[0].arfcn,
+                  ),
+                )
+              } else {
+                while (isActive) {
+                  for (channel in channels) {
+                    outStream.emit(
+                      CfgNbCmd.template.copy(
+                        cellId = cellId,
+                        mnc = cellConfig.mnc ?: 0,
+                        arfcnDl = channel.arfcn,
+                      ),
+                    )
+                    delay(interval)
+                  }
+                }
+              }
+            }
+          }
+
+          listOf(1, 3).forEach { cellId ->
+            delay(50)
+            launch {
+              println("config cell $cellId")
+              val cellConfig = board.cellConfigs[cellId]
+              val channels = board.cellConfigs[cellId].channels
+              if (channels.size == 1) {
+                outStream.emit(
+                  CfgNbLteCmd.template.copy(
+                    cellId = cellId,
+                    mnc = cellConfig.mnc ?: 0,
+                    arfcnDl = channels[0].arfcn,
+                  ),
+                )
+              } else {
+                while (isActive) {
+                  for (channel in channels) {
+                    outStream.emit(
+                      CfgNbLteCmd.template.copy(
+                        cellId = cellId,
+                        mnc = cellConfig.mnc ?: 0,
+                        arfcnDl = channel.arfcn,
+                      ),
+                    )
+                    delay(interval)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+  }
+
+  /**
+   * 开启功放：依次执行
+   * - PA待机、
+   * - 配置频点、
+   * - （配置衰减）、
+   * - 启动PA
+   * - 根据黑名单情况
+   *   - 启动定位
+   *   - 或侦码
+   */
+  suspend fun startRf() {
+    // 开启功放为接收状态
+    outStream.emit(SetGpioModeCmd.init)
+    (boardStream.value as? BoardGamma)?.let {
+      // 配置频点参数
+//      println("config by start rf")
+//      cfgNb()
+      // the config will triggered by configs handlers
+      // TODO check it
+
+      // delay 0.5 sec for cfg job starts? not sure if needed
+      delay(1000)
+      // 配置功率衰减
+      // outStream.emit(SetTxPowerOffsetCmd(cellId = 0, arfcn = 0, txAtten = 0))
+
+      if (activeEinsStream.value.isEmpty()) {
+        startCatch()
+      } else {
+        startTrace()
+      }
+    }
+    outStream.emit(SetGpioModeCmd.on)
+    updateBoard(rfStatus = RfStatus.On)
+  }
+
+  /**
+   * 关闭功放：执行关闭PA，根据当前运行模式关闭定位或侦码
+   */
+  suspend fun stopRf() {
+    cfgJob?.cancel()
+
+    // 配置关闭 PA
+    outStream.emit(SetGpioModeCmd.off)
+    updateBoard(rfStatus = RfStatus.Off)
+    // 结束侦码/定位
+    (boardStream.value as? BoardGamma)?.let {
+      when (it.funcMode) {
+        FunctionMode.Capture -> stopCatch()
+        FunctionMode.Trace -> stopTrace()
+        else -> {}
+      }
     }
   }
 

@@ -1,7 +1,9 @@
 package com.wanontech.dimo.mock
 
+import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
 import com.wanontech.dimo.board.gamma.MessageDecoder
+import com.wanontech.dimo.board.gamma.PaState
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.brd.CfgNbAck
 import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
@@ -60,7 +62,8 @@ class GammaDemonstrator(
   private var reportUeInfoJob: Job? = null
   private var lteReportUeInfoJob: Job? = null
   private var serverSocket: ServerSocket? = null
-  private var ueEnabled: Boolean = true
+  private var funcMode: FunctionMode = FunctionMode.Unspecified
+  private var paState: PaState = PaState.Standby
 
   override fun start() {
     serverJob =
@@ -91,7 +94,6 @@ class GammaDemonstrator(
     println("GammaDemonstrator stopped")
   }
 
-  @OptIn(ExperimentalStdlibApi::class)
   private suspend fun handleClient(socket: Socket) {
     val readChannel = socket.openReadChannel()
     val writeChannel = socket.openWriteChannel(autoFlush = true)
@@ -105,33 +107,79 @@ class GammaDemonstrator(
       if (readBytes <= 0) break
 
       val bytes = buffer.copyOf(readBytes)
-      log("GBrd.  accept: ${bytes.fmtHex()}")
+      log("GBrd.  accept", bytes.fmtHex())
 
-      val message = MessageDecoder.decodeFromControl(bytes)
-      log("GBrd.  decode: $message")
+      val message = MessageDecoder.decodeFromTerminal(bytes)
+      log("GBrd.  decode", message.toString())
 
       val response: BoardToTerminalMessage? =
         when (message) {
-          is HeartbeatResponse -> log("got hb from terminal").let { null }
+          is HeartbeatResponse -> null
           is QueryVersionCmd -> QueryVersionAck.mock()
-          is SetGpioModeCmd -> SetGpioModeAck(result = true)
+          is SetGpioModeCmd -> {
+            paState =
+              when (message) {
+                SetGpioModeCmd.on -> PaState.On
+                SetGpioModeCmd.off -> PaState.Off
+                SetGpioModeCmd.init -> PaState.Standby
+                else -> PaState.Standby
+              }
+            SetGpioModeAck(result = true)
+          }
+
           is SetTxPowerOffsetCmd -> SetTxPowerOffsetAck(result = true, cellId = message.cellId)
           is CfgNbCmd -> CfgNbAck(result = true, cellId = message.cellId)
           is CfgNbLteCmd -> CfgNbLteAck(result = true, cellId = message.cellId)
-          is StartCatchCmd -> StartCatchAck(result = true, cellId = message.cellId)
-          is StartCatchLteCmd -> StartCatchLteAck(result = true, cellId = message.cellId)
-          is StopCatchCmd -> StopCatchAck(result = true, cellId = message.cellId)
-          is StopCatchLteCmd -> StopCatchLteAck(result = true, cellId = message.cellId)
-          is StartTraceCmd -> StartTraceAck(result = true, cellId = message.cellId)
-          is StartTraceLteCmd -> StartTraceLteAck(result = true, cellId = message.cellId)
-          is StopTraceCmd -> StopTraceAck(result = true, cellId = message.cellId)
-          is StopTraceLteCmd -> StopTraceLteAck(result = true, cellId = message.cellId)
+          is StartCatchCmd -> {
+            funcMode = FunctionMode.Capture
+            StartCatchAck(result = true, cellId = message.cellId)
+          }
+
+          is StartCatchLteCmd -> {
+            funcMode = FunctionMode.Capture
+            StartCatchLteAck(result = true, cellId = message.cellId)
+          }
+
+          is StopCatchCmd -> {
+            funcMode = FunctionMode.Unspecified
+            StopCatchAck(result = true, cellId = message.cellId)
+          }
+
+          is StopCatchLteCmd -> {
+            funcMode = FunctionMode.Unspecified
+            StopCatchLteAck(result = true, cellId = message.cellId)
+          }
+
+          is StartTraceCmd -> {
+            funcMode = FunctionMode.Trace
+            StartTraceAck(result = true, cellId = message.cellId)
+          }
+
+          is StartTraceLteCmd -> {
+            funcMode = FunctionMode.Trace
+            StartTraceLteAck(result = true, cellId = message.cellId)
+          }
+
+          is StopTraceCmd -> {
+            funcMode = FunctionMode.Unspecified
+            StopTraceAck(result = true, cellId = message.cellId)
+          }
+
+          is StopTraceLteCmd -> {
+            funcMode = FunctionMode.Unspecified
+            StopTraceLteAck(result = true, cellId = message.cellId)
+          }
+
           is UnknownTerminalMessage -> null
           null -> null
         }
       response?.let {
         val rspBytes = it.encode()
-        writeChannel.writeFully(rspBytes, 0, rspBytes.size)
+        try {
+          writeChannel.writeFully(rspBytes, 0, rspBytes.size)
+        } catch (e: Exception) {
+          log("response failed: ${e.message}")
+        }
       }
     }
   }
@@ -160,7 +208,7 @@ class GammaDemonstrator(
       CoroutineScope(Dispatchers.IO).launch {
         while (isActive) {
           delay((500L..2500L).random())
-          if (!ueEnabled) continue
+          if (!funcMode.active || paState != PaState.On) continue
           val msg = ReportUeInfoMessage.mock().encode()
           try {
             writeChannel.writeFully(msg, 0, msg.size)
@@ -178,7 +226,7 @@ class GammaDemonstrator(
       CoroutineScope(Dispatchers.IO).launch {
         while (isActive) {
           delay((500L..2500L).random())
-          if (!ueEnabled) continue
+          if (!funcMode.active || paState != PaState.On) continue
           val msg = ReportUeInfoLteMessage.mock().encode()
           try {
             writeChannel.writeFully(msg, 0, msg.size)

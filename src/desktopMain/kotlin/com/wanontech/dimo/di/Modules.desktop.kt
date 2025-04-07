@@ -7,6 +7,7 @@ import com.wanontech.dimo.UserPreferencesRepository
 import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
+import com.wanontech.dimo.board.gamma.GammaMessageProcessor
 import com.wanontech.dimo.createDataStore
 import com.wanontech.dimo.data.DriverFactory
 import com.wanontech.dimo.data.createDatabase
@@ -24,6 +25,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
@@ -82,6 +85,23 @@ val globals =
         started = SharingStarted.Eagerly,
         initialValue = listOf(),
       )
+    }
+
+    single(named("activeEins")) {
+      get<AppViewModel>()
+        .subjectsStream
+        .map { subject ->
+          subject.filter { it.active }.map { it.ein }
+        }.distinctUntilChanged()
+        .stateIn(
+          scope = get<CoroutineScope>(named("supScope")),
+          started = SharingStarted.Eagerly,
+          initialValue = listOf(),
+        )
+    }
+
+    single(named("gammaProcessor")) {
+      GammaMessageProcessor()
     }
   }
 

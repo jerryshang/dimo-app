@@ -348,7 +348,7 @@
 
   <string name="enum_alpha_ssi_source_ul">Uplink</string>
   <string name="enum_alpha_ssi_source_dl">Downlink</string>
-  <!-- ^^^ beta enums ^^^ -->
+  <!-- ^^^ alpha enums ^^^ -->
 
   <!-- vvv beta enums vvv -->
   <string name="enum_beta_air_sync_success">Air sync success</string>
@@ -379,6 +379,22 @@
   <string name="enum_beta_work_mode_redirect">Redirect</string>
   <string name="enum_beta_work_mode_shielding">Shielding</string>
   <!-- ^^^ beta enums ^^^ -->
+
+  <!-- vvv gamma enums vvv -->
+  <string name="enum_gamma_gnb_state_idle">Idle</string>
+  <string name="enum_gamma_gnb_state_upgrading">Upgrading</string>
+  <string name="enum_gamma_gnb_state_catching">Catching</string>
+  <string name="enum_gamma_gnb_state_tracing">Tracing</string>
+  <string name="enum_gamma_gnb_state_controlling">Controlling</string>
+  <string name="enum_gamma_gnb_state_stopping">Stopping</string>
+  <string name="enum_gamma_gnb_state_configuring">Configuring</string>
+  <string name="enum_gamma_gnb_state_config_failed">Config failed</string>
+  <string name="enum_gamma_gnb_state_scanning">Scanning</string>
+  <string name="enum_gamma_air_sync_state_idle">Idle</string>
+  <string name="enum_gamma_air_sync_state_success">Success</string>
+  <string name="enum_gamma_air_sync_state_failed">Failed</string>
+  <!-- ^^^ gamma enums ^^^ -->
+
   <string name="export_headers">T,IMSI,Lng,Lat,SSI</string>
 
   <string name="title_updater">Update app</string>
