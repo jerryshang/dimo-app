@@ -185,20 +185,31 @@ class GammaMessageProcessor : KoinComponent {
     }
   }
 
+  private suspend fun periodicEmit(vararg messages: MessageContent) {
+    messages.forEach {
+      delay(50)
+      outStream.emit(it)
+    }
+  }
+
   private suspend fun stopCatch() {
-    outStream.emit(StopCatchCmd(cellId = 0, keepCfg = false))
-    outStream.emit(StopCatchLteCmd(cellId = 1, keepCfg = false))
-    outStream.emit(StopCatchCmd(cellId = 2, keepCfg = false))
-    outStream.emit(StopCatchLteCmd(cellId = 3, keepCfg = false))
+    periodicEmit(
+      StopCatchCmd(cellId = 0, keepCfg = false),
+      StopCatchLteCmd(cellId = 1, keepCfg = false),
+      StopCatchCmd(cellId = 2, keepCfg = false),
+      StopCatchLteCmd(cellId = 3, keepCfg = false),
+    )
 
     updateBoard(funcMode = FunctionMode.Unspecified)
   }
 
   private suspend fun stopTrace() {
-    outStream.emit(StopTraceCmd(cellId = 0))
-    outStream.emit(StopTraceLteCmd(cellId = 1))
-    outStream.emit(StopTraceCmd(cellId = 2))
-    outStream.emit(StopTraceLteCmd(cellId = 3))
+    periodicEmit(
+      StopTraceCmd(cellId = 0),
+      StopTraceLteCmd(cellId = 1),
+      StopTraceCmd(cellId = 2),
+      StopTraceLteCmd(cellId = 3),
+    )
 
     updateBoard(funcMode = FunctionMode.Unspecified)
   }
@@ -206,19 +217,23 @@ class GammaMessageProcessor : KoinComponent {
   private suspend fun startCatch() {
     val ueIds = activeEinsStream.value.map { UeId(imsi = it, guti = "0") }
     // 各小区启动定位
-    outStream.emit(StartTraceCmd(cellId = 0, ueIds = ueIds))
-    outStream.emit(StartTraceLteCmd(cellId = 1, ueIds = ueIds))
-    outStream.emit(StartTraceCmd(cellId = 2, ueIds = ueIds))
-    outStream.emit(StartTraceLteCmd(cellId = 3, ueIds = ueIds))
+    periodicEmit(
+      StartTraceCmd(cellId = 0, ueIds = ueIds),
+      StartTraceLteCmd(cellId = 1, ueIds = ueIds),
+      StartTraceCmd(cellId = 2, ueIds = ueIds),
+      StartTraceLteCmd(cellId = 3, ueIds = ueIds),
+    )
 
     updateBoard(funcMode = FunctionMode.Capture)
   }
 
   private suspend fun startTrace() {
-    outStream.emit(StartCatchCmd.template.copy(cellId = 0))
-    outStream.emit(StartCatchLteCmd.template.copy(cellId = 1))
-    outStream.emit(StartCatchCmd.template.copy(cellId = 2))
-    outStream.emit(StartCatchLteCmd.template.copy(cellId = 3))
+    periodicEmit(
+      StartCatchCmd.template.copy(cellId = 0),
+      StartCatchLteCmd.template.copy(cellId = 1),
+      StartCatchCmd.template.copy(cellId = 2),
+      StartCatchLteCmd.template.copy(cellId = 3),
+    )
 
     updateBoard(funcMode = FunctionMode.Trace)
   }
@@ -455,19 +470,24 @@ class GammaMessageProcessor : KoinComponent {
       is SetTxPowerOffsetAck -> eventManager.notify(message = "set tx power att cell ${msg.cellId}, success: ${msg.result}")
       is StartCatchAck -> {
         log(LM_GAMMA_PROC_PROCESS, "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
-        eventManager.notify(message = "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        eventManager.post(message = "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
+
       is StartCatchLteAck -> {
-        log(LM_GAMMA_PROC_PROCESS, "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
-        eventManager.notify(message = "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        log(
+          LM_GAMMA_PROC_PROCESS,
+          "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}",
+        )
+        eventManager.post(message = "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
-      is StartTraceAck -> eventManager.notify(message = "start trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StartTraceLteAck -> eventManager.notify(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopCatchAck -> eventManager.notify(message = "stop catch mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopCatchLteAck -> eventManager.notify(message = "stop lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopTraceAck -> eventManager.notify(message = "stop trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopTraceLteAck -> eventManager.notify(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is SetTimeAck -> eventManager.notify(message = "set time ack")
+
+      is StartTraceAck -> eventManager.post(message = "start trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      is StartTraceLteAck -> eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      is StopCatchAck -> eventManager.post(message = "stop catch mode of cell ${msg.cellId}, success: ${msg.result}")
+      is StopCatchLteAck -> eventManager.post(message = "stop lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+      is StopTraceAck -> eventManager.post(message = "stop trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      is StopTraceLteAck -> eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      is SetTimeAck -> eventManager.post(message = "set time ack")
       is UnknownBoardMessage -> TODO()
     }
   }

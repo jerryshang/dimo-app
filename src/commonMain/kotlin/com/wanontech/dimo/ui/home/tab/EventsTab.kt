@@ -3,9 +3,7 @@ package com.wanontech.dimo.ui.home.tab
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,7 +17,6 @@ import com.wanontech.dimo.ui.LocalEvents
 import com.wanontech.dimo.ui.LocalEventsHolder
 import com.wanontech.dimo.ui.events.EventItem
 import dev.tireless.meh.AutoScrollList
-import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.Spacing
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -63,26 +60,26 @@ fun EventsTab(
     updateAutoScroll = updateAutoScroll,
   )
 
-  LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.spacing04)) {
-    items(events) { event ->
-      EventItem(
-        event = event,
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .heightIn(min = ControlSize.XSmall.dp)
-            .combinedClickable(
-              onLongClick = {
-                clipboardManager.setText(
-                  annotatedString =
-                    buildAnnotatedString {
-                      append(text = event.message)
-                    },
-                )
-                eventsHolder.notify(message = Res.string.prompt_event_copied)
-              },
-            ) {},
-      )
-    }
-  }
+//  LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.spacing04)) {
+//    items(events) { event ->
+//      EventItem(
+//        event = event,
+//        modifier =
+//          Modifier
+//            .fillMaxWidth()
+//            .heightIn(min = ControlSize.XSmall.dp)
+//            .combinedClickable(
+//              onLongClick = {
+//                clipboardManager.setText(
+//                  annotatedString =
+//                    buildAnnotatedString {
+//                      append(text = event.message)
+//                    },
+//                )
+//                eventsHolder.notify(message = Res.string.prompt_event_copied)
+//              },
+//            ) {},
+//      )
+//    }
+//  }
 }
