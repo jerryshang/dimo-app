@@ -8,6 +8,7 @@ import com.wanontech.dimo.board.gamma.DualStack
 import com.wanontech.dimo.board.gamma.GnbState
 import com.wanontech.dimo.board.gamma.GnssSelect
 import com.wanontech.dimo.board.gamma.GpsSyncState
+import com.wanontech.dimo.board.gamma.PaState
 import com.wanontech.dimo.board.gamma.SysKickoff
 import com.wanontech.dimo.board.gamma.TimeSyncState
 import com.wanontech.dimo.board.gamma.UeId
@@ -19,14 +20,32 @@ import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
 import kotlin.random.Random
 
-fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
+val gnbStates = listOf(GnbState.Idle, GnbState.Tracing, GnbState.Configuring)
+
+fun HeartbeatMessage.Companion.mock(paState: PaState): HeartbeatMessage =
   HeartbeatMessage(
     cellStates =
       listOf(
-        CellState(0, GnbState.entries.random(), AirSyncState.Success),
-        CellState(1, GnbState.entries.random(), AirSyncState.Success),
-        CellState(2, GnbState.entries.random(), AirSyncState.Success),
-        CellState(3, GnbState.entries.random(), AirSyncState.Idle),
+        CellState(
+          0,
+          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
+          if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
+        ),
+        CellState(
+          1,
+          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
+          if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
+        ),
+        CellState(
+          2,
+          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
+          if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
+        ),
+        CellState(
+          3,
+          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
+          if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
+        ),
       ),
     gpsSyncState = GpsSyncState.Synchronized,
     timeSyncState = TimeSyncState.Configured,
@@ -36,7 +55,7 @@ fun HeartbeatMessage.Companion.mock(): HeartbeatMessage =
     btName = "DemoBT",
     voltage = listOf(3700, 3650),
     temperature = listOf(42, 43, 41),
-    workMode = WorkMode.Capture,
+    workMode = WorkMode.Catch,
     devState = 0,
     devName = "GammaBoard",
     longitude = 120123456,

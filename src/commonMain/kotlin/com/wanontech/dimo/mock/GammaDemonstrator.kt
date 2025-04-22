@@ -3,6 +3,7 @@ package com.wanontech.dimo.mock
 import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.gamma.CmdType
 import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
+import com.wanontech.dimo.board.gamma.GnbState
 import com.wanontech.dimo.board.gamma.MessageDecoder
 import com.wanontech.dimo.board.gamma.PaState
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
@@ -71,6 +72,7 @@ class GammaDemonstrator(
   private var serverSocket: ServerSocket? = null
   private var funcMode: FunctionMode = FunctionMode.Unspecified
   private var paState: PaState = PaState.Standby
+  private val cellStates: MutableMap<Int, GnbState> = mutableMapOf()
 
   private val lastCmds: MutableMap<Int, MutableMap<CmdType, TerminalToBoardMessage>> =
     mutableMapOf(
@@ -170,10 +172,8 @@ class GammaDemonstrator(
           is SetGpioModeCmd -> {
             paState =
               when (message) {
-                SetGpioModeCmd.on -> PaState.On
                 SetGpioModeCmd.off -> PaState.Off
-                SetGpioModeCmd.init -> PaState.Standby
-                else -> PaState.Standby
+                else -> PaState.On
               }
             SetGpioModeAck(result = true)
           }
@@ -259,7 +259,7 @@ class GammaDemonstrator(
       CoroutineScope(Dispatchers.IO).launch {
         delay(500)
         while (isActive) {
-          val heartbeat = HeartbeatMessage.mock().encode()
+          val heartbeat = HeartbeatMessage.mock(paState).encode()
           try {
             writeChannel.writeFully(heartbeat, 0, heartbeat.size)
           } catch (e: Exception) {

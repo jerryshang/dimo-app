@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.board.gamma.CellConfig
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_gamma_cfg_arfcn
@@ -61,8 +62,8 @@ fun ConfigModal(
   val eventsHolder = LocalEventsHolder.current
   val enqueue = LocalEnqueue.current
 
-  var snapshotConfig by remember(board.cellConfigs) {
-    mutableStateOf(board.cellConfigs)
+  var snapshotConfig by remember(board.cellOptions) {
+    mutableStateOf(board.cellOptions)
   }
 
   FormModal(
@@ -72,7 +73,7 @@ fun ConfigModal(
     onConfirm = {
       updateUi(Modal.None)
       // update configs only, the message processor will handle this
-      updateBoard(board.copy(cellConfigs = snapshotConfig))
+      updateBoard(board.copy(cellOptions = snapshotConfig))
     },
     modifier = modifier.width(sizeModalWide),
     label = stringResource(Res.string.prompt_gamma_arfcn_cfg),
@@ -97,7 +98,7 @@ fun ConfigModal(
                 snapshotConfig.toMutableList().apply {
                   this[cellId] =
                     this[cellId].copy(
-                      channels = this[cellId].channels + BoardGamma.ChannelData(),
+                      configs = this[cellId].configs + CellConfig(),
                     )
                 }
             },
@@ -119,17 +120,17 @@ fun ConfigModal(
           Spacer(Modifier.width(IconSize.Small.dp + MehTheme.spacing.spacing05 * 2))
         }
 
-        cellCfg.channels.forEachIndexed { index, channel ->
-          ChannelRow(
-            channel = channel,
-            removeEnabled = cellCfg.channels.size > 1,
+        cellCfg.configs.forEachIndexed { index, channel ->
+          CellConfigRow(
+            cellConfig = channel,
+            removeEnabled = cellCfg.configs.size > 1,
             onRemove = {
               snapshotConfig =
                 snapshotConfig.toMutableList().apply {
                   this[cellId] =
                     this[cellId].copy(
-                      channels =
-                        this[cellId].channels.toMutableList().apply {
+                      configs =
+                        this[cellId].configs.toMutableList().apply {
                           removeAt(index)
                         },
                     )
@@ -140,8 +141,8 @@ fun ConfigModal(
                 snapshotConfig.toMutableList().apply {
                   this[cellId] =
                     this[cellId].copy(
-                      channels =
-                        this[cellId].channels.toMutableList().apply {
+                      configs =
+                        this[cellId].configs.toMutableList().apply {
                           this[index] = this[index].copy(arfcn = it)
                         },
                     )
@@ -152,8 +153,8 @@ fun ConfigModal(
                 snapshotConfig.toMutableList().apply {
                   this[cellId] =
                     this[cellId].copy(
-                      channels =
-                        this[cellId].channels.toMutableList().apply {
+                      configs =
+                        this[cellId].configs.toMutableList().apply {
                           this[index] = this[index].copy(pci = it)
                         },
                     )
@@ -167,8 +168,8 @@ fun ConfigModal(
 }
 
 @Composable
-fun ChannelRow(
-  channel: BoardGamma.ChannelData,
+fun CellConfigRow(
+  cellConfig: CellConfig,
   removeEnabled: Boolean = true,
   onRemove: () -> Unit,
   onArfcnChange: (Int) -> Unit,
@@ -180,7 +181,7 @@ fun ChannelRow(
   ) {
     // ARFCN
     Input(
-      value = channel.arfcn.toString(),
+      value = cellConfig.arfcn.toString(),
       onValueChange = { value ->
         value.toIntOrNull()?.let { onArfcnChange(it) }
       },
@@ -189,7 +190,7 @@ fun ChannelRow(
     Spacer(Modifier.size(Spacing.spacing04))
     // PCI
     Input(
-      value = channel.pci.toString(),
+      value = cellConfig.pci.toString(),
       onValueChange = { value ->
         value.toIntOrNull()?.let { onPciChange(it) }
       },

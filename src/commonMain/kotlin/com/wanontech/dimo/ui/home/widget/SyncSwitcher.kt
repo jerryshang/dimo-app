@@ -56,7 +56,9 @@ fun SyncSwitcher() {
         board.setSyncMode(mode, enqueue)
       }
 
-      is BoardGamma -> TODO()
+      is BoardGamma -> {
+        updateBoard(board.copy(airSync = mode.gamma()))
+      }
 
       else -> {}
     }
@@ -66,6 +68,7 @@ fun SyncSwitcher() {
     when (board) {
       is Board.BoardAlpha -> listOf(SyncSource.Gps, SyncSource.Free, SyncSource.Air)
       is Board.BoardBeta -> listOf(SyncSource.Gps, SyncSource.Air)
+      is BoardGamma -> listOf(SyncSource.Gps, SyncSource.Air)
       else -> listOf()
     }
 
@@ -128,4 +131,10 @@ fun SyncSource.beta() =
     SyncSource.Gps -> BetaSyncMode.Gps
     SyncSource.Air -> BetaSyncMode.Air
     else -> BetaSyncMode.Gps
+  }
+
+fun SyncSource.gamma(): Int =
+  when (this) {
+    SyncSource.Air -> 1
+    else -> 0
   }
