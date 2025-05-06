@@ -63,18 +63,18 @@ WITH LastMetric AS (
       JOIN (
         SELECT ein, mission_id, MAX(t) AS max_t
           FROM Metric
-         WHERE ssi >= 0
+         WHERE ssi > 0
          GROUP BY ein, mission_id
     ) latest
         ON m.ein = latest.ein
        AND m.mission_id = latest.mission_id
        AND m.t = latest.max_t
-     WHERE ssi >= 0
+     WHERE ssi > 0
 )
 , MetricCount AS (
     SELECT ein, mission_id, COUNT(*) AS cnt
       FROM Metric
-     WHERE ssi >= 0
+     WHERE ssi > 0
      GROUP BY ein, mission_id
 )
 SELECT s.id, s.ein, s.note, lm.ssi, COALESCE(mc.cnt, 0) AS hits
