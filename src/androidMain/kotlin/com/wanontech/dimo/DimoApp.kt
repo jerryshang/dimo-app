@@ -134,6 +134,7 @@ class DimoApp :
       val mockBoardToTerminalStream = MutableSharedFlow<MessageContent>()
       val mockTerminalToBoardStream = MutableSharedFlow<MessageContent>()
 
+      // fixme: should start only when mock
       launch {
         GammaConnector(
           host = "localhost",
