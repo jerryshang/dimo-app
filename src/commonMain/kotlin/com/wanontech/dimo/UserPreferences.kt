@@ -4,17 +4,17 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.wanontech.dimo.board.DuplexMode
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_SOURCE
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
+import com.wanontech.dimo.board.beta.SysArfcn
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
 import com.wanontech.dimo.geo.GridType
-import com.wanontech.dimo.board.DuplexMode
-import com.wanontech.dimo.board.beta.SysArfcn
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_dl
 import com.wanontech.dimo.resources.enum_alpha_ssi_source_ul
@@ -169,12 +169,13 @@ data class UserPreferences(
       fun of(name: String?) = Theme.entries.firstOrNull { it.name == name } ?: System
     }
 
-    val stringRes get() =
-      when (this) {
-        System -> Res.string.enum_theme_system
-        Light -> Res.string.enum_theme_light
-        Dark -> Res.string.enum_theme_dark
-      }
+    val stringRes
+      get() =
+        when (this) {
+          System -> Res.string.enum_theme_system
+          Light -> Res.string.enum_theme_light
+          Dark -> Res.string.enum_theme_dark
+        }
   }
 
   enum class Language {

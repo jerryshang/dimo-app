@@ -79,7 +79,7 @@ kotlin {
       implementation(libs.sqldelight.runtime)
       implementation(libs.sqldelight.coroutines)
       implementation(libs.ulid)
-      implementation(libs.androidx.datastore)
+//      implementation(libs.androidx.datastore)
       implementation(libs.androidx.datastore.preferences)
       implementation(libs.kotlinx.serialization.json)
       implementation(libs.androidx.lifecycle.viewmodel)
@@ -331,32 +331,6 @@ android {
       resValue("string", "title_notification", "QY2023-DW")
       resValue("string", "name_notification_channel", "QY2023-DW")
       resValue("raw", "preset", "@raw/preset_qingyuan")
-    }
-
-    create("zhangzhou") {
-      dimension = "customer"
-      buildConfigField("String", "CHANNEL", "\"zhangzhou\"")
-
-      buildConfigField("boolean", "FEAT_CLOUD_DATA", "true")
-      buildConfigField(
-        "String",
-        "CLOUD_DATA_ENDPOINT",
-        "\"mqtt://36.249.211.222:1883/drone/{device_id}/data/detection/up\"",
-      )
-      buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"Zaq1xsw2@123.\"")
-      buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"detectionCes\"")
-
-      buildConfigField("boolean", "FEAT_CLOUD_CTRL", "false")
-      buildConfigField("String", "CLOUD_CTRL_ENDPOINT", "\"mqtt://36.249.211.222:1883\"")
-      buildConfigField("String", "CLOUD_CTRL_CREDENTIAL", "\"\"")
-      buildConfigField("String", "CLOUD_CTRL_SUBJECT", "\"\"")
-
-      buildConfigField("boolean", "FEAT_UPDATER", "false")
-      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://upd.wanontech.com\"")
-      buildConfigField("String", "UPDATER_CREDENTIAL", "\"\"")
-
-      buildConfigField("float", "HOME_LATITUDE", "24.521098")
-      buildConfigField("float", "HOME_LONGITUDE", "117.646088")
     }
   }
 
