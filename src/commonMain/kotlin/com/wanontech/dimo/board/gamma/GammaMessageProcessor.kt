@@ -247,6 +247,7 @@ class GammaMessageProcessor : KoinComponent {
     cfg: CellConfig,
     previous: CellConfig?,
   ): Boolean {
+    if (cfg.arfcn == 0) return false
     cellReadyStream.emit(Pair(cellIdx, false))
 
     // if band changed, deactivate old pa gpios first
@@ -525,7 +526,7 @@ class GammaMessageProcessor : KoinComponent {
     val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
     when (msg) {
       is HeartbeatMessage -> {
-        log(LM_GAMMA_PROC_PROCESS, "got heartbeat")
+//        log(LM_GAMMA_PROC_PROCESS, "got heartbeat")
         boardStream.emit(
           currentBoard.copy(
             active = true,
