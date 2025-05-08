@@ -157,6 +157,7 @@ class GammaMessageProcessor : KoinComponent {
         .distinctUntilChanged()
         .collect {
           println("rf status: $it")
+          cfgManager?.stop()  // Stop all jobs in cfgManager
           emitterManagerJob?.cancel()
           if (it) {
             cfgManager =
