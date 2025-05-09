@@ -157,7 +157,7 @@ class GammaMessageProcessor : KoinComponent {
         .distinctUntilChanged()
         .collect {
           println("rf status: $it")
-          cfgManager?.stop()  // Stop all jobs in cfgManager
+          cfgManager?.stop() // Stop all jobs in cfgManager
           emitterManagerJob?.cancel()
           if (it) {
             cfgManager =
@@ -172,6 +172,8 @@ class GammaMessageProcessor : KoinComponent {
             emitterManagerJob = cfgManager?.start()
           } else {
             outStream.emit(SetGpioModeCmd.off)
+            // TODO
+            // stop each cell's trace/catch
             // based on provider's app
             // no need to stop trace/capture
           }
@@ -231,7 +233,7 @@ class GammaMessageProcessor : KoinComponent {
   private val waitingMap = mutableMapOf<Int, CompletableDeferred<Boolean>>()
   private val timeoutPaDeactivation = 1000L
   private val timeoutPaInitialization = 1000L
-  private val timeoutCfgNb = 1000L
+  private val timeoutCfgNb = 10_000L
   private val timeoutPaActivation = 1000L
   private val timeoutTxAtt = 1000L
 
@@ -251,6 +253,7 @@ class GammaMessageProcessor : KoinComponent {
     if (cfg.arfcn == 0) return false
     cellReadyStream.emit(Pair(cellIdx, false))
 
+    log("configCell::: $cellIdx, arfcn: ${cfg.arfcn}")
     // if band changed, deactivate old pa gpios first
     val paDeactivated =
       previous?.let {
@@ -265,6 +268,13 @@ class GammaMessageProcessor : KoinComponent {
         }
       } ?: true
     if (!paDeactivated) return false
+
+    log("configCell::: pa deactivated")
+    if (cfg.arfcn == previous?.arfcn) {
+      // maybe failed before.
+      delay(3000)
+    }
+    log("configCell::: delayed")
 
     // 通道2和4是4G通道，它们会之间的PA规则需要特殊处理
     // - 1 通道2
@@ -281,7 +291,8 @@ class GammaMessageProcessor : KoinComponent {
         when (cellIdx) {
           1 -> {
             val paSharedCellIdx = 3
-            val paSharedCellArfcn = (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
+            val paSharedCellArfcn =
+              (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
             if (paModel == PaModel.B97502) {
               if (Band.byArfcnDl(cfg.arfcn) == Band.B3 && Band.byArfcnDl(paSharedCellArfcn) == Band.B3) {
                 sendAndDelay(
@@ -307,7 +318,8 @@ class GammaMessageProcessor : KoinComponent {
 
           3 -> {
             val paSharedCellIdx = 1
-            val paSharedCellArfcn = (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
+            val paSharedCellArfcn =
+              (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
             if (paModel == PaModel.B97502) {
               if (Band.byArfcnDl(prev.arfcn) == Band.B40 && Band.byArfcnDl(paSharedCellArfcn) == Band.B40) {
                 sendAndDelay(
@@ -328,10 +340,12 @@ class GammaMessageProcessor : KoinComponent {
               true
             }
           }
+
           else -> true
         }
       } ?: true
     if (!sidePaDeactivated) return false
+    log("configCell::: side pa deactivated")
 
     // then initialize gpios for the new one
     val paInitialized =
@@ -341,6 +355,7 @@ class GammaMessageProcessor : KoinComponent {
         timeout = timeoutPaInitialization,
       )
     if (!paInitialized) return false
+    log("configCell::: pa initialized")
 
     // 配置频点信息
     CellSlot.fromIndex(cellIdx)?.let {
@@ -364,6 +379,7 @@ class GammaMessageProcessor : KoinComponent {
         return false
       }
     } ?: let { return false }
+    log("configCell::: cell configured")
 
     // 配置功率衰减
     val txAttConfigured =
@@ -378,6 +394,7 @@ class GammaMessageProcessor : KoinComponent {
         timeout = timeoutTxAtt,
       )
     if (!txAttConfigured) return false
+    log("configCell::: ta configured")
 
     // 配置启动PA控制口
     val paActivated =
@@ -417,16 +434,29 @@ class GammaMessageProcessor : KoinComponent {
   }
 
   /**
-   * send message and delay fixed time, assuming cmd successful
+   * send message and delay fixed time, ensuring the delay completes before returning
+   *
+   * This function emits a message and then waits for the specified timeout period.
+   * It's used for commands that don't have explicit acknowledgments.
    */
   private suspend fun sendAndDelay(
     cellIdx: Int,
     msg: TerminalToBoardMessage,
     timeout: Long = 1_000L,
   ): Boolean {
-    outStream.emit(msg)
-    delay(timeout)
-    return true
+    try {
+      // First emit the message
+      outStream.emit(msg)
+
+      // Wait for the specified timeout
+      delay(timeout)
+
+      // If we reach here, the delay completed successfully
+      return true
+    } catch (e: Exception) {
+      // If any exception occurs (like cancellation), return false
+      return false
+    }
   }
 
   private suspend fun updateCellArfcn(
