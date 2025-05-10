@@ -34,6 +34,10 @@ import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTimeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTxPowerOffsetCmd
+import com.wanontech.dimo.board.gamma.trm.StopCatchCmd
+import com.wanontech.dimo.board.gamma.trm.StopCatchLteCmd
+import com.wanontech.dimo.board.gamma.trm.StopTraceCmd
+import com.wanontech.dimo.board.gamma.trm.StopTraceLteCmd
 import com.wanontech.dimo.board.gamma.trm.TerminalToBoardMessage
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.data.saveable
@@ -140,9 +144,7 @@ class GammaMessageProcessor : KoinComponent {
       tickerFlow(period = 5.seconds)
         .onEach {
           if (boardStream.value.active) {
-            outStream.emit(
-              HeartbeatResponse(),
-            )
+            outStream.emit(HeartbeatResponse())
           }
         }.collect()
     }
@@ -171,11 +173,19 @@ class GammaMessageProcessor : KoinComponent {
               )
             emitterManagerJob = cfgManager?.start()
           } else {
-            outStream.emit(SetGpioModeCmd.off)
-            // TODO
-            // stop each cell's trace/catch
-            // based on provider's app
-            // no need to stop trace/capture
+//             stop each cell's trace/catch
+//             but, based on provider's app
+//             no need to stop trace/capture, why?
+            listOf(0, 2).forEach { cellIdx ->
+              sendAndDelay(StopTraceCmd(cellIdx), 100)
+              sendAndDelay(StopCatchCmd(cellIdx, false), 100)
+            }
+            listOf(1, 3).forEach { cellIdx ->
+              sendAndDelay(StopTraceLteCmd(cellIdx), 100)
+              sendAndDelay(StopCatchLteCmd(cellIdx, false), 100)
+            }
+//             not working?
+            sendAndDelay(SetGpioModeCmd.off)
           }
         }
     }
@@ -259,7 +269,6 @@ class GammaMessageProcessor : KoinComponent {
       previous?.let {
         if (Band.byArfcnDl(it.arfcn) != Band.byArfcnDl(cfg.arfcn)) {
           sendAndDelay(
-            cellIdx = cellIdx,
             msg = SetGpioModeCmd.deactivation(it.arfcn, cellIdx, paModel),
             timeout = timeoutPaDeactivation,
           )
@@ -296,7 +305,6 @@ class GammaMessageProcessor : KoinComponent {
             if (paModel == PaModel.B97502) {
               if (Band.byArfcnDl(cfg.arfcn) == Band.B3 && Band.byArfcnDl(paSharedCellArfcn) == Band.B3) {
                 sendAndDelay(
-                  cellIdx = paSharedCellIdx,
                   msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
                   timeout = timeoutPaDeactivation,
                 )
@@ -306,7 +314,6 @@ class GammaMessageProcessor : KoinComponent {
             } else {
               if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
                 sendAndDelay(
-                  cellIdx = paSharedCellIdx,
                   msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
                   timeout = timeoutPaDeactivation,
                 )
@@ -323,13 +330,11 @@ class GammaMessageProcessor : KoinComponent {
             if (paModel == PaModel.B97502) {
               if (Band.byArfcnDl(prev.arfcn) == Band.B40 && Band.byArfcnDl(paSharedCellArfcn) == Band.B40) {
                 sendAndDelay(
-                  cellIdx = paSharedCellIdx,
                   msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
                   timeout = timeoutPaDeactivation,
                 )
               } else if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
                 sendAndDelay(
-                  cellIdx = paSharedCellIdx,
                   msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
                   timeout = timeoutPaDeactivation,
                 )
@@ -350,7 +355,6 @@ class GammaMessageProcessor : KoinComponent {
     // then initialize gpios for the new one
     val paInitialized =
       sendAndDelay(
-        cellIdx = cellIdx,
         msg = SetGpioModeCmd.initialization(cfg.arfcn, cellIdx, paModel),
         timeout = timeoutPaInitialization,
       )
@@ -399,7 +403,6 @@ class GammaMessageProcessor : KoinComponent {
     // 配置启动PA控制口
     val paActivated =
       sendAndDelay(
-        cellIdx = cellIdx,
         msg = SetGpioModeCmd.activation(cfg.arfcn, cellIdx, paModel),
         timeout = timeoutPaActivation,
       )
@@ -440,7 +443,6 @@ class GammaMessageProcessor : KoinComponent {
    * It's used for commands that don't have explicit acknowledgments.
    */
   private suspend fun sendAndDelay(
-    cellIdx: Int,
     msg: TerminalToBoardMessage,
     timeout: Long = 1_000L,
   ): Boolean {
@@ -513,7 +515,7 @@ class GammaMessageProcessor : KoinComponent {
   private suspend fun onReportUeInfo(
     cellIdx: Int,
     ein: String,
-    ssi: Int,
+    ssi: Float,
     pack: MessagePack,
   ) {
     val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
@@ -532,13 +534,14 @@ class GammaMessageProcessor : KoinComponent {
             OLC_DIGITS,
           ),
         ein = ein,
-        ssi = ssi / 100.0f,
+        ssi = ssi,
         deviceId = deviceStream.value.id,
         boardExt =
           jsonSerde.encodeToString(
             ModuleExt(
               type = MountableType.Gamma,
               earfcn = currentBoard.cellStates[cellIdx].arfcn,
+              cellId = cellIdx,
             ),
           ),
       )
@@ -568,13 +571,11 @@ class GammaMessageProcessor : KoinComponent {
       }
 
       is ReportUeInfoMessage -> {
-        log(LM_GAMMA_PROC_PROCESS, "got reportUeInfo")
-        onReportUeInfo(cellIdx = msg.cellId, ein = msg.ue.imsi, ssi = msg.rssi, pack = pack)
+        onReportUeInfo(cellIdx = msg.cellId, ein = msg.ue.imsi, ssi = msg.ssi, pack = pack)
       }
 
       is ReportUeInfoLteMessage -> {
-        log(LM_GAMMA_PROC_PROCESS, "got reportUeLteInfo")
-        onReportUeInfo(cellIdx = msg.cellId, ein = msg.ue.imsi, ssi = msg.rssi, pack = pack)
+        onReportUeInfo(cellIdx = msg.cellId, ein = msg.ue.imsi, ssi = msg.ssi, pack = pack)
       }
 
       is QueryVersionAck -> eventManager.notify(message = "version info: $msg")

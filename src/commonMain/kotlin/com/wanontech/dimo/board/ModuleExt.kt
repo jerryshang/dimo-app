@@ -14,6 +14,7 @@ data class ModuleExt(
   val ssi: Float = dummySsi,
   val ssiDl: Float = 0.0f,
   val ssiUl: Float = 0.0f,
+  val cellId: Int = 0,
 ) {
   companion object {
     val None = ModuleExt(MountableType.Unspecified)
