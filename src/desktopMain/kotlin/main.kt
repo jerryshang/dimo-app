@@ -35,10 +35,11 @@ import org.koin.compose.KoinContext
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
+import java.util.Locale
 
 fun main() =
   application {
-    java.util.Locale.setDefault(java.util.Locale("zh", "CN"))
+    Locale.setDefault(Locale.of("zh", "CN"))
 
     Napier.base(DebugAntilog())
 

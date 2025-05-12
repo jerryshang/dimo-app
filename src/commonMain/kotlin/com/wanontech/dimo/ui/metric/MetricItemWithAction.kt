@@ -62,20 +62,26 @@ fun MetricItemWithAction(
         )
       }
     }
+
     Text(
       text = (metric.ssi * prefs.board.ssiScale.max).roundToInt().positiveOrEmpty(),
       style = Typography.label02,
       color = MehTheme.colors.textPrimary,
     )
+
     metric.boardExt?.let {
-        val ext = jsonSerde.decodeFromString<ModuleExt>(it)
+      val ext = jsonSerde.decodeFromString<ModuleExt>(it)
       if (ext.type == MountableType.Gamma) {
         Text(
-          text = ext.cellId.toString(),
+          text = (ext.cellId + 1).toString(),
           style = Typography.label02,
           color = MehTheme.colors.textPrimary,
         )
       }
-    }
+    } ?: Text(
+      text = " ",
+      style = Typography.label02,
+      color = MehTheme.colors.textPrimary,
+    )
   }
 }

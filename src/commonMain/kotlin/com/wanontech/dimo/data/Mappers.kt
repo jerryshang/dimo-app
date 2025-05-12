@@ -121,4 +121,5 @@ fun MetricDomain.Companion.from(row: SelectMetricsByMission) =
           source = Subject.Source.of(row.source),
         )
       },
+    boardExt = row.board_ext,
   )

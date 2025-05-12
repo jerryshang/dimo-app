@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -76,10 +77,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.Clock
-import kotlinx.serialization.encodeToString
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 const val LM_GAMMA_PROC_INIT = "GPcs.    init"
@@ -98,8 +99,7 @@ class GammaMessageProcessor : KoinComponent {
   private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
   private val activeEinsStream: StateFlow<List<String>> by inject(named("activeEins"))
   private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
-  private val cellReadyStream: MutableStateFlow<Pair<Int, Boolean>> =
-    MutableStateFlow(Pair(-1, false))
+
   private val workModeStream: MutableStateFlow<WorkMode> = MutableStateFlow(WorkMode.Unspecified)
   private val cellConfigStream: StateFlow<List<List<CellConfig>>> =
     boardStream
@@ -157,11 +157,10 @@ class GammaMessageProcessor : KoinComponent {
         .filter { it.active }
         .map { it.rfStatus == RfStatus.On }
         .distinctUntilChanged()
-        .collect {
-          println("rf status: $it")
+        .collect { board ->
           cfgManager?.stop() // Stop all jobs in cfgManager
           emitterManagerJob?.cancel()
-          if (it) {
+          if (board) {
             cfgManager =
               CellCfgEmitterManager(
                 scope = coroutineScope,
@@ -186,6 +185,18 @@ class GammaMessageProcessor : KoinComponent {
             }
 //             not working?
             sendAndDelay(SetGpioModeCmd.off)
+
+            // clear arfcn
+            boardMutex.withLock {
+              (boardStream.value as? BoardGamma)?.let { board ->
+                boardStream.emit(
+                  board.copy(
+                    cellStates =
+                      board.cellStates.map { it.copy(arfcn = -1, ready = false) },
+                  ),
+                )
+              }
+            }
           }
         }
     }
@@ -198,13 +209,14 @@ class GammaMessageProcessor : KoinComponent {
         .scan<List<String>, List<String>>(
           emptyList(),
         ) { previous, current ->
-          (boardStream.value as? BoardGamma)?.let { board ->
-//            if (!board.active || board.rfStatus != RfStatus.On) return@scan current
-            if (previous.isEmpty() && current.isNotEmpty() && board.funcMode == FunctionMode.Capture) {
-              workModeStream.emit(WorkMode.Catch)
-            } else if (previous.isNotEmpty() && current.isEmpty() && board.funcMode == FunctionMode.Trace) {
-              workModeStream.emit(WorkMode.Trace)
-            }
+          println("active subjects changed: $previous -> $current")
+//          val board = boardStream.value as? BoardGamma
+          if (previous.isEmpty() && current.isNotEmpty()) { // && board?.funcMode == FunctionMode.Capture) {
+            println("set to Trace ")
+            workModeStream.emit(WorkMode.Trace)
+          } else if (previous.isNotEmpty() && current.isEmpty()) { // && board?.funcMode == FunctionMode.Trace) {
+            println("set to Catch ")
+            workModeStream.emit(WorkMode.Catch)
           }
           current
         }.collect()
@@ -212,16 +224,39 @@ class GammaMessageProcessor : KoinComponent {
 
     // when cell ready, do start catch/trace/...
     coroutineScope.launch {
-      cellReadyStream.filter { it.first >= 0 && it.second }.collect { (cellIdx, _) ->
-        CellSlot
-          .fromIndex(cellIdx)
-          ?.let {
-            StartCmdBuilder
-              .cmdFor(it, workModeStream.value, activeEinsStream.value)
-          }?.let {
-            outStream.emit(it)
+      activeEinsStream
+        .combine(
+          boardStream
+            .map { it as? BoardGamma }
+            .filterNotNull()
+            .map { it.cellStates },
+        ) { eins, cellStates -> Pair(eins, cellStates.map { it.ready }) }
+        .distinctUntilChanged()
+        .collect { (eins, cellReadies) ->
+//
+          cellReadies.forEachIndexed { cellIdx, ready ->
+            if (!ready) return@forEachIndexed
+            // stop old mode if ein changes
+            // there is some problem to fix
+            if (cellIdx == 0 || cellIdx == 2) {
+              sendAndDelay(StopTraceCmd(cellIdx), 100)
+              sendAndDelay(StopCatchCmd(cellIdx, false), 100)
+            }
+            if (cellIdx == 1 || cellIdx == 3) {
+              sendAndDelay(StopTraceLteCmd(cellIdx), 100)
+              sendAndDelay(StopCatchLteCmd(cellIdx, false), 100)
+            }
+
+            CellSlot
+              .fromIndex(cellIdx)
+              ?.let {
+                val workMode = if (eins.isEmpty()) WorkMode.Catch else WorkMode.Trace
+                StartCmdBuilder.cmdFor(it, workMode, eins)
+              }?.let {
+                sendAndDelay(it, 100)
+              }
           }
-      }
+        }
     }
   }
 
@@ -229,23 +264,28 @@ class GammaMessageProcessor : KoinComponent {
     rfStatus: RfStatus = RfStatus.Unspecified,
     funcMode: FunctionMode = FunctionMode.Unspecified,
   ) {
-    (boardStream.value as? BoardGamma)?.let { board ->
-      boardStream.emit(
-        board.copy(
-          rfStatus = if (rfStatus == RfStatus.Unspecified) board.rfStatus else rfStatus,
-          funcMode = if (funcMode == FunctionMode.Unspecified) board.funcMode else funcMode,
-        ),
-      )
+    boardMutex.withLock {
+      (boardStream.value as? BoardGamma)?.let { board ->
+        boardStream.emit(
+          board.copy(
+            rfStatus = if (rfStatus == RfStatus.Unspecified) board.rfStatus else rfStatus,
+            funcMode = if (funcMode == FunctionMode.Unspecified) board.funcMode else funcMode,
+          ),
+        )
+      }
     }
   }
 
-  private val mutex = Mutex()
+  private val waitingMutex = Mutex()
   private val waitingMap = mutableMapOf<Int, CompletableDeferred<Boolean>>()
-  private val timeoutPaDeactivation = 1000L
-  private val timeoutPaInitialization = 1000L
-  private val timeoutCfgNb = 10_000L
-  private val timeoutPaActivation = 1000L
-  private val timeoutTxAtt = 1000L
+
+  // Mutex to protect boardStream updates
+  private val boardMutex = Mutex()
+  private val timeoutPaDeactivation = 1_000L
+  private val timeoutPaInitialization = 1_000L
+  private val timeoutCfgNb = 59_000L
+  private val timeoutPaActivation = 1_000L
+  private val timeoutTxAtt = 1_000L
 
   /**
    * polling the cell config
@@ -261,29 +301,33 @@ class GammaMessageProcessor : KoinComponent {
     previous: CellConfig?,
   ): Boolean {
     if (cfg.arfcn == 0) return false
-    cellReadyStream.emit(Pair(cellIdx, false))
+    updateCellReady(cellIdx, false)
 
-    log("configCell::: $cellIdx, arfcn: ${cfg.arfcn}")
+    log("configCell($cellIdx)::: to arfcn: ${cfg.arfcn}")
     // if band changed, deactivate old pa gpios first
     val paDeactivated =
-      previous?.let {
-        if (Band.byArfcnDl(it.arfcn) != Band.byArfcnDl(cfg.arfcn)) {
-          sendAndDelay(
-            msg = SetGpioModeCmd.deactivation(it.arfcn, cellIdx, paModel),
-            timeout = timeoutPaDeactivation,
-          )
-        } else {
-          true
-        }
-      } ?: true
+      previous
+        ?.let {
+          if (Band.byArfcnDl(it.arfcn) != Band.byArfcnDl(cfg.arfcn)) {
+            sendAndDelay(
+              msg = SetGpioModeCmd.deactivation(it.arfcn, cellIdx, paModel),
+              timeout = timeoutPaDeactivation,
+            )
+          } else {
+            true
+          }
+        }.also {
+          log("configCell($cellIdx)::: pa deactivated")
+        } ?: true
     if (!paDeactivated) return false
 
-    log("configCell::: pa deactivated")
+    log("configCell($cellIdx)::: prev arfcn: ${previous?.arfcn}")
+
     if (cfg.arfcn == previous?.arfcn) {
       // maybe failed before.
-      delay(3000)
+      delay(Random.nextInt(3, 7) * 1000L)
+      log("configCell($cellIdx)::: delayed")
     }
-    log("configCell::: delayed")
 
     // 通道2和4是4G通道，它们会之间的PA规则需要特殊处理
     // - 1 通道2
@@ -296,61 +340,63 @@ class GammaMessageProcessor : KoinComponent {
     // 		- 如果要关B40，且通道2也是B40，把通道4的B40一起关掉
     // 		- 如果要开B39，且通道2是B8，把通道2的B8关掉
     val sidePaDeactivated =
-      previous?.let { prev ->
-        when (cellIdx) {
-          1 -> {
-            val paSharedCellIdx = 3
-            val paSharedCellArfcn =
-              (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
-            if (paModel == PaModel.B97502) {
-              if (Band.byArfcnDl(cfg.arfcn) == Band.B3 && Band.byArfcnDl(paSharedCellArfcn) == Band.B3) {
-                sendAndDelay(
-                  msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                  timeout = timeoutPaDeactivation,
-                )
+      previous
+        ?.let { prev ->
+          when (cellIdx) {
+            1 -> {
+              val paSharedCellIdx = 3
+              val paSharedCellArfcn =
+                (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
+              if (paModel == PaModel.B97502) {
+                if (Band.byArfcnDl(cfg.arfcn) == Band.B3 && Band.byArfcnDl(paSharedCellArfcn) == Band.B3) {
+                  sendAndDelay(
+                    msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
+                    timeout = timeoutPaDeactivation,
+                  )
+                } else {
+                  true
+                }
               } else {
-                true
+                if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
+                  sendAndDelay(
+                    msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
+                    timeout = timeoutPaDeactivation,
+                  )
+                } else {
+                  true
+                }
               }
-            } else {
-              if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
-                sendAndDelay(
-                  msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                  timeout = timeoutPaDeactivation,
-                )
+            }
+
+            3 -> {
+              val paSharedCellIdx = 1
+              val paSharedCellArfcn =
+                (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
+              if (paModel == PaModel.B97502) {
+                if (Band.byArfcnDl(prev.arfcn) == Band.B40 && Band.byArfcnDl(paSharedCellArfcn) == Band.B40) {
+                  sendAndDelay(
+                    msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
+                    timeout = timeoutPaDeactivation,
+                  )
+                } else if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
+                  sendAndDelay(
+                    msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
+                    timeout = timeoutPaDeactivation,
+                  )
+                } else {
+                  true
+                }
               } else {
                 true
               }
             }
-          }
 
-          3 -> {
-            val paSharedCellIdx = 1
-            val paSharedCellArfcn =
-              (boardStream.value as? BoardGamma)?.cellStates?.get(paSharedCellIdx)?.arfcn ?: 0
-            if (paModel == PaModel.B97502) {
-              if (Band.byArfcnDl(prev.arfcn) == Band.B40 && Band.byArfcnDl(paSharedCellArfcn) == Band.B40) {
-                sendAndDelay(
-                  msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                  timeout = timeoutPaDeactivation,
-                )
-              } else if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
-                sendAndDelay(
-                  msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                  timeout = timeoutPaDeactivation,
-                )
-              } else {
-                true
-              }
-            } else {
-              true
-            }
+            else -> true
           }
-
-          else -> true
-        }
-      } ?: true
+        }.also {
+          log("configCell($cellIdx)::: side pa deactivated")
+        } ?: true
     if (!sidePaDeactivated) return false
-    log("configCell::: side pa deactivated")
 
     // then initialize gpios for the new one
     val paInitialized =
@@ -359,31 +405,35 @@ class GammaMessageProcessor : KoinComponent {
         timeout = timeoutPaInitialization,
       )
     if (!paInitialized) return false
-    log("configCell::: pa initialized")
+    log("configCell($cellIdx)::: pa initialized")
 
     // 配置频点信息
-    CellSlot.fromIndex(cellIdx)?.let {
-      val airSync = (boardStream.value as? BoardGamma)?.airSync == 1
-      val cmdCfgNb =
-        CellCfgCmdBuilder.cmdFor(
-          cellSlot = it,
-          cfg = cfg,
-          airSync = airSync,
-          isB97502 = paModel == PaModel.B97502,
-        )
-      val nbConfigured =
-        sendAndWait(
-          cellIdx = cellIdx,
-          msg = cmdCfgNb,
-          timeout = timeoutCfgNb,
-        )
-      updateCellArfcn(cellIdx, cfg.arfcn)
-      if (!nbConfigured) {
-        updateCellArfcn(cellIdx, previous?.arfcn ?: 0)
-        return false
-      }
-    } ?: let { return false }
-    log("configCell::: cell configured")
+    CellSlot
+      .fromIndex(cellIdx)
+      ?.let {
+        val airSync = (boardStream.value as? BoardGamma)?.airSync == 1
+        val cmdCfgNb =
+          CellCfgCmdBuilder.cmdFor(
+            cellSlot = it,
+            cfg = cfg,
+            airSync = airSync,
+            isB97502 = paModel == PaModel.B97502,
+          )
+
+        updateCellArfcn(cellIdx, cfg.arfcn)
+        val nbConfigured =
+          sendAndWait(
+            cellIdx = cellIdx,
+            msg = cmdCfgNb,
+            timeout = timeoutCfgNb,
+          )
+        if (!nbConfigured) {
+          updateCellArfcn(cellIdx, -1)
+          return false
+        }
+      }.also {
+        log("configCell($cellIdx)::: cell configured")
+      } ?: let { return false }
 
     // 配置功率衰减
     val txAttConfigured =
@@ -398,7 +448,7 @@ class GammaMessageProcessor : KoinComponent {
         timeout = timeoutTxAtt,
       )
     if (!txAttConfigured) return false
-    log("configCell::: ta configured")
+    log("configCell($cellIdx)::: ta configured")
 
     // 配置启动PA控制口
     val paActivated =
@@ -408,7 +458,8 @@ class GammaMessageProcessor : KoinComponent {
       )
 
     if (paActivated) {
-      cellReadyStream.emit(Pair(cellIdx, true))
+      log("configCell($cellIdx)::: pa activated")
+      updateCellReady(cellIdx, true)
     }
 
     return paActivated
@@ -416,23 +467,44 @@ class GammaMessageProcessor : KoinComponent {
 
   /**
    * send message and wait for processMessage to complete it
+   * Ensures a minimum blocking time of 500ms even if the deferred completes sooner
    */
   private suspend fun sendAndWait(
     cellIdx: Int,
     msg: TerminalToBoardMessage,
     timeout: Long = 1_000L,
+    minBlockTime: Long = 500L, // Minimum time to block in milliseconds
   ): Boolean {
+    // Record the start time
+    val startTime = Clock.System.now().toEpochMilliseconds()
+
+    // Emit the message
     outStream.emit(msg)
+
+    // Create and register the deferred
     val deferred = CompletableDeferred<Boolean>()
-    mutex.withLock {
+    waitingMutex.withLock {
       waitingMap[cellIdx] = deferred
     }
+
+    // Wait for the result with timeout
     val ackResult =
       withTimeoutOrNull(timeout) {
         deferred.await()
       } ?: false
+
+    // Cancel the deferred
     deferred.cancel()
-    mutex.withLock { waitingMap.remove(cellIdx) }
+    waitingMutex.withLock { waitingMap.remove(cellIdx) }
+
+    // Calculate how much time has elapsed
+    val elapsedTime = Clock.System.now().toEpochMilliseconds() - startTime
+
+    // If we completed faster than minBlockTime, delay for the remaining time
+    if (elapsedTime < minBlockTime) {
+      delay(minBlockTime - elapsedTime)
+    }
+
     return ackResult
   }
 
@@ -465,19 +537,45 @@ class GammaMessageProcessor : KoinComponent {
     cellIdx: Int,
     arfcn: Int,
   ) {
-    (boardStream.value as? BoardGamma)?.let { board ->
-      boardStream.emit(
-        board.copy(
-          cellStates =
-            board.cellStates.mapIndexed { idx, state ->
-              if (idx == cellIdx) {
-                state.copy(arfcn = arfcn)
-              } else {
-                state
-              }
-            },
-        ),
-      )
+    boardMutex.withLock {
+      (boardStream.value as? BoardGamma)?.let { board ->
+        println("updateCellArfcn::: $cellIdx, $arfcn")
+        boardStream.emit(
+          board.copy(
+            cellStates =
+              board.cellStates.mapIndexed { idx, state ->
+                if (idx == cellIdx) {
+                  state.copy(arfcn = arfcn)
+                } else {
+                  state
+                }
+              },
+          ),
+        )
+      }
+    }
+  }
+
+  private suspend fun updateCellReady(
+    cellIdx: Int,
+    ready: Boolean,
+  ) {
+    boardMutex.withLock {
+      (boardStream.value as? BoardGamma)?.let { board ->
+        println("update cell ready::: $cellIdx, $ready")
+        boardStream.emit(
+          board.copy(
+            cellStates =
+              board.cellStates.mapIndexed { idx, state ->
+                if (idx == cellIdx) {
+                  state.copy(ready = ready)
+                } else {
+                  state
+                }
+              },
+          ),
+        )
+      }
     }
   }
 
@@ -503,13 +601,13 @@ class GammaMessageProcessor : KoinComponent {
   suspend fun startRf() {
     updateBoard(rfStatus = RfStatus.On)
     // i don't know if it needed
-    workModeStream.emit(if (activeEinsStream.value.isEmpty()) WorkMode.Catch else WorkMode.Trace)
+//    workModeStream.emit(if (activeEinsStream.value.isEmpty()) WorkMode.Catch else WorkMode.Trace)
   }
 
   suspend fun stopRf() {
     updateBoard(rfStatus = RfStatus.Off)
     // i don't know if it needed
-    workModeStream.emit(WorkMode.Unspecified)
+//    workModeStream.emit(WorkMode.Unspecified)
   }
 
   private suspend fun onReportUeInfo(
@@ -519,6 +617,7 @@ class GammaMessageProcessor : KoinComponent {
     pack: MessagePack,
   ) {
     val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
+    println("onReportUeInfo::: $cellIdx, $ein, $ssi")
     val metric =
       Metric(
         id = id(),
@@ -557,17 +656,32 @@ class GammaMessageProcessor : KoinComponent {
     msg: BoardToTerminalMessage,
     pack: MessagePack = MessagePack.GammaToTerminal,
   ) {
-    val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
     when (msg) {
       is HeartbeatMessage -> {
 //        log(LM_GAMMA_PROC_PROCESS, "got heartbeat")
-        boardStream.emit(
-          currentBoard.copy(
-            active = true,
-            lastSeen = Clock.System.now(),
-            cellStates = msg.cellStates,
-          ),
-        )
+        boardMutex.withLock {
+          val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
+          boardStream.emit(
+            currentBoard.copy(
+              active = true,
+              lastSeen = Clock.System.now(),
+              cellStates =
+                currentBoard.cellStates.map { state ->
+                  msg.cellStates
+                    .firstOrNull { state.idx == it.idx }
+                    ?.let {
+                      if (it.gnbState.isWorking || true) {
+                        state.copy(gnbState = it.gnbState, airSyncState = it.airSyncState)
+                      } else {
+                        // wipe out arfcn when cell is not working
+                        it
+                      }
+                    }
+                    ?: state
+                },
+            ),
+          )
+        }
       }
 
       is ReportUeInfoMessage -> {
@@ -583,18 +697,21 @@ class GammaMessageProcessor : KoinComponent {
       is GetCellCfgAck -> {
         eventManager.notify(message = "got cell cfg")
         if (msg is GetCellCfgSimpleAck) {
-          boardStream.emit(
-            currentBoard.copy(
-              cellStates =
-                currentBoard.cellStates.mapIndexed { idx, cellState ->
-                  if (idx == msg.cellId) {
-                    cellState.copy(arfcn = msg.arfcnDl)
-                  } else {
-                    cellState
-                  }
-                },
-            ),
-          )
+          boardMutex.withLock {
+            val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
+            boardStream.emit(
+              currentBoard.copy(
+                cellStates =
+                  currentBoard.cellStates.mapIndexed { idx, cellState ->
+                    if (idx == msg.cellId) {
+                      cellState.copy(arfcn = msg.arfcnDl)
+                    } else {
+                      cellState
+                    }
+                  },
+              ),
+            )
+          }
         } else {
           TODO()
         }
@@ -602,26 +719,28 @@ class GammaMessageProcessor : KoinComponent {
 
       is CfgNbAck -> {
         eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
-        mutex.withLock {
+        waitingMutex.withLock {
           waitingMap[msg.cellId]?.complete(msg.result)
         }
       }
 
       is CfgNbLteAck -> {
         eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
-        mutex.withLock {
+        waitingMutex.withLock {
           waitingMap[msg.cellId]?.complete(msg.result)
         }
       }
 
       is SetGpioModeAck -> {
-        eventManager.notify(message = "set gpio mode, success: ${msg.result}")
+        if (!msg.result) {
+          eventManager.notify(message = "set gpio mode, success: ${msg.result}")
+        }
         // there is no cell for this command
       }
 
       is SetTxPowerOffsetAck -> {
         eventManager.notify(message = "set tx power att cell ${msg.cellId}, success: ${msg.result}")
-        mutex.withLock {
+        waitingMutex.withLock {
           waitingMap[msg.cellId]?.complete(msg.result)
         }
       }
