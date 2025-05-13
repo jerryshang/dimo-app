@@ -395,11 +395,33 @@ compose.desktop {
         TargetFormat.Msi,
         TargetFormat.Deb,
       )
-      packageName = "com.wanontech.dimo"
+      packageName = "Dimo"
       packageVersion = verPackage
+      copyright = "© 2024 Wanontech. All rights reserved."
+//      modules("jdk.crypto.ec")
+//      modules("java.sql")
+      // https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-native-distribution.html#including-jdk-modules
+      includeAllModules = true
+
+      macOS {
+        bundleID = "com.wanontech.dimo"
+        dockName = "Dimo"
+        infoPlist {
+          extraKeysRawXml = macExtraPlistKeys
+        }
+      }
     }
   }
 }
+
+val macExtraPlistKeys: String
+  get() =
+    """
+    <key>LSBackgroundOnly</key>
+    <false/>
+    <key>LSUIElement</key>
+    <false/>
+    """.trimIndent()
 
 tasks.withType<Test>().configureEach {
   useJUnitPlatform()

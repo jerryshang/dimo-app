@@ -725,7 +725,9 @@ class GammaMessageProcessor : KoinComponent {
       }
 
       is CfgNbLteAck -> {
-        eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
+        if (!msg.result) {
+          eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
+        }
         waitingMutex.withLock {
           waitingMap[msg.cellId]?.complete(msg.result)
         }

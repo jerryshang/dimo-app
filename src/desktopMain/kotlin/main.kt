@@ -39,7 +39,8 @@ import java.util.Locale
 
 fun main() =
   application {
-    Locale.setDefault(Locale.of("zh", "CN"))
+    println(">>> application start")
+    Locale.setDefault(Locale("zh", "CN"))
 
     Napier.base(DebugAntilog())
 
@@ -129,6 +130,7 @@ fun main() =
         state = rememberWindowState(width = 768.dp, height = 432.dp),
         title = APP_TITLE,
       ) {
+        println(">>> Window created")
         App(
           vm = viewModel,
           mapViewModel =
