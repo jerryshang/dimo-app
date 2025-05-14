@@ -43,6 +43,14 @@ fun SyncSwitcher() {
   val updateBoard = LocalUpdateBoard.current
   val enqueue = LocalEnqueue.current
 
+  val syncMode =
+    when (board) {
+      is Board.BoardAlpha -> board.syncSource
+      is Board.BoardBeta -> board.syncSource
+      is BoardGamma -> board.syncSource
+      else -> SyncSource.Unspecified
+    }
+
   val setSyncMode: (mode: SyncSource) -> Unit = { mode ->
     when (board) {
       is Board.BoardAlpha -> {
@@ -68,7 +76,7 @@ fun SyncSwitcher() {
     when (board) {
       is Board.BoardAlpha -> listOf(SyncSource.Gps, SyncSource.Free, SyncSource.Air)
       is Board.BoardBeta -> listOf(SyncSource.Gps, SyncSource.Air)
-      is BoardGamma -> listOf(SyncSource.Gps, SyncSource.Air)
+      is BoardGamma -> listOf(SyncSource.Gps, SyncSource.Air) - syncMode
       else -> listOf()
     }
 
@@ -78,7 +86,7 @@ fun SyncSwitcher() {
       onClick = {
         expanded = !expanded
       },
-      icon = "trigger",
+      icon = if (board is BoardGamma) syncMode.iconName else "trigger",
       iconSize = IconSize.Expressive,
       size = ControlSize.Medium,
       enabled = board.active,

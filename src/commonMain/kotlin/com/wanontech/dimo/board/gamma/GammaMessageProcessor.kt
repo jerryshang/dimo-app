@@ -30,6 +30,8 @@ import com.wanontech.dimo.board.gamma.brd.StopCatchLteAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
 import com.wanontech.dimo.board.gamma.brd.UnknownBoardMessage
+import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
+import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
 import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTimeCmd
@@ -281,11 +283,7 @@ class GammaMessageProcessor : KoinComponent {
 
   // Mutex to protect boardStream updates
   private val boardMutex = Mutex()
-  private val timeoutPaDeactivation = 1_000L
-  private val timeoutPaInitialization = 1_000L
-  private val timeoutCfgNb = 59_000L
-  private val timeoutPaActivation = 1_000L
-  private val timeoutTxAtt = 1_000L
+  private val cfgMutex = Mutex()
 
   /**
    * polling the cell config
@@ -301,9 +299,11 @@ class GammaMessageProcessor : KoinComponent {
     previous: CellConfig?,
   ): Boolean {
     if (cfg.arfcn == 0) return false
+    log("cellId=$cellIdx::: -----------------------")
+
     updateCellReady(cellIdx, false)
 
-    log("configCell($cellIdx)::: to arfcn: ${cfg.arfcn}")
+    log("cellId=$cellIdx::: try switch arfcn to ${cfg.arfcn}, from: ${previous?.arfcn}")
     // if band changed, deactivate old pa gpios first
     val paDeactivated =
       previous
@@ -311,22 +311,20 @@ class GammaMessageProcessor : KoinComponent {
           if (Band.byArfcnDl(it.arfcn) != Band.byArfcnDl(cfg.arfcn)) {
             sendAndDelay(
               msg = SetGpioModeCmd.deactivation(it.arfcn, cellIdx, paModel),
-              timeout = timeoutPaDeactivation,
+              timeout = Timeouts.paDeactivation,
             )
           } else {
             true
           }
         }.also {
-          log("configCell($cellIdx)::: pa deactivated")
+          log("cellId=$cellIdx::: pa deactivated")
         } ?: true
     if (!paDeactivated) return false
 
-    log("configCell($cellIdx)::: prev arfcn: ${previous?.arfcn}")
-
     if (cfg.arfcn == previous?.arfcn) {
       // maybe failed before.
-      delay(Random.nextInt(3, 7) * 1000L)
-      log("configCell($cellIdx)::: delayed")
+      delay(Random.nextLong(1000, 3000))
+      log("cellId=$cellIdx::: postponed some seconds")
     }
 
     // 通道2和4是4G通道，它们会之间的PA规则需要特殊处理
@@ -351,7 +349,7 @@ class GammaMessageProcessor : KoinComponent {
                 if (Band.byArfcnDl(cfg.arfcn) == Band.B3 && Band.byArfcnDl(paSharedCellArfcn) == Band.B3) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = timeoutPaDeactivation,
+                    timeout = Timeouts.paDeactivation,
                   )
                 } else {
                   true
@@ -360,7 +358,7 @@ class GammaMessageProcessor : KoinComponent {
                 if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = timeoutPaDeactivation,
+                    timeout = Timeouts.paDeactivation,
                   )
                 } else {
                   true
@@ -376,12 +374,12 @@ class GammaMessageProcessor : KoinComponent {
                 if (Band.byArfcnDl(prev.arfcn) == Band.B40 && Band.byArfcnDl(paSharedCellArfcn) == Band.B40) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = timeoutPaDeactivation,
+                    timeout = Timeouts.paDeactivation,
                   )
                 } else if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = timeoutPaDeactivation,
+                    timeout = Timeouts.paDeactivation,
                   )
                 } else {
                   true
@@ -394,7 +392,7 @@ class GammaMessageProcessor : KoinComponent {
             else -> true
           }
         }.also {
-          log("configCell($cellIdx)::: side pa deactivated")
+          log("cellId=$cellIdx::: side pa deactivated")
         } ?: true
     if (!sidePaDeactivated) return false
 
@@ -402,10 +400,10 @@ class GammaMessageProcessor : KoinComponent {
     val paInitialized =
       sendAndDelay(
         msg = SetGpioModeCmd.initialization(cfg.arfcn, cellIdx, paModel),
-        timeout = timeoutPaInitialization,
+        timeout = Timeouts.paInitialization,
       )
     if (!paInitialized) return false
-    log("configCell($cellIdx)::: pa initialized")
+    log("cellId=$cellIdx::: pa initialized")
 
     // 配置频点信息
     CellSlot
@@ -425,15 +423,22 @@ class GammaMessageProcessor : KoinComponent {
           sendAndWait(
             cellIdx = cellIdx,
             msg = cmdCfgNb,
-            timeout = timeoutCfgNb,
+            timeout = Timeouts.cfgNb,
           )
         if (!nbConfigured) {
           updateCellArfcn(cellIdx, -1)
+          log("cellId=$cellIdx::: arfcn configured failed")
+          return false
+        }
+        if (boardStream.value.rfStatus != RfStatus.On) {
+          log("cellId=$cellIdx::: rf is off, fail me")
           return false
         }
       }.also {
-        log("configCell($cellIdx)::: cell configured")
-      } ?: let { return false }
+        log("cellId=$cellIdx::: arfcn configured to ${cfg.arfcn}")
+      } ?: let {
+      return false
+    }
 
     // 配置功率衰减
     val txAttConfigured =
@@ -445,20 +450,20 @@ class GammaMessageProcessor : KoinComponent {
             arfcn = cfg.arfcn,
             txAtten = 0,
           ),
-        timeout = timeoutTxAtt,
+        timeout = Timeouts.txAtt,
       )
     if (!txAttConfigured) return false
-    log("configCell($cellIdx)::: ta configured")
+    log("cellId=$cellIdx::: ta configured")
 
     // 配置启动PA控制口
     val paActivated =
       sendAndDelay(
         msg = SetGpioModeCmd.activation(cfg.arfcn, cellIdx, paModel),
-        timeout = timeoutPaActivation,
+        timeout = Timeouts.paActivation,
       )
 
     if (paActivated) {
-      log("configCell($cellIdx)::: pa activated")
+      log("cellId=$cellIdx::: pa activated")
       updateCellReady(cellIdx, true)
     }
 
@@ -478,8 +483,15 @@ class GammaMessageProcessor : KoinComponent {
     // Record the start time
     val startTime = Clock.System.now().toEpochMilliseconds()
 
-    // Emit the message
-    outStream.emit(msg)
+    if (msg is CfgNbCmd || msg is CfgNbLteCmd) {
+      cfgMutex.withLock {
+        outStream.emit(msg)
+        delay(Random.nextLong(100, 300))
+      }
+    } else {
+      // Emit the message
+      outStream.emit(msg)
+    }
 
     // Create and register the deferred
     val deferred = CompletableDeferred<Boolean>()
@@ -539,7 +551,7 @@ class GammaMessageProcessor : KoinComponent {
   ) {
     boardMutex.withLock {
       (boardStream.value as? BoardGamma)?.let { board ->
-        println("updateCellArfcn::: $cellIdx, $arfcn")
+        log("cellId=$cellIdx::: set board to $arfcn")
         boardStream.emit(
           board.copy(
             cellStates =
@@ -562,7 +574,7 @@ class GammaMessageProcessor : KoinComponent {
   ) {
     boardMutex.withLock {
       (boardStream.value as? BoardGamma)?.let { board ->
-        println("update cell ready::: $cellIdx, $ready")
+        log("cellId=$cellIdx::: set ready to $ready")
         boardStream.emit(
           board.copy(
             cellStates =
@@ -617,7 +629,7 @@ class GammaMessageProcessor : KoinComponent {
     pack: MessagePack,
   ) {
     val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
-    println("onReportUeInfo::: $cellIdx, $ein, $ssi")
+    log("cellId=$cellIdx::: got ue info: $ein, $ssi")
     val metric =
       Metric(
         id = id(),
@@ -718,16 +730,14 @@ class GammaMessageProcessor : KoinComponent {
       }
 
       is CfgNbAck -> {
-        eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
+        log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
         waitingMutex.withLock {
           waitingMap[msg.cellId]?.complete(msg.result)
         }
       }
 
       is CfgNbLteAck -> {
-        if (!msg.result) {
-          eventManager.notify(message = "config cell ${msg.cellId}, success: ${msg.result}")
-        }
+        log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
         waitingMutex.withLock {
           waitingMap[msg.cellId]?.complete(msg.result)
         }
@@ -741,32 +751,49 @@ class GammaMessageProcessor : KoinComponent {
       }
 
       is SetTxPowerOffsetAck -> {
-        eventManager.notify(message = "set tx power att cell ${msg.cellId}, success: ${msg.result}")
+//        eventManager.notify(message = "set tx power att cell ${msg.cellId}, success: ${msg.result}")
         waitingMutex.withLock {
           waitingMap[msg.cellId]?.complete(msg.result)
         }
       }
 
       is StartCatchAck -> {
-        log(LM_GAMMA_PROC_PROCESS, "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
-        eventManager.post(message = "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        log("cellId=${msg.cellId}::: start catch result: ${msg.result}")
+//        eventManager.post(message = "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
 
       is StartCatchLteAck -> {
-        log(
-          LM_GAMMA_PROC_PROCESS,
-          "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}",
-        )
-        eventManager.post(message = "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        log("cellId=${msg.cellId}::: start catch lte result: ${msg.result}")
+//        eventManager.post(message = "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
 
-      is StartTraceAck -> eventManager.post(message = "start trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StartTraceLteAck -> eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopCatchAck -> eventManager.post(message = "stop catch mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopCatchLteAck -> eventManager.post(message = "stop lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopTraceAck -> eventManager.post(message = "stop trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is StopTraceLteAck -> eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
-      is SetTimeAck -> eventManager.post(message = "set time ack")
+      is StartTraceAck -> {
+        log("cellId=${msg.cellId}::: start trace result: ${msg.result}")
+//        eventManager.post(message = "start trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
+      is StartTraceLteAck -> {
+        log("cellId=${msg.cellId}::: start trace lte result: ${msg.result}")
+//        eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
+      is StopCatchAck -> {
+        log("cellId=${msg.cellId}::: stop catch result: ${msg.result}")
+//        eventManager.post(message = "stop catch mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
+      is StopCatchLteAck -> {
+        log("cellId=${msg.cellId}::: stop catch lte result: ${msg.result}")
+//        eventManager.post(message = "stop lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
+      is StopTraceAck -> {
+        log("cellId=${msg.cellId}::: stop trace result: ${msg.result}")
+//        eventManager.post(message = "stop trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
+      is StopTraceLteAck -> {
+        log("cellId=${msg.cellId}::: stop trace lte result: ${msg.result}")
+//        eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
+      }
+      is SetTimeAck -> {
+        eventManager.post(message = "set time ack")
+      }
       is UnknownBoardMessage -> TODO()
     }
   }
