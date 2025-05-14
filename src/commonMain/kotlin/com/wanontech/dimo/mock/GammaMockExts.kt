@@ -53,8 +53,13 @@ fun HeartbeatMessage.Companion.mock(paState: PaState): HeartbeatMessage =
     wifiSsid = "TestSSID",
     devId = "DUMMY-DEVICE-ID-001",
     btName = "DemoBT",
-    voltage = listOf(3700, 3650),
-    temperature = listOf(42, 43, 41),
+    voltage = listOf(Random.nextInt(30000, 37000), 0),
+    temperature =
+      listOf(
+        Random.nextInt(40000, 50000),
+        Random.nextInt(40000, 50000),
+        Random.nextInt(40000, 50000),
+      ),
     workMode = WorkMode.Catch,
     devState = 0,
     devName = "GammaBoard",

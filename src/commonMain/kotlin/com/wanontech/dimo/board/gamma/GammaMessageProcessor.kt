@@ -691,6 +691,15 @@ class GammaMessageProcessor : KoinComponent {
                     }
                     ?: state
                 },
+              boardStates =
+                BoardGamma.BoardState(
+                  voltage = msg.voltage.first(),
+                  voltageBattery = msg.voltage[1],
+                  temperature = msg.temperature.first(),
+                  temperatureChip = msg.temperature[1],
+                  temperatureRf = msg.temperature[2],
+                  deviceState = msg.devState,
+                ),
             ),
           )
         }

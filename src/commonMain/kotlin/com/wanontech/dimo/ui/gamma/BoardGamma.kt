@@ -1,6 +1,5 @@
 package com.wanontech.dimo.ui.gamma
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.Band
-import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.ui.LocalPrefs
 import dev.tireless.meh.SvgIcon
@@ -31,19 +29,66 @@ fun BoardGamma(
 ) {
   val prefs = LocalPrefs.current
 
-  Crossfade(targetState = board.rfStatus == RfStatus.On) { state ->
-    if (state) {
+  if (prefs.engineering.engineeringEnabled) {
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
       SvgIcon(
         name = "flash",
-        size = IconSize.Expressive,
-        tint = if (board.active) MehTheme.colors.supportSuccess else MehTheme.colors.iconDisabled,
+        size = IconSize.Medium,
       )
-    } else {
-      SvgIcon(
-        name = "flash--off",
-        size = IconSize.Expressive,
-        tint = if (board.active) MehTheme.colors.iconSecondary else MehTheme.colors.iconDisabled,
-      )
+      Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+//        Text(
+//          text = "电压",
+//          style = Typography.label01,
+//        )
+        Text(
+          text = board.boardStates.voltage.fmtFloat(),
+          style = Typography.label01,
+        )
+      }
+      Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        SvgIcon(
+          name = "temperature",
+          size = IconSize.Medium,
+        )
+        Column {
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+            Text(
+              text = "B",
+              style = Typography.label01,
+            )
+            Text(
+              text = board.boardStates.temperature.fmtFloat(),
+              style = Typography.label01,
+            )
+          }
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+            Text(
+              text = "C",
+              style = Typography.label01,
+            )
+            Text(
+              text = board.boardStates.temperatureChip.fmtFloat(),
+              style = Typography.label01,
+            )
+          }
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+            Text(
+              text = "R",
+              style = Typography.label01,
+            )
+            Text(
+              text = board.boardStates.temperatureRf.fmtFloat(),
+              style = Typography.label01,
+            )
+          }
+        }
+      }
     }
   }
 
@@ -115,3 +160,5 @@ fun BoardGamma(
 }
 
 fun Int.label() = if (this <= 0) " " else this.toString()
+
+fun Int.fmtFloat() = if (this == Int.MIN_VALUE) "--" else String.format("%.2f", this / 1000.0f)
