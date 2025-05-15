@@ -36,6 +36,7 @@ fun BoardGamma(
     ) {
       SvgIcon(
         name = "flash",
+        tint = MehTheme.colors.iconPrimary,
         size = IconSize.Medium,
       )
       Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
@@ -44,7 +45,7 @@ fun BoardGamma(
 //          style = Typography.label01,
 //        )
         Text(
-          text = board.boardStates.voltage.fmtFloat(),
+          text = board.telemetry.voltage.fmtFloat(),
           style = Typography.label01,
         )
       }
@@ -54,6 +55,7 @@ fun BoardGamma(
       ) {
         SvgIcon(
           name = "temperature",
+          tint = MehTheme.colors.iconPrimary,
           size = IconSize.Medium,
         )
         Column {
@@ -63,7 +65,7 @@ fun BoardGamma(
               style = Typography.label01,
             )
             Text(
-              text = board.boardStates.temperature.fmtFloat(),
+              text = board.telemetry.temperature.fmtFloat(),
               style = Typography.label01,
             )
           }
@@ -73,7 +75,7 @@ fun BoardGamma(
               style = Typography.label01,
             )
             Text(
-              text = board.boardStates.temperatureChip.fmtFloat(),
+              text = board.telemetry.temperatureChip.fmtFloat(),
               style = Typography.label01,
             )
           }
@@ -83,7 +85,7 @@ fun BoardGamma(
               style = Typography.label01,
             )
             Text(
-              text = board.boardStates.temperatureRf.fmtFloat(),
+              text = board.telemetry.temperatureRf.fmtFloat(),
               style = Typography.label01,
             )
           }

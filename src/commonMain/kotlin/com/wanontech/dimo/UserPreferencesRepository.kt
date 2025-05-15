@@ -8,6 +8,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_ALPHA_SSI_FDD
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ALPHA_SSI_SOURCE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ALPHA_SSI_TDD
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ARFCNS
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_ARFCN_PRESETS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_AUTO_TARGETING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_BETA_SSI_FDD
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_BETA_SSI_TDD
@@ -17,6 +18,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_ENDPOINT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_SUBJECT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_FO_PRESETS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_GRID_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LAYOUT
@@ -53,7 +55,6 @@ import com.wanontech.helper.log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.encodeToString
 import java.io.IOException
 
 class UserPreferencesRepository(
@@ -123,6 +124,12 @@ class UserPreferencesRepository(
         preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
         preferences[PREFS_MOCK_BOARD_TYPE] = mockBoardType.name
         preferences[PREFS_FLOATING] = floatingEnabled
+      }
+      prefs.arfcnPresets.run {
+        preferences[PREFS_ARFCN_PRESETS] = jsonSerde.encodeToString(this)
+      }
+      prefs.foPresets.run {
+        preferences[PREFS_FO_PRESETS] = jsonSerde.encodeToString(this)
       }
     }
 
@@ -215,5 +222,7 @@ class UserPreferencesRepository(
           mockBoardType = MountableType.from(preferences[PREFS_MOCK_BOARD_TYPE]),
           floatingEnabled = preferences[PREFS_FLOATING] ?: true,
         ),
+      arfcnPresets = preferences[PREFS_ARFCN_PRESETS]?.let { jsonSerde.decodeFromString(it) } ?: arfcnPresets,
+      foPresets = jsonSerde.decodeFromString(preferences[PREFS_FO_PRESETS] ?: "{}"),
     )
 }

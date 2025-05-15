@@ -11,6 +11,7 @@ import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.board.beta.SysArfcn
+import com.wanontech.dimo.domain.BandFrameOffset
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
@@ -42,6 +43,11 @@ data class UserPreferences(
   val security: Security = Security(),
   val cloudData: CloudData = CloudData(),
   val engineering: Engineering = Engineering(),
+  val arfcnPresetDefault: String = "",
+  // name to arfcn list
+  val arfcnPresets: Map<String, List<Int>> = mapOf(),
+  // city to (band, fo)
+  val foPresets: Map<String, BandFrameOffset> = mapOf(),
 ) {
   data class Ui(
     val theme: Theme = Theme.System,
@@ -157,6 +163,10 @@ data class UserPreferences(
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")
     val PREFS_MOCK_BOARD_TYPE = stringPreferencesKey("mock_board_type")
     val PREFS_FLOATING = booleanPreferencesKey("floating")
+
+    // extra
+    val PREFS_ARFCN_PRESETS = stringPreferencesKey("arfcn_presets")
+    val PREFS_FO_PRESETS = stringPreferencesKey("fo_presets")
   }
 
   enum class Theme {

@@ -6,12 +6,12 @@ import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.Band
-import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.brd.CfgNbAck
 import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
+import com.wanontech.dimo.board.gamma.brd.FreqScanReport
 import com.wanontech.dimo.board.gamma.brd.GetCellCfgAck
 import com.wanontech.dimo.board.gamma.brd.GetCellCfgSimpleAck
 import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
@@ -27,6 +27,7 @@ import com.wanontech.dimo.board.gamma.brd.StartTraceAck
 import com.wanontech.dimo.board.gamma.brd.StartTraceLteAck
 import com.wanontech.dimo.board.gamma.brd.StopCatchAck
 import com.wanontech.dimo.board.gamma.brd.StopCatchLteAck
+import com.wanontech.dimo.board.gamma.brd.StopFreqScanAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
 import com.wanontech.dimo.board.gamma.brd.UnknownBoardMessage
@@ -82,6 +83,7 @@ import kotlinx.datetime.Clock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
@@ -101,6 +103,8 @@ class GammaMessageProcessor : KoinComponent {
   private val missionStream: MutableStateFlow<Mission> by inject(named("mission"))
   private val activeEinsStream: StateFlow<List<String>> by inject(named("activeEins"))
   private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
+
+  private val scanning: AtomicBoolean = AtomicBoolean(false)
 
   private val workModeStream: MutableStateFlow<WorkMode> = MutableStateFlow(WorkMode.Unspecified)
   private val cellConfigStream: StateFlow<List<List<CellConfig>>> =
@@ -264,14 +268,38 @@ class GammaMessageProcessor : KoinComponent {
 
   private suspend fun updateBoard(
     rfStatus: RfStatus = RfStatus.Unspecified,
-    funcMode: FunctionMode = FunctionMode.Unspecified,
+//    funcMode: FunctionMode = FunctionMode.Unspecified,
   ) {
     boardMutex.withLock {
       (boardStream.value as? BoardGamma)?.let { board ->
         boardStream.emit(
           board.copy(
             rfStatus = if (rfStatus == RfStatus.Unspecified) board.rfStatus else rfStatus,
-            funcMode = if (funcMode == FunctionMode.Unspecified) board.funcMode else funcMode,
+//            funcMode = if (funcMode == FunctionMode.Unspecified) board.funcMode else funcMode,
+          ),
+        )
+      }
+    }
+  }
+
+  private suspend fun updateBoard(scanning: Boolean) {
+    boardMutex.withLock {
+      (boardStream.value as? BoardGamma)?.let { board ->
+        boardStream.emit(
+          board.copy(
+            scanning = scanning,
+          ),
+        )
+      }
+    }
+  }
+
+  private suspend fun updateBoard(arfcn: Int) {
+    boardMutex.withLock {
+      (boardStream.value as? BoardGamma)?.let { board ->
+        boardStream.emit(
+          board.copy(
+            candidateArfcns = if (arfcn == -1) emptyList() else board.candidateArfcns + arfcn,
           ),
         )
       }
@@ -691,8 +719,8 @@ class GammaMessageProcessor : KoinComponent {
                     }
                     ?: state
                 },
-              boardStates =
-                BoardGamma.BoardState(
+              telemetry =
+                BoardGamma.BoardTelemetry(
                   voltage = msg.voltage.first(),
                   voltageBattery = msg.voltage[1],
                   temperature = msg.temperature.first(),
@@ -780,29 +808,63 @@ class GammaMessageProcessor : KoinComponent {
         log("cellId=${msg.cellId}::: start trace result: ${msg.result}")
 //        eventManager.post(message = "start trace mode of cell ${msg.cellId}, success: ${msg.result}")
       }
+
       is StartTraceLteAck -> {
         log("cellId=${msg.cellId}::: start trace lte result: ${msg.result}")
 //        eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
       }
+
       is StopCatchAck -> {
         log("cellId=${msg.cellId}::: stop catch result: ${msg.result}")
 //        eventManager.post(message = "stop catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
+
       is StopCatchLteAck -> {
         log("cellId=${msg.cellId}::: stop catch lte result: ${msg.result}")
 //        eventManager.post(message = "stop lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
+
       is StopTraceAck -> {
         log("cellId=${msg.cellId}::: stop trace result: ${msg.result}")
 //        eventManager.post(message = "stop trace mode of cell ${msg.cellId}, success: ${msg.result}")
       }
+
       is StopTraceLteAck -> {
         log("cellId=${msg.cellId}::: stop trace lte result: ${msg.result}")
 //        eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
       }
+
       is SetTimeAck -> {
         eventManager.post(message = "set time ack")
       }
+
+      is FreqScanReport -> {
+        log("freq scan report::: ${msg.reportStep.name}, arfcn: ${msg.dlArfcn}")
+        when (msg.reportStep) {
+          FreqScanReport.ReportStep.Start -> {
+            updateBoard(scanning = true)
+            updateBoard(arfcn = -1)
+          }
+
+          FreqScanReport.ReportStep.Stop -> {
+            updateBoard(scanning = false)
+          }
+
+          FreqScanReport.ReportStep.Data -> {
+            if (msg.scanResult == 0) {
+              updateBoard(arfcn = msg.dlArfcn)
+            }
+          }
+
+          FreqScanReport.ReportStep.Unknown -> {}
+        }
+      }
+
+      is StopFreqScanAck -> {
+        log("stop freq scan ack::: ${msg.result}")
+        updateBoard(scanning = false)
+      }
+
       is UnknownBoardMessage -> TODO()
     }
   }

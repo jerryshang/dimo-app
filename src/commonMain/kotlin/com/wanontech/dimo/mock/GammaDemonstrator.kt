@@ -1,5 +1,6 @@
 package com.wanontech.dimo.mock
 
+import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.gamma.CmdType
 import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
@@ -9,6 +10,7 @@ import com.wanontech.dimo.board.gamma.PaState
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.brd.CfgNbAck
 import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
+import com.wanontech.dimo.board.gamma.brd.FreqScanReport
 import com.wanontech.dimo.board.gamma.brd.GetCellCfgByCmdAck
 import com.wanontech.dimo.board.gamma.brd.GetCellCfgSimpleAck
 import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
@@ -24,6 +26,7 @@ import com.wanontech.dimo.board.gamma.brd.StartTraceAck
 import com.wanontech.dimo.board.gamma.brd.StartTraceLteAck
 import com.wanontech.dimo.board.gamma.brd.StopCatchAck
 import com.wanontech.dimo.board.gamma.brd.StopCatchLteAck
+import com.wanontech.dimo.board.gamma.brd.StopFreqScanAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
 import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
@@ -36,10 +39,12 @@ import com.wanontech.dimo.board.gamma.trm.SetTimeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTxPowerOffsetCmd
 import com.wanontech.dimo.board.gamma.trm.StartCatchCmd
 import com.wanontech.dimo.board.gamma.trm.StartCatchLteCmd
+import com.wanontech.dimo.board.gamma.trm.StartFreqScanCmd
 import com.wanontech.dimo.board.gamma.trm.StartTraceCmd
 import com.wanontech.dimo.board.gamma.trm.StartTraceLteCmd
 import com.wanontech.dimo.board.gamma.trm.StopCatchCmd
 import com.wanontech.dimo.board.gamma.trm.StopCatchLteCmd
+import com.wanontech.dimo.board.gamma.trm.StopFreqScanCmd
 import com.wanontech.dimo.board.gamma.trm.StopTraceCmd
 import com.wanontech.dimo.board.gamma.trm.StopTraceLteCmd
 import com.wanontech.dimo.board.gamma.trm.TerminalToBoardMessage
@@ -59,8 +64,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 class GammaDemonstrator(
   private val port: Int = GAMMA_DEFAULT_PORT,
@@ -73,6 +80,9 @@ class GammaDemonstrator(
   private var funcMode: FunctionMode = FunctionMode.Unspecified
   private var paState: PaState = PaState.Standby
   private val cellStates: MutableMap<Int, GnbState> = mutableMapOf()
+
+  private var scanJob: Job? = null
+  private val scanStream = MutableSharedFlow<Boolean>()
 
   private val lastCmds: MutableMap<Int, MutableMap<CmdType, TerminalToBoardMessage>> =
     mutableMapOf(
@@ -131,6 +141,7 @@ class GammaDemonstrator(
     heartbeatJob?.cancel()
     reportUeInfoJob?.cancel()
     lteReportUeInfoJob?.cancel()
+    scanJob?.cancel()
     serverSocket?.close()
     println("GammaDemonstrator stopped")
   }
@@ -239,6 +250,31 @@ class GammaDemonstrator(
 
           is SetTimeCmd -> SetTimeAck(result = true)
 
+          is StartFreqScanCmd -> {
+            startFreqReport(writeChannel)
+            FreqScanReport(
+              reportStep = FreqScanReport.ReportStep.Start,
+              reportLevel = 1,
+              scanResult = 0,
+              ulArfcn = 0,
+              dlArfcn = 0,
+              pci = 0,
+              rsrp = 0,
+              prio = 0,
+              tac = "",
+              eci = "",
+              pk = 0,
+              pa = 0,
+              mcc2 = 0,
+              mnc2 = 0,
+              bandwidth = 0,
+            )
+          }
+
+          is StopFreqScanCmd -> {
+            StopFreqScanAck(result = true)
+          }
+
           is UnknownTerminalMessage -> null
           null -> null
         }
@@ -303,6 +339,37 @@ class GammaDemonstrator(
             log("Ue failed: ${e.message}")
             break
           }
+        }
+      }
+  }
+
+  private fun startFreqReport(writeChannel: ByteWriteChannel) {
+    reportUeInfoJob?.cancel()
+    reportUeInfoJob =
+      CoroutineScope(Dispatchers.IO).launch {
+        repeat(Random.nextInt(4, 7)) {
+          delay((500L..1500L).random())
+          val msg =
+            FreqScanReport.template
+              .copy(
+                reportStep = FreqScanReport.ReportStep.Data,
+                dlArfcn =
+                  Band.entries
+                    .filter { it != Band.Unspecified && it != Band.Unknown }
+                    .random()
+                    .dlEarfcn
+                    .random(),
+              ).encode()
+          try {
+            writeChannel.writeFully(msg, 0, msg.size)
+          } catch (_: Exception) {
+          }
+        }
+        val msg = FreqScanReport.template.copy(reportStep = FreqScanReport.ReportStep.Stop).encode()
+        try {
+          delay((100L..300L).random())
+          writeChannel.writeFully(msg, 0, msg.size)
+        } catch (_: Exception) {
         }
       }
   }
