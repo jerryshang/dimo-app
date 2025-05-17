@@ -38,7 +38,7 @@ import com.wanontech.dimo.board.alpha.SyncMode as AlphaSyncMode
 import com.wanontech.dimo.board.beta.SyncMode as BetaSyncMode
 
 @Composable
-fun SyncSwitcher() {
+fun SyncSwitcher(enabled: Boolean = true) {
   val board = LocalBoard.current
   val updateBoard = LocalUpdateBoard.current
   val enqueue = LocalEnqueue.current
@@ -89,7 +89,7 @@ fun SyncSwitcher() {
       icon = if (board is BoardGamma) syncMode.iconName else "trigger",
       iconSize = IconSize.Expressive,
       size = ControlSize.Medium,
-      enabled = board.active,
+      enabled = enabled,
       gap = GapSize.Compact,
     )
 

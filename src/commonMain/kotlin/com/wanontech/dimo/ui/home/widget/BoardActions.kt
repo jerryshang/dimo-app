@@ -41,6 +41,7 @@ fun BoardActions(
   val enqueue = LocalEnqueue.current
   val updateUi = LocalUpdateUiState.current
   val coroutineScope = rememberCoroutineScope()
+  val relayEnabled = board is BoardGamma && prefs.gammaPrefs.relayEnabled
 
   Column(
     modifier = modifier.background(color = MehTheme.colors.layer01OnMap),
@@ -66,14 +67,14 @@ fun BoardActions(
       },
       size = ControlSize.Medium,
       iconSize = IconSize.Expressive,
-      enabled = board.active,
+      enabled = board.active && !relayEnabled,
       state = board.rfStatus != RfStatus.Off && board.rfStatus != RfStatus.Unknown,
       on = Pair(true, "flash--off"),
       off = Pair(false, "flash"),
       gap = GapSize.Compact,
     )
 
-    SyncSwitcher()
+    SyncSwitcher(enabled = board.active && !relayEnabled)
 
     MonoIconButton(
       onClick = {
@@ -82,7 +83,7 @@ fun BoardActions(
       icon = "settings--adjust",
       iconSize = IconSize.Expressive,
       size = ControlSize.Medium,
-      enabled = board.active,
+      enabled = board.active && !relayEnabled,
       gap = GapSize.Compact,
     )
 

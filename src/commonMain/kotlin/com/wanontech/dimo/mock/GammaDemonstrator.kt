@@ -17,6 +17,8 @@ import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
 import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
+import com.wanontech.dimo.board.gamma.brd.SetBlackUeListAck
+import com.wanontech.dimo.board.gamma.brd.SetBlackUeListLteAck
 import com.wanontech.dimo.board.gamma.brd.SetGpioModeAck
 import com.wanontech.dimo.board.gamma.brd.SetTimeAck
 import com.wanontech.dimo.board.gamma.brd.SetTxPowerOffsetAck
@@ -34,6 +36,8 @@ import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
 import com.wanontech.dimo.board.gamma.trm.GetCellCfgCmd
 import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.trm.QueryVersionCmd
+import com.wanontech.dimo.board.gamma.trm.SetBlackUeListCmd
+import com.wanontech.dimo.board.gamma.trm.SetBlackUeListLteCmd
 import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTimeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTxPowerOffsetCmd
@@ -200,8 +204,7 @@ class GammaDemonstrator(
           is CfgNbCmd -> {
             lastCmds[msg.cellId]?.set(CmdType.CfgNb, msg)
             cellStates[msg.cellId] = GnbState.Configuring
-            // keep cell 0 always fail for test
-            CfgNbAck(result = msg.cellId != 0, cellId = msg.cellId)
+            CfgNbAck(result = true, cellId = msg.cellId)
           }
 
           is CfgNbLteCmd -> {
@@ -263,6 +266,14 @@ class GammaDemonstrator(
 
           is StopFreqScanCmd -> {
             StopFreqScanAck(result = true)
+          }
+
+          is SetBlackUeListCmd -> {
+            SetBlackUeListAck(cellId = msg.cellId, result = true)
+          }
+
+          is SetBlackUeListLteCmd -> {
+            SetBlackUeListLteAck(cellId = msg.cellId, result = true)
           }
 
           is UnknownTerminalMessage -> null

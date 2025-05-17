@@ -1,24 +1,27 @@
 package com.wanontech.dimo.board.gamma
 
+import com.wanontech.dimo.decodeByDst
 import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.MountableType
 import com.wanontech.helper.log
+import fmtHex
 import io.ktor.network.selector.ActorSelectorManager
 import io.ktor.network.sockets.aSocket
 import io.ktor.network.sockets.openReadChannel
 import io.ktor.network.sockets.openWriteChannel
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.ByteWriteChannel
-import io.ktor.utils.io.readFully
+import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 class RelayService(
   private val scope: CoroutineScope,
@@ -37,6 +40,7 @@ class RelayService(
 
   /**
    * Start the relay service by connecting to the TCP server and setting up message relay
+   * Will retry connection forever if it fails
    */
   fun start(): Job =
     scope.launch {
@@ -45,13 +49,31 @@ class RelayService(
       // Cancel any existing jobs
       stop()
 
-      // Start a new connection
+      // Start a new connection with retry
       connectJob =
         launch {
-          try {
-            connect()
-          } catch (e: Exception) {
-            log(LM_RELAY, "Connection error: ${e.message}")
+          var connected = false
+          var retryCount = 0
+
+          while (!connected && isActive) {
+            try {
+              // Exponential backoff for retries (max 30 seconds)
+              if (retryCount > 0) {
+                val delayTime = minOf(30_000L, 1000L * (1 shl minOf(retryCount - 1, 4)))
+                log(
+                  LM_RELAY,
+                  "Retry attempt #$retryCount, waiting ${delayTime}ms before reconnecting",
+                )
+                delay(delayTime)
+              }
+
+              connect()
+              connected = true
+              log(LM_RELAY, "Successfully connected after $retryCount retries")
+            } catch (e: Exception) {
+              retryCount++
+              log(LM_RELAY, "Connection error (attempt #$retryCount): ${e.message}")
+            }
           }
         }
     }
@@ -80,10 +102,7 @@ class RelayService(
       log(LM_RELAY, "Connecting to $host:$port")
 
       val selectorManager = ActorSelectorManager(Dispatchers.IO)
-      val socket =
-        withTimeoutOrNull(5000) {
-          aSocket(selectorManager).tcp().connect(host, port)
-        } ?: throw Exception("Connection timeout")
+      val socket = aSocket(selectorManager).tcp().connect(host, port)
 
       log(LM_RELAY, "Connected to $host:$port")
 
@@ -116,18 +135,28 @@ class RelayService(
   private suspend fun accept(channel: ByteReadChannel) {
     log(LM_RELAY, "Starting to accept messages from server")
 
+    val buffer = ByteArray(8192) // 8KB buffer for reading data
+
     while (scope.isActive) {
       try {
-        // Read message length (assuming first 4 bytes contain the length)
-        val buffer = ByteArray(Int.MAX_VALUE)
-        channel.readFully(buffer, 0, Int.MAX_VALUE)
+        // Read available bytes (up to buffer size)
+        val bytesRead = channel.readAvailable(buffer, 0, buffer.size)
 
-        // Create a MessageContent from the bytes
-        val message = MessageContent.Segment(buffer)
+        if (bytesRead > 0) {
+          // Create a copy of the bytes that were actually read
+          val messageBytes = buffer.copyOf(bytesRead)
 
-        // Emit the message to outStream
-        log(LM_RELAY, "Received message from server, forwarding to outStream")
-        outStream.emit(message)
+          // Create a MessageContent from the bytes
+          val message = MessageContent.decodeByDst(MountableType.Gamma, messageBytes)
+
+          log(LM_RELAY, "Received ${messageBytes.fmtHex()}")
+
+          outStream.emit(message)
+        } else if (bytesRead == -1) {
+          // End of stream reached
+          log(LM_RELAY, "End of stream reached")
+          break
+        }
       } catch (e: Exception) {
         log(LM_RELAY, "Error reading from server: ${e.message}")
         break
@@ -148,7 +177,7 @@ class RelayService(
         channel.writeFully(bytes)
         channel.flush()
 
-        log(LM_RELAY, "Relayed message to server")
+        log(LM_RELAY, "Relayed message to server: ${bytes.fmtHex()}")
       } catch (e: Exception) {
         log(LM_RELAY, "Error writing to server: ${e.message}")
         return@collect

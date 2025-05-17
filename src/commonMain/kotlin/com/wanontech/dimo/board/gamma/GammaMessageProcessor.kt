@@ -18,6 +18,8 @@ import com.wanontech.dimo.board.gamma.brd.HeartbeatMessage
 import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
+import com.wanontech.dimo.board.gamma.brd.SetBlackUeListAck
+import com.wanontech.dimo.board.gamma.brd.SetBlackUeListLteAck
 import com.wanontech.dimo.board.gamma.brd.SetGpioModeAck
 import com.wanontech.dimo.board.gamma.brd.SetTimeAck
 import com.wanontech.dimo.board.gamma.brd.SetTxPowerOffsetAck
@@ -137,13 +139,20 @@ class GammaMessageProcessor : KoinComponent {
     coroutineScope.launch {
       gammaPrefs
         .map { Pair(it.relayEnabled, it.relayHost) }
-        .collect { (relayEnabled, relayHost) ->
+        .combine(boardStream) { p, b -> Triple(p.first, p.second, b.type == MountableType.Gamma) }
+        .distinctUntilChanged()
+        .collect { (relayEnabled, relayHost, isGamma) ->
+          // Stop any existing relay service
           relayService?.stop()
           relayService = null
 
-          if (relayEnabled) {
+          // Create a new relay service if enabled
+          if (relayEnabled && isGamma) {
+            log(LM_GAMMA_PROC_INIT, "Starting relay service to $relayHost")
             relayService =
               RelayService(coroutineScope, relayStream, outStream, relayHost).apply { start() }
+          } else {
+            log(LM_GAMMA_PROC_INIT, "Relay service disabled")
           }
         }
     }
@@ -735,6 +744,9 @@ class GammaMessageProcessor : KoinComponent {
     msg: BoardToTerminalMessage,
     pack: MessagePack = MessagePack.GammaToTerminal,
   ) {
+    if (gammaPrefs.value.relayEnabled) {
+      relayStream.emit(msg)
+    }
     when (msg) {
       is HeartbeatMessage -> {
 //        log(LM_GAMMA_PROC_PROCESS, "got heartbeat")
@@ -783,7 +795,7 @@ class GammaMessageProcessor : KoinComponent {
       is QueryVersionAck -> eventManager.notify(message = "version info: $msg")
 
       is GetCellCfgAck -> {
-        eventManager.notify(message = "got cell cfg")
+//        eventManager.notify(message = "got cell cfg")
         if (msg is GetCellCfgSimpleAck) {
           boardMutex.withLock {
             val currentBoard = boardStream.value as? BoardGamma ?: BoardGamma.Standby
@@ -807,52 +819,68 @@ class GammaMessageProcessor : KoinComponent {
 
       is CfgNbAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
-        eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
-        waitingMutex.withLock {
-          cellCfgDefers[msg.cellId]?.complete(msg.result)
+        if (!gammaPrefs.value.relayEnabled) {
+          eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
+          waitingMutex.withLock {
+            cellCfgDefers[msg.cellId]?.complete(msg.result)
+          }
         }
       }
 
       is CfgNbLteAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
-        eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
-        waitingMutex.withLock {
-          cellCfgDefers[msg.cellId]?.complete(msg.result)
+        if (!gammaPrefs.value.relayEnabled) {
+          eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
+          waitingMutex.withLock {
+            cellCfgDefers[msg.cellId]?.complete(msg.result)
+          }
         }
       }
 
       is SetGpioModeAck -> {
         if (!msg.result) {
-          eventManager.notify(message = "set gpio mode failed")
+          if (!gammaPrefs.value.relayEnabled) {
+            eventManager.notify(message = "set gpio mode failed")
+          }
         }
         // there is no cell for this command
       }
 
       is SetTxPowerOffsetAck -> {
 //        eventManager.notify(message = "set tx power att cell ${msg.cellId}, success: ${msg.result}")
-        waitingMutex.withLock {
-          cellCfgDefers[msg.cellId]?.complete(msg.result)
+        if (!gammaPrefs.value.relayEnabled) {
+          waitingMutex.withLock {
+            cellCfgDefers[msg.cellId]?.complete(msg.result)
+          }
         }
       }
 
       is StartCatchAck -> {
         log("cellId=${msg.cellId}::: start catch ack: ${msg.result}")
-        eventManager.log(message = "cell ${msg.cellId}, start catch ack: ${msg.result}")
+        if (!gammaPrefs.value.relayEnabled) {
+          eventManager.log(message = "cell ${msg.cellId}, start catch ack: ${msg.result}")
+        }
       }
 
       is StartCatchLteAck -> {
         log("cellId=${msg.cellId}::: start catch lte ack: ${msg.result}")
-        eventManager.log(message = "cell ${msg.cellId}, start catch ack: ${msg.result}")
+        if (!gammaPrefs.value.relayEnabled) {
+          eventManager.log(message = "cell ${msg.cellId}, start catch ack: ${msg.result}")
+        }
       }
 
       is StartTraceAck -> {
         log("cellId=${msg.cellId}::: start trace ack: ${msg.result}")
-        eventManager.log(message = "cell ${msg.cellId}, start trace ack: ${msg.result}")
+        if (!gammaPrefs.value.relayEnabled) {
+          eventManager.log(message = "cell ${msg.cellId}, start trace ack: ${msg.result}")
+        }
       }
 
       is StartTraceLteAck -> {
         log("cellId=${msg.cellId}::: start trace lte ack: ${msg.result}")
-        eventManager.log(message = "cell ${msg.cellId}, start trace ack: ${msg.result}")
+        if (!gammaPrefs.value.relayEnabled) {
+          eventManager.log(message = "cell ${msg.cellId}, start trace ack: ${msg.result}")
+        }
       }
 
       is StopCatchAck -> {
@@ -882,29 +910,40 @@ class GammaMessageProcessor : KoinComponent {
 
       is FreqScanReport -> {
         log("freq scan report::: ${msg.reportStep.name}, arfcn: ${msg.dlArfcn}")
-        when (msg.reportStep) {
-          FreqScanReport.ReportStep.Start -> {
-            updateBoard(scanning = true)
-            updateBoard(arfcn = -1)
-          }
-
-          FreqScanReport.ReportStep.Stop -> {
-            updateBoard(scanning = false)
-          }
-
-          FreqScanReport.ReportStep.Data -> {
-            if (msg.scanResult == 0) {
-              updateBoard(arfcn = msg.dlArfcn)
+        if (!gammaPrefs.value.relayEnabled) {
+          when (msg.reportStep) {
+            FreqScanReport.ReportStep.Start -> {
+              updateBoard(scanning = true)
+              updateBoard(arfcn = -1)
             }
-          }
 
-          FreqScanReport.ReportStep.Unknown -> {}
+            FreqScanReport.ReportStep.Stop -> {
+              updateBoard(scanning = false)
+            }
+
+            FreqScanReport.ReportStep.Data -> {
+              if (msg.scanResult == 0) {
+                updateBoard(arfcn = msg.dlArfcn)
+              }
+            }
+
+            FreqScanReport.ReportStep.Unknown -> {}
+          }
         }
       }
 
       is StopFreqScanAck -> {
         log("stop freq scan ack::: ${msg.result}")
-        updateBoard(scanning = false)
+        if (!gammaPrefs.value.relayEnabled) {
+          updateBoard(scanning = false)
+        }
+      }
+
+      is SetBlackUeListAck -> {
+        log("set black ue list ack::: ${msg.result}")
+      }
+      is SetBlackUeListLteAck -> {
+        log("set black ue list lte ack::: ${msg.result}")
       }
 
       is UnknownBoardMessage -> TODO()
