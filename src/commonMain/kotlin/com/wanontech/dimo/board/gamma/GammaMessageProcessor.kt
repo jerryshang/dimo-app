@@ -103,7 +103,15 @@ class GammaMessageProcessor : KoinComponent {
   private val activeEinsStream: StateFlow<List<String>> by inject(named("activeEins"))
   private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
 
-  private val boardPrefs: BoardPrefs = BoardPrefs()
+  private val relayStream: MutableSharedFlow<MessageContent> = MutableSharedFlow()
+  private var relayService: RelayService? = null
+
+  private val gammaPrefs =
+    prefs.map { it.gammaPrefs }.stateIn(
+      scope = coroutineScope,
+      started = SharingStarted.Eagerly,
+      initialValue = GammaPrefs(),
+    )
 
   private val workModeStream: MutableStateFlow<WorkMode> = MutableStateFlow(WorkMode.Unspecified)
   private val cellConfigStream: StateFlow<List<List<CellConfig>>> =
@@ -126,6 +134,19 @@ class GammaMessageProcessor : KoinComponent {
   private var emitterManagerJob: Job? = null
 
   init {
+    coroutineScope.launch {
+      gammaPrefs
+        .map { Pair(it.relayEnabled, it.relayHost) }
+        .collect { (relayEnabled, relayHost) ->
+          relayService?.stop()
+          relayService = null
+
+          if (relayEnabled) {
+            relayService =
+              RelayService(coroutineScope, relayStream, outStream, relayHost).apply { start() }
+          }
+        }
+    }
     // handle board online
     coroutineScope.launch {
       log(LM_GAMMA_PROC_INIT, "Handling gamma board changing")
@@ -138,7 +159,9 @@ class GammaMessageProcessor : KoinComponent {
 
             // set time when connected
             // if lost and reconnected, will cause error
-            outStream.emit(SetTimeCmd(Clock.System.now()))
+            if (!gammaPrefs.value.relayEnabled) {
+              outStream.emit(SetTimeCmd(Clock.System.now()))
+            }
           }
           current
         }.collect {}
@@ -149,7 +172,9 @@ class GammaMessageProcessor : KoinComponent {
       tickerFlow(period = 5.seconds)
         .onEach {
           if (boardStream.value.active) {
-            outStream.emit(HeartbeatResponse())
+            if (!gammaPrefs.value.relayEnabled) {
+              outStream.emit(HeartbeatResponse())
+            }
           }
         }.collect()
     }
@@ -166,6 +191,9 @@ class GammaMessageProcessor : KoinComponent {
         .collect { rfOn ->
           cfgManager?.stop() // Stop all jobs in cfgManager
           emitterManagerJob?.cancel()
+
+          if (gammaPrefs.value.relayEnabled) return@collect
+
           if (rfOn) {
             cfgManager =
               CellCfgEmitterManager(
@@ -174,13 +202,13 @@ class GammaMessageProcessor : KoinComponent {
                 cellConfigsStream = cellConfigStream,
                 onNextCellConfig = ::configCell,
                 onNextCellTac = ::updateCellTac,
-                pciPolling = ((boardStream.value as? BoardGamma)?.pciPolling == true),
+                gammaPrefs = gammaPrefs.value,
               )
             emitterManagerJob = cfgManager?.start()
           } else {
             if (firstEmission) {
               firstEmission = false
-              if (!boardPrefs.resetWhenConnect) return@collect
+              if (!gammaPrefs.value.resetWhenConnect) return@collect
             }
 //             stop each cell's trace/catch
 //             but, based on provider's app
@@ -240,24 +268,30 @@ class GammaMessageProcessor : KoinComponent {
         ) { eins, cellStates -> Pair(eins, cellStates.map { it.ready }) }
         .distinctUntilChanged()
         .collect { (eins, cellReadies) ->
-//
+          if (gammaPrefs.value.relayEnabled) return@collect
+
           cellReadies.forEachIndexed { cellIdx, ready ->
             if (!ready) return@forEachIndexed
             // stop old mode if ein changes
             // there is some problem to fix
-            if (cellIdx == 0 || cellIdx == 2) {
-              sendAndDelay(StopTraceCmd(cellIdx), 100)
-              sendAndDelay(StopCatchCmd(cellIdx, false), 100)
-            }
-            if (cellIdx == 1 || cellIdx == 3) {
-              sendAndDelay(StopTraceLteCmd(cellIdx), 100)
-              sendAndDelay(StopCatchLteCmd(cellIdx, false), 100)
+            if (false) {
+              if (cellIdx == 0 || cellIdx == 2) {
+                sendAndDelay(StopTraceCmd(cellIdx), 100)
+                sendAndDelay(StopCatchCmd(cellIdx, false), 100)
+              }
+              if (cellIdx == 1 || cellIdx == 3) {
+                sendAndDelay(StopTraceLteCmd(cellIdx), 100)
+                sendAndDelay(StopCatchLteCmd(cellIdx, false), 100)
+              }
             }
 
             CellSlot
               .fromIndex(cellIdx)
               ?.let {
                 val workMode = if (eins.isEmpty()) WorkMode.Catch else WorkMode.Trace
+                eventManager.log(message = "cellId=$cellIdx::: start mode: ${workMode.name}")
+                log("cellId=$cellIdx::: start mode: ${workMode.name}")
+
                 StartCmdBuilder.cmdFor(it, workMode, eins)
               }?.let {
                 sendAndDelay(it, 100)
@@ -267,16 +301,12 @@ class GammaMessageProcessor : KoinComponent {
     }
   }
 
-  private suspend fun updateBoard(
-    rfStatus: RfStatus = RfStatus.Unspecified,
-//    funcMode: FunctionMode = FunctionMode.Unspecified,
-  ) {
+  private suspend fun updateBoard(rfStatus: RfStatus = RfStatus.Unspecified) {
     boardMutex.withLock {
       (boardStream.value as? BoardGamma)?.let { board ->
         boardStream.emit(
           board.copy(
             rfStatus = if (rfStatus == RfStatus.Unspecified) board.rfStatus else rfStatus,
-//            funcMode = if (funcMode == FunctionMode.Unspecified) board.funcMode else funcMode,
           ),
         )
       }
@@ -331,6 +361,8 @@ class GammaMessageProcessor : KoinComponent {
     log("cellId=$cellIdx::: -----------------------")
 
     updateCellReady(cellIdx, false)
+
+    eventManager.log(message = "cellId=$cellIdx::: try to set arfcn to ${cfg.arfcn}, from: ${previous?.arfcn}")
 
     log("cellId=$cellIdx::: try switch arfcn to ${cfg.arfcn}, from: ${previous?.arfcn}")
     // if band changed, deactivate old pa gpios first
@@ -464,6 +496,7 @@ class GammaMessageProcessor : KoinComponent {
           return false
         }
       }.also {
+        eventManager.log(message = "cellId=$cellIdx::: arfcn configured to ${cfg.arfcn}")
         log("cellId=$cellIdx::: arfcn configured to ${cfg.arfcn}")
       } ?: let {
       return false
@@ -517,6 +550,7 @@ class GammaMessageProcessor : KoinComponent {
     waitingMutex.withLock {
       cellCfgDefers[cellIdx] = deferred
     }
+
     log("cellId=$cellIdx", "sendAndWait, cellCfgDefers: $cellCfgDefers")
 
     if (msg is CfgNbCmd || msg is CfgNbLteCmd) {
@@ -773,14 +807,15 @@ class GammaMessageProcessor : KoinComponent {
 
       is CfgNbAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
+        eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
         waitingMutex.withLock {
-          log("cellId=${msg.cellId}", "got cfg ack, cellCfgDefers: $cellCfgDefers")
           cellCfgDefers[msg.cellId]?.complete(msg.result)
         }
       }
 
       is CfgNbLteAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
+        eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
         waitingMutex.withLock {
           cellCfgDefers[msg.cellId]?.complete(msg.result)
         }
@@ -801,42 +836,42 @@ class GammaMessageProcessor : KoinComponent {
       }
 
       is StartCatchAck -> {
-        log("cellId=${msg.cellId}::: start catch result: ${msg.result}")
-//        eventManager.post(message = "start catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        log("cellId=${msg.cellId}::: start catch ack: ${msg.result}")
+        eventManager.log(message = "cell ${msg.cellId}, start catch ack: ${msg.result}")
       }
 
       is StartCatchLteAck -> {
-        log("cellId=${msg.cellId}::: start catch lte result: ${msg.result}")
-//        eventManager.post(message = "start lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
+        log("cellId=${msg.cellId}::: start catch lte ack: ${msg.result}")
+        eventManager.log(message = "cell ${msg.cellId}, start catch ack: ${msg.result}")
       }
 
       is StartTraceAck -> {
-        log("cellId=${msg.cellId}::: start trace result: ${msg.result}")
-//        eventManager.post(message = "start trace mode of cell ${msg.cellId}, success: ${msg.result}")
+        log("cellId=${msg.cellId}::: start trace ack: ${msg.result}")
+        eventManager.log(message = "cell ${msg.cellId}, start trace ack: ${msg.result}")
       }
 
       is StartTraceLteAck -> {
-        log("cellId=${msg.cellId}::: start trace lte result: ${msg.result}")
-//        eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
+        log("cellId=${msg.cellId}::: start trace lte ack: ${msg.result}")
+        eventManager.log(message = "cell ${msg.cellId}, start trace ack: ${msg.result}")
       }
 
       is StopCatchAck -> {
-        log("cellId=${msg.cellId}::: stop catch result: ${msg.result}")
+        log("cellId=${msg.cellId}::: stop catch ack: ${msg.result}")
 //        eventManager.post(message = "stop catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
 
       is StopCatchLteAck -> {
-        log("cellId=${msg.cellId}::: stop catch lte result: ${msg.result}")
+        log("cellId=${msg.cellId}::: stop catch lte ack: ${msg.result}")
 //        eventManager.post(message = "stop lte catch mode of cell ${msg.cellId}, success: ${msg.result}")
       }
 
       is StopTraceAck -> {
-        log("cellId=${msg.cellId}::: stop trace result: ${msg.result}")
+        log("cellId=${msg.cellId}::: stop trace ack: ${msg.result}")
 //        eventManager.post(message = "stop trace mode of cell ${msg.cellId}, success: ${msg.result}")
       }
 
       is StopTraceLteAck -> {
-        log("cellId=${msg.cellId}::: stop trace lte result: ${msg.result}")
+        log("cellId=${msg.cellId}::: stop trace lte ack: ${msg.result}")
 //        eventManager.post(message = "start lte trace mode of cell ${msg.cellId}, success: ${msg.result}")
       }
 

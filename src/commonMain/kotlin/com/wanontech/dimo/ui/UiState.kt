@@ -33,6 +33,7 @@ enum class Modal : UiState.Mode {
   BoardConfig,
   Subjects,
   Metrics,
+  GammaPrefs,
 }
 
 sealed class Screen : UiState.Mode {

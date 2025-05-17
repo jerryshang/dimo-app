@@ -1,0 +1,158 @@
+package com.wanontech.dimo.board.gamma
+
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.helper.log
+import io.ktor.network.selector.ActorSelectorManager
+import io.ktor.network.sockets.aSocket
+import io.ktor.network.sockets.openReadChannel
+import io.ktor.network.sockets.openWriteChannel
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.ByteWriteChannel
+import io.ktor.utils.io.readFully
+import io.ktor.utils.io.writeFully
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+class RelayService(
+  private val scope: CoroutineScope,
+  private val relayStream: MutableSharedFlow<MessageContent>,
+  private val outStream: MutableSharedFlow<MessageContent>,
+  private var host: String,
+  private val port: Int = 16595,
+) {
+  private var connectJob: Job? = null
+  private var acceptJob: Job? = null
+  private var respondJob: Job? = null
+  private var writeChannel: ByteWriteChannel? = null
+
+  @Suppress("ktlint:standard:property-naming")
+  private val LM_RELAY = "RelayService"
+
+  /**
+   * Start the relay service by connecting to the TCP server and setting up message relay
+   */
+  fun start(): Job =
+    scope.launch {
+      log(LM_RELAY, "Starting relay service to $host:$port")
+
+      // Cancel any existing jobs
+      stop()
+
+      // Start a new connection
+      connectJob =
+        launch {
+          try {
+            connect()
+          } catch (e: Exception) {
+            log(LM_RELAY, "Connection error: ${e.message}")
+          }
+        }
+    }
+
+  /**
+   * Stop the relay service and cancel all jobs
+   */
+  suspend fun stop() {
+    log(LM_RELAY, "Stopping relay service")
+
+    acceptJob?.cancelAndJoin()
+    respondJob?.cancelAndJoin()
+    connectJob?.cancelAndJoin()
+
+    acceptJob = null
+    respondJob = null
+    connectJob = null
+    writeChannel = null
+  }
+
+  /**
+   * Connect to the TCP server and set up message relay
+   */
+  private suspend fun connect() =
+    coroutineScope {
+      log(LM_RELAY, "Connecting to $host:$port")
+
+      val selectorManager = ActorSelectorManager(Dispatchers.IO)
+      val socket =
+        withTimeoutOrNull(5000) {
+          aSocket(selectorManager).tcp().connect(host, port)
+        } ?: throw Exception("Connection timeout")
+
+      log(LM_RELAY, "Connected to $host:$port")
+
+      val receiveChannel = socket.openReadChannel()
+      writeChannel = socket.openWriteChannel(autoFlush = true)
+
+      // Launch coroutines for receiving and sending messages
+      acceptJob =
+        launch(Dispatchers.IO) {
+          try {
+            accept(receiveChannel)
+          } catch (e: Exception) {
+            log(LM_RELAY, "Error in accept: ${e.message}")
+          }
+        }
+
+      respondJob =
+        launch(Dispatchers.IO) {
+          try {
+            respond(writeChannel!!)
+          } catch (e: Exception) {
+            log(LM_RELAY, "Error in respond: ${e.message}")
+          }
+        }
+    }
+
+  /**
+   * Receive messages from the TCP server and emit them to outStream
+   */
+  private suspend fun accept(channel: ByteReadChannel) {
+    log(LM_RELAY, "Starting to accept messages from server")
+
+    while (scope.isActive) {
+      try {
+        // Read message length (assuming first 4 bytes contain the length)
+        val buffer = ByteArray(Int.MAX_VALUE)
+        channel.readFully(buffer, 0, Int.MAX_VALUE)
+
+        // Create a MessageContent from the bytes
+        val message = MessageContent.Segment(buffer)
+
+        // Emit the message to outStream
+        log(LM_RELAY, "Received message from server, forwarding to outStream")
+        outStream.emit(message)
+      } catch (e: Exception) {
+        log(LM_RELAY, "Error reading from server: ${e.message}")
+        break
+      }
+    }
+  }
+
+  /**
+   * Send messages from relayStream to the TCP server
+   */
+  private suspend fun respond(channel: ByteWriteChannel) {
+    log(LM_RELAY, "Starting to relay messages to server")
+
+    relayStream.collect { message ->
+      try {
+        val bytes = message.encode()
+
+        channel.writeFully(bytes)
+        channel.flush()
+
+        log(LM_RELAY, "Relayed message to server")
+      } catch (e: Exception) {
+        log(LM_RELAY, "Error writing to server: ${e.message}")
+        return@collect
+      }
+    }
+  }
+}

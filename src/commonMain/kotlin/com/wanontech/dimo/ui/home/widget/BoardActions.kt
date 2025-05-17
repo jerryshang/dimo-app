@@ -1,5 +1,6 @@
 package com.wanontech.dimo.ui.home.widget
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,8 +16,11 @@ import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.ui.LocalBoard
 import com.wanontech.dimo.ui.LocalEnqueue
+import com.wanontech.dimo.ui.LocalPrefs
+import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
+import com.wanontech.dimo.ui.gamma.PrefsModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
@@ -32,6 +36,7 @@ fun BoardActions(
   gammaMessageProcessor: GammaMessageProcessor = koinInject(named("gammaProcessor")),
   modifier: Modifier = Modifier,
 ) {
+  val prefs = LocalPrefs.current
   val board = LocalBoard.current
   val enqueue = LocalEnqueue.current
   val updateUi = LocalUpdateUiState.current
@@ -80,5 +85,21 @@ fun BoardActions(
       enabled = board.active,
       gap = GapSize.Compact,
     )
+
+    if (board is BoardGamma && prefs.engineering.engineeringEnabled) {
+      MonoIconButton(
+        onClick = {
+          updateUi(Modal.GammaPrefs)
+        },
+        icon = "settings",
+        iconSize = IconSize.Expressive,
+        size = ControlSize.Medium,
+        gap = GapSize.Compact,
+      )
+    }
+  }
+
+  AnimatedVisibility(visible = LocalUiState.current.modal == Modal.GammaPrefs) {
+    PrefsModal()
   }
 }

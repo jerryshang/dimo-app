@@ -19,6 +19,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_SUBJECT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FO_PRESETS
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_GAMMA
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_GRID_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LAYOUT
@@ -47,6 +48,7 @@ import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.board.beta.SysArfcn
+import com.wanontech.dimo.board.gamma.GammaPrefs
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
@@ -130,6 +132,9 @@ class UserPreferencesRepository(
       }
       prefs.foPresets.run {
         preferences[PREFS_FO_PRESETS] = jsonSerde.encodeToString(this)
+      }
+      prefs.gammaPrefs.run {
+        preferences[PREFS_GAMMA] = jsonSerde.encodeToString(this)
       }
     }
 
@@ -222,7 +227,10 @@ class UserPreferencesRepository(
           mockBoardType = MountableType.from(preferences[PREFS_MOCK_BOARD_TYPE]),
           floatingEnabled = preferences[PREFS_FLOATING] ?: true,
         ),
-      arfcnPresets = preferences[PREFS_ARFCN_PRESETS]?.let { jsonSerde.decodeFromString(it) } ?: arfcnPresets,
+      arfcnPresets =
+        preferences[PREFS_ARFCN_PRESETS]?.let { jsonSerde.decodeFromString(it) }
+          ?: arfcnPresets,
       foPresets = jsonSerde.decodeFromString(preferences[PREFS_FO_PRESETS] ?: "{}"),
+      gammaPrefs = preferences[PREFS_GAMMA]?.let { jsonSerde.decodeFromString(it) } ?: GammaPrefs(),
     )
 }

@@ -11,6 +11,7 @@ import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_TDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.board.beta.SysArfcn
+import com.wanontech.dimo.board.gamma.GammaPrefs
 import com.wanontech.dimo.domain.BandFrameOffset
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
@@ -48,6 +49,7 @@ data class UserPreferences(
   val arfcnPresets: Map<String, List<Int>> = mapOf(),
   // city to (band, fo)
   val foPresets: Map<String, BandFrameOffset> = mapOf(),
+  val gammaPrefs: GammaPrefs = GammaPrefs(),
 ) {
   data class Ui(
     val theme: Theme = Theme.System,
@@ -167,6 +169,9 @@ data class UserPreferences(
     // extra
     val PREFS_ARFCN_PRESETS = stringPreferencesKey("arfcn_presets")
     val PREFS_FO_PRESETS = stringPreferencesKey("fo_presets")
+
+    // board
+    val PREFS_GAMMA = stringPreferencesKey("gamma")
   }
 
   enum class Theme {
