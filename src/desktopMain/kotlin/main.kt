@@ -90,7 +90,7 @@ fun main() =
           // fixme: should replace to localhost, if mock
           MountableType.Gamma ->
             GammaConnector(
-//              host = "localhost",
+              host = "localhost",
               toTerminalStream = inStream,
               fromTerminalStream = outStream,
               deviceStream = GlobalContext.get().get(named("device")),

@@ -28,7 +28,7 @@
   <string name="label_group_arfcn">Arfcn</string>
   <string name="label_group_arfcns">Arfcns</string>
   <string name="label_band">Band</string>
-<!--  <string name="label_arfcn">Arfcn</string>-->
+  <!--  <string name="label_arfcn">Arfcn</string>-->
   <string name="label_arfcn_dl">Downlink</string>
   <string name="label_arfcn_ul">Uplink</string>
 
@@ -336,6 +336,12 @@
   <string name="event_message_received">Message received：%1$s</string>
 
   <string name="event_switch_mock_module">Mock module switched to: %1$s.</string>
+
+  <string name="enum_operator_china_mobile">China Mobile</string>
+  <string name="enum_operator_china_unicom">China Unicom</string>
+  <string name="enum_operator_china_telecom">China Telecom</string>
+  <string name="enum_operator_china_broadnet">China Broadnet</string>
+
 
   <!-- vvv alpha enums vvv -->
   <string name="enum_sniffer_state_initial_sync_failed">InitialSyncFailed</string>

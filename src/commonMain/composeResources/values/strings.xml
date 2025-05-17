@@ -337,6 +337,11 @@
 
   <string name="event_switch_mock_module">模拟模块切换至：%1$s。</string>
 
+  <string name="enum_operator_china_mobile">移动</string>
+  <string name="enum_operator_china_unicom">联通</string>
+  <string name="enum_operator_china_telecom">电信</string>
+  <string name="enum_operator_china_broadnet">广电</string>
+
   <!-- vvv alpha enums vvv -->
   <string name="enum_sniffer_state_initial_sync_failed">初始同步失败，没搜到小区</string>
   <string name="enum_sniffer_state_initial_sync_success">初始同步成功，搜到小区调帧头初始同步</string>

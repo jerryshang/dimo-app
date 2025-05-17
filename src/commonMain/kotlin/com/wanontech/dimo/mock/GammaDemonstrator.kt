@@ -296,8 +296,9 @@ class GammaDemonstrator(
     reportUeInfoJob =
       CoroutineScope(Dispatchers.IO).launch {
         while (isActive) {
+          println("reportUeInfoJob")
           delay((500L..2500L).random())
-          if (!funcMode.active || paState != PaState.On) continue
+//          if (!funcMode.active || paState != PaState.On) continue
           val msg = ReportUeInfoMessage.mock().encode()
           try {
             writeChannel.writeFully(msg, 0, msg.size)

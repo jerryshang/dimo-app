@@ -698,9 +698,6 @@ class GammaMessageProcessor : KoinComponent {
     msg: BoardToTerminalMessage,
     pack: MessagePack = MessagePack.GammaToTerminal,
   ) {
-    if (msg !is HeartbeatMessage) {
-      println("GammaMessageProcessor, got message: $msg")
-    }
     when (msg) {
       is HeartbeatMessage -> {
 //        log(LM_GAMMA_PROC_PROCESS, "got heartbeat")
@@ -840,7 +837,8 @@ class GammaMessageProcessor : KoinComponent {
       }
 
       is SetTimeAck -> {
-        eventManager.post(message = "set time ack")
+        log("set time ack::: ${msg.result}")
+        eventManager.log(message = "set time ack: ${msg.result}")
       }
 
       is FreqScanReport -> {
