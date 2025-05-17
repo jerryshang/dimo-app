@@ -252,23 +252,7 @@ class GammaDemonstrator(
 
           is StartFreqScanCmd -> {
             startFreqReport(writeChannel)
-            FreqScanReport(
-              reportStep = FreqScanReport.ReportStep.Start,
-              reportLevel = 1,
-              scanResult = 0,
-              ulArfcn = 0,
-              dlArfcn = 0,
-              pci = 0,
-              rsrp = 0,
-              prio = 0,
-              tac = "",
-              eci = "",
-              pk = 0,
-              pa = 0,
-              mcc2 = 0,
-              mnc2 = 0,
-              bandwidth = 0,
-            )
+            FreqScanReport.template.copy(reportStep = FreqScanReport.ReportStep.Start)
           }
 
           is StopFreqScanCmd -> {

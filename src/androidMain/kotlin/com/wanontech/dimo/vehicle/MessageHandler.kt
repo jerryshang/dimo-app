@@ -17,11 +17,13 @@ import dji.v5.manager.aircraft.payload.PayloadIndexType
 import fmtHex
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import org.koin.core.component.KoinComponent
@@ -74,7 +76,16 @@ open class MessageHandler : KoinComponent {
         },
     ).map {
       it.slice(MAX_LEN__MSG_CONTENT)
-    }.flatMapConcat { it.asFlow() }
+    }.flatMapConcat { slices ->
+      // Use flow builder to ensure all slices are emitted in order
+      flow {
+        for (slice in slices) {
+          emit(slice)
+          // Add a small delay to ensure proper ordering
+          delay(5)
+        }
+      }
+    }
 
   suspend fun handle() =
     coroutineScope {

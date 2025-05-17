@@ -136,6 +136,9 @@ class DimoApp :
 
       // fixme: should start only when mock
       launch {
+        if (true) {
+          return@launch
+        }
         GammaConnector(
           host = "localhost",
           toTerminalStream = mockBoardToTerminalStream,
@@ -148,20 +151,20 @@ class DimoApp :
       val outStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("out"))
       val packedOutStream =
         outStream
-          .map {
-            PackedMessage.pack(
-              content = it,
-              device = Device.None,
-              srcMountableType = MountableType.Terminal,
-              dstMountableType = MountableType.Gamma,
-            )
-          }.map {
-            it.slice(MAX_LEN__MSG_CONTENT)
-          }.flatMapConcat { it.asFlow() }
-          .shareIn(applicationScope, started = SharingStarted.Lazily, replay = 0)
+          .flatMapConcat {
+            PackedMessage
+              .pack(
+                content = it,
+                device = Device.None,
+                srcMountableType = MountableType.Terminal,
+                dstMountableType = MountableType.Gamma,
+              ).slice(MAX_LEN__MSG_CONTENT)
+              .asFlow()
+          }.shareIn(applicationScope, started = SharingStarted.Lazily, replay = 0)
 
       val mockProcessorToTerminalStream = MutableSharedFlow<PackedMessage>()
       launch {
+        if (true) return@launch
         MessageProcessor(
           boardToProcessorStream = mockBoardToTerminalStream,
           processorToBoardStream = mockTerminalToBoardStream,

@@ -626,14 +626,16 @@ class GammaMessageProcessor : KoinComponent {
   ) {
     CellSlot.fromIndex(idx)?.let {
       val airSync = (boardStream.value as? BoardGamma)?.airSync == 1
-      outStream.emit(
-        CellCfgCmdBuilder.cmdFor(
-          cellSlot = it,
-          cfg = cfg,
-          airSync = airSync,
-          tac = tac,
-          isB97502 = paModel == PaModel.B97502,
-        ),
+      sendAndWait(
+        cellIdx = it.index,
+        msg =
+          CellCfgCmdBuilder.cmdFor(
+            cellSlot = it,
+            cfg = cfg,
+            airSync = airSync,
+            tac = tac,
+            isB97502 = paModel == PaModel.B97502,
+          ),
       )
     }
   }
@@ -696,6 +698,9 @@ class GammaMessageProcessor : KoinComponent {
     msg: BoardToTerminalMessage,
     pack: MessagePack = MessagePack.GammaToTerminal,
   ) {
+    if (msg !is HeartbeatMessage) {
+      println("GammaMessageProcessor, got message: $msg")
+    }
     when (msg) {
       is HeartbeatMessage -> {
 //        log(LM_GAMMA_PROC_PROCESS, "got heartbeat")
