@@ -83,7 +83,6 @@ import kotlinx.datetime.Clock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
@@ -104,7 +103,7 @@ class GammaMessageProcessor : KoinComponent {
   private val activeEinsStream: StateFlow<List<String>> by inject(named("activeEins"))
   private val metricStream: MutableStateFlow<Metric> by inject(named("metric"))
 
-  private val scanning: AtomicBoolean = AtomicBoolean(false)
+  private val boardPrefs: BoardPrefs = BoardPrefs()
 
   private val workModeStream: MutableStateFlow<WorkMode> = MutableStateFlow(WorkMode.Unspecified)
   private val cellConfigStream: StateFlow<List<List<CellConfig>>> =
@@ -155,6 +154,7 @@ class GammaMessageProcessor : KoinComponent {
         }.collect()
     }
 
+    var firstEmission = true
     // when rf on or off, start or stop cfg emitters
     coroutineScope.launch {
       boardStream
@@ -163,10 +163,10 @@ class GammaMessageProcessor : KoinComponent {
         .filter { it.active }
         .map { it.rfStatus == RfStatus.On }
         .distinctUntilChanged()
-        .collect { board ->
+        .collect { rfOn ->
           cfgManager?.stop() // Stop all jobs in cfgManager
           emitterManagerJob?.cancel()
-          if (board) {
+          if (rfOn) {
             cfgManager =
               CellCfgEmitterManager(
                 scope = coroutineScope,
@@ -178,6 +178,10 @@ class GammaMessageProcessor : KoinComponent {
               )
             emitterManagerJob = cfgManager?.start()
           } else {
+            if (firstEmission) {
+              firstEmission = false
+              if (!boardPrefs.resetWhenConnect) return@collect
+            }
 //             stop each cell's trace/catch
 //             but, based on provider's app
 //             no need to stop trace/capture, why?
@@ -215,13 +219,10 @@ class GammaMessageProcessor : KoinComponent {
         .scan<List<String>, List<String>>(
           emptyList(),
         ) { previous, current ->
-          println("active subjects changed: $previous -> $current")
 //          val board = boardStream.value as? BoardGamma
           if (previous.isEmpty() && current.isNotEmpty()) { // && board?.funcMode == FunctionMode.Capture) {
-            println("set to Trace ")
             workModeStream.emit(WorkMode.Trace)
           } else if (previous.isNotEmpty() && current.isEmpty()) { // && board?.funcMode == FunctionMode.Trace) {
-            println("set to Catch ")
             workModeStream.emit(WorkMode.Catch)
           }
           current
@@ -307,7 +308,7 @@ class GammaMessageProcessor : KoinComponent {
   }
 
   private val waitingMutex = Mutex()
-  private val waitingMap = mutableMapOf<Int, CompletableDeferred<Boolean>>()
+  private val cellCfgDefers = mutableMapOf<Int, CompletableDeferred<Boolean>>()
 
   // Mutex to protect boardStream updates
   private val boardMutex = Mutex()
@@ -511,20 +512,22 @@ class GammaMessageProcessor : KoinComponent {
     // Record the start time
     val startTime = Clock.System.now().toEpochMilliseconds()
 
+    // Create and register the deferred
+    val deferred = CompletableDeferred<Boolean>()
+    waitingMutex.withLock {
+      cellCfgDefers[cellIdx] = deferred
+    }
+    log("cellId=$cellIdx", "sendAndWait, cellCfgDefers: $cellCfgDefers")
+
     if (msg is CfgNbCmd || msg is CfgNbLteCmd) {
       cfgMutex.withLock {
         outStream.emit(msg)
+        // I just don't kn
         delay(Random.nextLong(100, 300))
       }
     } else {
       // Emit the message
       outStream.emit(msg)
-    }
-
-    // Create and register the deferred
-    val deferred = CompletableDeferred<Boolean>()
-    waitingMutex.withLock {
-      waitingMap[cellIdx] = deferred
     }
 
     // Wait for the result with timeout
@@ -535,7 +538,7 @@ class GammaMessageProcessor : KoinComponent {
 
     // Cancel the deferred
     deferred.cancel()
-    waitingMutex.withLock { waitingMap.remove(cellIdx) }
+    waitingMutex.withLock { cellCfgDefers.remove(cellIdx) }
 
     // Calculate how much time has elapsed
     val elapsedTime = Clock.System.now().toEpochMilliseconds() - startTime
@@ -579,7 +582,7 @@ class GammaMessageProcessor : KoinComponent {
   ) {
     boardMutex.withLock {
       (boardStream.value as? BoardGamma)?.let { board ->
-        log("cellId=$cellIdx::: set board to $arfcn")
+        log("cellId=$cellIdx::: set cell arfcn to $arfcn")
         boardStream.emit(
           board.copy(
             cellStates =
@@ -771,20 +774,21 @@ class GammaMessageProcessor : KoinComponent {
       is CfgNbAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
         waitingMutex.withLock {
-          waitingMap[msg.cellId]?.complete(msg.result)
+          log("cellId=${msg.cellId}", "got cfg ack, cellCfgDefers: $cellCfgDefers")
+          cellCfgDefers[msg.cellId]?.complete(msg.result)
         }
       }
 
       is CfgNbLteAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
         waitingMutex.withLock {
-          waitingMap[msg.cellId]?.complete(msg.result)
+          cellCfgDefers[msg.cellId]?.complete(msg.result)
         }
       }
 
       is SetGpioModeAck -> {
         if (!msg.result) {
-          eventManager.notify(message = "set gpio mode, success: ${msg.result}")
+          eventManager.notify(message = "set gpio mode failed")
         }
         // there is no cell for this command
       }
@@ -792,7 +796,7 @@ class GammaMessageProcessor : KoinComponent {
       is SetTxPowerOffsetAck -> {
 //        eventManager.notify(message = "set tx power att cell ${msg.cellId}, success: ${msg.result}")
         waitingMutex.withLock {
-          waitingMap[msg.cellId]?.complete(msg.result)
+          cellCfgDefers[msg.cellId]?.complete(msg.result)
         }
       }
 

@@ -2,6 +2,7 @@ package com.wanontech.dimo.mock
 
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.gamma.AirSyncState
+import com.wanontech.dimo.board.gamma.CellSlot
 import com.wanontech.dimo.board.gamma.CellState
 import com.wanontech.dimo.board.gamma.DualCell
 import com.wanontech.dimo.board.gamma.DualStack
@@ -22,31 +23,19 @@ import kotlin.random.Random
 
 val gnbStates = listOf(GnbState.Idle, GnbState.Tracing, GnbState.Configuring)
 
-fun HeartbeatMessage.Companion.mock(paState: PaState): HeartbeatMessage =
+fun HeartbeatMessage.Companion.mock(
+  paState: PaState,
+  cellStates: Map<Int, GnbState> = mapOf(),
+): HeartbeatMessage =
   HeartbeatMessage(
     cellStates =
-      listOf(
+      CellSlot.entries.map {
         CellState(
-          0,
-          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
+          it.index,
+          if (paState == PaState.Standby) GnbState.Idle else cellStates[it.index] ?: GnbState.Idle,
           if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
-        ),
-        CellState(
-          1,
-          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
-          if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
-        ),
-        CellState(
-          2,
-          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
-          if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
-        ),
-        CellState(
-          3,
-          if (paState == PaState.Standby) GnbState.Idle else gnbStates.random(),
-          if (paState == PaState.Standby) AirSyncState.Idle else AirSyncState.Success,
-        ),
-      ),
+        )
+      },
     gpsSyncState = GpsSyncState.Synchronized,
     timeSyncState = TimeSyncState.Configured,
     wifiIp = "192.168.1.1",
@@ -92,19 +81,21 @@ fun GetCellCfgSimpleAck.Companion.mock(cellId: Int) =
     rxGain = 0,
   )
 
-fun ReportUeInfoMessage.Companion.mock(subject: String = subjectEin) =
-  ReportUeInfoMessage(
-    cellId = (0..3).random(),
-    ue =
-      UeId(
-        imsi = (eins + List(20) { subject }).random(),
-        guti = "",
-      ),
-    rsrp = (4..88).random(),
-    rssi = (4..88).random(),
-    distance = 0,
-    rnti = 0,
-  )
+fun ReportUeInfoMessage.Companion.mock(
+  subject: String = subjectEin,
+  cellId: Int = 0,
+) = ReportUeInfoMessage(
+  cellId = cellId,
+  ue =
+    UeId(
+      imsi = (eins + List(20) { subject }).random(),
+      guti = "",
+    ),
+  rsrp = (4..88).random(),
+  rssi = (4..88).random(),
+  distance = 0,
+  rnti = 0,
+)
 
 fun ReportUeInfoLteMessage.Companion.mock(subject: String = subjectEin) =
   ReportUeInfoMessage(

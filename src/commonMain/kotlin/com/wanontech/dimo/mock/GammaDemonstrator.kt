@@ -79,7 +79,8 @@ class GammaDemonstrator(
   private var serverSocket: ServerSocket? = null
   private var funcMode: FunctionMode = FunctionMode.Unspecified
   private var paState: PaState = PaState.Standby
-  private val cellStates: MutableMap<Int, GnbState> = mutableMapOf()
+  private val cellStates: MutableMap<Int, GnbState> =
+    mutableMapOf(0 to GnbState.Idle, 1 to GnbState.Idle, 2 to GnbState.Idle, 3 to GnbState.Idle)
 
   private var scanJob: Job? = null
   private val scanStream = MutableSharedFlow<Boolean>()
@@ -159,30 +160,32 @@ class GammaDemonstrator(
       if (readBytes <= 0) break
 
       val bytes = buffer.copyOf(readBytes)
-      log("GBrd.  accept", bytes.fmtHex())
 
-      val message = MessageDecoder.decodeFromTerminal(bytes)
-      log("GBrd.  decode", message.toString())
+      val msg = MessageDecoder.decodeFromTerminal(bytes)
+      if (msg !is HeartbeatResponse && msg !is SetGpioModeCmd) {
+        log("GBrd.  accept", bytes.fmtHex())
+        log("GBrd.  decode", msg.toString())
+      }
 
       val response: BoardToTerminalMessage? =
-        when (message) {
+        when (msg) {
           is HeartbeatResponse -> null
 
           is QueryVersionCmd -> QueryVersionAck.mock()
 
           is GetCellCfgCmd -> {
-            if (message.cmdParam == 0) {
-              GetCellCfgSimpleAck.mock(cellId = message.cellId)
+            if (msg.cmdParam == 0) {
+              GetCellCfgSimpleAck.mock(cellId = msg.cellId)
             } else {
-              lastCmds[message.cellId]?.get(CmdType.fromCode(message.cmdParam))?.let {
-                GetCellCfgByCmdAck(cellId = message.cellId, cfgData = it)
+              lastCmds[msg.cellId]?.get(CmdType.fromCode(msg.cmdParam))?.let {
+                GetCellCfgByCmdAck(cellId = msg.cellId, cfgData = it)
               }
             }
           }
 
           is SetGpioModeCmd -> {
             paState =
-              when (message) {
+              when (msg) {
                 SetGpioModeCmd.off -> PaState.Off
                 else -> PaState.On
               }
@@ -190,62 +193,65 @@ class GammaDemonstrator(
           }
 
           is SetTxPowerOffsetCmd -> {
-            lastCmds[message.cellId]?.set(CmdType.SetTxPowerOffset, message)
-            SetTxPowerOffsetAck(result = true, cellId = message.cellId)
+            lastCmds[msg.cellId]?.set(CmdType.SetTxPowerOffset, msg)
+            SetTxPowerOffsetAck(result = true, cellId = msg.cellId)
           }
 
           is CfgNbCmd -> {
-            lastCmds[message.cellId]?.set(CmdType.CfgNb, message)
-            CfgNbAck(result = true, cellId = message.cellId)
+            lastCmds[msg.cellId]?.set(CmdType.CfgNb, msg)
+            cellStates[msg.cellId] = GnbState.Configuring
+            // keep cell 0 always fail for test
+            CfgNbAck(result = msg.cellId != 0, cellId = msg.cellId)
           }
 
           is CfgNbLteCmd -> {
-            lastCmds[message.cellId]?.set(CmdType.CfgNbLte, message)
-            CfgNbLteAck(result = true, cellId = message.cellId)
+            lastCmds[msg.cellId]?.set(CmdType.CfgNbLte, msg)
+            cellStates[msg.cellId] = GnbState.Configuring
+            CfgNbLteAck(result = true, cellId = msg.cellId)
           }
 
           is StartCatchCmd -> {
-            lastCmds[message.cellId]?.set(CmdType.StartCatch, message)
-            funcMode = FunctionMode.Capture
-            StartCatchAck(result = true, cellId = message.cellId)
+            lastCmds[msg.cellId]?.set(CmdType.StartCatch, msg)
+            cellStates[msg.cellId] = GnbState.Catching
+            StartCatchAck(result = true, cellId = msg.cellId)
           }
 
           is StartCatchLteCmd -> {
-            lastCmds[message.cellId]?.set(CmdType.StartCatchLte, message)
-            funcMode = FunctionMode.Capture
-            StartCatchLteAck(result = true, cellId = message.cellId)
+            lastCmds[msg.cellId]?.set(CmdType.StartCatchLte, msg)
+            cellStates[msg.cellId] = GnbState.Catching
+            StartCatchLteAck(result = true, cellId = msg.cellId)
           }
 
           is StopCatchCmd -> {
-            funcMode = FunctionMode.Unspecified
-            StopCatchAck(result = true, cellId = message.cellId)
+            cellStates[msg.cellId] = GnbState.Idle
+            StopCatchAck(result = true, cellId = msg.cellId)
           }
 
           is StopCatchLteCmd -> {
-            funcMode = FunctionMode.Unspecified
-            StopCatchLteAck(result = true, cellId = message.cellId)
+            cellStates[msg.cellId] = GnbState.Idle
+            StopCatchLteAck(result = true, cellId = msg.cellId)
           }
 
           is StartTraceCmd -> {
-            lastCmds[message.cellId]?.set(CmdType.StartTrace, message)
-            funcMode = FunctionMode.Trace
-            StartTraceAck(result = true, cellId = message.cellId)
+            lastCmds[msg.cellId]?.set(CmdType.StartTrace, msg)
+            cellStates[msg.cellId] = GnbState.Tracing
+            StartTraceAck(result = true, cellId = msg.cellId)
           }
 
           is StartTraceLteCmd -> {
-            lastCmds[message.cellId]?.set(CmdType.StartTraceLte, message)
-            funcMode = FunctionMode.Trace
-            StartTraceLteAck(result = true, cellId = message.cellId)
+            lastCmds[msg.cellId]?.set(CmdType.StartTraceLte, msg)
+            cellStates[msg.cellId] = GnbState.Tracing
+            StartTraceLteAck(result = true, cellId = msg.cellId)
           }
 
           is StopTraceCmd -> {
-            funcMode = FunctionMode.Unspecified
-            StopTraceAck(result = true, cellId = message.cellId)
+            cellStates[msg.cellId] = GnbState.Idle
+            StopTraceAck(result = true, cellId = msg.cellId)
           }
 
           is StopTraceLteCmd -> {
-            funcMode = FunctionMode.Unspecified
-            StopTraceLteAck(result = true, cellId = message.cellId)
+            cellStates[msg.cellId] = GnbState.Idle
+            StopTraceLteAck(result = true, cellId = msg.cellId)
           }
 
           is SetTimeCmd -> SetTimeAck(result = true)
@@ -279,7 +285,7 @@ class GammaDemonstrator(
       CoroutineScope(Dispatchers.IO).launch {
         delay(500)
         while (isActive) {
-          val heartbeat = HeartbeatMessage.mock(paState).encode()
+          val heartbeat = HeartbeatMessage.mock(paState = paState, cellStates = cellStates).encode()
           try {
             writeChannel.writeFully(heartbeat, 0, heartbeat.size)
           } catch (e: Exception) {
@@ -296,10 +302,13 @@ class GammaDemonstrator(
     reportUeInfoJob =
       CoroutineScope(Dispatchers.IO).launch {
         while (isActive) {
-          println("reportUeInfoJob")
-          delay((500L..2500L).random())
-//          if (!funcMode.active || paState != PaState.On) continue
-          val msg = ReportUeInfoMessage.mock().encode()
+          delay((500L..1500L).random())
+          if (paState != PaState.On || cellStates.none { it.value == GnbState.Tracing || it.value == GnbState.Catching }) continue
+          val msg =
+            ReportUeInfoMessage
+              .mock(
+                cellId = cellStates.filter { it.value == GnbState.Tracing || it.value == GnbState.Catching }.keys.random(),
+              ).encode()
           try {
             writeChannel.writeFully(msg, 0, msg.size)
           } catch (e: Exception) {
