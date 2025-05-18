@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -105,47 +104,27 @@ fun BoardGamma(
   Spacer(Modifier.size(Spacing.spacing04))
 
   if (board.active) {
-    Row(
-      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing04),
-      verticalAlignment = Alignment.CenterVertically,
-      modifier = modifier,
-    ) {
-      board.cellStates.forEach { cellState ->
-        Column(
-          verticalArrangement = Arrangement.Center,
-          modifier = Modifier.width(60.dp),
-        ) {
+    listOf(board.cellStates.slice(0..1), board.cellStates.slice(2..3)).forEach { cellStates ->
+      Column(
+//        verticalArrangement = Arrangement.spacedBy(Spacing.spacing01),
+        modifier = Modifier,
+      ) {
+        cellStates.forEach { cellState ->
           Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
-            modifier = Modifier,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+            modifier = Modifier.width(140.dp),
           ) {
-            Text(
-              text = (cellState.idx + 1).toString(),
-              style = Typography.heading03,
+            SvgIcon(
+              name = "number--${cellState.idx + 1}",
+              tint = MehTheme.colors.iconPrimary,
+              size = IconSize.Expressive,
             )
-
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
-            ) {
-              Text(
-                text = stringResource(cellState.gnbState.stringRes()),
-                style = Typography.label02,
-                color = MehTheme.colors.textPrimary,
-              )
-//              Text(
-//                text = stringResource(cellState.airSyncState.stringRes()),
-//                style = Typography.label01,
-//                color = MehTheme.colors.textPrimary,
-//              )
-            }
-          }
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
-            modifier = Modifier.height(24.dp),
-          ) {
+            Text(
+              text = stringResource(cellState.gnbState.stringRes()),
+              style = Typography.label01,
+              color = MehTheme.colors.textPrimary,
+            )
             Text(
               text = Band.byArfcnDl(cellState.arfcn).note,
               style = Typography.label01,
