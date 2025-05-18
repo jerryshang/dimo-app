@@ -36,7 +36,6 @@ fun BoardGamma(
 ) {
   val prefs = LocalPrefs.current
   val extraState by extraStateStream.collectAsState()
-  println("relay: ${extraState.relay}")
 
   if (prefs.engineering.engineeringEnabled) {
     Row(

@@ -34,6 +34,7 @@ import com.wanontech.dimo.board.gamma.brd.StopFreqScanAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
 import com.wanontech.dimo.board.gamma.brd.UnknownBoardMessage
+import com.wanontech.dimo.board.gamma.brd.WriteOpRecordAck
 import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
 import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
 import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
@@ -154,16 +155,15 @@ class GammaMessageProcessor : KoinComponent {
             log(LM_GAMMA_PROC_INIT, "Starting relay service to $relayHost")
             relayService =
               RelayService(
-                coroutineScope,
-                relayStream,
-                outStream,
-                relayHost,
+                scope = coroutineScope,
+                relayStream = relayStream,
+                outStream = outStream,
+                host = relayHost,
                 onConnected = {
                   coroutineScope.launch {
                     extraStateStream.emit(
                       ExtraServiceState(relay = it),
                     )
-                    println("relay after connect: $it")
                   }
                 },
               ).apply { start() }
@@ -961,6 +961,10 @@ class GammaMessageProcessor : KoinComponent {
 
       is SetBlackUeListLteAck -> {
         log("set black ue list lte ack::: ${msg.result}")
+      }
+
+      is WriteOpRecordAck -> {
+        log("write op record ack::: ${msg.result}")
       }
 
       is UnknownBoardMessage -> TODO()

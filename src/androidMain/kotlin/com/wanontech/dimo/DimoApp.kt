@@ -28,6 +28,7 @@ import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.UpdaterService
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.MessageHandler
+import com.wanontech.helper.log
 import dji.v5.manager.SDKManager
 import fmtHex
 import io.github.aakira.napier.DebugAntilog
@@ -128,6 +129,13 @@ class DimoApp :
       mock(viewModel)
     }
 
+    applicationScope.launch {
+      val outStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("out"))
+      outStream.collect {
+        log("!!!outstream", "hex: ${it.encode().fmtHex()}")
+      }
+    }
+
     // FIXME
     // board <-> connector(tcp client) <-> processor(hb, pack) <-slice/combine-> terminal
     applicationScope.launch {
@@ -136,9 +144,9 @@ class DimoApp :
 
       // fixme: should start only when mock
       launch {
-        if (true) {
-          return@launch
-        }
+//        if (true) {
+//          return@launch
+//        }
         GammaConnector(
           host = "localhost",
           toTerminalStream = mockBoardToTerminalStream,
@@ -164,7 +172,7 @@ class DimoApp :
 
       val mockProcessorToTerminalStream = MutableSharedFlow<PackedMessage>()
       launch {
-        if (true) return@launch
+//        if (true) return@launch
         MessageProcessor(
           boardToProcessorStream = mockBoardToTerminalStream,
           processorToBoardStream = mockTerminalToBoardStream,
@@ -175,6 +183,7 @@ class DimoApp :
           mountableType = MountableType.Gamma,
           licenseStream = MutableStateFlow(License(MAC_DUMMY)),
           updateLicense = { _ -> true },
+          name = "mockProcessor",
         ).start()
       }
 
@@ -184,7 +193,7 @@ class DimoApp :
         .map { it.slice(MAX_LEN__MSG_CONTENT) }
         .flatMapConcat { it.asFlow() }
         .collect {
-          println("mock mock mock: ${it.content.encode().fmtHex()}")
+          log("mock process to terminal", "hex: ${it.encode().fmtHex()}")
           inStream.emit(it.apply { raw = it.content.encode() })
         }
     }

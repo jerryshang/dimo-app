@@ -20,7 +20,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
@@ -94,11 +93,11 @@ open class MessageHandler : KoinComponent {
           Pair(packedMessage, boardConfig)
         }.collect { (packedMessage, cfg) ->
           val bytes = packedMessage.encode()
+          log(LM_DJI_SEND, "  send bytes: ${bytes.fmtHex()}")
           if (cfg.adaptor is BoardAdaptor.Dji &&
             cfg.mockMode != MockMode.Demonstration
           ) {
             val payloadPosition = cfg.adaptor.payloadPosition
-            log(LM_DJI_SEND, "  sent bytes: ${bytes.fmtHex()}")
 
             DjiDataSender(payloadPosition).send(bytes)
           } else if (cfg.adaptor == BoardAdaptor.Mock) {

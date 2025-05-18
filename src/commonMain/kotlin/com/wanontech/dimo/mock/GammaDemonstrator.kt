@@ -31,6 +31,7 @@ import com.wanontech.dimo.board.gamma.brd.StopCatchLteAck
 import com.wanontech.dimo.board.gamma.brd.StopFreqScanAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceAck
 import com.wanontech.dimo.board.gamma.brd.StopTraceLteAck
+import com.wanontech.dimo.board.gamma.brd.WriteOpRecordAck
 import com.wanontech.dimo.board.gamma.trm.CfgNbCmd
 import com.wanontech.dimo.board.gamma.trm.CfgNbLteCmd
 import com.wanontech.dimo.board.gamma.trm.GetCellCfgCmd
@@ -53,6 +54,7 @@ import com.wanontech.dimo.board.gamma.trm.StopTraceCmd
 import com.wanontech.dimo.board.gamma.trm.StopTraceLteCmd
 import com.wanontech.dimo.board.gamma.trm.TerminalToBoardMessage
 import com.wanontech.dimo.board.gamma.trm.UnknownTerminalMessage
+import com.wanontech.dimo.board.gamma.trm.WriteOpRecordCmd
 import com.wanontech.helper.log
 import fmtHex
 import io.ktor.network.selector.ActorSelectorManager
@@ -275,6 +277,8 @@ class GammaDemonstrator(
           is SetBlackUeListLteCmd -> {
             SetBlackUeListLteAck(cellId = msg.cellId, result = true)
           }
+
+          is WriteOpRecordCmd -> WriteOpRecordAck(result = true)
 
           is UnknownTerminalMessage -> null
           null -> null

@@ -65,7 +65,7 @@ class PackedMessageProcessor : KoinComponent {
     coroutineScope {
       log("PackedMessageProcessor.start", "Initializing packed message processor")
       inStream.collect { pm ->
-        println("PackedMessageProcessor, got message: ${pm.encode().fmtHex()}")
+        log("PackedMessageProcessor, mod in", "hex: ${pm.encode().fmtHex()}")
         CoroutineScope(Dispatchers.IO).launch {
           when (pm.content) {
             is MessageDevice.MessageDeviceIn -> processDeviceMessage(pm)
