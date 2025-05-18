@@ -182,6 +182,8 @@ class GammaMessageProcessor : KoinComponent {
           ) {
             current as BoardGamma
 
+            boardStream.emit(current.copy(candidateConfigs = prefs.value.gammaPrefs.candidateConfigs))
+
             // set time when connected
             // if lost and reconnected, will cause error
             if (!gammaPrefs.value.relayEnabled) {
@@ -355,7 +357,12 @@ class GammaMessageProcessor : KoinComponent {
       (boardStream.value as? BoardGamma)?.let { board ->
         boardStream.emit(
           board.copy(
-            candidateArfcns = if (arfcn == -1) emptyList() else board.candidateArfcns + arfcn,
+            candidateConfigs =
+              if (arfcn == -1) {
+                emptyList()
+              } else {
+                board.candidateConfigs + CellConfig(arfcn = arfcn)
+              },
           ),
         )
       }
@@ -576,7 +583,7 @@ class GammaMessageProcessor : KoinComponent {
       cellCfgDefers[cellIdx] = deferred
     }
 
-    log("cellId=$cellIdx", "sendAndWait, cellCfgDefers: $cellCfgDefers")
+//    log("cellId=$cellIdx", "sendAndWait, cellCfgDefers: $cellCfgDefers")
 
     if (msg is CfgNbCmd || msg is CfgNbLteCmd) {
       cfgMutex.withLock {

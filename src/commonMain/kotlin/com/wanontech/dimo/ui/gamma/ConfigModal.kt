@@ -23,8 +23,8 @@ import com.wanontech.dimo.board.gamma.trm.StartFreqScanCmd
 import com.wanontech.dimo.board.gamma.trm.StopFreqScanCmd
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.domain.BoardGamma.CellOption
-import com.wanontech.dimo.domain.toCandidateArfcns
-import com.wanontech.dimo.domain.toCellOptions
+import com.wanontech.dimo.domain.arfcnsToCellOptions
+import com.wanontech.dimo.domain.toCandidateConfigs
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_gamma_cfg_arfcn
 import com.wanontech.dimo.resources.label_gamma_cfg_cell
@@ -78,7 +78,8 @@ fun ConfigModal(
     onDismiss = { updateUi(Modal.None) },
     onConfirm = {
       updateUi(Modal.None)
-      updateBoard(board.copy(candidateArfcns = snapshotConfig.toCandidateArfcns()))
+      updateBoard(board.copy(candidateConfigs = snapshotConfig.toCandidateConfigs()))
+      updatePrefs(prefs.copy(gammaPrefs = prefs.gammaPrefs.copy(candidateConfigs = snapshotConfig.toCandidateConfigs())))
     },
     modifier = modifier.width(sizeModalWide),
     label = stringResource(Res.string.prompt_gamma_arfcn_cfg),
@@ -89,7 +90,7 @@ fun ConfigModal(
       preset = prefs.arfcnPresets.keys.first(),
       updatePreset = {
         prefs.arfcnPresets[it].let { preset ->
-          snapshotConfig = preset?.toCellOptions() ?: emptyList()
+          snapshotConfig = preset?.arfcnsToCellOptions() ?: emptyList()
           presetName = it
         }
       },
