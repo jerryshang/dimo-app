@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,10 +31,12 @@ import org.koin.core.qualifier.named
 @Composable
 fun BoardGamma(
   board: BoardGamma,
+  extraStateStream: MutableStateFlow<ExtraServiceState> = koinInject(named("extraStateStream")),
   modifier: Modifier = Modifier,
 ) {
   val prefs = LocalPrefs.current
-  val extraStateStream = koinInject<MutableStateFlow<ExtraServiceState>>(named("extraStateStream"))
+  val extraState by extraStateStream.collectAsState()
+  println("relay: ${extraState.relay}")
 
   if (prefs.engineering.engineeringEnabled) {
     Row(
@@ -110,7 +114,7 @@ fun BoardGamma(
       board.cellStates.forEach { cellState ->
         Column(
           verticalArrangement = Arrangement.Center,
-          modifier = Modifier.width(80.dp),
+          modifier = Modifier.width(60.dp),
         ) {
           Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +172,7 @@ fun BoardGamma(
     Spacer(modifier = Modifier.width(Spacing.spacing03))
     SvgIcon(
       name = "switch-layer-2",
-      tint = if (extraStateStream.value.relay) MehTheme.colors.supportSuccess else MehTheme.colors.supportWarning,
+      tint = if (extraState.relay) MehTheme.colors.supportSuccess else MehTheme.colors.supportWarning,
       size = IconSize.Medium,
     )
   }

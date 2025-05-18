@@ -163,6 +163,7 @@ class GammaMessageProcessor : KoinComponent {
                     extraStateStream.emit(
                       ExtraServiceState(relay = it),
                     )
+                    println("relay after connect: $it")
                   }
                 },
               ).apply { start() }

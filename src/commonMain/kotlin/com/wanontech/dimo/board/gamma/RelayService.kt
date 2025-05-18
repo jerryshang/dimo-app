@@ -22,6 +22,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+
+/**
+ * Exception thrown when the server disconnects unexpectedly
+ */
+private class ServerDisconnectedException(
+  message: String,
+) : Exception(message)
 
 class RelayService(
   private val scope: CoroutineScope,
@@ -34,7 +42,15 @@ class RelayService(
   private var connectJob: Job? = null
   private var acceptJob: Job? = null
   private var respondJob: Job? = null
+  private var heartbeatJob: Job? = null
   private var writeChannel: ByteWriteChannel? = null
+
+  // Track the last time we received a message from the server
+  private var lastMessageTime = Clock.System.now().toEpochMilliseconds()
+
+  @Suppress("ktlint:standard:property-naming")
+  // Timeout for server messages (6 seconds)
+  private val SERVER_MESSAGE_TIMEOUT = 6_000L
 
   @Suppress("ktlint:standard:property-naming")
   private val LM_RELAY = "RelayService"
@@ -72,6 +88,25 @@ class RelayService(
               connected = true
               onConnected(true)
               log(LM_RELAY, "Successfully connected after $retryCount retries")
+
+              // Wait for any of the jobs to complete (which would indicate a disconnection)
+              val disconnectJob =
+                launch {
+                  try {
+                    // This will suspend until one of the jobs completes
+                    acceptJob?.join() ?: respondJob?.join()
+
+                    // If we get here, one of the jobs has completed, which means we're disconnected
+                    log(LM_RELAY, "Detected disconnection, will reconnect")
+                    connected = false
+                    retryCount = 0 // Reset retry count for reconnection
+                  } catch (e: Exception) {
+                    log(LM_RELAY, "Error waiting for disconnect: ${e.message}")
+                  }
+                }
+
+              // Wait for the disconnect job to complete
+              disconnectJob.join()
             } catch (e: Exception) {
               retryCount++
               log(LM_RELAY, "Connection error (attempt #$retryCount): ${e.message}")
@@ -89,10 +124,12 @@ class RelayService(
 
     acceptJob?.cancelAndJoin()
     respondJob?.cancelAndJoin()
+    heartbeatJob?.cancelAndJoin()
     connectJob?.cancelAndJoin()
 
     acceptJob = null
     respondJob = null
+    heartbeatJob = null
     connectJob = null
     writeChannel = null
 
@@ -114,6 +151,9 @@ class RelayService(
       val receiveChannel = socket.openReadChannel()
       writeChannel = socket.openWriteChannel(autoFlush = true)
 
+      // Initialize the last message time to now
+      lastMessageTime = Clock.System.now().toEpochMilliseconds()
+
       // Launch coroutines for receiving and sending messages
       acceptJob =
         launch(Dispatchers.IO) {
@@ -121,6 +161,11 @@ class RelayService(
             accept(receiveChannel)
           } catch (e: Exception) {
             log(LM_RELAY, "Error in accept: ${e.message}")
+            if (e is ServerDisconnectedException) {
+              // Server disconnected, trigger reconnect
+              log(LM_RELAY, "Server disconnected, triggering reconnect")
+              throw e
+            }
           }
         }
 
@@ -130,6 +175,26 @@ class RelayService(
             respond(writeChannel!!)
           } catch (e: Exception) {
             log(LM_RELAY, "Error in respond: ${e.message}")
+            if (e is ServerDisconnectedException) {
+              // Server disconnected, trigger reconnect
+              log(LM_RELAY, "Server disconnected, triggering reconnect")
+              throw e
+            }
+          }
+        }
+
+      // Start the heartbeat job to monitor for server inactivity
+      heartbeatJob =
+        launch(Dispatchers.IO) {
+          try {
+            monitorServerActivity()
+          } catch (e: Exception) {
+            log(LM_RELAY, "Error in heartbeat: ${e.message}")
+            if (e is ServerDisconnectedException) {
+              // Server inactive, trigger reconnect
+              log(LM_RELAY, "Server inactive, triggering reconnect")
+              throw e
+            }
           }
         }
     }
@@ -155,15 +220,22 @@ class RelayService(
           val message = MessageContent.decodeByDst(MountableType.Gamma, messageBytes)
 
           log(LM_RELAY, "Received ${messageBytes.fmtHex()}")
+          onConnected(true)
+
+          // Update the last message time
+          lastMessageTime = Clock.System.now().toEpochMilliseconds()
 
           outStream.emit(message)
         } else if (bytesRead == -1) {
-          // End of stream reached
-          log(LM_RELAY, "End of stream reached")
-          break
+          // End of stream reached - server has closed the connection
+          log(LM_RELAY, "Server closed the connection, initiating reconnect")
+          throw ServerDisconnectedException("Server closed the connection")
         }
       } catch (e: Exception) {
         log(LM_RELAY, "Error reading from server: ${e.message}")
+        if (e is ServerDisconnectedException) {
+          throw e // Propagate this exception to trigger reconnect
+        }
         break
       }
     }
@@ -185,8 +257,32 @@ class RelayService(
         log(LM_RELAY, "Relayed message to server: ${bytes.fmtHex()}")
       } catch (e: Exception) {
         log(LM_RELAY, "Error writing to server: ${e.message}")
-        return@collect
+        // If we can't write to the server, it might be disconnected
+        throw ServerDisconnectedException("Failed to write to server: ${e.message}")
       }
+    }
+  }
+
+  /**
+   * Monitor server activity and throw ServerDisconnectedException if no messages are received for SERVER_MESSAGE_TIMEOUT
+   */
+  private suspend fun monitorServerActivity() {
+    log(LM_RELAY, "Starting server activity monitor with timeout of ${SERVER_MESSAGE_TIMEOUT}ms")
+
+    while (scope.isActive) {
+      val currentTime = Clock.System.now().toEpochMilliseconds()
+      val timeSinceLastMessage = currentTime - lastMessageTime
+
+      if (timeSinceLastMessage > SERVER_MESSAGE_TIMEOUT) {
+        log(
+          LM_RELAY,
+          "No messages received from server for ${timeSinceLastMessage}ms, reconnecting",
+        )
+        throw ServerDisconnectedException("Server inactive for ${timeSinceLastMessage}ms")
+      }
+
+      // Check every second
+      delay(1000)
     }
   }
 }
