@@ -6,6 +6,7 @@ import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.Band
+import com.wanontech.dimo.board.ExtraServiceState
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
@@ -107,6 +108,7 @@ class GammaMessageProcessor : KoinComponent {
 
   private val relayStream: MutableSharedFlow<MessageContent> = MutableSharedFlow()
   private var relayService: RelayService? = null
+  private val extraStateStream: MutableStateFlow<ExtraServiceState> by inject(named("extraStateStream"))
 
   private val gammaPrefs =
     prefs.map { it.gammaPrefs }.stateIn(
@@ -145,12 +147,25 @@ class GammaMessageProcessor : KoinComponent {
           // Stop any existing relay service
           relayService?.stop()
           relayService = null
+          extraStateStream.emit(ExtraServiceState(relay = false))
 
           // Create a new relay service if enabled
           if (relayEnabled && isGamma) {
             log(LM_GAMMA_PROC_INIT, "Starting relay service to $relayHost")
             relayService =
-              RelayService(coroutineScope, relayStream, outStream, relayHost).apply { start() }
+              RelayService(
+                coroutineScope,
+                relayStream,
+                outStream,
+                relayHost,
+                onConnected = {
+                  coroutineScope.launch {
+                    extraStateStream.emit(
+                      ExtraServiceState(relay = it),
+                    )
+                  }
+                },
+              ).apply { start() }
           } else {
             log(LM_GAMMA_PROC_INIT, "Relay service disabled")
           }
@@ -942,6 +957,7 @@ class GammaMessageProcessor : KoinComponent {
       is SetBlackUeListAck -> {
         log("set black ue list ack::: ${msg.result}")
       }
+
       is SetBlackUeListLteAck -> {
         log("set black ue list lte ack::: ${msg.result}")
       }

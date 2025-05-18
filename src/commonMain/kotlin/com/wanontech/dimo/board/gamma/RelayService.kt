@@ -29,6 +29,7 @@ class RelayService(
   private val outStream: MutableSharedFlow<MessageContent>,
   private var host: String,
   private val port: Int = 16595,
+  private val onConnected: (Boolean) -> Unit,
 ) {
   private var connectJob: Job? = null
   private var acceptJob: Job? = null
@@ -69,10 +70,12 @@ class RelayService(
 
               connect()
               connected = true
+              onConnected(true)
               log(LM_RELAY, "Successfully connected after $retryCount retries")
             } catch (e: Exception) {
               retryCount++
               log(LM_RELAY, "Connection error (attempt #$retryCount): ${e.message}")
+              onConnected(false)
             }
           }
         }
@@ -92,6 +95,8 @@ class RelayService(
     respondJob = null
     connectJob = null
     writeChannel = null
+
+    onConnected(false)
   }
 
   /**

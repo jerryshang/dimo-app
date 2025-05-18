@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.Band
+import com.wanontech.dimo.board.ExtraServiceState
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.ui.LocalPrefs
 import dev.tireless.meh.SvgIcon
@@ -20,7 +21,10 @@ import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import org.koin.core.qualifier.named
 
 @Composable
 fun BoardGamma(
@@ -28,6 +32,7 @@ fun BoardGamma(
   modifier: Modifier = Modifier,
 ) {
   val prefs = LocalPrefs.current
+  val extraStateStream = koinInject<MutableStateFlow<ExtraServiceState>>(named("extraStateStream"))
 
   if (prefs.engineering.engineeringEnabled) {
     Row(
@@ -157,6 +162,14 @@ fun BoardGamma(
       text = "gamma standby",
       style = Typography.label02,
       color = MehTheme.colors.textDisabled,
+    )
+  }
+  if (prefs.gammaPrefs.relayEnabled) {
+    Spacer(modifier = Modifier.width(Spacing.spacing03))
+    SvgIcon(
+      name = "switch-layer-2",
+      tint = if (extraStateStream.value.relay) MehTheme.colors.supportSuccess else MehTheme.colors.supportWarning,
+      size = IconSize.Medium,
     )
   }
 }

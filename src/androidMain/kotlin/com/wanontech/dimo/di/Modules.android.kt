@@ -5,6 +5,7 @@ import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.UserPreferencesRepository
 import com.wanontech.dimo.board.BoardConfig
+import com.wanontech.dimo.board.ExtraServiceState
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
 import com.wanontech.dimo.board.gamma.GammaMessageProcessor
@@ -121,6 +122,8 @@ val globals =
     }
 
     single { MessageHandler() }
+
+    single(named("extraStateStream")) { MutableStateFlow(ExtraServiceState(relay = false)) }
   }
 
 val payloadModule =
