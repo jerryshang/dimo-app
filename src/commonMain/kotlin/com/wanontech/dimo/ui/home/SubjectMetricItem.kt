@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +28,6 @@ import com.wanontech.dimo.ui.LocalFocusOnEin
 import com.wanontech.dimo.ui.LocalFocusedEin
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.helper.dummyEin
-import dev.tireless.meh.AnimatedLinearProgressIndicator
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
@@ -101,11 +98,11 @@ fun SubjectMetricItem(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Box(modifier = Modifier.weight(1.0f), contentAlignment = Alignment.CenterStart) {
-      AnimatedLinearProgressIndicator(
-        progress = (if (ssi.isNaN()) 0.0f else ssi) / prefs.board.ssiScale.max,
-//        progressColor = MehTheme.colors.supportAccent.copy(alpha = summary.lastSsi.toAlpha() * 100f),
-        modifier = Modifier.fillMaxWidth().requiredHeight(32.dp),
-      )
+//      AnimatedLinearProgressIndicator(
+//        progress = (if (ssi.isNaN()) 0.0f else ssi) / prefs.board.ssiScale.max,
+// //        progressColor = MehTheme.colors.supportAccent.copy(alpha = summary.lastSsi.toAlpha() * 100f),
+//        modifier = Modifier.fillMaxWidth().requiredHeight(32.dp),
+//      )
       Row(
         modifier = Modifier.padding(horizontal = Spacing.spacing03),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -122,18 +119,18 @@ fun SubjectMetricItem(
             } else {
               subject.note
             },
-          style = MehTheme.typography.body01,
+          style = MehTheme.typography.heading02,
           color = MehTheme.colors.textPrimary,
         )
         Spacer(Modifier.weight(1f))
         Text(
           text = if (ssi.isNaN() || expired) "--" else ssi.roundToInt().positiveOrEmpty(),
-          style = MehTheme.typography.body01,
+          style = MehTheme.typography.heading03,
           color = MehTheme.colors.textPrimary,
         )
       }
     }
-    if (prefs.engineering.engineeringEnabled) {
+    if (prefs.engineering.engineeringEnabled && false) {
       Column(
         modifier = Modifier.requiredWidth(48.dp),
         horizontalAlignment = Alignment.End,
