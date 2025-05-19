@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.ExtraServiceState
 import com.wanontech.dimo.domain.BoardGamma
+import com.wanontech.dimo.domain.BoardGamma.BoardTelemetry.Companion.thresholdTemperature
 import com.wanontech.dimo.ui.LocalPrefs
 import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
@@ -36,126 +38,161 @@ fun BoardGamma(
   val prefs = LocalPrefs.current
   val extraState by extraStateStream.collectAsState()
 
-  if (prefs.engineering.engineeringEnabled) {
-    Row(
-      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      SvgIcon(
-        name = "flash",
-        tint = MehTheme.colors.iconPrimary,
-        size = IconSize.Medium,
-      )
-      Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-//        Text(
-//          text = "电压",
-//          style = Typography.label01,
-//        )
-        Text(
-          text = board.telemetry.voltage.fmtFloat(),
-          style = Typography.label01,
-        )
-      }
+  Row(
+    horizontalArrangement = Arrangement.Start,
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    if (prefs.engineering.engineeringEnabled) {
       Row(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
         verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.width(80.dp),
       ) {
         SvgIcon(
-          name = "temperature",
+          name = "flash",
           tint = MehTheme.colors.iconPrimary,
           size = IconSize.Medium,
         )
-        Column {
-          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-            Text(
-              text = "B",
-              style = Typography.label01,
-            )
-            Text(
-              text = board.telemetry.temperature.fmtFloat(),
-              style = Typography.label01,
-            )
-          }
-          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-            Text(
-              text = "C",
-              style = Typography.label01,
-            )
-            Text(
-              text = board.telemetry.temperatureChip.fmtFloat(),
-              style = Typography.label01,
-            )
-          }
-          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-            Text(
-              text = "R",
-              style = Typography.label01,
-            )
-            Text(
-              text = board.telemetry.temperatureRf.fmtFloat(),
-              style = Typography.label01,
-            )
-          }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+          Text(
+            text = board.telemetry.voltage.fmtVoltage(),
+            style = Typography.label01,
+          )
         }
       }
     }
-  }
 
-  Spacer(Modifier.size(Spacing.spacing04))
-
-  if (board.active) {
-    listOf(board.cellStates.slice(0..1), board.cellStates.slice(2..3)).forEach { cellStates ->
-      Column(
-//        verticalArrangement = Arrangement.spacedBy(Spacing.spacing01),
-        modifier = Modifier,
-      ) {
-        cellStates.forEach { cellState ->
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
-            modifier = Modifier.width(140.dp),
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.width(80.dp),
+    ) {
+      SvgIcon(
+        name = "temperature",
+        tint =
+          if (board.telemetry.temperature > thresholdTemperature ||
+            board.telemetry.temperatureChip > thresholdTemperature ||
+            board.telemetry.temperatureRf > thresholdTemperature
           ) {
-            SvgIcon(
-              name = "number--${cellState.idx + 1}",
-              tint = MehTheme.colors.iconPrimary,
-              size = IconSize.Expressive,
-            )
-            Text(
-              text = stringResource(cellState.gnbState.stringRes()),
-              style = Typography.label01,
-              color = MehTheme.colors.textPrimary,
-            )
-            Text(
-              text = Band.byArfcnDl(cellState.arfcn).note,
-              style = Typography.label01,
-              color = MehTheme.colors.textPrimary,
-            )
-            Text(
-              text = cellState.arfcn.label(),
-              style = Typography.label01,
-              color = MehTheme.colors.textPrimary,
-            )
-          }
+            MehTheme.colors.supportError
+          } else {
+            MehTheme.colors.iconPrimary
+          },
+        size = IconSize.Medium,
+      )
+      Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+          Text(
+            text = "B",
+            style = Typography.label01,
+            color = if (board.telemetry.temperature > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+          )
+          Text(
+            text = board.telemetry.temperature.fmtTemperature(),
+            style = Typography.label01,
+            color = if (board.telemetry.temperature > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+          )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+          Text(
+            text = "C",
+            style = Typography.label01,
+            color =
+              if (board.telemetry.temperatureChip >
+                thresholdTemperature
+              ) {
+                MehTheme.colors.supportError
+              } else {
+                MehTheme.colors.textPrimary
+              },
+          )
+          Text(
+            text = board.telemetry.temperatureChip.fmtTemperature(),
+            style = Typography.label01,
+            color =
+              if (board.telemetry.temperatureChip >
+                thresholdTemperature
+              ) {
+                MehTheme.colors.supportError
+              } else {
+                MehTheme.colors.textPrimary
+              },
+          )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+          Text(
+            text = "R",
+            style = Typography.label01,
+            color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+          )
+          Text(
+            text = board.telemetry.temperatureRf.fmtTemperature(),
+            style = Typography.label01,
+            color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+          )
         }
       }
     }
-  } else {
-    Text(
-      text = "gamma standby",
-      style = Typography.label02,
-      color = MehTheme.colors.textDisabled,
-    )
-  }
-  if (prefs.gammaPrefs.relayEnabled) {
-    Spacer(modifier = Modifier.width(Spacing.spacing03))
-    SvgIcon(
-      name = "switch-layer-2",
-      tint = if (extraState.relay) MehTheme.colors.supportSuccess else MehTheme.colors.supportWarning,
-      size = IconSize.Medium,
-    )
+
+    Spacer(Modifier.size(Spacing.spacing04))
+
+    if (board.active) {
+      listOf(board.cellStates.slice(0..1), board.cellStates.slice(2..3)).forEach { cellStates ->
+        Column(
+//        verticalArrangement = Arrangement.spacedBy(Spacing.spacing01),
+          modifier = Modifier,
+        ) {
+          cellStates.forEach { cellState ->
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+              modifier = Modifier.width(140.dp),
+            ) {
+              SvgIcon(
+                name = "number--${cellState.idx + 1}",
+                tint = MehTheme.colors.iconPrimary,
+                size = IconSize.Expressive,
+              )
+              Text(
+                text = stringResource(cellState.gnbState.stringRes()),
+                style = Typography.label01,
+                color = MehTheme.colors.textPrimary,
+              )
+              Text(
+                text = Band.byArfcnDl(cellState.arfcn).note,
+                style = Typography.label01,
+                color = MehTheme.colors.textPrimary,
+              )
+              Text(
+                text = cellState.arfcn.label(),
+                style = Typography.label01,
+                color = MehTheme.colors.textPrimary,
+              )
+            }
+          }
+        }
+      }
+    } else {
+      Text(
+        text = "gamma standby",
+        style = Typography.label02,
+        color = MehTheme.colors.textDisabled,
+      )
+    }
+    if (prefs.gammaPrefs.relayEnabled) {
+      Spacer(modifier = Modifier.width(Spacing.spacing03))
+      SvgIcon(
+        name = "switch-layer-2",
+        tint = if (extraState.relay) MehTheme.colors.supportSuccess else MehTheme.colors.supportWarning,
+        size = IconSize.Medium,
+      )
+    }
   }
 }
 
 fun Int.label() = if (this <= 0) " " else this.toString()
 
-fun Int.fmtFloat() = if (this == Int.MIN_VALUE) "--" else String.format("%.2f", this / 1000.0f)
+fun Int.fmtVoltage() = if (this == Int.MIN_VALUE) "--" else String.format("%.2fV", this / 1000.0f)
+
+fun Int.fmtTemperature() = if (this == Int.MIN_VALUE) "--" else String.format("%.0f℃", this / 1000.0f)

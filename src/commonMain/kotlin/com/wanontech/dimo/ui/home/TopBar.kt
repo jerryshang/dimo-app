@@ -2,7 +2,6 @@ package com.wanontech.dimo.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -22,20 +21,21 @@ import dev.tireless.meh.theme.Spacing
 
 @Composable
 fun TopBar(modifier: Modifier = Modifier) {
-  Box(
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
     modifier = modifier.background(MehTheme.colors.background),
   ) {
     val updateUi = LocalUpdateUiState.current
 
-    ClockBar(modifier = Modifier.padding(horizontal = Spacing.spacing04).align(Alignment.CenterStart)) // 12 for 40 height
+    ClockBar(modifier = Modifier.padding(horizontal = Spacing.spacing04))
 
     // 768-200-160-120 = 288
     BoardIndicator(
-      modifier = Modifier.align(Alignment.Center),
+      modifier = Modifier.weight(1.0f),
     )
 
     Row(
-      modifier = Modifier.align(Alignment.CenterEnd),
+      modifier = Modifier,
       horizontalArrangement = Arrangement.End,
       verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -43,7 +43,7 @@ fun TopBar(modifier: Modifier = Modifier) {
 
       DeviceIndicator(modifier = Modifier)
 
-      CloudIndicator(modifier = Modifier.padding(horizontal = Spacing.spacing03))
+      CloudIndicator(modifier = Modifier)
 
       Spacer(
         Modifier
@@ -56,7 +56,7 @@ fun TopBar(modifier: Modifier = Modifier) {
         onClick = { updateUi(Screen.History(currentOnly = false, popup = true)) },
         icon = "data--base--alt",
         iconSize = IconSize.Expressive,
-        gap = GapSize.Compact,
+        gap = GapSize.Thin,
       )
       MonoIconButton(
         onClick = { updateUi(Modal.Prefs) },

@@ -29,6 +29,6 @@ fun ClockBar(modifier: Modifier = Modifier) {
     text = currentTime,
     style = Typography.bodyCompact01,
     color = MehTheme.colors.textPrimary,
-    modifier = MehTheme.outline then modifier,
+    modifier = modifier,
   )
 }

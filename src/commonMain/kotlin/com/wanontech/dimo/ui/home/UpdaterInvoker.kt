@@ -35,7 +35,7 @@ fun UpdaterInvoker(modifier: Modifier = Modifier) {
       },
       icon = "update-now",
       iconSize = IconSize.Expressive,
-      gap = GapSize.Compact,
+      gap = GapSize.Thin,
     )
   }
 
