@@ -60,6 +60,7 @@ import com.wanontech.dimo.jsonSerde
 import com.wanontech.helper.id
 import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
+import fmtHex
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -852,7 +853,8 @@ class GammaMessageProcessor : KoinComponent {
             )
           }
         } else {
-          TODO()
+          // FIXME
+          log(LM_GAMMA_PROC_PROCESS, "ignore GetCellCfgByCmdAck")
         }
       }
 
@@ -990,7 +992,9 @@ class GammaMessageProcessor : KoinComponent {
         log("write op record ack::: ${msg.result}")
       }
 
-      is UnknownBoardMessage -> TODO()
+      is UnknownBoardMessage -> {
+        log("unknown message::: ${msg.raw.fmtHex()}")
+      }
     }
   }
 }

@@ -28,7 +28,7 @@ fun DeviceIndicator(modifier: Modifier = Modifier) {
     icon = "data-blob",
     iconSize = IconSize.Expressive,
     color = color,
-    gap = GapSize.Thin,
+    gap = GapSize.Compact,
     modifier = modifier,
   )
 }

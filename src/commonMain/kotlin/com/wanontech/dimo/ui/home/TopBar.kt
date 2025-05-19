@@ -56,7 +56,7 @@ fun TopBar(modifier: Modifier = Modifier) {
         onClick = { updateUi(Screen.History(currentOnly = false, popup = true)) },
         icon = "data--base--alt",
         iconSize = IconSize.Expressive,
-        gap = GapSize.Thin,
+        gap = GapSize.Compact,
       )
       MonoIconButton(
         onClick = { updateUi(Modal.Prefs) },
