@@ -1,5 +1,6 @@
 package com.wanontech.dimo.ui.gamma
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.ExtraServiceState
@@ -25,9 +28,11 @@ import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.Clock
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun BoardGamma(
@@ -140,14 +145,19 @@ fun BoardGamma(
     if (board.active) {
       listOf(board.cellStates.slice(0..1), board.cellStates.slice(2..3)).forEach { cellStates ->
         Column(
-//        verticalArrangement = Arrangement.spacedBy(Spacing.spacing01),
           modifier = Modifier,
         ) {
           cellStates.forEach { cellState ->
+            val color =
+              if (cellState.lastMatched > Clock.System.now() - 1.seconds) {
+                MehTheme.colors.supportAccent
+              } else {
+                Color.Unspecified
+              }
             Row(
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
-              modifier = Modifier.width(140.dp),
+              modifier = Modifier.width(140.dp).background(color = color, shape = RectangleShape),
             ) {
               SvgIcon(
                 name = "number--${cellState.idx + 1}",
@@ -156,17 +166,17 @@ fun BoardGamma(
               )
               Text(
                 text = stringResource(cellState.gnbState.stringRes()),
-                style = Typography.label01,
+                style = MehTheme.typography.label01,
                 color = MehTheme.colors.textPrimary,
               )
               Text(
                 text = Band.byArfcnDl(cellState.arfcn).note,
-                style = Typography.label01,
+                style = MehTheme.typography.label01,
                 color = MehTheme.colors.textPrimary,
               )
               Text(
                 text = cellState.arfcn.label(),
-                style = Typography.label01,
+                style = MehTheme.typography.label01,
                 color = MehTheme.colors.textPrimary,
               )
             }
@@ -175,7 +185,7 @@ fun BoardGamma(
       }
     } else {
       Text(
-        text = "gamma standby",
+        text = "Gamma Standby",
         style = Typography.label02,
         color = MehTheme.colors.textDisabled,
       )

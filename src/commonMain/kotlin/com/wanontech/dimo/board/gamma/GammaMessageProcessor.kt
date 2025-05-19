@@ -352,6 +352,21 @@ class GammaMessageProcessor : KoinComponent {
     }
   }
 
+  private suspend fun updateCellMatch(cellIdx: Int) {
+    boardMutex.withLock {
+      (boardStream.value as? BoardGamma)?.let { board ->
+        boardStream.emit(
+          board.copy(
+            cellStates =
+              board.cellStates.map {
+                if (it.idx == cellIdx) it.copy(lastMatched = Clock.System.now()) else it
+              },
+          ),
+        )
+      }
+    }
+  }
+
   private suspend fun updateBoard(arfcn: Int) {
     boardMutex.withLock {
       (boardStream.value as? BoardGamma)?.let { board ->
@@ -760,6 +775,7 @@ class GammaMessageProcessor : KoinComponent {
 
     if (metric.ein in activeEinsStream.value) {
       cfgManager?.onImsiCaught(cellIdx)
+      updateCellMatch(cellIdx)
     }
   }
 
