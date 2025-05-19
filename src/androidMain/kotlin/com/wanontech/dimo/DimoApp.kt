@@ -138,15 +138,15 @@ class DimoApp :
 
     // FIXME
     // board <-> connector(tcp client) <-> processor(hb, pack) <-slice/combine-> terminal
-    applicationScope.launch {
+    applicationScope.launch mock@{
       val mockBoardToTerminalStream = MutableSharedFlow<MessageContent>()
       val mockTerminalToBoardStream = MutableSharedFlow<MessageContent>()
 
       // fixme: should start only when mock
       launch {
-//        if (true) {
-//          return@launch
-//        }
+        if (true) {
+          return@launch
+        }
         GammaConnector(
           host = "localhost",
           toTerminalStream = mockBoardToTerminalStream,
@@ -172,7 +172,7 @@ class DimoApp :
 
       val mockProcessorToTerminalStream = MutableSharedFlow<PackedMessage>()
       launch {
-//        if (true) return@launch
+        if (true) return@launch
         MessageProcessor(
           boardToProcessorStream = mockBoardToTerminalStream,
           processorToBoardStream = mockTerminalToBoardStream,
