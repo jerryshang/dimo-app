@@ -254,7 +254,7 @@ class RelayService(
         channel.writeFully(bytes)
         channel.flush()
 
-        log(LM_RELAY, "Relayed message to server: ${bytes.fmtHex()}")
+        log(LM_RELAY, "Forwarded: ${bytes.fmtHex()}")
       } catch (e: Exception) {
         log(LM_RELAY, "Error writing to server: ${e.message}")
         // If we can't write to the server, it might be disconnected
