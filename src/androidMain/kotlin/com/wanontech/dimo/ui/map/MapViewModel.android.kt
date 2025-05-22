@@ -4,18 +4,20 @@ import android.content.Context
 import android.os.Bundle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.createBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amap.api.maps.AMap
 import com.amap.api.maps.AMapOptions
 import com.amap.api.maps.MapView
+import com.amap.api.maps.model.BitmapDescriptorFactory
 import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.Marker
+import com.amap.api.maps.model.MarkerOptions
 import com.amap.api.maps.model.Polygon
 import com.amap.api.maps.model.PolygonOptions
 import com.amap.api.maps.model.Polyline
-import com.amap.api.maps.model.PolylineOptions
 import com.amap.api.maps.model.Text
 import com.amap.api.maps.model.TextOptions
 import com.wanontech.dimo.AppViewModel
@@ -24,8 +26,6 @@ import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.domain.AreaSummary
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.geo.GridType
-import com.wanontech.dimo.ui.colorMapLine
 import com.wanontech.dimo.ui.colorMapText
 import com.wanontech.dimo.ui.colorMapTextBackground
 import com.wanontech.dimo.ui.colorMapTileBackground
@@ -74,6 +74,9 @@ actual class MapViewModel actual constructor(
   val terminalMarker = MutableStateFlow(null as Marker?)
 
   val vehicleMarker = MutableStateFlow(null as Marker?)
+
+  val gridMarker = MutableStateFlow(null as Marker?)
+
   val traceLines = MutableStateFlow<List<Polyline>>(listOf())
 
   private val summaryQueryMapper = { ein: String, olc: String?, ssi: Double? ->
@@ -88,54 +91,10 @@ actual class MapViewModel actual constructor(
     )
   }
 
-  private val polygonStream =
-    vm.tileStateManager.tilesFlow
-      .map { tiles ->
-        val summaries: List<AreaSummary> =
-          tiles[GridType.Hexagon]?.map { tileSummary ->
-            AreaSummary(
-              olc = tileSummary.tile.center.toString(),
-              ein = focusedEinStream.value,
-              ssi = tileSummary.ssi,
-              total = -1,
-            )
-          } ?: emptyList()
-        focusedEinStream.value to summaries
-      }
-
-  private val squareStream =
-    vm.tileStateManager.tilesFlow
-      .map { tiles ->
-        val summaries: List<AreaSummary> =
-          tiles[GridType.Square]?.map { tileSummary ->
-            AreaSummary(
-              olc = tileSummary.tile.center.toString(),
-              ein = focusedEinStream.value,
-              ssi = tileSummary.ssi,
-              total = -1,
-            )
-          } ?: emptyList()
-        focusedEinStream.value to summaries
-      }
-
   @OptIn(ExperimentalCoroutinesApi::class)
   val activeSummariesStream: Flow<Map<String, List<AreaSummary>>> =
     prefsStream.mapLatest { it.map.gridType }.flatMapLatest { gridType ->
-      missionStream.flatMapLatest { mission ->
-//        when (gridType) {
-//          GridType.Square ->
-//            db.metricQueries
-//              .summarizeActiveDetectionsByMission(
-//                mission.id.toString(),
-//                summaryQueryMapper,
-//              ).asFlow()
-//              .mapToList(Dispatchers.IO)
-//              .map { list ->
-//                Napier.d("list: $list")
-//                list.groupBy({ it.first }) { it.second }
-//              }
-
-//          GridType.Hexagon ->
+      missionStream.flatMapLatest {
         vm.tileStateManager.tilesFlow
           .map { tiles ->
             val summaries: List<AreaSummary> =
@@ -151,9 +110,6 @@ actual class MapViewModel actual constructor(
           }.scan(emptyMap()) { acc, (key, list) ->
             acc + (key to list)
           }
-
-//          else -> TODO()
-//        }
       }
     }
 
@@ -192,7 +148,6 @@ actual class MapViewModel actual constructor(
       },
     ).apply {
       onCreate(savedInstanceState)
-//      onSaveInstanceState(savedInstanceState)
       if (amap.value == null) {
         amap.value =
           map.apply {
@@ -267,19 +222,14 @@ actual class MapViewModel actual constructor(
           val polygonsCreated =
             (keysToCreate + (keysToUpdate.filterNot { it in summaryPolygons.keys }))
               .mapNotNull { curr[it] }
-              .map {
+              .map { key ->
                 val polygonEdges =
-//                  if (prefsStream.value.map.gridType == GridType.Square) {
-//                    it.olc.toLatLngs().map(LatLng::asGcj02)
-//                  } else {
                   vm.tileStateManager.tilesFlow.value[prefsStream.value.map.gridType]
-                    ?.first { item -> it.olc == item.tile.center.toString() }
+                    ?.first { item -> key.olc == item.tile.center.toString() }
                     ?.tile
                     ?.vertices
                     ?.map { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
-//                  }
-//                Napier.d("type: ${prefsStream.value.map.gridType}, polygonEdges: $polygonEdges")
-                Pair(it.olc, it.ein) to
+                val polygon =
                   addPolygon(
                     PolygonOptions()
                       .strokeWidth(2.0f)
@@ -290,29 +240,26 @@ actual class MapViewModel actual constructor(
                             alpha =
                               (
                                 if (currentViewMode == GridMode.Probability) {
-                                  it.p * 100.0f
+                                  key.p * 100.0f
                                 } else {
-                                  it.ssi
+                                  key.ssi
                                 }
                               ).toAlpha(),
                           ).toArgb(),
                       ).addAll(polygonEdges),
                   )
+                Pair(key.olc, key.ein) to polygon
               }
           val textsCreated =
             (keysToCreate + (keysToUpdate.filterNot { it in summaryTexts.keys }))
               .mapNotNull { curr[it] }
               .map {
                 val textPosition =
-//                  if (prefsStream.value.map.gridType == GridType.Square) {
-//                    it.olc.toLatLng().asGcj02()
-//                  } else {
                   vm.tileStateManager.tilesFlow.value[prefsStream.value.map.gridType]
                     ?.first { item -> it.olc == item.tile.center.toString() }
                     ?.tile
                     ?.center
                     ?.let { LatLng(it.latitude.toDouble(), it.longitude.toDouble()).asGcj02() }
-//                  }
                 Pair(it.olc, it.ein) to
                   addText(
                     TextOptions()
@@ -383,40 +330,122 @@ actual class MapViewModel actual constructor(
             }
           }
 
-          summaryPolygonsStream.emit(polygonsUpdated.toMap() + polygonsCreated - keysToRemove)
+          val polygonsMap = polygonsUpdated.toMap() + polygonsCreated - keysToRemove
+          summaryPolygonsStream.emit(polygonsMap)
           summaryTextsStream.emit(textsUpdated.toMap() + textsCreated - keysToRemove)
+
+          setOnMapClickListener { latLng ->
+            polygonsMap
+              .filter { (key, polygon) ->
+                isPointInPolygon(latLng, polygon.points)
+              }.values
+              .firstOrNull()
+              ?.let {
+                val center = centroid(it.points)
+                val content =
+                  "${"%.3f".format(center.longitude)}\n${"%.3f".format(center.latitude)}"
+                showInfoWindow(center, content, this)
+              } ?: let {
+              val marker = gridMarker.value
+              marker?.remove()
+              viewModelScope.launch { gridMarker.emit(null) }
+            }
+          }
         }
 
         current
       }.collect()
     }
+  }
 
-    // lines
-    // fixme if there are two of launch, the two will both not work....
-    if (false) {
-      viewModelScope.launch {
-        movementStream.collect { movement ->
-          amap.value?.run {
-            if (movement.second != Location.None) {
-              if (movement.first != Location.None) {
-                traceLines.emit(
-                  traceLines.value +
-                    addPolyline(
-                      PolylineOptions()
-                        .color(colorMapLine.toArgb())
-                        .zIndex(-1.0f)
-                        .add(movement.first.toLatLng().asGcj02())
-                        .add(movement.second.toLatLng().asGcj02()),
-                    ),
-                )
-              }
-            } else {
-              traceLines.value.forEach { it.remove() }
-              traceLines.emit(listOf())
-            }
-          }
-        }
+  private fun showInfoWindow(
+    position: LatLng,
+    content: String,
+    aMap: AMap,
+  ) {
+    val marker = gridMarker.value
+    marker?.remove()
+
+    val newMarker =
+      aMap.addMarker(
+        MarkerOptions()
+          .position(position)
+          .title("坐标")
+          .snippet(content)
+          .icon(BitmapDescriptorFactory.fromBitmap(createBitmap(1, 1))) // 透明图标
+          .anchor(0.5f, 0.5f),
+      )
+    newMarker?.showInfoWindow()
+    viewModelScope.launch { gridMarker.emit(newMarker) }
+  }
+
+  fun isPointInPolygon(
+    point: LatLng,
+    polygon: List<LatLng>,
+  ): Boolean {
+    var intersectCount = 0
+    val size = polygon.size
+    for (i in 0 until size) {
+      val a = polygon[i]
+      val j = (i + 1) % size
+      val b = polygon[j]
+
+      if (rayCrossesSegment(point, a, b)) {
+        intersectCount++
       }
     }
+    return intersectCount % 2 == 1
+  }
+
+  private fun rayCrossesSegment(
+    point: LatLng,
+    a: LatLng,
+    b: LatLng,
+  ): Boolean {
+    val px = point.longitude
+    val py = point.latitude
+    var ax = a.longitude
+    var ay = a.latitude
+    var bx = b.longitude
+    var by = b.latitude
+
+    // 先保证 ay <= by
+    if (ay > by) {
+      val tempX = ax
+      val tempY = ay
+      ax = bx
+      ay = by
+      bx = tempX
+      by = tempY
+    }
+
+    // 点在边界的 y 范围之外
+    if (py == ay || py == by) {
+      // 避免落在顶点上，微调一下
+      val tiny = 0.00000001
+      val adjustedLat = py + tiny
+      return rayCrossesSegment(LatLng(adjustedLat, px), LatLng(ax, ay), LatLng(bx, by))
+    }
+
+    if (py < ay || py > by) return false
+    if (px >= maxOf(ax, bx)) return false
+
+    // 计算交点的横坐标
+    val intersectX = (py - ay) * (bx - ax) / (by - ay + 0.0) + ax
+
+    return px < intersectX
+  }
+
+  private fun centroid(points: List<LatLng>): LatLng {
+    var latSum = 0.0
+    var lngSum = 0.0
+
+    for (point in points) {
+      latSum += point.latitude
+      lngSum += point.longitude
+    }
+
+    val size = points.size
+    return LatLng(latSum / size, lngSum / size)
   }
 }
