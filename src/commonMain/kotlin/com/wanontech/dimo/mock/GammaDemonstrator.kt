@@ -1,6 +1,5 @@
 package com.wanontech.dimo.mock
 
-import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.FunctionMode
 import com.wanontech.dimo.board.gamma.CmdType
 import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
@@ -88,6 +87,7 @@ class GammaDemonstrator(
   private val cellStates: MutableMap<Int, GnbState> =
     mutableMapOf(0 to GnbState.Idle, 1 to GnbState.Idle, 2 to GnbState.Idle, 3 to GnbState.Idle)
 
+  private var currentScanArfcns = emptyList<Int>()
   private var scanJob: Job? = null
   private val scanStream = MutableSharedFlow<Boolean>()
 
@@ -262,11 +262,14 @@ class GammaDemonstrator(
           is SetTimeCmd -> SetTimeAck(result = true)
 
           is StartFreqScanCmd -> {
+            println("StartFreqScanCmd: $msg")
+            currentScanArfcns = msg.arfcns.filter { it != 0 }
             startFreqReport(writeChannel)
             FreqScanReport.template.copy(reportStep = FreqScanReport.ReportStep.Start)
           }
 
           is StopFreqScanCmd -> {
+            currentScanArfcns = emptyList()
             StopFreqScanAck(result = true)
           }
 
@@ -353,21 +356,18 @@ class GammaDemonstrator(
   }
 
   private fun startFreqReport(writeChannel: ByteWriteChannel) {
-    reportUeInfoJob?.cancel()
-    reportUeInfoJob =
+    scanJob?.cancel()
+    scanJob =
       CoroutineScope(Dispatchers.IO).launch {
-        repeat(Random.nextInt(4, 7)) {
-          delay((500L..1500L).random())
+        repeat(Random.nextInt(0, 4)) {
+          delay((50L..100L).random())
           val msg =
             FreqScanReport.template
               .copy(
                 reportStep = FreqScanReport.ReportStep.Data,
-                dlArfcn =
-                  Band.entries
-                    .filter { it != Band.Unspecified && it != Band.Unknown }
-                    .random()
-                    .dlEarfcn
-                    .random(),
+                dlArfcn = currentScanArfcns.random(),
+                rsrp = Random.nextInt(-100, -60),
+                pci = Random.nextInt(499, 503),
               ).encode()
           try {
             writeChannel.writeFully(msg, 0, msg.size)

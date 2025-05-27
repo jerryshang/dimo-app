@@ -19,12 +19,12 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.gamma.CellConfig
 import com.wanontech.dimo.board.gamma.CellSlot
-import com.wanontech.dimo.board.gamma.trm.StartFreqScanCmd
 import com.wanontech.dimo.board.gamma.trm.StopFreqScanCmd
 import com.wanontech.dimo.domain.BoardGamma
 import com.wanontech.dimo.domain.BoardGamma.CellOption
 import com.wanontech.dimo.domain.arfcnsToCellOptions
 import com.wanontech.dimo.domain.toCandidateConfigs
+import com.wanontech.dimo.domain.toCellOptions
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_gamma_cfg_arfcn
 import com.wanontech.dimo.resources.label_gamma_cfg_cell
@@ -66,8 +66,8 @@ fun ConfigModal(
   val eventsHolder = LocalEventsHolder.current
   val enqueue = LocalEnqueue.current
 
-  var snapshotConfig by remember(board.cellOptions) {
-    mutableStateOf(board.cellOptions)
+  var snapshotConfig by remember(prefs.gammaPrefs.candidateConfigs) {
+    mutableStateOf(prefs.gammaPrefs.candidateConfigs.toCellOptions())
   }
   var presetsVisible by remember { mutableStateOf(false) }
   var presetName by remember { mutableStateOf("") }
@@ -118,8 +118,8 @@ fun ConfigModal(
         MonoIconButton(
           enabled = board.active && board.rfStatus != RfStatus.On,
           onClick = {
+            snapshotConfig = CellSlot.entries.map { CellOption.unspecified }
             updateBoard(board.copy(scanning = true))
-            enqueue(StartFreqScanCmd(asyncEnable = board.airSync))
           },
           icon = "scan--alt",
           color = MehTheme.colors.buttonPrimary,
@@ -150,6 +150,7 @@ fun ConfigModal(
         onClick = {
           presetName = ""
           snapshotConfig = CellSlot.entries.map { CellOption.unspecified }
+          println("snapshotConfig: $snapshotConfig")
         },
         icon = "clean",
         color = MehTheme.colors.buttonSecondary,
@@ -157,92 +158,99 @@ fun ConfigModal(
       )
     }
 
-    CellSlot.entries.forEach { slot ->
-      val cellId = slot.index
-      Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MehTheme.spacing.spacing02),
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
+    if (board.scanning) {
+      Text(
+        text = "Scanning...",
+        style = MehTheme.typography.label02,
+      )
+    } else {
+      CellSlot.entries.forEach { slot ->
+        val cellId = slot.index
+        Column(
           modifier = Modifier.fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(MehTheme.spacing.spacing02),
         ) {
-          Text(
-            text =
-              stringResource(Res.string.label_gamma_cfg_cell) + " ${cellId + 1}: " +
-                slot.bands.joinToString("/") { it.note },
-            style = MehTheme.typography.label02,
-          )
-          Spacer(Modifier.weight(1f))
-          MonoIconButton(
-            onClick = {
-              snapshotConfig =
-                snapshotConfig.toMutableList().apply {
-                  this[cellId] =
-                    this[cellId].copy(
-                      configs = this[cellId].configs + CellConfig(),
-                    )
-                }
-            },
-            icon = "add",
-            color = MehTheme.colors.buttonPrimary,
-          )
-        }
-        val cellCfg = snapshotConfig[cellId]
-        Row(modifier = LocalOutline.current then Modifier.fillMaxWidth()) {
-          FormLabel(
-            text = stringResource(Res.string.label_gamma_cfg_arfcn),
-            modifier = Modifier.weight(1f),
-          )
-          Spacer(Modifier.size(Spacing.spacing04))
-          FormLabel(
-            text = stringResource(Res.string.label_gamma_cfg_pci),
-            modifier = Modifier.width(80.dp),
-          )
-          Spacer(Modifier.width(IconSize.Small.dp + MehTheme.spacing.spacing05 * 2))
-        }
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Text(
+              text =
+                stringResource(Res.string.label_gamma_cfg_cell) + " ${cellId + 1}: " +
+                  slot.bands.joinToString("/") { it.note },
+              style = MehTheme.typography.label02,
+            )
+            Spacer(Modifier.weight(1f))
+            MonoIconButton(
+              onClick = {
+                snapshotConfig =
+                  snapshotConfig.toMutableList().apply {
+                    this[cellId] =
+                      this[cellId].copy(
+                        configs = this[cellId].configs + CellConfig(),
+                      )
+                  }
+              },
+              icon = "add",
+              color = MehTheme.colors.buttonPrimary,
+            )
+          }
+          val cellCfg = snapshotConfig[cellId]
+          Row(modifier = LocalOutline.current then Modifier.fillMaxWidth()) {
+            FormLabel(
+              text = stringResource(Res.string.label_gamma_cfg_arfcn),
+              modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.size(Spacing.spacing04))
+            FormLabel(
+              text = stringResource(Res.string.label_gamma_cfg_pci),
+              modifier = Modifier.width(80.dp),
+            )
+            Spacer(Modifier.width(IconSize.Small.dp + MehTheme.spacing.spacing05 * 2))
+          }
 
-        cellCfg.configs.forEachIndexed { index, channel ->
-          CellConfigRow(
-            cellConfig = channel,
-            removeEnabled = cellCfg.configs.size > 1,
-            onRemove = {
-              snapshotConfig =
-                snapshotConfig.toMutableList().apply {
-                  this[cellId] =
-                    this[cellId].copy(
-                      configs =
-                        this[cellId].configs.toMutableList().apply {
-                          removeAt(index)
-                        },
-                    )
-                }
-            },
-            onArfcnChange = {
-              snapshotConfig =
-                snapshotConfig.toMutableList().apply {
-                  this[cellId] =
-                    this[cellId].copy(
-                      configs =
-                        this[cellId].configs.toMutableList().apply {
-                          this[index] = this[index].copy(arfcn = it)
-                        },
-                    )
-                }
-            },
-            onPciChange = {
-              snapshotConfig =
-                snapshotConfig.toMutableList().apply {
-                  this[cellId] =
-                    this[cellId].copy(
-                      configs =
-                        this[cellId].configs.toMutableList().apply {
-                          this[index] = this[index].copy(pci = it)
-                        },
-                    )
-                }
-            },
-          )
+          cellCfg.configs.forEachIndexed { index, channel ->
+            CellConfigRow(
+              cellConfig = channel,
+              removeEnabled = cellCfg.configs.size > 1,
+              onRemove = {
+                snapshotConfig =
+                  snapshotConfig.toMutableList().apply {
+                    this[cellId] =
+                      this[cellId].copy(
+                        configs =
+                          this[cellId].configs.toMutableList().apply {
+                            removeAt(index)
+                          },
+                      )
+                  }
+              },
+              onArfcnChange = {
+                snapshotConfig =
+                  snapshotConfig.toMutableList().apply {
+                    this[cellId] =
+                      this[cellId].copy(
+                        configs =
+                          this[cellId].configs.toMutableList().apply {
+                            this[index] = this[index].copy(arfcn = it)
+                          },
+                      )
+                  }
+              },
+              onPciChange = {
+                snapshotConfig =
+                  snapshotConfig.toMutableList().apply {
+                    this[cellId] =
+                      this[cellId].copy(
+                        configs =
+                          this[cellId].configs.toMutableList().apply {
+                            this[index] = this[index].copy(pci = it)
+                          },
+                      )
+                  }
+              },
+            )
+          }
         }
       }
     }
@@ -299,7 +307,7 @@ fun CellConfigRow(
   ) {
     // ARFCN
     Input(
-      value = cellConfig.arfcn.toString(),
+      value = if (cellConfig.arfcn > 0) cellConfig.arfcn.toString() else "",
       onValueChange = { value ->
         value.toIntOrNull()?.let { onArfcnChange(it) }
       },

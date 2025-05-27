@@ -9,6 +9,9 @@ import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.ExtraServiceState
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.RfStatus
+import com.wanontech.dimo.board.arfcnBase
+import com.wanontech.dimo.board.arfcnsCmCb
+import com.wanontech.dimo.board.arfcnsCuCt
 import com.wanontech.dimo.board.gamma.brd.BoardToTerminalMessage
 import com.wanontech.dimo.board.gamma.brd.CfgNbAck
 import com.wanontech.dimo.board.gamma.brd.CfgNbLteAck
@@ -41,6 +44,7 @@ import com.wanontech.dimo.board.gamma.trm.HeartbeatResponse
 import com.wanontech.dimo.board.gamma.trm.SetGpioModeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTimeCmd
 import com.wanontech.dimo.board.gamma.trm.SetTxPowerOffsetCmd
+import com.wanontech.dimo.board.gamma.trm.StartFreqScanCmd
 import com.wanontech.dimo.board.gamma.trm.StopCatchCmd
 import com.wanontech.dimo.board.gamma.trm.StopCatchLteCmd
 import com.wanontech.dimo.board.gamma.trm.StopTraceCmd
@@ -63,9 +67,11 @@ import com.wanontech.helper.tickerFlow
 import fmtHex
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -138,6 +144,8 @@ class GammaMessageProcessor : KoinComponent {
   private var cfgManager: CellCfgEmitterManager? = null
 
   private var emitterManagerJob: Job? = null
+
+  private var scannedConfigs: Deferred<List<CellConfig>>? = null
 
   init {
     coroutineScope.launch {
@@ -324,6 +332,30 @@ class GammaMessageProcessor : KoinComponent {
               }?.let {
                 sendAndDelay(it, 100)
               }
+          }
+        }
+    }
+
+    coroutineScope.launch {
+      boardStream
+        .map { boardStream.value as? BoardGamma }
+        .filterNotNull()
+        .map { it.scanning }
+        .distinctUntilChanged()
+        .collect { scanning ->
+          scannedConfigs?.cancel()
+          if (scanning) {
+            scannedConfigs = scanFrequency()
+            val cfgs: List<CellConfig> = (scannedConfigs?.await()) ?: emptyList()
+            println("cfgs: $cfgs")
+            viewModel.updatePrefs(
+              prefs.value.copy(
+                gammaPrefs =
+                  prefs.value.gammaPrefs.copy(
+                    candidateConfigs = cfgs,
+                  ),
+              ),
+            )
           }
         }
     }
@@ -578,6 +610,88 @@ class GammaMessageProcessor : KoinComponent {
     }
 
     return paActivated
+  }
+
+  private val scanningMutex = Mutex()
+  private val scanningDefer: CompletableDeferred<Boolean>? = null
+  private val scanningResults = mutableListOf<ScanResult>()
+
+  private fun scanFrequency() =
+    coroutineScope.async {
+      scanningResults.clear()
+      val bandCandidates = (arfcnsCmCb + arfcnsCuCt).groupBy { Band.byArfcnDl(it) }
+      bandCandidates.map { (band, arfcns) ->
+        val cellId = CellSlot.entries.firstOrNull { band in it.bands }?.index ?: -1
+        sendAndDelay(SetGpioModeCmd.off)
+        sendAndDelay(SetGpioModeCmd.activation(band = band, cellId = cellId))
+        scanAndWait(
+          msg =
+            StartFreqScanCmd(
+              chanIds = List(32) { 0 },
+              arfcns = arfcns,
+              timeOffsets = List(32) { 0 },
+            ),
+        )
+      }
+
+      updateBoard(scanning = false)
+
+      // select best config, set pci
+      val candidates: Map<Int, CellConfig> =
+        scanningResults.groupBy { it.arfcn }.mapValues { (arfcn, neighbors) ->
+          if (neighbors.size == 1) {
+            val cell = neighbors[0]
+            val pci =
+              (if (cell.rsrp > -70) cell.pci + 3 else cell.pci + 1).let { if (it > 503) it - 3 else it }
+
+            CellConfig(arfcn, pci)
+          } else {
+            val strongest = neighbors.maxBy { it.rsrp }
+            val weakest = neighbors.minBy { it.rsrp }
+            val pci =
+              (if (strongest.rsrp > -70) strongest.pci + 3 else weakest.pci + 1).let { if (it > 503) it - 3 else it }
+            // FIXME: check pic collisions with other cells
+            CellConfig(arfcn, pci)
+          }
+        }
+      // TODO: order by operator's band priority
+
+      // append common arfcn, with pci 50
+      val results =
+        candidates.values +
+          (
+            (arfcnBase.toSet() - candidates.keys).map {
+              CellConfig(it, 50)
+            }
+          ).toList()
+      println("scanning results: $results")
+      results
+    }
+
+  private suspend fun scanAndWait(
+    msg: StartFreqScanCmd,
+    timeout: Long = 3_000L,
+    minBlockTime: Long = 300L,
+  ): Boolean {
+    val startTime = Clock.System.now().toEpochMilliseconds()
+
+    val deferred = CompletableDeferred<Boolean>()
+
+    outStream.emit(msg)
+
+    val ackResult =
+      withTimeoutOrNull(timeout) {
+        deferred.await()
+      } ?: false
+
+    deferred.cancel()
+
+    val elapsedTime = Clock.System.now().toEpochMilliseconds() - startTime
+    if (elapsedTime < minBlockTime) {
+      delay(minBlockTime - elapsedTime)
+    }
+
+    return ackResult
   }
 
   /**
@@ -954,17 +1068,20 @@ class GammaMessageProcessor : KoinComponent {
         if (!gammaPrefs.value.relayEnabled) {
           when (msg.reportStep) {
             FreqScanReport.ReportStep.Start -> {
-              updateBoard(scanning = true)
-              updateBoard(arfcn = -1)
+              // do nothing
             }
 
             FreqScanReport.ReportStep.Stop -> {
-              updateBoard(scanning = false)
+              scanningDefer?.complete(true)
             }
 
             FreqScanReport.ReportStep.Data -> {
               if (msg.scanResult == 0) {
-                updateBoard(arfcn = msg.dlArfcn)
+                scanningMutex.withLock {
+                  scanningResults.add(
+                    ScanResult(msg.dlArfcn, msg.pci, msg.rsrp),
+                  )
+                }
               }
             }
 

@@ -53,7 +53,7 @@ fun main() =
     val inStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("in"))
     val terminalLocationStream: MutableStateFlow<Location> = MutableStateFlow(Location.None)
     val boardConnectorStream: MutableStateFlow<MountableType> =
-      MutableStateFlow(MountableType.Dummy)
+      MutableStateFlow(MountableType.Gamma)
 
     val viewModel: AppViewModel = GlobalContext.get().get()
 
