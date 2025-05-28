@@ -33,14 +33,6 @@ fun FloatingDebugPanel(
 
   val boardConfig = LocalBoardConfig.current
   val updateBoardConfig = LocalUpdateBoardConfig.current
-
-  val uiState = LocalUiState.current
-  val updateUiState = LocalUpdateUiState.current
-
-  val events = LocalEventsHolder.current
-
-  val actions = LocalActions.current
-
   val scope = rememberCoroutineScope()
 
   Row(

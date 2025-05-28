@@ -8,10 +8,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wanontech.dimo.APP_TITLE
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.UserPreferences
+import com.wanontech.dimo.board.BoardConfig
 import com.wanontech.dimo.board.Connector
+import com.wanontech.dimo.board.Connector.Companion.DummyConnector
 import com.wanontech.dimo.board.DirectMessageProcessor
+import com.wanontech.dimo.board.MockMode
 import com.wanontech.dimo.board.alpha.AlphaConnector
 import com.wanontech.dimo.board.beta.BetaConnector
+import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_HOST
 import com.wanontech.dimo.board.gamma.GammaConnector
 import com.wanontech.dimo.data.Database
 import com.wanontech.dimo.di.appModules
@@ -30,6 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.koin.compose.KoinContext
 import org.koin.core.context.GlobalContext
@@ -65,49 +70,57 @@ fun main() =
     val outStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("out"))
     val rawOutStream = GlobalContext.get().get<MutableSharedFlow<ByteArray>>(named("rawOut"))
     val boardStream = GlobalContext.get().get<MutableStateFlow<Board>>(named("board"))
+    val boardConfigStream =
+      GlobalContext.get().get<MutableStateFlow<BoardConfig>>(named("boardConfig"))
+
+    var connector: Connector? = null
 
     applicationScope.launch {
-      boardConnectorStream.collect { type ->
-        when (type) {
-          MountableType.Alpha, MountableType.Tdd, MountableType.Fdd -> {
-            AlphaConnector(
-              inStream = inStream,
-              outStream = outStream,
-              deviceStream = GlobalContext.get().get(named("device")),
-              boardStream = boardStream,
-              rawOutStream = rawOutStream,
-            )
-          }
+      boardConnectorStream
+        .combine(boardConfigStream) { type, cfg ->
+          Pair(type, cfg.mockMode)
+        }.collect { (type, mode) ->
+          connector?.stop()
+          connector = null
 
-          MountableType.Beta ->
-            BetaConnector(
-              inStream = inStream,
-              outStream = outStream,
-              deviceStream = GlobalContext.get().get(named("device")),
-              boardStream = boardStream,
-            )
-
-          // fixme: should replace to localhost, if mock
-          MountableType.Gamma ->
-            GammaConnector(
-              host = "localhost",
-              toTerminalStream = inStream,
-              fromTerminalStream = outStream,
-              deviceStream = GlobalContext.get().get(named("device")),
-              boardStream = boardStream,
-            )
-
-          else ->
-            object : Connector {
-              override suspend fun start() {
-                Napier.i("dummy connector")
+          connector =
+            when (type) {
+              MountableType.Alpha, MountableType.Tdd, MountableType.Fdd -> {
+                AlphaConnector(
+                  inStream = inStream,
+                  outStream = outStream,
+                  deviceStream = GlobalContext.get().get(named("device")),
+                  boardStream = boardStream,
+                  rawOutStream = rawOutStream,
+                )
               }
+
+              MountableType.Beta ->
+                BetaConnector(
+                  inStream = inStream,
+                  outStream = outStream,
+                  deviceStream = GlobalContext.get().get(named("device")),
+                  boardStream = boardStream,
+                )
+
+              MountableType.Gamma ->
+                GammaConnector(
+                  host = if (mode == MockMode.Demonstration) "localhost" else GAMMA_DEFAULT_HOST,
+                  toTerminalStream = inStream,
+                  fromTerminalStream = outStream,
+                  deviceStream = GlobalContext.get().get(named("device")),
+                  boardStream = boardStream,
+                )
+
+              else -> DummyConnector
             }
-        }.run {
           boardStream.emit(Board.template(type))
-          start()
+          connector?.let {
+            launch {
+              it.start()
+            }
+          }
         }
-      }
     }
 
     // simulation
