@@ -190,6 +190,10 @@
   <string name="prompt_prefs_alpha_ssi_source">Measure SSI from uplink or downlink power. For module alpha only.</string>
   <string name="label_prefs_max_ssi">Max SSI</string>
 
+  <string name="label_prefs_frame_offsets">Frame offsets</string>
+  <string name="title_choose_frame_offset_preset">Available offsets</string>
+  <string name="label_load_frame_offset_preset">Load preset</string>
+
   <string name="label_prefs_function">Function</string>
   <string name="label_prefs_vibration">Vibration</string>
   <string name="prompt_prefs_vibration">Vibrate when target detected.</string>

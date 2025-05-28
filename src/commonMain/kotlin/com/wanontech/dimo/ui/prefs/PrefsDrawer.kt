@@ -29,6 +29,7 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_prefs_board
 import com.wanontech.dimo.resources.label_prefs_cloud_data
 import com.wanontech.dimo.resources.label_prefs_engineering
+import com.wanontech.dimo.resources.label_prefs_frame_offsets
 import com.wanontech.dimo.resources.label_prefs_function
 import com.wanontech.dimo.resources.label_prefs_info
 import com.wanontech.dimo.resources.label_prefs_map
@@ -68,6 +69,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
         DrawerTab(Res.string.label_prefs_info, "information") { AppInfo() },
         DrawerTab(Res.string.label_prefs_ui, "row") { UiPrefsEdit() },
         DrawerTab(Res.string.label_prefs_board, "chip") { BoardPrefsEdit() },
+        DrawerTab(Res.string.label_prefs_frame_offsets, "chart--win-loss") { FrameOffsetsEdit() },
         DrawerTab(Res.string.label_prefs_security, "security") { SecurityPrefsEdit() },
         DrawerTab(Res.string.label_prefs_map, "map") { MapPrefsEdit() },
         DrawerTab(Res.string.label_prefs_cloud_data, "cloud--upload") { CloudPrefsEdit() },

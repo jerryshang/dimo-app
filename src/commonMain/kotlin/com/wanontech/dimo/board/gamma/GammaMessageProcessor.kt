@@ -556,6 +556,7 @@ class GammaMessageProcessor : KoinComponent {
             cellSlot = it,
             cfg = cfg,
             airSync = airSync,
+            frameOffsets = prefs.value.frameOffsets,
             isB97502 = paModel == PaModel.B97502,
           )
 
@@ -834,6 +835,7 @@ class GammaMessageProcessor : KoinComponent {
             airSync = airSync,
             tac = tac,
             isB97502 = paModel == PaModel.B97502,
+            frameOffsets = prefs.value.frameOffsets,
           ),
       )
     }

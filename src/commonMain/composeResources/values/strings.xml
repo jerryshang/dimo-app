@@ -190,6 +190,10 @@
   <string name="prompt_prefs_alpha_ssi_source">使用上行或下行功率值测算信号强度。仅针对业务板A生效。</string>
   <string name="label_prefs_max_ssi">最大强度值</string>
 
+  <string name="label_prefs_frame_offsets">帧偏</string>
+  <string name="title_choose_frame_offset_preset">可用预设</string>
+  <string name="label_load_frame_offset_preset">加载预设</string>
+
   <string name="label_prefs_function">功能特性</string>
   <string name="label_prefs_vibration">振动</string>
   <string name="prompt_prefs_vibration">强度模式下，当目标上号时振动提示。</string>

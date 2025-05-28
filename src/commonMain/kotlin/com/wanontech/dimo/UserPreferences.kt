@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.DuplexMode
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_FDD
 import com.wanontech.dimo.board.alpha.DEF_ALPHA_SSI_SOURCE
@@ -12,7 +13,6 @@ import com.wanontech.dimo.board.beta.DEF_BETA_SSI_FDD
 import com.wanontech.dimo.board.beta.DEF_BETA_SSI_TDD
 import com.wanontech.dimo.board.beta.SysArfcn
 import com.wanontech.dimo.board.gamma.GammaPrefs
-import com.wanontech.dimo.domain.BandFrameOffset
 import com.wanontech.dimo.domain.Location
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PayloadPosition
@@ -48,7 +48,7 @@ data class UserPreferences(
   // name to arfcn list
   val arfcnPresets: Map<String, List<Int>> = mapOf(),
   // city to (band, fo)
-  val foPresets: Map<String, BandFrameOffset> = mapOf(),
+  val frameOffsets: Map<Band, Int> = emptyMap(),
   val gammaPrefs: GammaPrefs = GammaPrefs(),
 ) {
   data class Ui(
@@ -168,7 +168,7 @@ data class UserPreferences(
 
     // extra
     val PREFS_ARFCN_PRESETS = stringPreferencesKey("arfcn_presets")
-    val PREFS_FO_PRESETS = stringPreferencesKey("fo_presets")
+    val PREFS_FRAME_OFFSET_PRESETS = stringPreferencesKey("fo_presets")
 
     // board
     val PREFS_GAMMA = stringPreferencesKey("gamma")

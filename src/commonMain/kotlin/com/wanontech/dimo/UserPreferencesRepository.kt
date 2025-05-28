@@ -18,7 +18,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_ENDPOINT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_CLOUD_DATA_SUBJECT
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_ENGINEERING_ENABLED
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_FLOATING
-import com.wanontech.dimo.UserPreferences.Keys.PREFS_FO_PRESETS
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_FRAME_OFFSET_PRESETS
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_GAMMA
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_GRID_TYPE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_LANGUAGE
@@ -130,8 +130,8 @@ class UserPreferencesRepository(
       prefs.arfcnPresets.run {
         preferences[PREFS_ARFCN_PRESETS] = jsonSerde.encodeToString(this)
       }
-      prefs.foPresets.run {
-        preferences[PREFS_FO_PRESETS] = jsonSerde.encodeToString(this)
+      prefs.frameOffsets.run {
+        preferences[PREFS_FRAME_OFFSET_PRESETS] = jsonSerde.encodeToString(this)
       }
       prefs.gammaPrefs.run {
         preferences[PREFS_GAMMA] = jsonSerde.encodeToString(this)
@@ -230,7 +230,7 @@ class UserPreferencesRepository(
       arfcnPresets =
         preferences[PREFS_ARFCN_PRESETS]?.let { jsonSerde.decodeFromString(it) }
           ?: arfcnPresets,
-      foPresets = jsonSerde.decodeFromString(preferences[PREFS_FO_PRESETS] ?: "{}"),
+      frameOffsets = jsonSerde.decodeFromString(preferences[PREFS_FRAME_OFFSET_PRESETS] ?: "{}"),
       gammaPrefs = preferences[PREFS_GAMMA]?.let { jsonSerde.decodeFromString(it) } ?: GammaPrefs(),
     )
 }

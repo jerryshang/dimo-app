@@ -253,6 +253,7 @@ android {
     buildConfigField("float", "TILE_SIZE_METERS", "7.5")
 
     resValue("raw", "preset", "@raw/preset_wanon")
+    resValue("raw", "frame_offset_presets", "@raw/frame_offset_presets")
   }
 
   packaging {
