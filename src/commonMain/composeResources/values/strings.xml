@@ -28,7 +28,7 @@
   <string name="label_group_arfcn">工作频点</string>
   <string name="label_group_arfcns">轮询频点</string>
   <string name="label_band">频段</string>
-<!--  <string name="label_arfcn">频点</string>-->
+  <!--  <string name="label_arfcn">频点</string>-->
   <string name="label_arfcn_dl">下行频点</string>
   <string name="label_arfcn_ul">上行频点</string>
 
@@ -255,6 +255,25 @@
   <string name="label_prefs_action_reset">清空数据</string>
   <string name="label_prefs_action_init">加载样例数据</string>
   <!-- ^^^ prefs ^^^ -->
+
+  <string name="title_gamma_advanced_config">高级配置</string>
+  <string name="prompt_gamma_advanced_config">请谨慎调整。配置将在下次射频启动时生效。</string>
+  <string name="label_gamma_reset_advanced_config">恢复默认配置</string>
+  <string name="label_gamma_arfcn_poll_interval">频点轮询间隔（秒）</string>
+  <string name="prompt_gamma_arfcn_poll_interval">通道配置成功后，每频点的保持时间，默认：60 秒</string>
+  <string name="label_gamma_tac_poll_interval">TAC 轮询间隔（秒）</string>
+  <string name="prompt_gamma_tac_poll_interval">单频点 TAC 的轮询时间，默认：10 秒，0 为不轮询</string>
+  <string name="label_gamma_cell_config_timeout">通道配置超时 (秒)</string>
+  <string name="prompt_gamma_cell_config_timeout">包括PA配置，频点设置，定位启动等。默认: 119 秒</string>
+  <string name="label_gamma_cmd_nb_cfg_timeout">通道配置命令超时 (秒)</string>
+  <string name="prompt_gamma_cmd_nb_cfg_timeout">“设置频点”命令超时时间，默认: 59 秒</string>
+  <string name="label_gamma_cmd_pa_cfg_timeout">PA配置命令超时 (秒)</string>
+  <string name="prompt_gamma_cmd_pa_cfg_timeout">包括PA开启、关闭、启用频点等，默认: 1 秒</string>
+  <string name="label_gamma_reset_cells_when_reconnect">主板重连时重置状态</string>
+  <string name="label_gamma_pci_poll">启用 PCI 轮询</string>
+  <string name="prompt_gamma_pci_poll">仅针对特殊机型</string>
+  <string name="label_gamma_relay_mode">中继模式</string>
+  <string name="prompt_gamma_relay_mode">启用中继模式后，设备配置只能在手机app端进行。</string>
 
   <string name="aria_history">历史</string>
   <string name="aria_back">返回</string>

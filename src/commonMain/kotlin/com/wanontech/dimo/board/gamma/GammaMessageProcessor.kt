@@ -452,7 +452,7 @@ class GammaMessageProcessor : KoinComponent {
           if (Band.byArfcnDl(it.arfcn) != Band.byArfcnDl(cfg.arfcn)) {
             sendAndDelay(
               msg = SetGpioModeCmd.deactivation(it.arfcn, cellIdx, paModel),
-              timeout = Timeouts.paDeactivation,
+              timeout = gammaPrefs.value.cmdCfgPaTimeout,
             )
           } else {
             true
@@ -490,7 +490,7 @@ class GammaMessageProcessor : KoinComponent {
                 if (Band.byArfcnDl(cfg.arfcn) == Band.B3 && Band.byArfcnDl(paSharedCellArfcn) == Band.B3) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = Timeouts.paDeactivation,
+                    timeout = gammaPrefs.value.cmdCfgPaTimeout,
                   )
                 } else {
                   true
@@ -499,7 +499,7 @@ class GammaMessageProcessor : KoinComponent {
                 if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = Timeouts.paDeactivation,
+                    timeout = gammaPrefs.value.cmdCfgPaTimeout,
                   )
                 } else {
                   true
@@ -515,12 +515,12 @@ class GammaMessageProcessor : KoinComponent {
                 if (Band.byArfcnDl(prev.arfcn) == Band.B40 && Band.byArfcnDl(paSharedCellArfcn) == Band.B40) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = Timeouts.paDeactivation,
+                    timeout = gammaPrefs.value.cmdCfgPaTimeout,
                   )
                 } else if (Band.byArfcnDl(cfg.arfcn) == Band.B39 && Band.byArfcnDl(paSharedCellArfcn) == Band.B8) {
                   sendAndDelay(
                     msg = SetGpioModeCmd.deactivation(paSharedCellArfcn, paSharedCellIdx, paModel),
-                    timeout = Timeouts.paDeactivation,
+                    timeout = gammaPrefs.value.cmdCfgPaTimeout,
                   )
                 } else {
                   true
@@ -541,7 +541,7 @@ class GammaMessageProcessor : KoinComponent {
     val paInitialized =
       sendAndDelay(
         msg = SetGpioModeCmd.initialization(cfg.arfcn, cellIdx, paModel),
-        timeout = Timeouts.paInitialization,
+        timeout = gammaPrefs.value.cmdCfgPaTimeout,
       )
     if (!paInitialized) return false
     log("cellId=$cellIdx::: pa initialized")
@@ -565,7 +565,7 @@ class GammaMessageProcessor : KoinComponent {
           sendAndWait(
             cellIdx = cellIdx,
             msg = cmdCfgNb,
-            timeout = Timeouts.cfgNb,
+            timeout = gammaPrefs.value.cmdCfgNbTimeout,
           )
         if (!nbConfigured) {
           updateCellArfcn(cellIdx, -1)
@@ -602,7 +602,7 @@ class GammaMessageProcessor : KoinComponent {
     val paActivated =
       sendAndDelay(
         msg = SetGpioModeCmd.activation(cfg.arfcn, cellIdx, paModel),
-        timeout = Timeouts.paActivation,
+        timeout = gammaPrefs.value.cmdCfgPaTimeout,
       )
 
     if (paActivated) {

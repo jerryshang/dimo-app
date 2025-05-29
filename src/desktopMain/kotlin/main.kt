@@ -143,7 +143,6 @@ fun main() =
         state = rememberWindowState(width = 768.dp, height = 432.dp),
         title = APP_TITLE,
       ) {
-        println(">>> Window created")
         App(
           vm = viewModel,
           mapViewModel =

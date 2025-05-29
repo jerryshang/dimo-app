@@ -109,7 +109,7 @@ data class UserPreferences(
 
   data class Engineering(
     val engineeringEnabled: Boolean = false,
-    val mockBoardType: MountableType = MountableType.Unspecified,
+    val mockBoardType: MountableType = MountableType.Gamma,
     val floatingEnabled: Boolean = true,
   )
 

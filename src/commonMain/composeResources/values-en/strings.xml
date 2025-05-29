@@ -256,6 +256,25 @@
   <string name="label_prefs_action_init">Load init data</string>
   <!-- ^^^ prefs ^^^ -->
 
+  <string name="title_gamma_advanced_config">Advanced Config</string>
+  <string name="prompt_gamma_advanced_config">Be caution! The new config will effect after next rf on</string>
+  <string name="label_gamma_reset_advanced_config">Reset config</string>
+  <string name="label_gamma_arfcn_poll_interval">ARFCN Poll Interval（s）</string>
+  <string name="prompt_gamma_arfcn_poll_interval">Default: 60</string>
+  <string name="label_gamma_tac_poll_interval">TAC Poll Interval (s)</string>
+  <string name="prompt_gamma_tac_poll_interval">Default: 10</string>
+  <string name="label_gamma_cell_config_timeout">Cell Config Timeout (s)</string>
+  <string name="prompt_gamma_cell_config_timeout">Default: 119</string>
+  <string name="label_gamma_cmd_nb_cfg_timeout">Cmd CfgNb/Lte Timeout (s)</string>
+  <string name="prompt_gamma_cmd_nb_cfg_timeout">Default: 59</string>
+  <string name="label_gamma_cmd_pa_cfg_timeout">Cmd PA de/activation Timeout (s)</string>
+  <string name="prompt_gamma_cmd_pa_cfg_timeout">Default: 1</string>
+  <string name="label_gamma_reset_cells_when_reconnect">Reset cells when reconnect</string>
+  <string name="label_gamma_pci_poll">Enable PCI Poll</string>
+  <string name="prompt_gamma_pci_poll">Only for special models(Huawei...)</string>
+  <string name="label_gamma_relay_mode">Relay Mode</string>
+  <string name="prompt_gamma_relay_mode">If enabled, the device config can only be set in the phone app</string>
+
   <string name="aria_history">History</string>
   <string name="aria_back">Back</string>
 

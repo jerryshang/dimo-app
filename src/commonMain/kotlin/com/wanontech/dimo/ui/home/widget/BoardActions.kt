@@ -20,7 +20,7 @@ import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUiState
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
-import com.wanontech.dimo.ui.gamma.PrefsModal
+import com.wanontech.dimo.ui.gamma.AdvancedConfigModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.ToggleIconButton
@@ -101,6 +101,6 @@ fun BoardActions(
   }
 
   AnimatedVisibility(visible = LocalUiState.current.modal == Modal.GammaPrefs) {
-    PrefsModal()
+    AdvancedConfigModal()
   }
 }
