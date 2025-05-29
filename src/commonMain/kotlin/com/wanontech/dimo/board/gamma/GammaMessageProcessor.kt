@@ -8,6 +8,7 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.ExtraServiceState
 import com.wanontech.dimo.board.ModuleExt
+import com.wanontech.dimo.board.NeighborCell
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.arfcnBase
 import com.wanontech.dimo.board.arfcnsCmCb
@@ -347,7 +348,6 @@ class GammaMessageProcessor : KoinComponent {
           if (scanning) {
             scannedConfigs = scanFrequency()
             val cfgs: List<CellConfig> = (scannedConfigs?.await()) ?: emptyList()
-            println("cfgs: $cfgs")
             viewModel.updatePrefs(
               prefs.value.copy(
                 gammaPrefs =
@@ -615,45 +615,30 @@ class GammaMessageProcessor : KoinComponent {
 
   private val scanningMutex = Mutex()
   private val scanningDefer: CompletableDeferred<Boolean>? = null
-  private val scanningResults = mutableListOf<ScanResult>()
+  private val neighborCells = mutableListOf<NeighborCell>()
 
   private fun scanFrequency() =
     coroutineScope.async {
-      scanningResults.clear()
+      neighborCells.clear()
       val bandCandidates = (arfcnsCmCb + arfcnsCuCt).groupBy { Band.byArfcnDl(it) }
       bandCandidates.map { (band, arfcns) ->
         val cellId = CellSlot.entries.firstOrNull { band in it.bands }?.index ?: -1
         sendAndDelay(SetGpioModeCmd.off)
         sendAndDelay(SetGpioModeCmd.activation(band = band, cellId = cellId))
-        scanAndWait(
-          msg =
-            StartFreqScanCmd(
-              chanIds = List(32) { 0 },
-              arfcns = arfcns,
-              timeOffsets = List(32) { 0 },
-            ),
-        )
+        scanAndWait(msg = StartFreqScanCmd(arfcns = arfcns))
       }
 
       updateBoard(scanning = false)
 
       // select best config, set pci
       val candidates: Map<Int, CellConfig> =
-        scanningResults.groupBy { it.arfcn }.mapValues { (arfcn, neighbors) ->
-          if (neighbors.size == 1) {
-            val cell = neighbors[0]
-            val pci =
-              (if (cell.rsrp > -70) cell.pci + 3 else cell.pci + 1).let { if (it > 503) it - 3 else it }
-
-            CellConfig(arfcn, pci)
-          } else {
-            val strongest = neighbors.maxBy { it.rsrp }
-            val weakest = neighbors.minBy { it.rsrp }
-            val pci =
-              (if (strongest.rsrp > -70) strongest.pci + 3 else weakest.pci + 1).let { if (it > 503) it - 3 else it }
-            // FIXME: check pic collisions with other cells
-            CellConfig(arfcn, pci)
-          }
+        neighborCells.groupBy { it.arfcn }.mapValues { (arfcn, neighbors) ->
+          val pci =
+            PciHelper.selectBestPci(
+              neighbors,
+              if (Band.byArfcnDl(arfcn).generation == Band.Generation.NR) 1007 else 503,
+            )
+          CellConfig(arfcn = arfcn, pci = pci)
         }
       // TODO: order by operator's band priority
 
@@ -1080,8 +1065,8 @@ class GammaMessageProcessor : KoinComponent {
             FreqScanReport.ReportStep.Data -> {
               if (msg.scanResult == 0) {
                 scanningMutex.withLock {
-                  scanningResults.add(
-                    ScanResult(msg.dlArfcn, msg.pci, msg.rsrp),
+                  neighborCells.add(
+                    NeighborCell(arfcn = msg.dlArfcn, pci = msg.pci, rsrp = msg.rsrp),
                   )
                 }
               }
