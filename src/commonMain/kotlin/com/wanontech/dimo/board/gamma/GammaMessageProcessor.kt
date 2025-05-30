@@ -650,7 +650,6 @@ class GammaMessageProcessor : KoinComponent {
               CellConfig(it, 50)
             }
           ).toList()
-      println("scanning results: $results")
       results
     }
 
@@ -764,6 +763,7 @@ class GammaMessageProcessor : KoinComponent {
   ) {
     boardMutex.withLock {
       (boardStream.value as? BoardGamma)?.let { board ->
+        eventManager.log(message = "cfg cell $cellIdx, arfcn: $arfcn")
         log("cellId=$cellIdx::: set cell arfcn to $arfcn")
         boardStream.emit(
           board.copy(
@@ -811,6 +811,7 @@ class GammaMessageProcessor : KoinComponent {
   ) {
     CellSlot.fromIndex(idx)?.let {
       val airSync = (boardStream.value as? BoardGamma)?.airSync == 1
+      eventManager.log(message = "cfg cell ${it.index}, tac: $tac")
       sendAndWait(
         cellIdx = it.index,
         msg =
@@ -962,7 +963,7 @@ class GammaMessageProcessor : KoinComponent {
       is CfgNbAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
         if (!gammaPrefs.value.relayEnabled) {
-          eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
+          eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}")
           waitingMutex.withLock {
             cellCfgDefers[msg.cellId]?.complete(msg.result)
           }
@@ -972,7 +973,7 @@ class GammaMessageProcessor : KoinComponent {
       is CfgNbLteAck -> {
         log("cellId=${msg.cellId}::: cfg result: ${msg.result}")
         if (!gammaPrefs.value.relayEnabled) {
-          eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}, complete ${cellCfgDefers[msg.cellId]} ")
+          eventManager.log(message = "cfg cell ${msg.cellId} ack: ${msg.result}")
           waitingMutex.withLock {
             cellCfgDefers[msg.cellId]?.complete(msg.result)
           }

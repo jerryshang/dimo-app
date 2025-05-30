@@ -212,7 +212,7 @@ fun ConfigModal(
           cellCfg.configs.forEachIndexed { index, channel ->
             CellConfigRow(
               cellConfig = channel,
-              removeEnabled = cellCfg.configs.size > 1,
+//              removeEnabled = cellCfg.configs.size > 1,
               onRemove = {
                 snapshotConfig =
                   snapshotConfig.toMutableList().apply {
