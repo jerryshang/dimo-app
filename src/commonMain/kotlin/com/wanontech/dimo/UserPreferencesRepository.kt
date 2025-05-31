@@ -178,13 +178,13 @@ class UserPreferencesRepository(
                       (dict[DuplexMode.TDD] ?: listOf()).let {
                         it + List(4 - it.size) { SysArfcn.None }
                       }
-                  ) +
+                    ) +
                   (
                     DuplexMode.FDD to
                       (dict[DuplexMode.FDD] ?: listOf()).let {
                         it + List(4 - it.size) { SysArfcn.None }
                       }
-                  )
+                    )
               },
           ssiScale = UserPreferences.SsiScale.of(preferences[PREFS_SSI_SCALE]),
           alpha =
@@ -219,12 +219,12 @@ class UserPreferencesRepository(
           subject = preferences[PREFS_CLOUD_DATA_SUBJECT] ?: defaults.cloudData.subject ?: "",
           credential =
             preferences[PREFS_CLOUD_DATA_CREDENTIAL] ?: defaults.cloudData.credential
-              ?: "",
+            ?: "",
         ),
       engineering =
         UserPreferences.Engineering(
           engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
-          mockBoardType = MountableType.from(preferences[PREFS_MOCK_BOARD_TYPE]),
+          mockBoardType = MountableType.from(preferences[PREFS_MOCK_BOARD_TYPE] ?: "gamma"),
           floatingEnabled = preferences[PREFS_FLOATING] ?: true,
         ),
       arfcnPresets =

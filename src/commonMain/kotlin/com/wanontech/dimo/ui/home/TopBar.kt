@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wanontech.dimo.defaults
+import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.ui.LocalDevice
+import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateUiState
 import com.wanontech.dimo.ui.Modal
 import com.wanontech.dimo.ui.Screen
@@ -21,6 +25,9 @@ import dev.tireless.meh.theme.Spacing
 
 @Composable
 fun TopBar(modifier: Modifier = Modifier) {
+  val prefs = LocalPrefs.current
+  val device = LocalDevice.current
+
   Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier.background(MehTheme.colors.background),
@@ -39,11 +46,17 @@ fun TopBar(modifier: Modifier = Modifier) {
       horizontalArrangement = Arrangement.End,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      UpdaterInvoker(modifier = Modifier)
+      if (prefs.cloudData.enabled) {
+        CloudIndicator(modifier = Modifier)
+      }
 
-      DeviceIndicator(modifier = Modifier)
+      if (defaults.updater.featEnabled) {
+        UpdaterInvoker(modifier = Modifier)
+      }
 
-      CloudIndicator(modifier = Modifier)
+      if (device.state == Device.DeviceState.Active) {
+        DeviceIndicator(modifier = Modifier)
+      }
 
       Spacer(
         Modifier

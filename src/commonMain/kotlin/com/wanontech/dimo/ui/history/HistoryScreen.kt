@@ -28,8 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.prompt_history_criteria
 import com.wanontech.dimo.resources.prompt_purge_metrics
@@ -37,9 +35,6 @@ import com.wanontech.dimo.resources.title_history
 import com.wanontech.dimo.resources.title_history_criteria
 import com.wanontech.dimo.resources.title_purge_metrics
 import com.wanontech.dimo.ui.LocalMission
-import com.wanontech.dimo.ui.LocalUpdateUiState
-import com.wanontech.dimo.ui.Modal
-import com.wanontech.dimo.ui.shared.BackpressHandler
 import com.wanontech.dimo.ui.subjects.SubjectActions
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
 import com.wanontech.dimo.ui.topBarHeight
@@ -50,6 +45,7 @@ import dev.tireless.meh.ConfirmationModal
 import dev.tireless.meh.FormModal
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
+import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
@@ -66,12 +62,6 @@ fun HistoryScreen(
   subjectViewModel: SubjectViewModel,
   onBack: () -> Unit,
 ) {
-  BackpressHandler {
-    historyViewModel.updateCurrentEin(dummyEin)
-    onBack()
-  }
-
-  val updateUi = LocalUpdateUiState.current
   val currentEin by historyViewModel.currentEinStream.collectAsState()
 
   val mission = LocalMission.current
@@ -105,14 +95,10 @@ fun HistoryScreen(
     snapshotCriteria = criteria
   }
 
-  Dialog(
-    onDismissRequest = { updateUi(Modal.None) },
-    properties =
-      DialogProperties(
-        dismissOnBackPress = true,
-        dismissOnClickOutside = true,
-        usePlatformDefaultWidth = false,
-      ),
+  Box(
+    modifier = Modifier
+      .fillMaxSize()
+      .background(MehTheme.colors.background)
   ) {
     Column(
       modifier = Modifier.fillMaxSize(),
@@ -125,22 +111,19 @@ fun HistoryScreen(
           MehTheme.outline then
             Modifier
               .fillMaxWidth()
-              .background(color = MehTheme.colors.background)
+              .background(color = MehTheme.colors.layer01)
               .requiredHeight(topBarHeight),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        MonoIconButton(
-          onClick = {
-            onBack()
-          },
-          icon = "chevron--left",
-          size = ControlSize.Medium,
-          gap = GapSize.Compact,
+        Spacer(Modifier.width(Spacing.spacing03))
+        SvgIcon(
+          name = "data--base--alt",
+          size = IconSize.Expressive,
         )
-
+        Spacer(Modifier.width(Spacing.spacing03))
         Text(
           text = stringResource(Res.string.title_history),
-          style = Typography.headingCompact02,
+          style = Typography.heading02,
           color = MehTheme.colors.textPrimary,
         )
 
@@ -162,6 +145,16 @@ fun HistoryScreen(
             gap = GapSize.Compact,
           )
         }
+
+        MonoIconButton(
+          onClick = {
+            historyViewModel.updateCurrentEin(dummyEin)
+            onBack()
+          },
+          icon = "close",
+          size = ControlSize.Large,
+          gap = GapSize.Default,
+        )
       }
       // header end
 
@@ -221,7 +214,8 @@ fun HistoryScreen(
       ) {
         items(snapshotMissions) { mission ->
           Row(
-            modifier = Modifier.height(ControlSize.Small.dp).background(color = MehTheme.colors.layer02),
+            modifier = Modifier.height(ControlSize.Small.dp)
+              .background(color = MehTheme.colors.layer02),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             val selected = mission.id in snapshotCriteria.missionIds

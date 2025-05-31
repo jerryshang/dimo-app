@@ -2,6 +2,7 @@ package com.wanontech.dimo.ui.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.ui.LocalDevice
 import com.wanontech.dimo.ui.LocalUpdateUiState
@@ -17,15 +18,14 @@ fun DeviceIndicator(modifier: Modifier = Modifier) {
   val updateUi = LocalUpdateUiState.current
 
   val color =
-    when {
-      device.state == Device.DeviceState.Active &&
-        device.licenseState != Device.LicenseState.Valid -> MehTheme.colors.supportWarning
-      device.state == Device.DeviceState.Active -> MehTheme.colors.iconPrimary
+    when (device.licenseState) {
+      Device.LicenseState.Valid -> Color.Unspecified
+      Device.LicenseState.Expired -> MehTheme.colors.supportWarning
       else -> MehTheme.colors.iconOnColorDisabled
     }
   MonoIconButton(
     onClick = { updateUi(Modal.License) },
-    icon = "data-blob",
+    icon = "certificate",
     iconSize = IconSize.Expressive,
     color = color,
     gap = GapSize.Compact,

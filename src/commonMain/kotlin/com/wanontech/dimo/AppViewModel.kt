@@ -195,6 +195,9 @@ class AppViewModel :
         if (releases.isEmpty()) {
           return@launch
         }
+        releases.forEach {
+          Napier.v("\trelease: ${it.name}, build: ${it.build}")
+        }
         val latestRelease = releases.first()
         val currentBuildTime = buildInfo().take(15)
         val latestBuildTime = latestRelease.name.replace("dimo-", "").take(15)
