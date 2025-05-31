@@ -149,7 +149,7 @@ class BetaMessageProcessor : KoinComponent {
               mode = Event.Mode.Silent,
             )
             outStream.emit(MessageSecondaryPlmnSet(listOf(current.sysMode.plmn().second)))
-          } else if (previous.active && !current.active) {
+          } else if (previous.active && !current.active && current.type == MountableType.Beta) {
             eventManager.post(
               level = Level.Info,
               message = "Board is now inactive.",

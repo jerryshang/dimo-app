@@ -49,7 +49,6 @@ import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import hexToBytes
 import io.github.aakira.napier.Napier
-import io.github.aakira.napier.log
 import io.ktor.client.call.body
 import io.ktor.client.statement.request
 import io.ktor.http.HttpStatusCode
@@ -313,7 +312,7 @@ class AppViewModel :
             it.summaries.values
               .firstOrNull()
               ?.lastT ?: Instant.DISTANT_PAST
-          )
+            )
         }
       }.distinctUntilChanged()
       .map { Clock.System.now() }
@@ -436,8 +435,13 @@ class AppViewModel :
     // board timeout checker
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
-        if (Clock.System.now() - _boardStream.value.lastSeen > 7.seconds) {
+        val inactive =
+          if (_boardStream.value is BoardGamma)
+            Clock.System.now() - _boardStream.value.lastSeen > prefsStream.value.gammaPrefs.boardTimeout.seconds
+          else
+            Clock.System.now() - _boardStream.value.lastSeen > 7.seconds
 
+        if (inactive) {
           _boardStream.emit(_boardStream.value.deactivate())
           moduleSettingStates[ModuleSettingKey.BetaCellCfg]?.let {
             moduleSettingStates[ModuleSettingKey.BetaCellCfg] = ModuleSettingState.Obsoleted

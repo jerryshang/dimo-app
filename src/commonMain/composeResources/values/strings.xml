@@ -269,6 +269,8 @@
   <string name="prompt_gamma_cmd_nb_cfg_timeout">“设置频点”命令超时时间，默认: 59 秒</string>
   <string name="label_gamma_cmd_pa_cfg_timeout">PA配置命令超时 (秒)</string>
   <string name="prompt_gamma_cmd_pa_cfg_timeout">包括PA开启、关闭、启用频点等，默认: 1 秒</string>
+  <string name="label_gamma_board_timeout">业务板心跳超时（秒）</string>
+  <string name="prompt_gamma_board_timeout">超过多久未收到心跳即视为掉线。心跳间隔为 5 秒</string>
   <string name="label_gamma_reset_cells_when_reconnect">主板重连时重置状态</string>
   <string name="label_gamma_pci_poll">启用 PCI 轮询</string>
   <string name="prompt_gamma_pci_poll">仅针对特殊机型</string>

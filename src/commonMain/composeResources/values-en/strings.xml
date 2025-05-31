@@ -269,6 +269,8 @@
   <string name="prompt_gamma_cmd_nb_cfg_timeout">Default: 59</string>
   <string name="label_gamma_cmd_pa_cfg_timeout">Cmd PA de/activation Timeout (s)</string>
   <string name="prompt_gamma_cmd_pa_cfg_timeout">Default: 1</string>
+  <string name="label_gamma_board_timeout">Board Timeout (s)</string>
+  <string name="prompt_gamma_board_timeout">Set board to offline after timeout. Heartbeat interval: 5s.</string>
   <string name="label_gamma_reset_cells_when_reconnect">Reset cells when reconnect</string>
   <string name="label_gamma_pci_poll">Enable PCI Poll</string>
   <string name="prompt_gamma_pci_poll">Only for special models(Huawei...)</string>

@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
@@ -141,12 +142,12 @@ class DimoApp :
     applicationScope.launch mock@{
       val mockBoardToTerminalStream = MutableSharedFlow<MessageContent>()
       val mockTerminalToBoardStream = MutableSharedFlow<MessageContent>()
+      val mockProcessorToTerminalStream = MutableSharedFlow<PackedMessage>()
 
-      // fixme: should start only when mock
       launch {
-        if (true) {
-          return@launch
-        }
+        if (true) return@launch
+        // mock agent connector
+        // mockDemonstrator <-> gammaConnector <-> mockProcessor
         GammaConnector(
           host = "localhost",
           toTerminalStream = mockBoardToTerminalStream,
@@ -170,9 +171,9 @@ class DimoApp :
               .asFlow()
           }.shareIn(applicationScope, started = SharingStarted.Lazily, replay = 0)
 
-      val mockProcessorToTerminalStream = MutableSharedFlow<PackedMessage>()
       launch {
         if (true) return@launch
+        // receive from gammaConnector and send to inStream
         MessageProcessor(
           boardToProcessorStream = mockBoardToTerminalStream,
           processorToBoardStream = mockTerminalToBoardStream,
@@ -189,13 +190,22 @@ class DimoApp :
 
       // like agent -> dji -> in, omitting the dji part
       val inStream = GlobalContext.get().get<MutableSharedFlow<PackedMessage>>(named("in"))
-      mockProcessorToTerminalStream
-        .map { it.slice(MAX_LEN__MSG_CONTENT) }
-        .flatMapConcat { it.asFlow() }
-        .collect {
-          log("mock process to terminal", "hex: ${it.encode().fmtHex()}")
-          inStream.emit(it.apply { raw = it.content.encode() })
-        }
+      launch {
+        mockProcessorToTerminalStream
+          .map { it.slice(MAX_LEN__MSG_CONTENT) }
+          .flatMapConcat { slices ->
+            flow {
+              for (slice in slices) {
+                emit(slice)
+                delay(5)
+              }
+            }
+          }
+          .collect {
+            log("mock process to terminal", "hex: ${it.encode().fmtHex()}")
+            inStream.emit(it.apply { raw = it.content.encode() })
+          }
+      }
     }
     // ^^^ mock
 

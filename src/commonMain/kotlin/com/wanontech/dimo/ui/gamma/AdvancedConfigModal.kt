@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import com.wanontech.dimo.board.gamma.GammaPrefs
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_gamma_arfcn_poll_interval
+import com.wanontech.dimo.resources.label_gamma_board_timeout
 import com.wanontech.dimo.resources.label_gamma_cell_config_timeout
 import com.wanontech.dimo.resources.label_gamma_cmd_nb_cfg_timeout
 import com.wanontech.dimo.resources.label_gamma_cmd_pa_cfg_timeout
@@ -24,6 +25,7 @@ import com.wanontech.dimo.resources.label_gamma_reset_cells_when_reconnect
 import com.wanontech.dimo.resources.label_gamma_tac_poll_interval
 import com.wanontech.dimo.resources.prompt_gamma_advanced_config
 import com.wanontech.dimo.resources.prompt_gamma_arfcn_poll_interval
+import com.wanontech.dimo.resources.prompt_gamma_board_timeout
 import com.wanontech.dimo.resources.prompt_gamma_cell_config_timeout
 import com.wanontech.dimo.resources.prompt_gamma_cmd_nb_cfg_timeout
 import com.wanontech.dimo.resources.prompt_gamma_cmd_pa_cfg_timeout
@@ -147,6 +149,27 @@ fun AdvancedConfigModal(modifier: Modifier = Modifier) {
         modifier = Modifier.weight(1f),
       )
     }
+
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Input(
+        value = snapshotPrefs.boardTimeout.toString(),
+        onValueChange = {
+          snapshotPrefs =
+            snapshotPrefs.copy(
+              boardTimeout =
+                it.toLongOrNull()?.let { value -> if (value > 0L) value else 13 }
+                  ?: 13,
+            )
+        },
+        label = stringResource(Res.string.label_gamma_board_timeout),
+        helper = stringResource(Res.string.prompt_gamma_board_timeout),
+        modifier = Modifier.weight(1f),
+      )
+    }
+
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.fillMaxWidth(),

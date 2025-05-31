@@ -2,6 +2,8 @@ package com.wanontech.dimo.board.gamma
 
 import com.google.openlocationcode.OpenLocationCode
 import com.wanontech.dimo.AppViewModel
+import com.wanontech.dimo.Event
+import com.wanontech.dimo.Event.Level
 import com.wanontech.dimo.EventManager
 import com.wanontech.dimo.OLC_DIGITS
 import com.wanontech.dimo.UserPreferences
@@ -199,6 +201,17 @@ class GammaMessageProcessor : KoinComponent {
             if (!gammaPrefs.value.relayEnabled) {
               outStream.emit(SetTimeCmd(Clock.System.now()))
             }
+            eventManager.post(
+              level = Level.Debug,
+              message = "Gamma is now active.",
+              mode = Event.Mode.Silent,
+            )
+          } else if (previous.active && !current.active && current.type == MountableType.Gamma) {
+            eventManager.post(
+              level = Event.Level.Info,
+              message = "Gamma is now inactive.",
+              mode = Event.Mode.Silent,
+            )
           }
           current
         }.collect {}
