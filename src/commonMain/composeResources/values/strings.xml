@@ -244,6 +244,8 @@
   <string name="prompt_prefs_board_type">要模拟的业务板及制式。</string>
   <string name="label_prefs_floating_enabled">浮动按钮</string>
   <string name="prompt_prefs_floating_enabled">显示用于开发调试的浮动按钮。</string>
+  <string name="label_prefs_verbose_logging">调试日志</string>
+  <string name="prompt_prefs_verbose_logging">在日志面板中显示更详细的日志信息。</string>
 
   <string name="label_prefs_info">应用信息</string>
   <string name="label_prefs_about">关于</string>

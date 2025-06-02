@@ -111,6 +111,7 @@ data class UserPreferences(
     val engineeringEnabled: Boolean = false,
     val mockBoardType: MountableType = MountableType.Unspecified,
     val floatingEnabled: Boolean = true,
+    val verboseLogging: Boolean = false,
   )
 
   companion object {
@@ -165,6 +166,7 @@ data class UserPreferences(
     val PREFS_ENGINEERING_ENABLED = booleanPreferencesKey("engineering")
     val PREFS_MOCK_BOARD_TYPE = stringPreferencesKey("mock_board_type")
     val PREFS_FLOATING = booleanPreferencesKey("floating")
+    val PREFS_VERBOSE_LOGGING = booleanPreferencesKey("verbose_logging")
 
     // extra
     val PREFS_ARFCN_PRESETS = stringPreferencesKey("arfcn_presets")

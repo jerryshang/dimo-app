@@ -48,99 +48,101 @@ fun BoardGamma(
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier.fillMaxSize(),
   ) {
-    if (prefs.engineering.engineeringEnabled) {
+    if (board.active) {
+      if (prefs.engineering.engineeringEnabled) {
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.width(80.dp),
+        ) {
+          SvgIcon(
+            name = "flash",
+            tint = MehTheme.colors.iconPrimary,
+            size = IconSize.Medium,
+          )
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+            Text(
+              text = board.telemetry.voltage.fmtVoltage(),
+              style = Typography.label01,
+            )
+          }
+        }
+      }
+
       Row(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.width(80.dp),
       ) {
         SvgIcon(
-          name = "flash",
-          tint = MehTheme.colors.iconPrimary,
+          name = "temperature",
+          tint =
+            if (board.telemetry.temperature > thresholdTemperature ||
+              board.telemetry.temperatureChip > thresholdTemperature ||
+              board.telemetry.temperatureRf > thresholdTemperature
+            ) {
+              MehTheme.colors.supportError
+            } else {
+              MehTheme.colors.iconPrimary
+            },
           size = IconSize.Medium,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-          Text(
-            text = board.telemetry.voltage.fmtVoltage(),
-            style = Typography.label01,
-          )
+        Column {
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+            Text(
+              text = "B",
+              style = Typography.label01,
+              color = if (board.telemetry.temperature > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+            )
+            Text(
+              text = board.telemetry.temperature.fmtTemperature(),
+              style = Typography.label01,
+              color = if (board.telemetry.temperature > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+            )
+          }
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+            Text(
+              text = "C",
+              style = Typography.label01,
+              color =
+                if (board.telemetry.temperatureChip >
+                  thresholdTemperature
+                ) {
+                  MehTheme.colors.supportError
+                } else {
+                  MehTheme.colors.textPrimary
+                },
+            )
+            Text(
+              text = board.telemetry.temperatureChip.fmtTemperature(),
+              style = Typography.label01,
+              color =
+                if (board.telemetry.temperatureChip >
+                  thresholdTemperature
+                ) {
+                  MehTheme.colors.supportError
+                } else {
+                  MehTheme.colors.textPrimary
+                },
+            )
+          }
+          Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
+            Text(
+              text = "R",
+              style = Typography.label01,
+              color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+            )
+            Text(
+              text = board.telemetry.temperatureRf.fmtTemperature(),
+              style = Typography.label01,
+              color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+            )
+          }
         }
       }
-    }
 
-    Row(
-      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing03),
-      verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.width(80.dp),
-    ) {
-      SvgIcon(
-        name = "temperature",
-        tint =
-          if (board.telemetry.temperature > thresholdTemperature ||
-            board.telemetry.temperatureChip > thresholdTemperature ||
-            board.telemetry.temperatureRf > thresholdTemperature
-          ) {
-            MehTheme.colors.supportError
-          } else {
-            MehTheme.colors.iconPrimary
-          },
-        size = IconSize.Medium,
-      )
-      Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-          Text(
-            text = "B",
-            style = Typography.label01,
-            color = if (board.telemetry.temperature > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
-          )
-          Text(
-            text = board.telemetry.temperature.fmtTemperature(),
-            style = Typography.label01,
-            color = if (board.telemetry.temperature > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
-          )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-          Text(
-            text = "C",
-            style = Typography.label01,
-            color =
-              if (board.telemetry.temperatureChip >
-                thresholdTemperature
-              ) {
-                MehTheme.colors.supportError
-              } else {
-                MehTheme.colors.textPrimary
-              },
-          )
-          Text(
-            text = board.telemetry.temperatureChip.fmtTemperature(),
-            style = Typography.label01,
-            color =
-              if (board.telemetry.temperatureChip >
-                thresholdTemperature
-              ) {
-                MehTheme.colors.supportError
-              } else {
-                MehTheme.colors.textPrimary
-              },
-          )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.spacing02)) {
-          Text(
-            text = "R",
-            style = Typography.label01,
-            color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
-          )
-          Text(
-            text = board.telemetry.temperatureRf.fmtTemperature(),
-            style = Typography.label01,
-            color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
-          )
-        }
-      }
+      Spacer(Modifier.size(Spacing.spacing04))
     }
-
-    Spacer(Modifier.size(Spacing.spacing04))
 
     if (board.active) {
       listOf(board.cellStates.slice(0..1), board.cellStates.slice(2..3)).forEach { cellStates ->
@@ -205,4 +207,5 @@ fun Int.label() = if (this <= 0) " " else this.toString()
 
 fun Int.fmtVoltage() = if (this == Int.MIN_VALUE) "--" else String.format("%.2fV", this / 1000.0f)
 
-fun Int.fmtTemperature() = if (this == Int.MIN_VALUE) "--" else String.format("%.0f℃", this / 1000.0f)
+fun Int.fmtTemperature() =
+  if (this == Int.MIN_VALUE) "--" else String.format("%.0f℃", this / 1000.0f)

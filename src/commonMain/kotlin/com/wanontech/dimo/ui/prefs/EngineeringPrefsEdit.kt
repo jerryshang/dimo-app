@@ -15,10 +15,12 @@ import com.wanontech.dimo.resources.label_prefs_board_type
 import com.wanontech.dimo.resources.label_prefs_engineering_enabled
 import com.wanontech.dimo.resources.label_prefs_floating_enabled
 import com.wanontech.dimo.resources.label_prefs_mock_mode
+import com.wanontech.dimo.resources.label_prefs_verbose_logging
 import com.wanontech.dimo.resources.prompt_prefs_board_type
 import com.wanontech.dimo.resources.prompt_prefs_engineering_enabled
 import com.wanontech.dimo.resources.prompt_prefs_floating_enabled
 import com.wanontech.dimo.resources.prompt_prefs_mock_mode
+import com.wanontech.dimo.resources.prompt_prefs_verbose_logging
 import com.wanontech.dimo.ui.LocalBoardConfig
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdateBoardConfig
@@ -86,6 +88,22 @@ fun EngineeringPrefsEdit(modifier: Modifier = Modifier) {
       },
       label = stringResource(Res.string.label_prefs_floating_enabled),
       helper = stringResource(Res.string.prompt_prefs_floating_enabled),
+    )
+
+    Toggle(
+      checked = prefs.engineering.verboseLogging,
+      onCheckedChange = {
+        updatePrefs(
+          prefs.copy(
+            engineering =
+              prefs.engineering.copy(
+                verboseLogging = it,
+              ),
+          ),
+        )
+      },
+      label = stringResource(Res.string.label_prefs_verbose_logging),
+      helper = stringResource(Res.string.prompt_prefs_verbose_logging),
     )
 
     Spacer(MehTheme.outline then Modifier.size(MehTheme.spacing.spacing09))

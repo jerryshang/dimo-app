@@ -244,6 +244,8 @@
   <string name="prompt_prefs_board_type">Mock board type and/or duplex mode.</string>
   <string name="label_prefs_floating_enabled">Floating buttons</string>
   <string name="prompt_prefs_floating_enabled">Show floating buttons for debug.</string>
+  <string name="label_prefs_verbose_logging">Verbose Logging</string>
+  <string name="prompt_prefs_verbose_logging">Show more logs in log panel.</string>
 
   <string name="label_prefs_info">App Info</string>
   <string name="label_prefs_about">About</string>

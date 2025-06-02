@@ -40,6 +40,7 @@ import com.wanontech.dimo.UserPreferences.Keys.PREFS_SSI_SCALE
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_SUGGESTION
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_THEME
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VACUUM_MODE
+import com.wanontech.dimo.UserPreferences.Keys.PREFS_VERBOSE_LOGGING
 import com.wanontech.dimo.UserPreferences.Keys.PREFS_VIBRATION
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.DuplexMode
@@ -126,6 +127,7 @@ class UserPreferencesRepository(
         preferences[PREFS_ENGINEERING_ENABLED] = engineeringEnabled
         preferences[PREFS_MOCK_BOARD_TYPE] = mockBoardType.name
         preferences[PREFS_FLOATING] = floatingEnabled
+        preferences[PREFS_VERBOSE_LOGGING] = verboseLogging
       }
       prefs.arfcnPresets.run {
         preferences[PREFS_ARFCN_PRESETS] = jsonSerde.encodeToString(this)
@@ -226,6 +228,7 @@ class UserPreferencesRepository(
           engineeringEnabled = preferences[PREFS_ENGINEERING_ENABLED] ?: false,
           mockBoardType = MountableType.from(preferences[PREFS_MOCK_BOARD_TYPE] ?: "gamma"),
           floatingEnabled = preferences[PREFS_FLOATING] ?: true,
+          verboseLogging = preferences[PREFS_VERBOSE_LOGGING] ?: false,
         ),
       arfcnPresets =
         preferences[PREFS_ARFCN_PRESETS]?.let { jsonSerde.decodeFromString(it) }

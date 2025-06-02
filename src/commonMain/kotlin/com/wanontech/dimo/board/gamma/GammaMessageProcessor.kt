@@ -662,7 +662,7 @@ class GammaMessageProcessor : KoinComponent {
             (arfcnBase.toSet() - candidates.keys).map {
               CellConfig(it, 50)
             }
-          ).toList()
+            ).toList()
       results
     }
 
@@ -1066,10 +1066,12 @@ class GammaMessageProcessor : KoinComponent {
 
       is FreqScanReport -> {
         log("freq scan report::: ${msg.reportStep.name}, arfcn: ${msg.dlArfcn}")
+        if (prefs.value.engineering.verboseLogging) {
+          eventManager.log(message = "freq scan rpt: ${msg.reportStep}, result:${msg.scanResult}, arfcn: ${msg.dlArfcn}, pci: ${msg.pci}, rsrp: ${msg.rsrp}")
+        }
         if (!gammaPrefs.value.relayEnabled) {
           when (msg.reportStep) {
             FreqScanReport.ReportStep.Start -> {
-              // do nothing
             }
 
             FreqScanReport.ReportStep.Stop -> {
@@ -1112,6 +1114,9 @@ class GammaMessageProcessor : KoinComponent {
 
       is UnknownBoardMessage -> {
         log("unknown message::: ${msg.raw.fmtHex()}")
+        if (prefs.value.engineering.verboseLogging) {
+          eventManager.log(message = "unknown message: ${msg.raw.fmtHex()}")
+        }
       }
     }
   }
