@@ -29,6 +29,8 @@ import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.label_gamma_cfg_arfcn
 import com.wanontech.dimo.resources.label_gamma_cfg_cell
 import com.wanontech.dimo.resources.label_gamma_cfg_pci
+import com.wanontech.dimo.resources.label_gamma_current_preset
+import com.wanontech.dimo.resources.label_gamma_scan_band
 import com.wanontech.dimo.resources.prompt_gamma_arfcn_cfg
 import com.wanontech.dimo.resources.title_config
 import com.wanontech.dimo.ui.LocalEnqueue
@@ -100,21 +102,11 @@ fun ConfigModal(
       modifier = Modifier.fillMaxWidth(),
     ) {
       Text(
-        text = "当前配置：$presetName",
+        text = stringResource(Res.string.label_gamma_current_preset, presetName),
         style = MehTheme.typography.label02,
       )
       Spacer(Modifier.weight(1f))
-      if (board.scanning) {
-        MonoIconButton(
-          enabled = board.active && board.rfStatus != RfStatus.On,
-          onClick = {
-            enqueue(StopFreqScanCmd())
-          },
-          icon = "scan--disabled",
-          color = MehTheme.colors.buttonSecondary,
-          gap = GapSize.Compact,
-        )
-      } else {
+      if (!board.scanning) {
         MonoIconButton(
           enabled = board.active && board.rfStatus != RfStatus.On,
           onClick = {
@@ -125,44 +117,44 @@ fun ConfigModal(
           color = MehTheme.colors.buttonPrimary,
           gap = GapSize.Compact,
         )
+        MonoIconButton(
+          onClick = {
+            presetsVisible = true
+          },
+          icon = "row",
+          color = MehTheme.colors.buttonPrimary,
+          gap = GapSize.Compact,
+        )
+        MonoIconButton(
+          onClick = {
+            presetName = ""
+            snapshotConfig = CellSlot.entries.map { CellOption.unspecified }
+          },
+          icon = "clean",
+          color = MehTheme.colors.buttonSecondary,
+          gap = GapSize.Compact,
+        )
       }
-      MonoIconButton(
-        onClick = {
-          presetsVisible = true
-        },
-        icon = "row",
-        color = MehTheme.colors.buttonPrimary,
-        gap = GapSize.Compact,
-      )
-//      MonoIconButton(
-//        onClick = {
-//        },
-//        icon = "add",
-//        color = MehTheme.colors.buttonSecondary,
-//      )
-//      MonoIconButton(
-//        onClick = {
-//        },
-//        icon = "save",
-//        color = MehTheme.colors.buttonSecondary,
-//      )
-      MonoIconButton(
-        onClick = {
-          presetName = ""
-          snapshotConfig = CellSlot.entries.map { CellOption.unspecified }
-          println("snapshotConfig: $snapshotConfig")
-        },
-        icon = "clean",
-        color = MehTheme.colors.buttonSecondary,
-        gap = GapSize.Compact,
-      )
     }
 
     if (board.scanning) {
-      Text(
-        text = "Scanning...",
-        style = MehTheme.typography.label02,
-      )
+      Row(horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()) {
+        Text(
+          text = stringResource(Res.string.label_gamma_scan_band, board.scanState.band.note),
+          style = MehTheme.typography.label02,
+        )
+        MonoIconButton(
+          enabled = board.active && board.rfStatus != RfStatus.On,
+          onClick = {
+            enqueue(StopFreqScanCmd())
+          },
+          icon = "scan--disabled",
+          color = MehTheme.colors.buttonDangerPrimary,
+          gap = GapSize.Compact,
+        )
+      }
     } else {
       CellSlot.entries.forEach { slot ->
         val cellId = slot.index

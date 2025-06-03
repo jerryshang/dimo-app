@@ -278,6 +278,8 @@
   <string name="prompt_gamma_pci_poll">Only for special models(Huawei...)</string>
   <string name="label_gamma_relay_mode">Relay Mode</string>
   <string name="prompt_gamma_relay_mode">If enabled, the device config can only be set in the phone app</string>
+  <string name="label_gamma_current_preset">Current preset: %1$s</string>
+  <string name="label_gamma_scan_band">%1$s scanning...</string>
 
   <string name="aria_history">History</string>
   <string name="aria_back">Back</string>

@@ -63,6 +63,7 @@ import com.wanontech.dimo.domain.MessagePack
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.MountableType
+import com.wanontech.dimo.domain.ScanState
 import com.wanontech.dimo.jsonSerde
 import com.wanontech.helper.id
 import com.wanontech.helper.log
@@ -430,6 +431,16 @@ class GammaMessageProcessor : KoinComponent {
     }
   }
 
+  private suspend fun updateBoard(scanState: ScanState) {
+    boardMutex.withLock {
+      (boardStream.value as? BoardGamma)?.let { board ->
+        boardStream.emit(
+          board.copy(scanState = scanState),
+        )
+      }
+    }
+  }
+
   private val waitingMutex = Mutex()
   private val cellCfgDefers = mutableMapOf<Int, CompletableDeferred<Boolean>>()
 
@@ -635,12 +646,14 @@ class GammaMessageProcessor : KoinComponent {
       neighborCells.clear()
       val bandCandidates = (arfcnsCmCb + arfcnsCuCt).groupBy { Band.byArfcnDl(it) }
       bandCandidates.map { (band, arfcns) ->
+        updateBoard(scanState = ScanState(band))
         val cellId = CellSlot.entries.firstOrNull { band in it.bands }?.index ?: -1
         sendAndDelay(SetGpioModeCmd.off)
         sendAndDelay(SetGpioModeCmd.activation(band = band, cellId = cellId))
         scanAndWait(msg = StartFreqScanCmd(arfcns = arfcns))
       }
 
+      updateBoard(scanState = ScanState.Idle)
       updateBoard(scanning = false)
 
       // select best config, set pci

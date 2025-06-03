@@ -278,6 +278,8 @@
   <string name="prompt_gamma_pci_poll">仅针对特殊机型</string>
   <string name="label_gamma_relay_mode">中继模式</string>
   <string name="prompt_gamma_relay_mode">启用中继模式后，设备配置只能在手机app端进行。</string>
+  <string name="label_gamma_current_preset">当前配置： %1$s</string>
+  <string name="label_gamma_scan_band">%1$s 扫频中…</string>
 
   <string name="aria_history">历史</string>
   <string name="aria_back">返回</string>
