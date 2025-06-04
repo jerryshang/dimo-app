@@ -22,6 +22,7 @@ import com.wanontech.dimo.resources.label_gamma_pci_poll
 import com.wanontech.dimo.resources.label_gamma_relay_mode
 import com.wanontech.dimo.resources.label_gamma_reset_advanced_config
 import com.wanontech.dimo.resources.label_gamma_reset_cells_when_reconnect
+import com.wanontech.dimo.resources.label_gamma_scan_rounds
 import com.wanontech.dimo.resources.label_gamma_tac_poll_interval
 import com.wanontech.dimo.resources.prompt_gamma_advanced_config
 import com.wanontech.dimo.resources.prompt_gamma_arfcn_poll_interval
@@ -29,6 +30,7 @@ import com.wanontech.dimo.resources.prompt_gamma_board_timeout
 import com.wanontech.dimo.resources.prompt_gamma_cell_config_timeout
 import com.wanontech.dimo.resources.prompt_gamma_cmd_nb_cfg_timeout
 import com.wanontech.dimo.resources.prompt_gamma_cmd_pa_cfg_timeout
+import com.wanontech.dimo.resources.prompt_gamma_scan_rounds
 import com.wanontech.dimo.resources.prompt_gamma_tac_poll_interval
 import com.wanontech.dimo.resources.title_gamma_advanced_config
 import com.wanontech.dimo.ui.LocalPrefs
@@ -166,6 +168,26 @@ fun AdvancedConfigModal(modifier: Modifier = Modifier) {
         },
         label = stringResource(Res.string.label_gamma_board_timeout),
         helper = stringResource(Res.string.prompt_gamma_board_timeout),
+        modifier = Modifier.weight(1f),
+      )
+    }
+
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Input(
+        value = snapshotPrefs.scanRounds.toString(),
+        onValueChange = {
+          snapshotPrefs =
+            snapshotPrefs.copy(
+              scanRounds =
+                it.toIntOrNull()?.let { value -> if (value > 0) value else 1 }
+                  ?: 1,
+            )
+        },
+        label = stringResource(Res.string.label_gamma_scan_rounds),
+        helper = stringResource(Res.string.prompt_gamma_scan_rounds),
         modifier = Modifier.weight(1f),
       )
     }

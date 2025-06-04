@@ -69,6 +69,7 @@ import com.wanontech.helper.id
 import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import fmtHex
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -644,15 +645,16 @@ class GammaMessageProcessor : KoinComponent {
   private fun scanFrequency() =
     coroutineScope.async {
       neighborCells.clear()
-      val bandCandidates = (arfcnsCmCb + arfcnsCuCt).groupBy { Band.byArfcnDl(it) }
-      bandCandidates.map { (band, arfcns) ->
-        updateBoard(scanState = ScanState(band))
-        val cellId = CellSlot.entries.firstOrNull { band in it.bands }?.index ?: -1
-        sendAndDelay(SetGpioModeCmd.off)
-        sendAndDelay(SetGpioModeCmd.activation(band = band, cellId = cellId))
-        scanAndWait(msg = StartFreqScanCmd(arfcns = arfcns))
+      (0 until gammaPrefs.value.scanRounds).forEach { _ ->
+        val bandCandidates = (arfcnsCmCb + arfcnsCuCt).groupBy { Band.byArfcnDl(it) }
+        bandCandidates.map { (band, arfcns) ->
+          updateBoard(scanState = ScanState(band))
+          val cellId = CellSlot.entries.firstOrNull { band in it.bands }?.index ?: -1
+          sendAndDelay(SetGpioModeCmd.off)
+          sendAndDelay(SetGpioModeCmd.activation(band = band, cellId = cellId))
+          scanAndWait(msg = StartFreqScanCmd(arfcns = arfcns))
+        }
       }
-
       updateBoard(scanState = ScanState.Idle)
       updateBoard(scanning = false)
 
