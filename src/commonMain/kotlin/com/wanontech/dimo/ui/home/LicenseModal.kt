@@ -34,7 +34,6 @@ import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography.bodyCompact01
 import dev.tireless.meh.theme.sizeModalFit
-import fmtHex
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -57,7 +56,7 @@ fun LicenseModal(modifier: Modifier = Modifier) {
     ) {
       FormLabel(text = stringResource(Res.string.label_device_id))
       Text(
-        text = device.id.encodeToByteArray().fmtHex(chunkSize = 2, separator = ":"),
+        text = device.id,
         size = ControlSize.Medium,
         style = bodyCompact01,
       )
