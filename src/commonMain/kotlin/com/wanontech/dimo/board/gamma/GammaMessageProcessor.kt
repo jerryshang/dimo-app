@@ -651,7 +651,7 @@ class GammaMessageProcessor : KoinComponent {
           val cellId = CellSlot.entries.firstOrNull { band in it.bands }?.index ?: -1
           sendAndDelay(SetGpioModeCmd.off)
           sendAndDelay(SetGpioModeCmd.activation(band = band, cellId = cellId))
-          scanAndWait(msg = StartFreqScanCmd(arfcns = arfcns))
+          scanAndWait(msg = StartFreqScanCmd(arfcns = arfcns), timeout = arfcns.size * 1_000L)
         }
       }
       updateBoard(scanState = ScanState.Idle)
