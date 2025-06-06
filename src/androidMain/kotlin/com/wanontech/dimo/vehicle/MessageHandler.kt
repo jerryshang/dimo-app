@@ -93,7 +93,7 @@ open class MessageHandler : KoinComponent {
           Pair(packedMessage, boardConfig)
         }.collect { (packedMessage, cfg) ->
           val bytes = packedMessage.encode()
-          log(LM_DJI_SEND, "  send bytes: ${bytes.fmtHex()}")
+          log(LM_DJI_SEND, "bytes: ${bytes.fmtHex()}")
           if (cfg.adaptor is BoardAdaptor.Dji &&
             cfg.mockMode != MockMode.Demonstration
           ) {

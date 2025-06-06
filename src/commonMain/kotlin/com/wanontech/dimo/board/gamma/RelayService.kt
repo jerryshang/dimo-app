@@ -53,7 +53,15 @@ class RelayService(
   private val SERVER_MESSAGE_TIMEOUT = 6_000L
 
   @Suppress("ktlint:standard:property-naming")
-  private val LM_RELAY = "RelayService"
+  private val LM_RELAY = "rlys.    conn"
+
+  @Suppress("ktlint:standard:property-naming")
+  private val LM_RELAY_FRWD = "rlys.    frwd"
+
+  @Suppress("ktlint:standard:property-naming")
+  private val LM_RELAY_RECV = "rlys.    recv"
+
+  //                     "djip.    send"
 
   /**
    * Start the relay service by connecting to the TCP server and setting up message relay
@@ -219,7 +227,8 @@ class RelayService(
           // Create a MessageContent from the bytes
           val message = MessageContent.decodeByDst(MountableType.Gamma, messageBytes)
 
-          log(LM_RELAY, "Received ${messageBytes.fmtHex()}")
+          log(LM_RELAY_RECV, "  msg: $message")
+          log(LM_RELAY_RECV, "bytes: ${messageBytes.fmtHex()}")
           onConnected(true)
 
           // Update the last message time
@@ -254,7 +263,7 @@ class RelayService(
         channel.writeFully(bytes)
         channel.flush()
 
-        log(LM_RELAY, "Forwarded: ${bytes.fmtHex()}")
+        log(LM_RELAY_FRWD, "bytes: ${bytes.fmtHex()}")
       } catch (e: Exception) {
         log(LM_RELAY, "Error writing to server: ${e.message}")
         // If we can't write to the server, it might be disconnected

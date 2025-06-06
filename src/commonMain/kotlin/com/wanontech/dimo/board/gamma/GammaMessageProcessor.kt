@@ -69,7 +69,6 @@ import com.wanontech.helper.id
 import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import fmtHex
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -677,7 +676,7 @@ class GammaMessageProcessor : KoinComponent {
             (arfcnBase.toSet() - candidates.keys).map {
               CellConfig(it, 50)
             }
-            ).toList()
+          ).toList()
       results
     }
 
@@ -962,7 +961,9 @@ class GammaMessageProcessor : KoinComponent {
         onReportUeInfo(cellIdx = msg.cellId, ein = msg.ue.imsi, ssi = msg.ssi, pack = pack)
       }
 
-      is QueryVersionAck -> eventManager.notify(message = "version info: $msg")
+      is QueryVersionAck -> {
+        log(LM_GAMMA_PROC_PROCESS, "version: $msg")
+      }
 
       is GetCellCfgAck -> {
 //        eventManager.notify(message = "got cell cfg")
@@ -1082,7 +1083,11 @@ class GammaMessageProcessor : KoinComponent {
       is FreqScanReport -> {
         log("freq scan report::: ${msg.reportStep.name}, arfcn: ${msg.dlArfcn}")
         if (prefs.value.engineering.verboseLogging) {
-          eventManager.log(message = "freq scan rpt: ${msg.reportStep}, result:${msg.scanResult}, arfcn: ${msg.dlArfcn}, pci: ${msg.pci}, rsrp: ${msg.rsrp}")
+          eventManager.log(
+            message =
+              "freq scan rpt: ${msg.reportStep}, result:${msg.scanResult}, " +
+                "arfcn: ${msg.dlArfcn}, pci: ${msg.pci}, rsrp: ${msg.rsrp}",
+          )
         }
         if (!gammaPrefs.value.relayEnabled) {
           when (msg.reportStep) {

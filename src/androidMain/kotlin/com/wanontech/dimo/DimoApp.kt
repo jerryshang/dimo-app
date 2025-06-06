@@ -130,30 +130,25 @@ class DimoApp :
       mock(viewModel)
     }
 
-    applicationScope.launch {
-      val outStream = GlobalContext.get().get<MutableSharedFlow<MessageContent>>(named("out"))
-      outStream.collect {
-        log("!!!outstream", "hex: ${it.encode().fmtHex()}")
-      }
-    }
-
     // FIXME
     // board <-> connector(tcp client) <-> processor(hb, pack) <-slice/combine-> terminal
     applicationScope.launch mock@{
       val mockBoardToTerminalStream = MutableSharedFlow<MessageContent>()
       val mockTerminalToBoardStream = MutableSharedFlow<MessageContent>()
       val mockProcessorToTerminalStream = MutableSharedFlow<PackedMessage>()
+      val mockDeviceStream = MutableStateFlow(Device.None)
+      val mockBoardStream = MutableStateFlow<Board>(Board.BoardDummy)
 
       launch {
-        if (true) return@launch
+//        if (true) return@launch
         // mock agent connector
         // mockDemonstrator <-> gammaConnector <-> mockProcessor
         GammaConnector(
           host = "localhost",
           toTerminalStream = mockBoardToTerminalStream,
           fromTerminalStream = mockTerminalToBoardStream,
-          deviceStream = GlobalContext.get().get(named("device")),
-          boardStream = GlobalContext.get().get<MutableStateFlow<Board>>(named("board")),
+          deviceStream = mockDeviceStream,
+          boardStream = mockBoardStream,
         ).start()
       }
 
@@ -172,14 +167,14 @@ class DimoApp :
           }.shareIn(applicationScope, started = SharingStarted.Lazily, replay = 0)
 
       launch {
-        if (true) return@launch
+//        if (true) return@launch
         // receive from gammaConnector and send to inStream
         MessageProcessor(
           boardToProcessorStream = mockBoardToTerminalStream,
           processorToBoardStream = mockTerminalToBoardStream,
           processorToTerminalStream = mockProcessorToTerminalStream,
           terminalToProcessorStream = packedOutStream,
-          deviceStream = MutableStateFlow(Device.None),
+          deviceStream = mockDeviceStream,
           locationStream = MutableStateFlow(Location.None),
           mountableType = MountableType.Gamma,
           licenseStream = MutableStateFlow(License(MAC_DUMMY)),
@@ -200,8 +195,7 @@ class DimoApp :
                 delay(5)
               }
             }
-          }
-          .collect {
+          }.collect {
             log("mock process to terminal", "hex: ${it.encode().fmtHex()}")
             inStream.emit(it.apply { raw = it.content.encode() })
           }
