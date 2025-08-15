@@ -8,19 +8,6 @@ import com.wanontech.dimo.UserPreferences
 import com.wanontech.dimo.board.ModuleExt
 import com.wanontech.dimo.board.ModuleSettingKey
 import com.wanontech.dimo.board.ModuleSettingState
-import com.wanontech.dimo.data.Database
-import com.wanontech.dimo.data.saveable
-import com.wanontech.dimo.domain.ArfcnState
-import com.wanontech.dimo.domain.Board
-import com.wanontech.dimo.domain.Device
-import com.wanontech.dimo.domain.MessageContent
-import com.wanontech.dimo.domain.MessagePack
-import com.wanontech.dimo.domain.Metric
-import com.wanontech.dimo.domain.Mission
-import com.wanontech.dimo.domain.MountableType
-import com.wanontech.dimo.domain.MountableType.Companion.isAlpha
-import com.wanontech.dimo.domain.Subject
-import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.alpha.ap.MessageRecvAlignGps
 import com.wanontech.dimo.board.alpha.ap.MessageRecvFunctionPara
@@ -44,6 +31,19 @@ import com.wanontech.dimo.board.alpha.enb.MessageSendSyncResult
 import com.wanontech.dimo.board.alpha.enb.MessageSendUeInfo
 import com.wanontech.dimo.board.alpha.enb.MessageSendWarning
 import com.wanontech.dimo.board.alpha.enb.MessageSendWorkModeConfig
+import com.wanontech.dimo.data.Database
+import com.wanontech.dimo.data.saveable
+import com.wanontech.dimo.domain.ArfcnState
+import com.wanontech.dimo.domain.Board
+import com.wanontech.dimo.domain.Device
+import com.wanontech.dimo.domain.MessageContent
+import com.wanontech.dimo.domain.MessagePack
+import com.wanontech.dimo.domain.Metric
+import com.wanontech.dimo.domain.Mission
+import com.wanontech.dimo.domain.MountableType
+import com.wanontech.dimo.domain.MountableType.Companion.isAlpha
+import com.wanontech.dimo.domain.Subject
+import com.wanontech.dimo.jsonSerde
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.enum_failed
 import com.wanontech.dimo.resources.enum_successful
@@ -66,11 +66,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import kotlinx.serialization.encodeToString
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 const val LM_ALPHA_PROC_INIT = "aprc.    init"
 const val LM_ALPHA_PROC_PROCESS = "aprc. process"
@@ -107,6 +108,7 @@ class AlphaMessageProcessor : KoinComponent {
     }
   }
 
+  @OptIn(ExperimentalTime::class)
   suspend fun processMessage(
     msg: MessageAlpha,
     pack: MessagePack = MessagePack.AlphaToTerminal,

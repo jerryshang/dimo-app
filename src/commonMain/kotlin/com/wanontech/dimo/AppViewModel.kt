@@ -56,7 +56,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,15 +73,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
 class AppViewModel :
   ViewModel(),
   KoinComponent {
@@ -214,9 +214,9 @@ class AppViewModel :
   val deviceStream: StateFlow<Device> get() = _deviceStream
 
   init {
-    viewModelScope.launch {
-      while (true) {
-        delay(1000)
+    // Device state checker - checks if device should be marked as inactive
+    viewModelScope.launch(Dispatchers.Default) {
+      tickerFlow().collect {
         val device = _deviceStream.value
         if (device.lastSeen < Clock.System.now() - 3.seconds &&
           device.state == Device.DeviceState.Active
@@ -312,7 +312,7 @@ class AppViewModel :
             it.summaries.values
               .firstOrNull()
               ?.lastT ?: Instant.DISTANT_PAST
-            )
+          )
         }
       }.distinctUntilChanged()
       .map { Clock.System.now() }
@@ -401,11 +401,41 @@ class AppViewModel :
 
   fun deleteMission(id: Uuid) = db.missionQueries.delete(id.toString())
 
-  fun missionMetrics(id: Uuid) =
-    db.metricQueries
-      .selectByMission(id.toString())
-      .executeAsList()
-      .map(Metric::from)
+  // Cache for mission metrics to avoid repeated database queries
+  private val missionMetricsCache = mutableMapOf<Uuid, Pair<List<Metric>, Instant>>()
+  private val missionMetricsCacheExpiry = 30.seconds // Cache expiry time
+
+  fun missionMetrics(id: Uuid): List<Metric> {
+    // Check if we have a valid cached result
+    val cachedResult = missionMetricsCache[id]
+    if (cachedResult != null) {
+      val (metrics, timestamp) = cachedResult
+      // Use cache if it's not expired
+      if (Clock.System.now() - timestamp < missionMetricsCacheExpiry) {
+        return metrics
+      }
+    }
+
+    // Cache miss or expired, query the database
+    val metrics =
+      db.metricQueries
+        .selectByMission(id.toString())
+        .executeAsList()
+        .map(Metric::from)
+
+    // Update the cache with the new result and current timestamp
+    missionMetricsCache[id] = Pair(metrics, Clock.System.now())
+
+    // Clean up old cache entries to prevent memory leaks
+    if (missionMetricsCache.size > 10) { // Limit cache size
+      missionMetricsCache.entries
+        .sortedBy { it.value.second } // Sort by timestamp (oldest first)
+        .take(missionMetricsCache.size - 10) // Take oldest entries to remove
+        .forEach { missionMetricsCache.remove(it.key) }
+    }
+
+    return metrics
+  }
 
   fun vacuum() =
     viewModelScope.launch(Dispatchers.IO) {
@@ -436,10 +466,11 @@ class AppViewModel :
     viewModelScope.launch(Dispatchers.Default) {
       tickerFlow().collect {
         val inactive =
-          if (_boardStream.value is BoardGamma)
+          if (_boardStream.value is BoardGamma) {
             Clock.System.now() - _boardStream.value.lastSeen > prefsStream.value.gammaPrefs.boardTimeout.seconds
-          else
+          } else {
             Clock.System.now() - _boardStream.value.lastSeen > 7.seconds
+          }
 
         if (inactive) {
           _boardStream.emit(_boardStream.value.deactivate())

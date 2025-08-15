@@ -28,12 +28,14 @@ import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.datetime.Clock
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun BoardGamma(
   board: BoardGamma,
@@ -130,12 +132,26 @@ fun BoardGamma(
             Text(
               text = "R",
               style = Typography.label01,
-              color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+              color =
+                if (board.telemetry.temperatureRf >
+                  thresholdTemperature
+                ) {
+                  MehTheme.colors.supportError
+                } else {
+                  MehTheme.colors.textPrimary
+                },
             )
             Text(
               text = board.telemetry.temperatureRf.fmtTemperature(),
               style = Typography.label01,
-              color = if (board.telemetry.temperatureRf > thresholdTemperature) MehTheme.colors.supportError else MehTheme.colors.textPrimary,
+              color =
+                if (board.telemetry.temperatureRf >
+                  thresholdTemperature
+                ) {
+                  MehTheme.colors.supportError
+                } else {
+                  MehTheme.colors.textPrimary
+                },
             )
           }
         }
@@ -207,5 +223,4 @@ fun Int.label() = if (this <= 0) " " else this.toString()
 
 fun Int.fmtVoltage() = if (this == Int.MIN_VALUE) "--" else String.format("%.2fV", this / 1000.0f)
 
-fun Int.fmtTemperature() =
-  if (this == Int.MIN_VALUE) "--" else String.format("%.0f℃", this / 1000.0f)
+fun Int.fmtTemperature() = if (this == Int.MIN_VALUE) "--" else String.format("%.0f℃", this / 1000.0f)

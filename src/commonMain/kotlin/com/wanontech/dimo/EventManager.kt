@@ -10,6 +10,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
 import kotlin.uuid.Uuid
 
 class EventManager {
@@ -188,6 +189,7 @@ class EventManager {
 
 fun List<Event>.append(event: Event): List<Event> = this + event
 
+@OptIn(ExperimentalTime::class)
 val List<Event>.merged: List<Event>
   get() {
     if (isEmpty()) return emptyList()

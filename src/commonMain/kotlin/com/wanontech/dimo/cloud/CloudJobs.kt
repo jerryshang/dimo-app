@@ -25,7 +25,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -119,6 +120,7 @@ suspend fun handleUpload(
   }
 }
 
+@OptIn(ExperimentalTime::class)
 private fun updateUploadResult(
   metricId: Uuid,
   result: Boolean,

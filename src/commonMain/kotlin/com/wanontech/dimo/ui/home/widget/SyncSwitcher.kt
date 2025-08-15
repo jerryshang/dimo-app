@@ -34,9 +34,11 @@ import dev.tireless.meh.theme.ControlSize
 import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
+import kotlin.time.ExperimentalTime
 import com.wanontech.dimo.board.alpha.SyncMode as AlphaSyncMode
 import com.wanontech.dimo.board.beta.SyncMode as BetaSyncMode
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun SyncSwitcher(enabled: Boolean = true) {
   val board = LocalBoard.current

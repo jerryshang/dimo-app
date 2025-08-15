@@ -33,11 +33,13 @@ import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.datetime.Clock
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun SubjectMetricItem(
   subjectSummary: SubjectSummary,

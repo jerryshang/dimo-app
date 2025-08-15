@@ -19,6 +19,7 @@ import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.time.ExperimentalTime
 
 const val MAX_RADIUS = 3
 
@@ -116,6 +117,7 @@ fun Metric.toLatLng(): LatLng =
     longitude.toDouble(),
   )
 
+@OptIn(ExperimentalTime::class)
 fun Metric.toLocation(): Location = if (hasLocation()) Location(latitude = latitude, longitude = longitude) else Location.None
 
 fun Int.toBitmapDescriptor(context: Context): BitmapDescriptor {

@@ -44,11 +44,30 @@ val globals =
   module {
     single(named("supScope")) { CoroutineScope(Dispatchers.IO + SupervisorJob()) }
 
-    single(named("in")) { MutableSharedFlow<MessageContent>() }
-    // out
-    single<MutableSharedFlow<MessageContent>>(named("out")) { MutableSharedFlow() }
-    // rawOut
-    single<MutableSharedFlow<ByteArray>>(named("rawOut")) { MutableSharedFlow() }
+    // Input message flow with buffer to handle backpressure
+    single(named("in")) { 
+      MutableSharedFlow<MessageContent>(
+        replay = 0,
+        extraBufferCapacity = 64,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
+      ) 
+    }
+    // Output message flow with buffer to handle backpressure
+    single<MutableSharedFlow<MessageContent>>(named("out")) { 
+      MutableSharedFlow(
+        replay = 0,
+        extraBufferCapacity = 64,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
+      ) 
+    }
+    // Raw output byte flow with buffer to handle backpressure
+    single<MutableSharedFlow<ByteArray>>(named("rawOut")) { 
+      MutableSharedFlow(
+        replay = 0,
+        extraBufferCapacity = 64,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
+      ) 
+    }
     // device
     single(named("device")) { MutableStateFlow(Device.None) }
     // board

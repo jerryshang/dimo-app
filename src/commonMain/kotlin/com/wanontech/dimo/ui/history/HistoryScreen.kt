@@ -54,7 +54,9 @@ import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import dev.tireless.meh.theme.sizeModalFit
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun HistoryScreen(
   currentOnly: Boolean,
@@ -96,9 +98,10 @@ fun HistoryScreen(
   }
 
   Box(
-    modifier = Modifier
-      .fillMaxSize()
-      .background(MehTheme.colors.background)
+    modifier =
+      Modifier
+        .fillMaxSize()
+        .background(MehTheme.colors.background),
   ) {
     Column(
       modifier = Modifier.fillMaxSize(),
@@ -214,8 +217,10 @@ fun HistoryScreen(
       ) {
         items(snapshotMissions) { mission ->
           Row(
-            modifier = Modifier.height(ControlSize.Small.dp)
-              .background(color = MehTheme.colors.layer02),
+            modifier =
+              Modifier
+                .height(ControlSize.Small.dp)
+                .background(color = MehTheme.colors.layer02),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             val selected = mission.id in snapshotCriteria.missionIds

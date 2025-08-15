@@ -33,13 +33,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import org.jetbrains.compose.resources.StringResource
 import kotlin.math.min
 import kotlin.random.Random
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 const val LOSS_TIMEOUT = 5000
 const val TIMEOUT_CHECK_INTERVAL = 130
@@ -49,6 +50,7 @@ const val SEND_DELAY = 50
 
 const val LM_BETA_HELPER_POLLING = "bhlp. polling"
 
+@OptIn(ExperimentalTime::class)
 fun PollingState.next(status: PollingStatus) =
   this.copy(
     status = status,
@@ -97,8 +99,7 @@ fun pausePolling(
     "subjects: ${subjectsStream.value.filter { it.active }.joinToString { it.ein }}",
   )
 //  log(LM_BETA_PROC_PROCESS, "imsi: $imsi, mode: $mode")
-  if (subjectsStream.value.fastAny { it.active && it.ein == imsi }
-  ) {
+  if (subjectsStream.value.fastAny { it.active && it.ein == imsi }) {
     log(LM_BETA_PROC_PROCESS, "subject matched, stop polling")
     if (pollingStream.value.status != PollingStatus.Off) {
       updatePollingState(PollingStatus.Paused)
@@ -112,6 +113,7 @@ fun pausePolling(
   }
 }
 
+@OptIn(ExperimentalTime::class)
 suspend fun handlePolling(
   pollingStateStream: StateFlow<PollingState>,
   updatePollingState: (PollingStatus) -> Unit,

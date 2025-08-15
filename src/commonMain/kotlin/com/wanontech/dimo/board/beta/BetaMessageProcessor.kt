@@ -93,12 +93,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.serialization.encodeToString
 import org.jetbrains.compose.resources.StringResource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 const val LM_BETA_PROC_INIT = "bprc.    init"
 const val LM_BETA_PROC_PROCESS = "bprc. process"
@@ -161,6 +161,7 @@ class BetaMessageProcessor : KoinComponent {
     }
   }
 
+  @OptIn(ExperimentalTime::class)
   suspend fun processBetaMessage(
     msg: MessageEnb,
     pack: MessagePack = MessagePack.BetaToTerminal,

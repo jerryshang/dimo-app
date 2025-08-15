@@ -17,10 +17,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock.System.now
 import kotlinx.serialization.encodeToString
 import kotlin.random.Random
+import kotlin.time.Clock.System.now
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.ExperimentalTime
 
 // for test purpose
 // there are 3 active in subject table
@@ -31,6 +32,7 @@ val subjectEins =
     "460000060783501", // jerry-5616
   )
 
+@OptIn(ExperimentalTime::class)
 suspend fun runMockUeDetectionFlow(
   db: Database,
   locationStream: StateFlow<Location>,
@@ -76,6 +78,7 @@ suspend fun runMockUeDetectionFlow(
   }
 }
 
+@OptIn(ExperimentalTime::class)
 suspend fun runMockUeCaptureFlow(
   db: Database,
   locationStream: StateFlow<Location>,

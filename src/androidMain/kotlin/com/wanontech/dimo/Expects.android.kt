@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Process
 import com.wanontech.dimo.domain.Location
 import org.koin.core.context.GlobalContext
+import kotlin.time.ExperimentalTime
 
 actual fun shutdown() {
   val ctx: Context = GlobalContext.get().get()
@@ -11,6 +12,7 @@ actual fun shutdown() {
   Process.killProcess(Process.myPid())
 }
 
+@OptIn(ExperimentalTime::class)
 actual val defaults: FlavoredDefaults =
   object : FlavoredDefaults {
     override val appTitle: String?

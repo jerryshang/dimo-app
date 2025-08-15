@@ -4,47 +4,52 @@ import com.wanontech.dimo.domain.Metric
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.dummySsi
 import fmtHex
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Serializable
-data class MetricPayload(
-  @Contextual
-  val id: Uuid,
-  val deviceId: String,
-  @Contextual
-  val t: Instant,
-  val latitude: Float,
-  val longitude: Float,
-  val altitude: Float? = Float.NaN,
-  val ein: String? = null,
-  val ssi: Int? = null,
-  @Contextual
-  val missionId: Uuid? = null,
-  val module: ModuleExt? = null,
-  val vehicle: VehicleExt? = null,
-) {
-  override fun toString(): String =
-    "${t.toLocalDateTime(TimeZone.currentSystemDefault()).time}: " +
-      "($latitude N, $longitude E) $ein"
+data class MetricPayload
+  @OptIn(ExperimentalTime::class)
+  constructor(
+    @Contextual
+    val id: Uuid,
+    val deviceId: String,
+    @Contextual
+    val t: Instant,
+    val latitude: Float,
+    val longitude: Float,
+    val altitude: Float? = Float.NaN,
+    val ein: String? = null,
+    val ssi: Int? = null,
+    @Contextual
+    val missionId: Uuid? = null,
+    val module: ModuleExt? = null,
+    val vehicle: VehicleExt? = null,
+  ) {
+    @OptIn(ExperimentalTime::class)
+    override fun toString(): String =
+      "${t.toLocalDateTime(TimeZone.currentSystemDefault()).time}: " +
+        "($latitude N, $longitude E) $ein"
 
-  @Serializable
-  data class ModuleExt(
-    val active: Boolean = true,
-    val rfOn: Boolean = false,
-    val arfcn: Int = -1,
-  )
+    @Serializable
+    data class ModuleExt(
+      val active: Boolean = true,
+      val rfOn: Boolean = false,
+      val arfcn: Int = -1,
+    )
 
-  @Serializable
-  data class VehicleExt(
-    val speed: Float = 0.0f,
-  )
-}
+    @Serializable
+    data class VehicleExt(
+      val speed: Float = 0.0f,
+    )
+  }
 
+@OptIn(ExperimentalTime::class)
 fun Metric.toMetricPayload(): MetricPayload =
   MetricPayload(
     id = Uuid.parse(id.toString()),

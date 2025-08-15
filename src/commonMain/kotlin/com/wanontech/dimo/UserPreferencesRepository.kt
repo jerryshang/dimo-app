@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import kotlin.time.ExperimentalTime
 
 class UserPreferencesRepository(
   private val dataStore: DataStore<Preferences>,
@@ -140,6 +141,7 @@ class UserPreferencesRepository(
       }
     }
 
+  @OptIn(ExperimentalTime::class)
   private fun mapUserPreferences(preferences: Preferences) =
     UserPreferences(
       ui =
@@ -180,13 +182,13 @@ class UserPreferencesRepository(
                       (dict[DuplexMode.TDD] ?: listOf()).let {
                         it + List(4 - it.size) { SysArfcn.None }
                       }
-                    ) +
+                  ) +
                   (
                     DuplexMode.FDD to
                       (dict[DuplexMode.FDD] ?: listOf()).let {
                         it + List(4 - it.size) { SysArfcn.None }
                       }
-                    )
+                  )
               },
           ssiScale = UserPreferences.SsiScale.of(preferences[PREFS_SSI_SCALE]),
           alpha =
@@ -221,7 +223,7 @@ class UserPreferencesRepository(
           subject = preferences[PREFS_CLOUD_DATA_SUBJECT] ?: defaults.cloudData.subject ?: "",
           credential =
             preferences[PREFS_CLOUD_DATA_CREDENTIAL] ?: defaults.cloudData.credential
-            ?: "",
+              ?: "",
         ),
       engineering =
         UserPreferences.Engineering(

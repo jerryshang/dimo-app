@@ -49,6 +49,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.time.format.DateTimeFormatter
+import kotlin.time.ExperimentalTime
 
 @Composable
 fun MetricsPane(
@@ -144,6 +145,7 @@ fun MetricsPane(
   }
 }
 
+@OptIn(ExperimentalTime::class)
 fun Metric.recordLine(): String =
   listOf(
     "\t" +

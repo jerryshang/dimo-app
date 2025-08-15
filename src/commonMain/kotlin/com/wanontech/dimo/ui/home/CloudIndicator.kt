@@ -12,9 +12,11 @@ import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
 import kotlinx.coroutines.delay
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun CloudIndicator(modifier: Modifier = Modifier) {
   val cloudState = LocalCloudState.current

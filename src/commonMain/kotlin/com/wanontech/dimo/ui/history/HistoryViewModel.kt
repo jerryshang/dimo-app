@@ -22,7 +22,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class HistoryViewModel(
@@ -30,6 +31,7 @@ class HistoryViewModel(
   val missionStream: MutableStateFlow<Mission>,
 ) : ViewModel() {
   // should empty when leave, and init with mission when enter
+  @OptIn(ExperimentalTime::class)
   private val _criteriaStream = MutableStateFlow(MetricCriteria(listOf()))
   val criteriaStream: StateFlow<MetricCriteria> = _criteriaStream.asStateFlow()
 
@@ -46,6 +48,7 @@ class HistoryViewModel(
       _currentEinStream.emit(ein)
     }
 
+  @OptIn(ExperimentalTime::class)
   fun vacuum() =
     viewModelScope.launch(Dispatchers.IO) {
       db.functionalQueries.vacuumDataExceptSubjects()
@@ -65,7 +68,7 @@ class HistoryViewModel(
         }
     }
 
-  @OptIn(ExperimentalCoroutinesApi::class)
+  @OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
   val einSummaries: Flow<List<EinSummaryWithNote>> =
     criteriaStream.map { it.missionIds }.flatMapLatest { missionIds ->
       db.metricQueries
@@ -86,6 +89,7 @@ class HistoryViewModel(
         }
     }
 
+  @OptIn(ExperimentalTime::class)
   val missionSummariesStream: StateFlow<List<MissionSummary>> =
     db.missionQueries
       .summarizeByMission()

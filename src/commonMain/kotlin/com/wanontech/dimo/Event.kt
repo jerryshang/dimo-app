@@ -1,8 +1,9 @@
 package com.wanontech.dimo
 
 import com.wanontech.helper.id
-import kotlinx.datetime.Instant
 import ulid.ULID
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 data class Event(
@@ -15,6 +16,7 @@ data class Event(
   val state: State = State.None,
   val occurs: Int = 1,
 ) {
+  @OptIn(ExperimentalTime::class)
   val t: Instant
     get() = Instant.fromEpochMilliseconds(ULID.fromBytes(id.toByteArray()).timestamp)
 

@@ -31,11 +31,13 @@ import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.koin.compose.KoinContext
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
@@ -63,7 +65,8 @@ fun main() =
     val viewModel: AppViewModel = GlobalContext.get().get()
 
     val messageProcessor = DirectMessageProcessor()
-    CoroutineScope(Dispatchers.IO).launch {
+    val messageProcessorScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    messageProcessorScope.launch {
       messageProcessor.start()
     }
 
@@ -133,12 +136,30 @@ fun main() =
     KoinContext {
       Window(
         onCloseRequest = {
-          when (prefsStream.value.security.vacuumMode) {
-            UserPreferences.VacuumMode.KeepSubjects -> database.functionalQueries.vacuumData()
-            UserPreferences.VacuumMode.All -> database.functionalQueries.vacuumDataExceptSubjects()
-            UserPreferences.VacuumMode.None -> {}
+          try {
+            // Stop the connector to prevent resource leaks
+            runBlocking {
+              connector?.stop()
+            }
+            connector = null
+
+            // Cancel the message processor coroutine scope
+            messageProcessorScope.cancel()
+
+            // Clean up database based on vacuum mode
+            when (prefsStream.value.security.vacuumMode) {
+              UserPreferences.VacuumMode.KeepSubjects -> database.functionalQueries.vacuumData()
+              UserPreferences.VacuumMode.All -> database.functionalQueries.vacuumDataExceptSubjects()
+              UserPreferences.VacuumMode.None -> {}
+            }
+
+            // Cancel all coroutines in the application scope
+            applicationScope.cancel()
+          } catch (e: Exception) {
+            Napier.e("Error during application shutdown", e)
+          } finally {
+            exitApplication()
           }
-          exitApplication()
         },
         state = rememberWindowState(width = 768.dp, height = 432.dp),
         title = APP_TITLE,

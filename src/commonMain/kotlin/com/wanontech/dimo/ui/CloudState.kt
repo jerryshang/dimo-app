@@ -1,6 +1,7 @@
 package com.wanontech.dimo.ui
 
-import kotlinx.datetime.Instant
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 data class CloudState(
   val enabled: Boolean,
@@ -16,9 +17,11 @@ sealed interface PushState {
 
   data object Idle : PushState
 
-  data class Uploading(
-    val t: Instant,
-  ) : PushState
+  data class Uploading
+    @OptIn(ExperimentalTime::class)
+    constructor(
+      val t: Instant,
+    ) : PushState
 
   data class Error(
     val code: Int = 0,

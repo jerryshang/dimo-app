@@ -28,7 +28,9 @@ import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun MetricItemWithAction(
   metric: Metric,
@@ -58,8 +60,7 @@ fun MetricItemWithAction(
       metric.subject?.let {
         Text(
           text =
-            if (it.note.isNullOrBlank()
-            ) {
+            if (it.note.isNullOrBlank()) {
               stringResource(Res.string.label_subject_note_null)
             } else {
               it.note

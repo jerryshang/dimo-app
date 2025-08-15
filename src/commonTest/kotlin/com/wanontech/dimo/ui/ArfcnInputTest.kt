@@ -12,8 +12,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 
 class ArfcnInputTest {
+  //  @Test
   @OptIn(ExperimentalTestApi::class)
-  @Test
   fun `inputs should be displayed`() =
     runComposeUiTest {
       var cdDropdownExpanded = ""

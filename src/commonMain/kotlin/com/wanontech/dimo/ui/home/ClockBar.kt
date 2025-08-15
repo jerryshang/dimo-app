@@ -12,8 +12,10 @@ import dev.tireless.meh.Text
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Typography
 import kotlinx.coroutines.delay
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun ClockBar(modifier: Modifier = Modifier) {
   var currentTime by remember { mutableStateOf(Clock.System.now().time) }

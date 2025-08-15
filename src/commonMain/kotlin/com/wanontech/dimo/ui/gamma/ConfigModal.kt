@@ -55,7 +55,9 @@ import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.sizeModalFit
 import dev.tireless.meh.theme.sizeModalWide
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun ConfigModal(
   board: BoardGamma,
@@ -138,9 +140,11 @@ fun ConfigModal(
     }
 
     if (board.scanning) {
-      Row(horizontalArrangement = Arrangement.SpaceBetween,
+      Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()) {
+        modifier = Modifier.fillMaxWidth(),
+      ) {
         Text(
           text = stringResource(Res.string.label_gamma_scan_band, board.scanState.band.note),
           style = MehTheme.typography.label02,

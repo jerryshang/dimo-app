@@ -94,17 +94,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.datetime.Clock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
 import kotlin.random.Random
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
 
 const val LM_GAMMA_PROC_INIT = "GPcs.    init"
 const val LM_GAMMA_PROC_PROCESS = "GPcs. process"
 val paModel = PaModel.B97501
 
+@OptIn(ExperimentalTime::class)
 class GammaMessageProcessor : KoinComponent {
   val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
   private val eventManager by inject<EventManager>()
@@ -680,6 +682,7 @@ class GammaMessageProcessor : KoinComponent {
       results
     }
 
+  @OptIn(ExperimentalTime::class)
   private suspend fun scanAndWait(
     msg: StartFreqScanCmd,
     timeout: Long = 3_000L,
@@ -710,6 +713,7 @@ class GammaMessageProcessor : KoinComponent {
    * send message and wait for processMessage to complete it
    * Ensures a minimum blocking time of 500ms even if the deferred completes sooner
    */
+  @OptIn(ExperimentalTime::class)
   private suspend fun sendAndWait(
     cellIdx: Int,
     msg: TerminalToBoardMessage,

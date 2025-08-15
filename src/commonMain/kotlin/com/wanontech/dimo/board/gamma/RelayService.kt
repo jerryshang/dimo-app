@@ -22,7 +22,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 /**
  * Exception thrown when the server disconnects unexpectedly
@@ -46,6 +47,7 @@ class RelayService(
   private var writeChannel: ByteWriteChannel? = null
 
   // Track the last time we received a message from the server
+  @OptIn(ExperimentalTime::class)
   private var lastMessageTime = Clock.System.now().toEpochMilliseconds()
 
   @Suppress("ktlint:standard:property-naming")
@@ -147,6 +149,7 @@ class RelayService(
   /**
    * Connect to the TCP server and set up message relay
    */
+  @OptIn(ExperimentalTime::class)
   private suspend fun connect() =
     coroutineScope {
       log(LM_RELAY, "Connecting to $host:$port")
@@ -210,6 +213,7 @@ class RelayService(
   /**
    * Receive messages from the TCP server and emit them to outStream
    */
+  @OptIn(ExperimentalTime::class)
   private suspend fun accept(channel: ByteReadChannel) {
     log(LM_RELAY, "Starting to accept messages from server")
 
@@ -275,6 +279,7 @@ class RelayService(
   /**
    * Monitor server activity and throw ServerDisconnectedException if no messages are received for SERVER_MESSAGE_TIMEOUT
    */
+  @OptIn(ExperimentalTime::class)
   private suspend fun monitorServerActivity() {
     log(LM_RELAY, "Starting server activity monitor with timeout of ${SERVER_MESSAGE_TIMEOUT}ms")
 

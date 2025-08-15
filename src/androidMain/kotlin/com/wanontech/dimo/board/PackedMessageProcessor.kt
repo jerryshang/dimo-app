@@ -38,11 +38,12 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
  * after received in dji callback, messages all processed here.
@@ -80,6 +81,7 @@ class PackedMessageProcessor : KoinComponent {
       }
     }
 
+  @OptIn(ExperimentalTime::class)
   private suspend fun processDeviceMessage(pm: PackedMessage) {
     val pack = pm.pack
     val msg = pm.content as MessageDevice.MessageDeviceIn

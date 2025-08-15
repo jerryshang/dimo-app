@@ -1,6 +1,7 @@
 package com.wanontech.helper
 
 import com.wanontech.dimo.domain.Location
+import kotlin.time.ExperimentalTime
 
 const val EARTH_RADIUS_METERS = 6371000.0
 
@@ -23,6 +24,7 @@ fun Location.Companion.distanceInMeters(
   return (EARTH_RADIUS_METERS * c).toFloat()
 }
 
+@OptIn(ExperimentalTime::class)
 fun Location.Companion.destinationPoint(
   start: Location,
   distanceMeters: Double,
@@ -61,6 +63,7 @@ fun Location.Companion.createCenteredHexagon(
     destinationPoint(center, sizeMeters, angle)
   }
 
+@OptIn(ExperimentalTime::class)
 fun Location.Companion.hexagonCenter(
   point: Location,
   sizeMeters: Double,

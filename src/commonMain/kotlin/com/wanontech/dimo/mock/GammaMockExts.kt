@@ -20,9 +20,11 @@ import com.wanontech.dimo.board.gamma.brd.QueryVersionAck
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoLteMessage
 import com.wanontech.dimo.board.gamma.brd.ReportUeInfoMessage
 import kotlin.random.Random
+import kotlin.time.ExperimentalTime
 
 val gnbStates = listOf(GnbState.Idle, GnbState.Tracing, GnbState.Configuring)
 
+@OptIn(ExperimentalTime::class)
 fun HeartbeatMessage.Companion.mock(
   paState: PaState,
   cellStates: Map<Int, GnbState> = mapOf(),

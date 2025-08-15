@@ -63,6 +63,7 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import xcrash.XCrash
 import java.io.File
+import kotlin.time.ExperimentalTime
 
 class DimoApp :
   Application(),
@@ -78,7 +79,7 @@ class DimoApp :
     XCrash.init(this)
   }
 
-  @OptIn(ExperimentalCoroutinesApi::class)
+  @OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
   override fun onCreate() {
     super<Application>.onCreate()
 

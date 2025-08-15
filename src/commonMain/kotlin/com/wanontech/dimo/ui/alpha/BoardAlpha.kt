@@ -11,13 +11,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.board.Band
 import com.wanontech.dimo.board.RfStatus
 import com.wanontech.dimo.board.SyncSource
 import com.wanontech.dimo.board.alpha.GpsSyncState
 import com.wanontech.dimo.board.alpha.temperatureThreshold
 import com.wanontech.dimo.board.syncSource
+import com.wanontech.dimo.domain.Board
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.board.iconName
 import com.wanontech.dimo.ui.prefs.string
@@ -27,10 +27,12 @@ import dev.tireless.meh.theme.IconSize
 import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography
-import kotlinx.datetime.Clock
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun BoardAlpha(
   board: Board.BoardAlpha,

@@ -47,7 +47,9 @@ import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography.body01
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 actual fun MapPrefsEdit(modifier: Modifier) {
   val prefs = LocalPrefs.current

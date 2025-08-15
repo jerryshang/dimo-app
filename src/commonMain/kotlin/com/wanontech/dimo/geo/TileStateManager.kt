@@ -25,6 +25,7 @@ class TileStateManager(
   private val missionFlow: Flow<Mission>,
   private val sizeMeters: Double,
   private val scope: CoroutineScope,
+  private val maxTilesPerType: Int = 100, // Maximum number of tiles to store per grid type
 ) {
   private data class TileState(
     val mission: Mission? = null,
@@ -91,7 +92,15 @@ class TileStateManager(
                 Location.distanceInMeters(existing.tile.center, newHexagon.center) < sizeMeters / 10
               }
             if (found == -1) {
+              // Add new tile and enforce size limit
               updatedHexagons.add(TileSummary(newHexagon, ssi = metric.ssi))
+              // If we exceed the maximum size, remove the oldest tiles
+              if (updatedHexagons.size > maxTilesPerType) {
+                // Keep the most recent tiles (those with higher indices)
+                val tilesToKeep = updatedHexagons.takeLast(maxTilesPerType)
+                updatedHexagons.clear()
+                updatedHexagons.addAll(tilesToKeep)
+              }
             } else {
               updatedHexagons[found] =
                 updatedHexagons[found].copy(ssi = (updatedHexagons[found].ssi + metric.ssi) / 2)
@@ -106,7 +115,15 @@ class TileStateManager(
                 Location.distanceInMeters(existing.tile.center, newSquare.center) < sizeMeters / 10
               }
             if (foundSquare == -1) {
+              // Add new tile and enforce size limit
               squareTiles.add(TileSummary(newSquare, ssi = metric.ssi))
+              // If we exceed the maximum size, remove the oldest tiles
+              if (squareTiles.size > maxTilesPerType) {
+                // Keep the most recent tiles (those with higher indices)
+                val tilesToKeep = squareTiles.takeLast(maxTilesPerType)
+                squareTiles.clear()
+                squareTiles.addAll(tilesToKeep)
+              }
             } else {
               squareTiles[foundSquare] =
                 squareTiles[foundSquare].copy(ssi = (squareTiles[foundSquare].ssi + metric.ssi) / 2)

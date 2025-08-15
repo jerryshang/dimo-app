@@ -1,15 +1,19 @@
 package com.wanontech.dimo.domain
 
 import com.wanontech.helper.dummyUuid
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-data class Mission(
-  val id: Uuid,
-  val t: Instant = Clock.System.now(),
-) {
-  companion object {
-    val None = Mission(dummyUuid)
+data class Mission
+  @OptIn(ExperimentalTime::class)
+  constructor(
+    val id: Uuid,
+    val t: Instant = Clock.System.now(),
+  ) {
+    companion object {
+      @OptIn(ExperimentalTime::class)
+      val None = Mission(dummyUuid)
+    }
   }
-}
