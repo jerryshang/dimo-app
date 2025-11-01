@@ -138,7 +138,7 @@ fun simulatorFor(
           )
 
         MountableType.Beta -> BetaDemonstrator(legacyMock = fallback)
-        MountableType.Gamma -> GammaDemonstrator()
+        MountableType.Gamma -> GammaDemonstrator(legacyMock = fallback)
         MountableType.Alpha -> NilSimulator
         else -> NilSimulator
       }.apply { start() }

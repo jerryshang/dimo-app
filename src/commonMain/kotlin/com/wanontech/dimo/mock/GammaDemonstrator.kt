@@ -80,6 +80,7 @@ import kotlin.random.Random
 
 class GammaDemonstrator(
   private val port: Int = GAMMA_DEFAULT_PORT,
+  private val legacyMock: LegacyMock? = null,
 ) : Simulator {
   private var serverJob: Job? = null
   private var heartbeatJob: Job? = null
@@ -128,6 +129,7 @@ class GammaDemonstrator(
     )
 
   override fun start() {
+    legacyMock?.start("gamma")
     serverJob =
       CoroutineScope(Dispatchers.IO).launch {
         val selectorManager = ActorSelectorManager(Dispatchers.IO)
@@ -148,6 +150,7 @@ class GammaDemonstrator(
   }
 
   override fun stop() {
+    legacyMock?.stop()
     serverJob?.cancel()
     heartbeatJob?.cancel()
     reportUeInfoJob?.cancel()
