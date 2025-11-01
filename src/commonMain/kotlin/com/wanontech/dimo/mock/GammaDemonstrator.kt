@@ -1,6 +1,8 @@
 package com.wanontech.dimo.mock
 
+import bytes
 import com.wanontech.dimo.board.FunctionMode
+import com.wanontech.dimo.board.gamma.BaseMessage
 import com.wanontech.dimo.board.gamma.CmdType
 import com.wanontech.dimo.board.gamma.GAMMA_DEFAULT_PORT
 import com.wanontech.dimo.board.gamma.GnbState
@@ -63,7 +65,7 @@ import io.ktor.network.sockets.aSocket
 import io.ktor.network.sockets.openReadChannel
 import io.ktor.network.sockets.openWriteChannel
 import io.ktor.utils.io.ByteWriteChannel
-import io.ktor.utils.io.readAvailable
+import io.ktor.utils.io.readByte
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +74,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.collections.ArrayDeque
+import kotlin.collections.mutableListOf
 import kotlin.random.Random
 
 class GammaDemonstrator(
@@ -160,139 +164,197 @@ class GammaDemonstrator(
     startReportUeInfo(writeChannel)
     startLteReportUeInfo(writeChannel)
 
-    val buffer = ByteArray(1024)
-    while (!readChannel.isClosedForRead) {
-      val readBytes = readChannel.readAvailable(buffer, 0, buffer.size)
-      if (readBytes <= 0) break
+    val headerBytes = BaseMessage.HEADER.bytes()
+    val footerBytes = BaseMessage.FOOTER.bytes()
 
-      val bytes = buffer.copyOf(readBytes)
+    val headerWindow = ArrayDeque<Byte>(headerBytes.size)
+    val footerWindow = ArrayDeque<Byte>(footerBytes.size)
+    val messageBuffer = mutableListOf<Byte>()
 
-      val msg = MessageDecoder.decodeFromTerminal(bytes)
-      if (msg !is HeartbeatResponse && msg !is SetGpioModeCmd) {
-        log("GBrd.  accept", bytes.fmtHex())
-        log("GBrd.  decode", msg.toString())
+    while (true) {
+      val nextByte =
+        try {
+          readChannel.readByte()
+        } catch (_: Throwable) {
+          break
+        }
+
+      if (headerWindow.size == headerBytes.size) {
+        headerWindow.removeFirst()
+      }
+      headerWindow.addLast(nextByte)
+
+      if (headerWindow.size < headerBytes.size) {
+        continue
       }
 
-      val response: BoardToTerminalMessage? =
-        when (msg) {
-          is HeartbeatResponse -> null
+      val matchesHeader =
+        headerWindow.withIndex().all { (idx, value) -> value == headerBytes[idx] }
 
-          is QueryVersionCmd -> QueryVersionAck.mock()
+      if (!matchesHeader) {
+        continue
+      }
 
-          is GetCellCfgCmd -> {
-            if (msg.cmdParam == 0) {
-              GetCellCfgSimpleAck.mock(cellId = msg.cellId)
-            } else {
-              lastCmds[msg.cellId]?.get(CmdType.fromCode(msg.cmdParam))?.let {
-                GetCellCfgByCmdAck(cellId = msg.cellId, cfgData = it)
+      messageBuffer.clear()
+      messageBuffer.addAll(headerWindow)
+      footerWindow.clear()
+      headerWindow.forEach { footerWindow.addLast(it) }
+
+      while (true) {
+        val byte =
+          try {
+            readChannel.readByte()
+          } catch (_: Throwable) {
+            return
+          }
+
+        messageBuffer.add(byte)
+
+        if (footerWindow.size == footerBytes.size) {
+          footerWindow.removeFirst()
+        }
+        footerWindow.addLast(byte)
+
+        val footerDetected =
+          footerWindow.size == footerBytes.size &&
+            footerWindow.withIndex().all { (idx, value) -> value == footerBytes[idx] }
+
+        if (!footerDetected) {
+          continue
+        }
+
+        val bytes = messageBuffer.toByteArray()
+        val msg = MessageDecoder.decodeFromTerminal(bytes)
+        if (msg !is HeartbeatResponse && msg !is SetGpioModeCmd) {
+          log("GBrd.  accept", bytes.fmtHex())
+          log("GBrd.  decode", msg.toString())
+        }
+
+        val response: BoardToTerminalMessage? =
+          when (msg) {
+            is HeartbeatResponse -> null
+
+            is QueryVersionCmd -> QueryVersionAck.mock()
+
+            is GetCellCfgCmd -> {
+              if (msg.cmdParam == 0) {
+                GetCellCfgSimpleAck.mock(cellId = msg.cellId)
+              } else {
+                lastCmds[msg.cellId]?.get(CmdType.fromCode(msg.cmdParam))?.let {
+                  GetCellCfgByCmdAck(cellId = msg.cellId, cfgData = it)
+                }
               }
             }
+
+            is SetGpioModeCmd -> {
+              paState =
+                when (msg) {
+                  SetGpioModeCmd.off -> PaState.Off
+                  else -> PaState.On
+                }
+              SetGpioModeAck(result = true)
+            }
+
+            is SetTxPowerOffsetCmd -> {
+              lastCmds[msg.cellId]?.set(CmdType.SetTxPowerOffset, msg)
+              SetTxPowerOffsetAck(result = true, cellId = msg.cellId)
+            }
+
+            is CfgNbCmd -> {
+              lastCmds[msg.cellId]?.set(CmdType.CfgNb, msg)
+              cellStates[msg.cellId] = GnbState.Configuring
+              CfgNbAck(result = true, cellId = msg.cellId)
+            }
+
+            is CfgNbLteCmd -> {
+              lastCmds[msg.cellId]?.set(CmdType.CfgNbLte, msg)
+              cellStates[msg.cellId] = GnbState.Configuring
+              CfgNbLteAck(result = true, cellId = msg.cellId)
+            }
+
+            is StartCatchCmd -> {
+              lastCmds[msg.cellId]?.set(CmdType.StartCatch, msg)
+              cellStates[msg.cellId] = GnbState.Catching
+              StartCatchAck(result = true, cellId = msg.cellId)
+            }
+
+            is StartCatchLteCmd -> {
+              lastCmds[msg.cellId]?.set(CmdType.StartCatchLte, msg)
+              cellStates[msg.cellId] = GnbState.Catching
+              StartCatchLteAck(result = true, cellId = msg.cellId)
+            }
+
+            is StopCatchCmd -> {
+              cellStates[msg.cellId] = GnbState.Idle
+              StopCatchAck(result = true, cellId = msg.cellId)
+            }
+
+            is StopCatchLteCmd -> {
+              cellStates[msg.cellId] = GnbState.Idle
+              StopCatchLteAck(result = true, cellId = msg.cellId)
+            }
+
+            is StartTraceCmd -> {
+              lastCmds[msg.cellId]?.set(CmdType.StartTrace, msg)
+              cellStates[msg.cellId] = GnbState.Tracing
+              StartTraceAck(result = true, cellId = msg.cellId)
+            }
+
+            is StartTraceLteCmd -> {
+              lastCmds[msg.cellId]?.set(CmdType.StartTraceLte, msg)
+              cellStates[msg.cellId] = GnbState.Tracing
+              StartTraceLteAck(result = true, cellId = msg.cellId)
+            }
+
+            is StopTraceCmd -> {
+              cellStates[msg.cellId] = GnbState.Idle
+              StopTraceAck(result = true, cellId = msg.cellId)
+            }
+
+            is StopTraceLteCmd -> {
+              cellStates[msg.cellId] = GnbState.Idle
+              StopTraceLteAck(result = true, cellId = msg.cellId)
+            }
+
+            is SetTimeCmd -> SetTimeAck(result = true)
+
+            is StartFreqScanCmd -> {
+              println("StartFreqScanCmd: $msg")
+              currentScanArfcns = msg.arfcns.filter { it != 0 }
+              startFreqReport(writeChannel)
+              FreqScanReport.template.copy(reportStep = FreqScanReport.ReportStep.Start)
+            }
+
+            is StopFreqScanCmd -> {
+              currentScanArfcns = emptyList()
+              StopFreqScanAck(result = true)
+            }
+
+            is SetBlackUeListCmd -> {
+              SetBlackUeListAck(cellId = msg.cellId, result = true)
+            }
+
+            is SetBlackUeListLteCmd -> {
+              SetBlackUeListLteAck(cellId = msg.cellId, result = true)
+            }
+
+            is WriteOpRecordCmd -> WriteOpRecordAck(result = true)
+
+            is UnknownTerminalMessage -> null
+            null -> null
           }
 
-          is SetGpioModeCmd -> {
-            paState =
-              when (msg) {
-                SetGpioModeCmd.off -> PaState.Off
-                else -> PaState.On
-              }
-            SetGpioModeAck(result = true)
+        response?.let {
+          val rspBytes = it.encode()
+          try {
+            writeChannel.writeFully(rspBytes, 0, rspBytes.size)
+          } catch (e: Exception) {
+            log("response failed: ${e.message}")
           }
-
-          is SetTxPowerOffsetCmd -> {
-            lastCmds[msg.cellId]?.set(CmdType.SetTxPowerOffset, msg)
-            SetTxPowerOffsetAck(result = true, cellId = msg.cellId)
-          }
-
-          is CfgNbCmd -> {
-            lastCmds[msg.cellId]?.set(CmdType.CfgNb, msg)
-            cellStates[msg.cellId] = GnbState.Configuring
-            CfgNbAck(result = true, cellId = msg.cellId)
-          }
-
-          is CfgNbLteCmd -> {
-            lastCmds[msg.cellId]?.set(CmdType.CfgNbLte, msg)
-            cellStates[msg.cellId] = GnbState.Configuring
-            CfgNbLteAck(result = true, cellId = msg.cellId)
-          }
-
-          is StartCatchCmd -> {
-            lastCmds[msg.cellId]?.set(CmdType.StartCatch, msg)
-            cellStates[msg.cellId] = GnbState.Catching
-            StartCatchAck(result = true, cellId = msg.cellId)
-          }
-
-          is StartCatchLteCmd -> {
-            lastCmds[msg.cellId]?.set(CmdType.StartCatchLte, msg)
-            cellStates[msg.cellId] = GnbState.Catching
-            StartCatchLteAck(result = true, cellId = msg.cellId)
-          }
-
-          is StopCatchCmd -> {
-            cellStates[msg.cellId] = GnbState.Idle
-            StopCatchAck(result = true, cellId = msg.cellId)
-          }
-
-          is StopCatchLteCmd -> {
-            cellStates[msg.cellId] = GnbState.Idle
-            StopCatchLteAck(result = true, cellId = msg.cellId)
-          }
-
-          is StartTraceCmd -> {
-            lastCmds[msg.cellId]?.set(CmdType.StartTrace, msg)
-            cellStates[msg.cellId] = GnbState.Tracing
-            StartTraceAck(result = true, cellId = msg.cellId)
-          }
-
-          is StartTraceLteCmd -> {
-            lastCmds[msg.cellId]?.set(CmdType.StartTraceLte, msg)
-            cellStates[msg.cellId] = GnbState.Tracing
-            StartTraceLteAck(result = true, cellId = msg.cellId)
-          }
-
-          is StopTraceCmd -> {
-            cellStates[msg.cellId] = GnbState.Idle
-            StopTraceAck(result = true, cellId = msg.cellId)
-          }
-
-          is StopTraceLteCmd -> {
-            cellStates[msg.cellId] = GnbState.Idle
-            StopTraceLteAck(result = true, cellId = msg.cellId)
-          }
-
-          is SetTimeCmd -> SetTimeAck(result = true)
-
-          is StartFreqScanCmd -> {
-            println("StartFreqScanCmd: $msg")
-            currentScanArfcns = msg.arfcns.filter { it != 0 }
-            startFreqReport(writeChannel)
-            FreqScanReport.template.copy(reportStep = FreqScanReport.ReportStep.Start)
-          }
-
-          is StopFreqScanCmd -> {
-            currentScanArfcns = emptyList()
-            StopFreqScanAck(result = true)
-          }
-
-          is SetBlackUeListCmd -> {
-            SetBlackUeListAck(cellId = msg.cellId, result = true)
-          }
-
-          is SetBlackUeListLteCmd -> {
-            SetBlackUeListLteAck(cellId = msg.cellId, result = true)
-          }
-
-          is WriteOpRecordCmd -> WriteOpRecordAck(result = true)
-
-          is UnknownTerminalMessage -> null
-          null -> null
         }
-      response?.let {
-        val rspBytes = it.encode()
-        try {
-          writeChannel.writeFully(rspBytes, 0, rspBytes.size)
-        } catch (e: Exception) {
-          log("response failed: ${e.message}")
-        }
+
+        headerWindow.clear()
+        break
       }
     }
   }
