@@ -59,8 +59,14 @@ actual val defaults: FlavoredDefaults =
 actual fun readJsonFile(fileName: String): String {
   val ctx: Context = GlobalContext.get().get()
 
+  // Get resource ID by name dynamically
+  val resourceId = ctx.resources.getIdentifier(fileName, "raw", ctx.packageName)
+  if (resourceId == 0) {
+    throw IllegalArgumentException("Raw resource not found: $fileName")
+  }
+
   return ctx.resources
-    .openRawResource(R.raw.preset)
+    .openRawResource(resourceId)
     .bufferedReader()
     .use { it.readText() }
 }
