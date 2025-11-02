@@ -83,9 +83,47 @@ class DimoApp :
   override fun onCreate() {
     super<Application>.onCreate()
 
-    // init logger
+    // init logger first (needed for exception handler)
     Napier.base(DebugAntilog())
     Napier.d("DimoApp.onCreate")
+
+    // Set up global exception handler to catch DJI SDK crashes on background threads
+    // This must be set AFTER logger init but BEFORE DJI SDK init
+    val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+    Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+      try {
+        // Check if this is a DJI-related crash
+        val stackTrace = throwable.stackTraceToString()
+        val isDjiRelated = stackTrace.contains("dji.") ||
+                          stackTrace.contains("DJI") ||
+                          thread.name.contains("DJI", ignoreCase = true)
+
+        if (isDjiRelated) {
+          Napier.e("Caught DJI SDK crash on thread '${thread.name}': ${throwable.message}", throwable)
+
+          // Try to post error message to EventManager if it's initialized
+          try {
+            if (GlobalContext.getOrNull() != null) {
+              GlobalContext.get().get<EventManager>().post(
+                level = Level.Error,
+                message = "DJI SDK crashed: ${throwable.javaClass.simpleName}. App will continue in mock mode.",
+              )
+            }
+          } catch (e: Exception) {
+            Napier.e("Failed to post DJI error to EventManager: ${e.message}")
+          }
+
+          // Don't crash the app for DJI SDK errors - just log and continue
+          Napier.w("Suppressed DJI SDK crash to keep app running in mock mode")
+          return@setDefaultUncaughtExceptionHandler
+        }
+      } catch (e: Exception) {
+        Napier.e("Error in uncaught exception handler: ${e.message}", e)
+      }
+
+      // For non-DJI exceptions, use the default handler (which will crash the app)
+      defaultHandler?.uncaughtException(thread, throwable)
+    }
 
     // init di
     startKoin {
@@ -109,13 +147,92 @@ class DimoApp :
       messageProcessor.start()
     }
 
-    // init dji msdk
+    // init dji msdk - fully isolated to prevent crashes
     CoroutineScope(Dispatchers.Main).launch {
       delay(3000)
-      val callback: DjiCallback by lazy { GlobalContext.get().get() }
-      SDKManager
-        .getInstance()
-        .init(this@DimoApp, callback)
+
+      var djiInitialized = false
+
+      try {
+        // Ensure external cache directory exists to prevent DJI SDK crash on Android 16
+        // DJI SDK's internal logging requires getExternalCacheDir() to not return null
+        try {
+          // Check if external storage is available
+          val externalStorageState = Environment.getExternalStorageState()
+          val isExternalStorageAvailable = Environment.MEDIA_MOUNTED == externalStorageState ||
+            Environment.MEDIA_MOUNTED_READ_ONLY == externalStorageState
+
+          Napier.i("External storage state: $externalStorageState, available: $isExternalStorageAvailable")
+
+          val externalCacheDir = applicationContext.externalCacheDir
+          if (externalCacheDir == null) {
+            Napier.w("External cache directory is null (Android 16 scoped storage), using internal cache for DJI SDK")
+            // On Android 16 with scoped storage, external cache might be restricted
+            // Ensure internal cache directory exists as fallback
+            val internalCache = applicationContext.cacheDir
+            if (!internalCache.exists()) {
+              internalCache.mkdirs()
+            }
+            Napier.i("Using internal cache directory: ${internalCache.absolutePath}")
+          } else {
+            // Ensure external cache directory exists
+            if (!externalCacheDir.exists()) {
+              val created = externalCacheDir.mkdirs()
+              Napier.i("Created external cache directory: ${externalCacheDir.absolutePath}, success: $created")
+            } else {
+              Napier.i("External cache directory already exists: ${externalCacheDir.absolutePath}")
+            }
+          }
+        } catch (e: Exception) {
+          Napier.e("Failed to setup cache directory for DJI SDK: ${e.message}", e)
+        }
+
+        // Attempt DJI SDK initialization
+        val callback: DjiCallback by lazy { GlobalContext.get().get() }
+        Napier.i("Attempting DJI SDK initialization...")
+        SDKManager
+          .getInstance()
+          .init(this@DimoApp, callback)
+
+        djiInitialized = true
+        Napier.i("DJI SDK initialization call completed successfully")
+
+      } catch (e: UnsatisfiedLinkError) {
+        Napier.e("DJI SDK native library error: ${e.message}", e)
+        GlobalContext.get().get<EventManager>().post(
+          level = Level.Error,
+          message = "DJI SDK initialization failed: Native library error. App will continue in mock mode.",
+        )
+      } catch (e: NoClassDefFoundError) {
+        Napier.e("DJI SDK class not found: ${e.message}", e)
+        GlobalContext.get().get<EventManager>().post(
+          level = Level.Error,
+          message = "DJI SDK initialization failed: SDK classes not found. App will continue in mock mode.",
+        )
+      } catch (e: NullPointerException) {
+        Napier.e("DJI SDK null pointer exception (likely Android 16 compatibility issue): ${e.message}", e)
+        GlobalContext.get().get<EventManager>().post(
+          level = Level.Error,
+          message = "DJI SDK initialization failed: Android 16 compatibility issue. App will continue in mock mode.",
+        )
+      } catch (e: Exception) {
+        Napier.e("DJI SDK initialization failed: ${e.message}", e)
+        GlobalContext.get().get<EventManager>().post(
+          level = Level.Error,
+          message = "DJI SDK initialization failed: ${e.javaClass.simpleName}. App will continue in mock mode.",
+        )
+      } catch (e: Throwable) {
+        // Catch any other errors including runtime errors
+        Napier.e("DJI SDK fatal error: ${e.message}", e)
+        GlobalContext.get().get<EventManager>().post(
+          level = Level.Error,
+          message = "DJI SDK fatal error. App will continue in mock mode.",
+        )
+      }
+
+      if (!djiInitialized) {
+        Napier.w("DJI SDK is not available. The app will operate in mock mode only.")
+      }
     }
 
     val messageHandler: MessageHandler by lazy { GlobalContext.get().get() }

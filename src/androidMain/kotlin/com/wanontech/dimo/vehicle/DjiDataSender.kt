@@ -19,20 +19,28 @@ class DjiDataSender(
   private val eventManager by inject<EventManager>()
 
   override fun send(bytes: ByteArray) {
-    PayloadCenter
-      .getInstance()
-      .payloadManager[payloadPosition.djiPayloadIndexType()]
-      ?.sendDataToPayload(
-        bytes,
-        DjiDataCallback(payloadPosition),
-      )
-      ?: let {
-        eventManager.post(
-          level = Event.Level.Warning,
-          message = Res.string.event_dji_payload_offline,
-          payloadPosition.stringRes(),
+    try {
+      PayloadCenter
+        .getInstance()
+        .payloadManager[payloadPosition.djiPayloadIndexType()]
+        ?.sendDataToPayload(
+          bytes,
+          DjiDataCallback(payloadPosition),
         )
-        log(LM_DJI_SEND, "payload error: payload $payloadPosition not online")
-      }
+        ?: let {
+          eventManager.post(
+            level = Event.Level.Warning,
+            message = Res.string.event_dji_payload_offline,
+            payloadPosition.stringRes(),
+          )
+          log(LM_DJI_SEND, "payload error: payload $payloadPosition not online")
+        }
+    } catch (e: Exception) {
+      log(LM_DJI_SEND, "DJI SDK error when sending data: ${e.message}")
+      eventManager.post(
+        level = Event.Level.Error,
+        message = "Failed to send data via DJI SDK. DJI may not be available.",
+      )
+    }
   }
 }
