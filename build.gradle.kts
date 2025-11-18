@@ -141,6 +141,12 @@ kotlin {
   }
 }
 
+val gitCommitCount = getGitCommitCount(rootProject.rootDir)
+val gitIsDirty = isGitDirty(rootProject.rootDir)
+val marketingVersion = getCurrentYYMM()
+val wipSuffix = if (gitIsDirty) "-wip" else ""
+val computedVersionName = "$marketingVersion-b${gitCommitCount}$wipSuffix"
+
 android {
   val suffix: String by rootProject.extra
 
@@ -156,6 +162,10 @@ android {
 
   defaultConfig {
     applicationId = "com.wanontech.dimo"
+
+    versionCode = gitCommitCount
+    versionName = computedVersionName
+
     minSdk =
       libs.versions.android.minSdk
         .get()
@@ -164,8 +174,7 @@ android {
       libs.versions.android.targetSdk
         .get()
         .toInt()
-    versionCode = 1
-    versionName = suffix
+
     ndk {
       abiFilters.retainAll(setOf("arm64-v8a"))
     }
@@ -267,7 +276,7 @@ android {
     }
     getByName("release") {
       isMinifyEnabled = false
-      proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
   compileOptions {
@@ -277,7 +286,7 @@ android {
   applicationVariants.all {
     outputs.all {
       val fileName =
-        "${rootProject.name}-$versionName.${buildType.name}.${productFlavors[0].name}.apk"
+        "${rootProject.name}-$versionName.${productFlavors[0].name}.${buildType.name}.apk"
       (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
         fileName
     }
