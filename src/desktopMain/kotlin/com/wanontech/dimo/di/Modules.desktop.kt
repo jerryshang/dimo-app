@@ -19,6 +19,8 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.Metric
 import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.ui.map.GridMode
+import com.wanontech.dimo.update.DefaultUpdateRepository
+import com.wanontech.dimo.update.UpdateRepository
 import com.wanontech.helper.dummyEin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -97,6 +99,7 @@ val globals =
     }
 
     singleOf(::EventManager)
+    single<UpdateRepository> { DefaultUpdateRepository() }
     single { AppViewModel() }
 
     single(named("subjects")) {

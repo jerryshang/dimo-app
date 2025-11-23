@@ -21,6 +21,8 @@ import com.wanontech.dimo.domain.Mission
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.recombine2
 import com.wanontech.dimo.ui.map.GridMode
+import com.wanontech.dimo.update.DefaultUpdateRepository
+import com.wanontech.dimo.update.UpdateRepository
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.DjiDataListener
 import com.wanontech.dimo.vehicle.MessageHandler
@@ -94,6 +96,7 @@ val globals =
     }
 
     singleOf(::EventManager)
+    single<UpdateRepository> { DefaultUpdateRepository() }
     single { AppViewModel() }
 
     single(named("subjects")) {

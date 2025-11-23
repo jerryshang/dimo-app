@@ -1,11 +1,9 @@
 package com.wanontech.dimo.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
@@ -14,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.ui.FloatingDebugPanel
@@ -30,7 +27,6 @@ import com.wanontech.dimo.ui.events.EventsModal
 import com.wanontech.dimo.ui.map.MapViewModel
 import com.wanontech.dimo.ui.prefs.PrefsDrawer
 import com.wanontech.dimo.ui.topBarHeight
-import dev.tireless.meh.theme.MehTheme
 import dev.tireless.meh.theme.Spacing
 
 @Composable
@@ -75,13 +71,7 @@ fun HomeScreen(
 
       Column(modifier = Modifier.fillMaxWidth()) {
         TopBar(modifier = Modifier.fillMaxWidth().requiredHeight(topBarHeight))
-        Box(
-          modifier =
-            Modifier
-              .fillMaxWidth()
-              .height(1.dp)
-              .background(MehTheme.colors.borderSubtle00),
-        )
+        UpdateProgressBar(modifier = Modifier.fillMaxWidth())
       }
 
       if (prefs.engineering.engineeringEnabled && prefs.engineering.floatingEnabled) {

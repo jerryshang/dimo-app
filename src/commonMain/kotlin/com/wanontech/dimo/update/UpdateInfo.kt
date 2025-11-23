@@ -4,6 +4,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class UpdateInfo(
-  val name: String,
-  val build: String,
+  val product: String,
+  val module: String,
+  val versionName: String,
+  val versionCode: Long,
+  val customer: String,
+  val buildType: String,
+  val fileName: String,
+  val sizeBytes: Long? = null,
+  val lastModifiedEpochMillis: Long? = null,
+  val downloadUrl: String,
 )

@@ -256,6 +256,8 @@ android {
     buildConfigField("String", "UPDATER_ENDPOINT", "\"\"")
     buildConfigField("String", "UPDATER_SUBJECT", "\"\"")
     buildConfigField("String", "UPDATER_CREDENTIAL", "\"\"")
+    buildConfigField("String", "UPDATER_PRODUCT", "\"\"")
+    buildConfigField("String", "UPDATER_MODULE", "\"\"")
 
     buildConfigField("float", "HOME_LATITUDE", "23.30339")
     buildConfigField("float", "HOME_LONGITUDE", "113.466152")
@@ -313,9 +315,11 @@ android {
       buildConfigField("String", "CLOUD_DATA_SUBJECT", "\"\"")
 
       buildConfigField("boolean", "FEAT_UPDATER", "true")
-      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://upd.wanontech.com\"")
-      buildConfigField("String", "UPDATER_SUBJECT", "\"dimo\"")
+      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://ota.wanontech.com\"")
+      buildConfigField("String", "UPDATER_SUBJECT", "\"wa\"")
       buildConfigField("String", "UPDATER_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
+      buildConfigField("String", "UPDATER_PRODUCT", "\"dimo\"")
+      buildConfigField("String", "UPDATER_MODULE", "\"app\"")
     }
 
     create("qingyuan") {
@@ -332,9 +336,11 @@ android {
       buildConfigField("String", "CLOUD_DATA_CREDENTIAL", "\"tFklHeiEpJLN4Aob\"")
 
       buildConfigField("boolean", "FEAT_UPDATER", "true")
-      buildConfigField("String", "UPDATER_ENDPOINT", "\"http://183.234.11.120:9494/releases\"")
-      buildConfigField("String", "UPDATER_SUBJECT", "\"dimo\"")
+      buildConfigField("String", "UPDATER_ENDPOINT", "\"https://ota.wanontech.com\"")
+      buildConfigField("String", "UPDATER_SUBJECT", "\"qingyuan\"")
       buildConfigField("String", "UPDATER_CREDENTIAL", "\"FVhEGxWBU0TrXdA9\"")
+      buildConfigField("String", "UPDATER_PRODUCT", "\"dimo\"")
+      buildConfigField("String", "UPDATER_MODULE", "\"app\"")
 
       resValue("string", "app_name_dimo", "QY2023-DW")
       resValue("string", "title_notification", "QY2023-DW")

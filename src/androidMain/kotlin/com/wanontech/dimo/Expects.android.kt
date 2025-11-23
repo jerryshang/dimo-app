@@ -47,6 +47,8 @@ actual val defaults: FlavoredDefaults =
           endpoint = BuildConfig.UPDATER_ENDPOINT,
           credential = BuildConfig.UPDATER_CREDENTIAL.ifBlank { null },
           subject = BuildConfig.UPDATER_SUBJECT.ifBlank { null },
+          product = BuildConfig.UPDATER_PRODUCT.ifBlank { null },
+          module = BuildConfig.UPDATER_MODULE.ifBlank { null },
         )
 
     override val defaultCenter: Location
@@ -70,3 +72,5 @@ actual fun readJsonFile(fileName: String): String {
     .bufferedReader()
     .use { it.readText() }
 }
+
+actual fun currentVersionCode(): Long = BuildConfig.VERSION_CODE.toLong()

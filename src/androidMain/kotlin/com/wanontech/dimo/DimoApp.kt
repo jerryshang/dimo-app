@@ -2,10 +2,7 @@ package com.wanontech.dimo
 
 import android.app.Application
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Environment
-import androidx.core.content.FileProvider
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -24,8 +21,7 @@ import com.wanontech.dimo.domain.MessageContent
 import com.wanontech.dimo.domain.MountableType
 import com.wanontech.dimo.domain.PackedMessage
 import com.wanontech.dimo.mock.mock
-import com.wanontech.dimo.update.ReleaseProgress
-import com.wanontech.dimo.update.UpdaterService
+import com.wanontech.dimo.update.UpdateCoordinator
 import com.wanontech.dimo.vehicle.DjiCallback
 import com.wanontech.dimo.vehicle.MessageHandler
 import com.wanontech.helper.log
@@ -33,11 +29,6 @@ import dji.v5.manager.SDKManager
 import fmtHex
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
-import io.ktor.client.call.body
-import io.ktor.client.request.prepareGet
-import io.ktor.http.encodeURLPath
-import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,13 +39,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
-import kotlinx.io.readByteArray
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext
@@ -62,7 +51,6 @@ import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import xcrash.XCrash
-import java.io.File
 import kotlin.time.ExperimentalTime
 
 class DimoApp :
@@ -71,11 +59,15 @@ class DimoApp :
   private val applicationScope = CoroutineScope(SupervisorJob())
 
   private lateinit var messageProcessor: PackedMessageProcessor
+  private lateinit var updateCoordinator: UpdateCoordinator
 
   override fun attachBaseContext(base: Context?) {
     super.attachBaseContext(base)
-    Helper
-      .install(this)
+    runCatching {
+      Helper.install(this)
+    }.onFailure {
+      android.util.Log.e("DimoApp", "Helper.install failed", it)
+    }
     XCrash.init(this)
   }
 
@@ -321,71 +313,8 @@ class DimoApp :
     }
     // ^^^ mock
 
-    applicationScope.launch {
-      viewModel.releaseStateStream.collectLatest { release ->
-        if (release.progress == ReleaseProgress.Ready && release.file != null) {
-          CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            UpdaterService.client
-              .use { client ->
-                try {
-                  val fileName = release.file.name
-
-                  val apkFile =
-                    File(
-                      applicationContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
-                      fileName,
-                    )
-
-                  if (!apkFile.exists()) {
-                    Napier.v("url: ${defaults.updater.endpoint}/download/$fileName")
-                    client
-                      .prepareGet("${defaults.updater.endpoint}/download/${fileName.encodeURLPath()}")
-                      .execute { response ->
-                        val channel: ByteReadChannel = response.body()
-                        while (!channel.isClosedForRead) {
-                          val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
-                          while (!packet.exhausted()) {
-                            val bytes = packet.readByteArray()
-                            apkFile.appendBytes(bytes)
-                          }
-                        }
-                        Napier.v("apk downloaded")
-                      }
-                  } else {
-                    Napier.v("apk already exists")
-                  }
-                  apkFile
-                } catch (e: Exception) {
-                  GlobalContext.get().get<EventManager>().post(
-                    level = Level.Error,
-                    message = "updater error, ${e.stackTraceToString()}",
-                  )
-                  e.printStackTrace()
-                  null
-                }
-              }?.let { apk ->
-                val intent = Intent(Intent.ACTION_VIEW)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-
-                val apkUri: Uri =
-                  FileProvider
-                    .getUriForFile(
-                      applicationContext,
-                      applicationContext.packageName + ".provider",
-                      apk,
-                    ).also {
-                      intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-
-                intent.setDataAndType(apkUri, "application/vnd.android.package-archive")
-
-                // Start APK installation
-                applicationContext.startActivity(intent)
-              }
-          }
-        }
-      }
-    }
+    updateCoordinator = UpdateCoordinator(this, viewModel)
+    updateCoordinator.start()
   }
 
   override fun onStop(owner: LifecycleOwner) {

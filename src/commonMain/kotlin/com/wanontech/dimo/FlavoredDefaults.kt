@@ -23,4 +23,6 @@ data class CloudConfig(
   val endpoint: String,
   val credential: String? = null,
   val subject: String? = null,
+  val product: String? = null,
+  val module: String? = null,
 )

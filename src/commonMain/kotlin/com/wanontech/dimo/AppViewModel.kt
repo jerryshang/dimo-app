@@ -37,21 +37,19 @@ import com.wanontech.dimo.mock.LegacyMock
 import com.wanontech.dimo.resources.Res
 import com.wanontech.dimo.resources.event_cleared_subjects
 import com.wanontech.dimo.resources.event_pushed_subjects
+import com.wanontech.dimo.resources.event_updater_none
 import com.wanontech.dimo.ui.CloudState
 import com.wanontech.dimo.ui.UiState
 import com.wanontech.dimo.ui.map.GridMode
 import com.wanontech.dimo.update.ReleaseProgress
 import com.wanontech.dimo.update.ReleaseState
 import com.wanontech.dimo.update.UpdateInfo
-import com.wanontech.dimo.update.UpdaterService
+import com.wanontech.dimo.update.UpdateRepository
 import com.wanontech.helper.dummyEin
 import com.wanontech.helper.log
 import com.wanontech.helper.tickerFlow
 import hexToBytes
 import io.github.aakira.napier.Napier
-import io.ktor.client.call.body
-import io.ktor.client.statement.request
-import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -126,6 +124,7 @@ class AppViewModel :
     )
 
   val eventManager by inject<EventManager>()
+  private val updateRepository by inject<UpdateRepository>()
 
   private val _uiStateStream = MutableStateFlow(UiState.Default)
   val uiStateStream: StateFlow<UiState> get() = _uiStateStream
@@ -156,9 +155,14 @@ class AppViewModel :
   private val _releaseStateStream = MutableStateFlow(ReleaseState.Dummy)
   val releaseStateStream: StateFlow<ReleaseState> = _releaseStateStream
 
-  fun updateReleaseState(file: UpdateInfo) =
+  fun updateReleaseState(file: UpdateInfo?) =
     viewModelScope.launch {
-      _releaseStateStream.emit(_releaseStateStream.value.copy(file = file))
+      _releaseStateStream.emit(
+        _releaseStateStream.value.copy(
+          selected = file,
+          progress = ReleaseProgress.Idle,
+        ),
+      )
     }
 
   fun updateReleaseState(progress: ReleaseProgress) =
@@ -177,35 +181,39 @@ class AppViewModel :
         return@launch
       }
       try {
-        val resp = UpdaterService.listReleases()
-        if (resp.status != HttpStatusCode.OK) {
-          eventManager.log(
-            level = Level.Error,
-            message = "updater error, status: ${resp.status}, url: ${resp.request.url}",
-          )
-          Napier.e("updater error, status: ${resp.status}, url: ${resp.request.url}")
-          return@launch
-        }
         val releases =
-          resp
-            .body<List<UpdateInfo>>()
-            .sortedBy { it.build }
-            .asReversed()
+          updateRepository
+            .listUpdates()
+            .sortedByDescending { it.versionCode }
+
         if (releases.isEmpty()) {
+          Napier.v("updater: no releases available")
+          eventManager.post(Level.Info, Res.string.event_updater_none)
           return@launch
         }
-        releases.forEach {
-          Napier.v("\trelease: ${it.name}, build: ${it.build}")
+
+        val currentCode = currentVersionCode()
+        val newerReleases = releases.filter { it.versionCode > currentCode }
+
+        Napier.v("current build code: $currentCode, candidates=${releases.map { it.versionName }}")
+
+        if (newerReleases.isEmpty()) {
+          Napier.v("updater: running the newest build")
+          return@launch
         }
-        val latestRelease = releases.first()
-        val currentBuildTime = buildInfo().take(15)
-        val latestBuildTime = latestRelease.name.replace("dimo-", "").take(15)
-        Napier.v("current: $currentBuildTime, latest: $latestBuildTime, should update: ${latestBuildTime > currentBuildTime}")
-        if (latestBuildTime > currentBuildTime) {
-          updateReleaseState(latestRelease)
-        }
+
+        updateReleaseState(
+          ReleaseState(
+            available = newerReleases,
+            selected = newerReleases.firstOrNull(),
+            progress = ReleaseProgress.Idle,
+          ),
+        )
       } catch (e: Exception) {
-        eventManager.log(level = Level.Error, message = "updater error, ${e.stackTraceToString()}")
+        eventManager.log(
+          level = Level.Error,
+          message = "updater error, ${e.message ?: e::class.simpleName}",
+        )
         Napier.e("updater error", e)
       }
     }

@@ -1,10 +1,11 @@
 package com.wanontech.dimo.update
 
 data class ReleaseState(
-  val file: UpdateInfo?,
-  val progress: ReleaseProgress,
+  val available: List<UpdateInfo> = emptyList(),
+  val selected: UpdateInfo? = null,
+  val progress: ReleaseProgress = ReleaseProgress.Idle,
 ) {
   companion object {
-    val Dummy = ReleaseState(null, ReleaseProgress.None)
+    val Dummy = ReleaseState()
   }
 }

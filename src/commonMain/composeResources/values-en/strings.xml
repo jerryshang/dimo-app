@@ -436,6 +436,13 @@
 
   <string name="title_updater">Update app</string>
   <string name="prompt_update">There's a new version %1$s. Update?</string>
+  <string name="prompt_update_select">Select a build to download.</string>
+  <string name="label_update_size">Size</string>
+  <string name="label_update_build_type">Build</string>
+  <string name="label_update_released_at">Released</string>
+  <string name="label_update_none">You're on the latest build.</string>
+  <string name="action_update_download">Download</string>
+  <string name="event_updater_none">No updates available from the OTA server.</string>
 
   <!-- arfcn input -->
   <string name="cd_arfcn_band_dropdown_collapsed">Dropdown: select a band, collapsed</string>

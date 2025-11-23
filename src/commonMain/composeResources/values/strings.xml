@@ -435,6 +435,13 @@
 
   <string name="title_updater">更新</string>
   <string name="prompt_update">应用最新版本为 %1$s ，是否更新？</string>
+  <string name="prompt_update_select">请选择要下载的版本。</string>
+  <string name="label_update_size">大小</string>
+  <string name="label_update_build_type">构建</string>
+  <string name="label_update_released_at">发布时间</string>
+  <string name="label_update_none">暂无新的更新。</string>
+  <string name="action_update_download">下载更新</string>
+  <string name="event_updater_none">当前没有可用的更新。</string>
 
   <!-- arfcn input -->
   <string name="cd_arfcn_band_dropdown_collapsed">Dropdown: select a band, collapsed</string>

@@ -57,3 +57,5 @@ actual fun readJsonFile(fileName: String): String {
   val inputStream = classLoader?.getResourceAsStream("$fileName.json")
   return inputStream?.bufferedReader()?.use { it.readText() } ?: throw IllegalArgumentException("File not found: $fileName")
 }
+
+actual fun currentVersionCode(): Long = 0L
