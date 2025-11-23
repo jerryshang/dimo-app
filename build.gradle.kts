@@ -163,7 +163,7 @@ android {
   defaultConfig {
     applicationId = "com.wanontech.dimo"
 
-    versionCode = gitCommitCount
+    versionCode = if (gitIsDirty) 1 else gitCommitCount
     versionName = computedVersionName
 
     minSdk =

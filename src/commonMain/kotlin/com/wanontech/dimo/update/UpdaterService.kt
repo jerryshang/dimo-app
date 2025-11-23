@@ -15,14 +15,19 @@ import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.encodeURLPath
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNamingStrategy
 
 private const val CUSTOMER_HEADER = "X-Customer"
 
+internal val updaterJson =
+  Json {
+    prettyPrint = true
+    isLenient = true
+    encodeDefaults = true
+    ignoreUnknownKeys = true
+  }
+
 object UpdaterService {
-  @OptIn(ExperimentalSerializationApi::class)
   private val _client =
     HttpClient(CIO) {
       install(HttpTimeout) {
@@ -38,15 +43,7 @@ object UpdaterService {
         }
       }
       install(ContentNegotiation) {
-        json(
-          Json {
-            prettyPrint = true
-            isLenient = true
-            encodeDefaults = true
-            ignoreUnknownKeys = true
-            namingStrategy = JsonNamingStrategy.SnakeCase
-          },
-        )
+        json(updaterJson)
       }
     }
 
