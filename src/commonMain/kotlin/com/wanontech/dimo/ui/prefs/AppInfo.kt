@@ -24,9 +24,14 @@ import com.wanontech.dimo.resources.copyright
 import com.wanontech.dimo.resources.label_prefs_build
 import com.wanontech.dimo.resources.label_prefs_copyright
 import com.wanontech.dimo.shutdown
+import com.wanontech.dimo.ui.LocalCheckForUpdates
 import com.wanontech.dimo.ui.LocalPrefs
 import com.wanontech.dimo.ui.LocalUpdatePrefs
+import com.wanontech.dimo.ui.LocalUpdateUiState
+import com.wanontech.dimo.ui.Modal
 import dev.tireless.meh.FormLabel
+import dev.tireless.meh.GapSize
+import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.SvgIcon
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.ControlSize
@@ -44,6 +49,8 @@ import java.util.concurrent.atomic.AtomicInteger
 fun AppInfo(modifier: Modifier = Modifier) {
   val prefs = LocalPrefs.current
   val updatePrefs = LocalUpdatePrefs.current
+  val updateUiState = LocalUpdateUiState.current
+  val checkForUpdates = LocalCheckForUpdates.current
   val threshold = 5
   val timeWindow = 2000L
   val clickCounter = remember { AtomicInteger(0) }
@@ -106,6 +113,19 @@ fun AppInfo(modifier: Modifier = Modifier) {
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.End,
     ) {
+      if (defaults.updater.featEnabled) {
+        MonoIconButton(
+          onClick = {
+            updateUiState(Modal.None)
+            checkForUpdates()
+          },
+          icon = "update-now",
+          iconSize = IconSize.Expressive,
+          size = ControlSize.Medium,
+          gap = GapSize.Compact,
+        )
+        Spacer(Modifier.size(Spacing.spacing04))
+      }
       Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.clickable { shutdown() },

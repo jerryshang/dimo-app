@@ -442,6 +442,7 @@
   <string name="label_update_released_at">Released</string>
   <string name="label_update_none">You're on the latest build.</string>
   <string name="action_update_download">Download</string>
+  <string name="action_update_check">Check OTA updates</string>
   <string name="event_updater_none">No updates available from the OTA server.</string>
 
   <!-- arfcn input -->

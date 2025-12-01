@@ -83,6 +83,7 @@ fun App(
     LocalCloudState provides cloudState,
     LocalReleaseState provides release,
     LocalUpdateReleaseState provides vm::updateReleaseState,
+    LocalCheckForUpdates provides vm::checkForUpdates,
     LocalUpdateCloudState provides vm::updateCloudState,
     LocalSetBoardType provides setBoardType,
     LocalGridMode provides gridMode,

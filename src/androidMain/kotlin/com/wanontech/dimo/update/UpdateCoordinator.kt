@@ -22,7 +22,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.readByteArray
@@ -39,7 +38,7 @@ class UpdateCoordinator(
 
   fun start() {
     scope.launch {
-      viewModel.releaseStateStream.collectLatest { release ->
+      viewModel.releaseStateStream.collect { release ->
         if (release.progress == Ready && release.selected != null) {
           downloadAndInstall(
             release.selected.fileName,

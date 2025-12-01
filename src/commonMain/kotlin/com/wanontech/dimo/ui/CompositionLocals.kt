@@ -64,6 +64,7 @@ val LocalUpdateCloudState = compositionLocalOf<(CloudState) -> Unit> { error("")
 
 val LocalReleaseState = compositionLocalOf<ReleaseState> { error("") }
 val LocalUpdateReleaseState = compositionLocalOf<(ReleaseState) -> Unit> { error("") }
+val LocalCheckForUpdates = compositionLocalOf<() -> Unit> { error("") }
 
 // others
 // board beta

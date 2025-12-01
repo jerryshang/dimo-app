@@ -177,45 +177,67 @@ class AppViewModel :
 
   init {
     CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-      if (!defaults.updater.featEnabled) {
-        return@launch
-      }
-      try {
-        val releases =
-          updateRepository
-            .listUpdates()
-            .sortedByDescending { it.versionCode }
+      refreshAvailableUpdates(userRequested = false)
+    }
+  }
 
-        if (releases.isEmpty()) {
-          Napier.v("updater: no releases available")
+  fun checkForUpdates() {
+    viewModelScope.launch(Dispatchers.IO) {
+      refreshAvailableUpdates(userRequested = true)
+    }
+  }
+
+  private suspend fun refreshAvailableUpdates(userRequested: Boolean) {
+    if (!defaults.updater.featEnabled) {
+      Napier.v("updater disabled, skip userRequested=$userRequested")
+      return
+    }
+    try {
+      val releases =
+        updateRepository
+          .listUpdates()
+          .sortedByDescending { it.versionCode }
+
+      if (releases.isEmpty()) {
+        Napier.v("updater: no releases available")
+        eventManager.post(Level.Info, Res.string.event_updater_none)
+        updateReleaseState(ReleaseState.Dummy)
+        return
+      }
+
+      val currentCode = currentVersionCode()
+      val newerReleases = releases.filter { it.versionCode > currentCode }
+
+      Napier.v("current build code: $currentCode, candidates=${releases.map { it.versionName }}")
+
+      if (newerReleases.isEmpty()) {
+        Napier.v("updater: running the newest build")
+        updateReleaseState(ReleaseState.Dummy)
+        if (userRequested) {
           eventManager.post(Level.Info, Res.string.event_updater_none)
-          return@launch
         }
-
-        val currentCode = currentVersionCode()
-        val newerReleases = releases.filter { it.versionCode > currentCode }
-
-        Napier.v("current build code: $currentCode, candidates=${releases.map { it.versionName }}")
-
-        if (newerReleases.isEmpty()) {
-          Napier.v("updater: running the newest build")
-          return@launch
-        }
-
-        updateReleaseState(
-          ReleaseState(
-            available = newerReleases,
-            selected = newerReleases.firstOrNull(),
-            progress = ReleaseProgress.Idle,
-          ),
-        )
-      } catch (e: Exception) {
-        eventManager.log(
-          level = Level.Error,
-          message = "updater error, ${e.message ?: e::class.simpleName}",
-        )
-        Napier.e("updater error", e)
+        return
       }
+
+      updateReleaseState(
+        ReleaseState(
+          available = newerReleases,
+          selected = newerReleases.firstOrNull(),
+          progress = ReleaseProgress.Idle,
+        ),
+      )
+    } catch (e: Exception) {
+      eventManager.log(
+        level = Level.Error,
+        message = "updater error, ${e.message ?: e::class.simpleName}",
+      )
+      if (userRequested) {
+        eventManager.post(
+          level = Level.Error,
+          message = "Failed to check OTA updates: ${e.message ?: e::class.simpleName}",
+        )
+      }
+      Napier.e("updater error", e)
     }
   }
 

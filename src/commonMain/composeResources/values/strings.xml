@@ -441,6 +441,7 @@
   <string name="label_update_released_at">发布时间</string>
   <string name="label_update_none">暂无新的更新。</string>
   <string name="action_update_download">下载更新</string>
+  <string name="action_update_check">检查OTA更新</string>
   <string name="event_updater_none">当前没有可用的更新。</string>
 
   <!-- arfcn input -->

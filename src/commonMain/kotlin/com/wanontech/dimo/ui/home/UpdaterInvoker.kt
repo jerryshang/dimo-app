@@ -5,9 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.width
@@ -101,7 +99,11 @@ private fun UpdateChooserModal(
   }
 
   var selection by remember(release) {
-    mutableStateOf(release.selected ?: release.available.firstOrNull())
+    val selected =
+      release.selected?.fileName?.let { selectedFile ->
+        release.available.firstOrNull { it.fileName == selectedFile }
+      } ?: release.available.firstOrNull()
+    mutableStateOf(selected)
   }
 
   PassiveModal(
@@ -125,23 +127,23 @@ private fun UpdateChooserModal(
     }
 
     LazyColumn(
-      modifier = Modifier.fillMaxWidth().requiredHeightIn(min = 120.dp, max = 240.dp),
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .requiredHeightIn(min = 120.dp, max = 240.dp),
       verticalArrangement = Arrangement.spacedBy(Spacing.spacing03),
     ) {
-      items(release.available, key = { it.versionName }) { info ->
+      items(release.available, key = { it.fileName }) { info ->
         UpdateOptionRow(
           info = info,
-          selected = selection?.versionName == info.versionName,
+          selected = selection?.fileName == info.fileName,
           onSelect = { selection = info },
         )
       }
     }
 
-    Spacer(modifier = Modifier.height(Spacing.spacing05))
-
     Row(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(Spacing.spacing04),
     ) {
       Button(
         text = stringResource(Res.string.action_abort),
@@ -182,14 +184,14 @@ private fun UpdateOptionRow(
     CheckOption(
       isSelected = selected,
       onClick = onSelect,
-      color = MehTheme.colors.iconPrimary,
+//      color = MehTheme.colors.iconPrimary,
       modifier = Modifier.padding(horizontal = Spacing.spacing04),
     )
 
     Column(modifier = Modifier.weight(1f)) {
       Text(
         text = info.versionName,
-        style = Typography.heading04,
+        style = Typography.label01,
         color = MehTheme.colors.textPrimary,
       )
       Row(
