@@ -26,8 +26,7 @@ import com.wanontech.dimo.resources.title_events
 import com.wanontech.dimo.resources.title_mission_metrics
 import com.wanontech.dimo.resources.title_subjects
 import com.wanontech.dimo.ui.LocalEventsHolder
-import com.wanontech.dimo.ui.LocalUpdateUiState
-import com.wanontech.dimo.ui.Screen
+import com.wanontech.dimo.ui.LocalNavigator
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
@@ -50,7 +49,7 @@ val tabHeight = 240.dp
 
 @Composable
 fun FunctionTabs(modifier: Modifier = Modifier) {
-  val updateUiState = LocalUpdateUiState.current
+  val navigator = LocalNavigator.current
   val eventsHolder = LocalEventsHolder.current
   var autoScroll by remember { mutableStateOf(true) }
   var eventsAutoScroll by remember { mutableStateOf(true) }
@@ -74,7 +73,7 @@ fun FunctionTabs(modifier: Modifier = Modifier) {
             )
 
             MonoIconButton(
-              onClick = { updateUiState(Screen.History(currentOnly = true, popup = true)) },
+              onClick = { navigator.openHistory(true, true) },
               icon = "launch",
               iconSize = IconSize.Small,
               size = ControlSize.Medium,
@@ -89,7 +88,15 @@ fun FunctionTabs(modifier: Modifier = Modifier) {
           content = { SubjectsTab() },
           actions = {
             MonoIconButton(
-              onClick = { updateUiState(Screen.History(currentOnly = true, popup = true)) },
+              onClick = navigator.openSubjects,
+              icon = "list",
+              iconSize = IconSize.Small,
+              size = ControlSize.Medium,
+              gap = GapSize.Compact,
+            )
+
+            MonoIconButton(
+              onClick = { navigator.openHistory(true, true) },
               icon = "launch",
               iconSize = IconSize.Small,
               size = ControlSize.Medium,

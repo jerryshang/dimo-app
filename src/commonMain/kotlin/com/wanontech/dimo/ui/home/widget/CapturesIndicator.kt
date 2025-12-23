@@ -9,8 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import com.wanontech.dimo.domain.EinCount
-import com.wanontech.dimo.ui.LocalUpdateUiState
-import com.wanontech.dimo.ui.Screen
+import com.wanontech.dimo.ui.LocalNavigator
 import dev.tireless.meh.Text
 import dev.tireless.meh.theme.Spacing
 import dev.tireless.meh.theme.Typography.heading04
@@ -21,12 +20,12 @@ fun CapturesIndicator(
   style: TextStyle = heading04,
   modifier: Modifier = Modifier,
 ) {
-  val updateUi = LocalUpdateUiState.current
+  val navigator = LocalNavigator.current
 
   Row(
     modifier =
       modifier
-        .clickable { updateUi(Screen.History(true)) }
+        .clickable { navigator.openHistory(true, true) }
         .padding(horizontal = Spacing.spacing02),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.Center,

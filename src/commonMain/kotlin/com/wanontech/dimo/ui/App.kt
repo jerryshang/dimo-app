@@ -1,12 +1,19 @@
 package com.wanontech.dimo.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.wanontech.dimo.AppViewModel
 import com.wanontech.dimo.data.SubjectRepository
 import com.wanontech.dimo.data.saveable
@@ -16,7 +23,10 @@ import com.wanontech.dimo.ui.history.HistoryScreen
 import com.wanontech.dimo.ui.history.HistoryViewModel
 import com.wanontech.dimo.ui.home.HomeScreen
 import com.wanontech.dimo.ui.map.MapViewModel
+import com.wanontech.dimo.ui.prefs.PrefsDrawer
+import com.wanontech.dimo.ui.shared.BackpressHandler
 import com.wanontech.dimo.ui.subjects.SubjectViewModel
+import com.wanontech.dimo.ui.subjects.SubjectsOverlay
 import dev.tireless.meh.theme.ControlSize
 import io.github.aakira.napier.Napier
 import kotlin.uuid.Uuid
@@ -61,6 +71,39 @@ fun App(
       },
     )
 
+  val navController = rememberNavController()
+  val navigator =
+    remember(navController) {
+      AppNavigator(
+        openPrefs = {
+          vm.updateUiState(Modal.Prefs)
+          navController.navigate(NavRoutes.Prefs) {
+            launchSingleTop = true
+            popUpTo(NavRoutes.Root) { inclusive = false }
+          }
+        },
+        openSubjects = {
+          vm.updateUiState(Screen.Subjects)
+          navController.navigate(NavRoutes.Subjects) {
+            launchSingleTop = true
+            popUpTo(NavRoutes.Root) { inclusive = false }
+          }
+        },
+        openHistory = { currentOnly, popup ->
+          vm.updateUiState(Screen.History(currentOnly, popup))
+          navController.navigate(NavRoutes.history(currentOnly, popup)) {
+            launchSingleTop = true
+            popUpTo(NavRoutes.Root) { inclusive = false }
+          }
+        },
+        closeOverlays = {
+          navController.popBackStack(NavRoutes.Root, false)
+          vm.updateUiState(Screen.Home)
+          vm.updateUiState(Modal.None)
+        },
+      )
+    }
+
   CompositionLocalProvider(
     LocalEvents provides events,
     LocalEventsHolder provides vm.eventManager,
@@ -79,6 +122,7 @@ fun App(
     LocalUpdateBoardConfig provides { vm.boardConfigStream.value = it },
     LocalUiState provides uiState,
     LocalUpdateUiState provides vm::updateUiState,
+    LocalNavigator provides navigator,
     LocalDevice provides device,
     LocalCloudState provides cloudState,
     LocalReleaseState provides release,
@@ -96,41 +140,103 @@ fun App(
         onRemoveMessage = { vm.eventManager.markRead(Uuid.parse(it)) },
       )
 
-      when (uiState.screen) {
-        Screen.Home -> {
-          HomeScreen(
-            vm = vm,
-            mapViewModel = mapViewModel,
-            modifier = Modifier.fillMaxSize(),
-          )
-        }
+      Box(modifier = Modifier.fillMaxSize()) {
+        HomeScreen(
+          vm = vm,
+          mapViewModel = mapViewModel,
+          modifier = Modifier.fillMaxSize(),
+        )
 
-        is Screen.History -> {
-          HistoryScreen(
-            currentOnly = (uiState.screen as Screen.History).currentOnly,
-            historyViewModel =
-              viewModel {
-                HistoryViewModel(
-                  db = vm.db,
-                  missionStream = vm.missionStream,
-                )
-              },
-            subjectViewModel =
-              viewModel {
-                SubjectViewModel(
-                  subjectRepo = SubjectRepository(vm.db),
-                  prefsStream = vm.prefsStream,
-                  eventsHolder = vm.eventManager,
-                )
-              },
-            onBack = { vm.updateUiState(Screen.Home) },
-          )
-        }
+        NavHost(
+          navController = navController,
+          startDestination = NavRoutes.Root,
+          modifier = Modifier.fillMaxSize(),
+        ) {
+          composable(NavRoutes.Root) {}
 
-        Screen.Subjects -> TODO()
-        Screen.Landing -> TODO()
-        Screen.Prefs -> TODO()
+          composable(NavRoutes.Prefs) {
+            BackpressHandler(onBack = navigator.closeOverlays)
+            PrefsDrawer(
+              visible = true,
+              onDismiss = navigator.closeOverlays,
+            )
+          }
+
+          composable(NavRoutes.Subjects) {
+            SubjectsOverlay(
+              viewModel =
+                viewModel {
+                  SubjectViewModel(
+                    subjectRepo = SubjectRepository(vm.db),
+                    prefsStream = vm.prefsStream,
+                    eventsHolder = vm.eventManager,
+                  )
+                },
+              onClose = navigator.closeOverlays,
+            )
+          }
+
+          composable(
+            route = NavRoutes.HistoryRoute,
+            arguments =
+              listOf(
+                navArgument(NavRoutes.ArgCurrentOnly) { type = NavType.BoolType },
+                navArgument(NavRoutes.ArgPopup) { type = NavType.BoolType },
+              ),
+          ) { entry ->
+            val currentOnly =
+              entry.arguments
+                ?.get(NavRoutes.ArgCurrentOnly)
+                ?.toString()
+                ?.toBooleanStrictOrNull()
+                ?: false
+            val popup =
+              entry.arguments
+                ?.get(NavRoutes.ArgPopup)
+                ?.toString()
+                ?.toBooleanStrictOrNull()
+                ?: false
+
+            HistoryOverlay(
+              currentOnly = currentOnly,
+              popup = popup,
+              vm = vm,
+              onClose = navigator.closeOverlays,
+            )
+          }
+        }
       }
     }
   }
+}
+
+@Composable
+private fun HistoryOverlay(
+  currentOnly: Boolean,
+  popup: Boolean,
+  vm: AppViewModel,
+  onClose: () -> Unit,
+) {
+  BackpressHandler(onBack = onClose)
+
+  HistoryScreen(
+    currentOnly = currentOnly,
+    historyViewModel =
+      viewModel {
+        HistoryViewModel(
+          db = vm.db,
+          missionStream = vm.missionStream,
+        )
+      },
+    subjectViewModel =
+      viewModel {
+        SubjectViewModel(
+          subjectRepo = SubjectRepository(vm.db),
+          prefsStream = vm.prefsStream,
+          eventsHolder = vm.eventManager,
+        )
+      },
+    onBack = onClose,
+    popup = popup,
+  )
 }

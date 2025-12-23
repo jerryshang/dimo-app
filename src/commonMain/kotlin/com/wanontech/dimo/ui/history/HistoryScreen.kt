@@ -63,6 +63,7 @@ fun HistoryScreen(
   historyViewModel: HistoryViewModel,
   subjectViewModel: SubjectViewModel,
   onBack: () -> Unit,
+  popup: Boolean = false,
 ) {
   val currentEin by historyViewModel.currentEinStream.collectAsState()
 
@@ -97,14 +98,26 @@ fun HistoryScreen(
     snapshotCriteria = criteria
   }
 
+  val scrimColor =
+    if (popup) {
+      MehTheme.colors.background.copy(alpha = 0.76f)
+    } else {
+      MehTheme.colors.background
+    }
+
   Box(
     modifier =
       Modifier
         .fillMaxSize()
-        .background(MehTheme.colors.background),
+        .background(scrimColor)
+        .padding(if (popup) Spacing.spacing04 else 0.dp),
   ) {
     Column(
-      modifier = Modifier.fillMaxSize(),
+      modifier =
+        Modifier
+          .align(Alignment.Center)
+          .fillMaxSize()
+          .background(if (popup) MehTheme.colors.layer01 else MehTheme.colors.background),
       verticalArrangement = Arrangement.Top,
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {

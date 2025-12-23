@@ -27,8 +27,7 @@ import com.wanontech.dimo.domain.EinCount
 import com.wanontech.dimo.domain.SubjectSummary
 import com.wanontech.dimo.ui.LocalActions
 import com.wanontech.dimo.ui.LocalBoard
-import com.wanontech.dimo.ui.LocalUpdateUiState
-import com.wanontech.dimo.ui.Screen
+import com.wanontech.dimo.ui.LocalNavigator
 import com.wanontech.dimo.ui.home.SubjectMetricItem
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
@@ -49,7 +48,7 @@ fun MissionPanel(
 ) {
   val board = LocalBoard.current
   val actions = LocalActions.current
-  val updateUiState = LocalUpdateUiState.current
+  val navigator = LocalNavigator.current
 
   var detecting by remember(subjectSummaries, board) {
     mutableStateOf(
@@ -138,7 +137,7 @@ fun MissionPanel(
         onClick = {
           detecting = !detecting
           if (detecting) {
-            updateUiState(Screen.History(currentOnly = true, popup = true))
+            navigator.openHistory(true, true)
           } else {
             actions.deactivateSubjects()
           }

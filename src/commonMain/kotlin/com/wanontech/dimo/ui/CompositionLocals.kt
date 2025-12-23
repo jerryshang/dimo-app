@@ -27,6 +27,7 @@ val LocalActions = compositionLocalOf<Actions> { error("") }
 // modal, layout, etc.
 val LocalUiState = compositionLocalOf<UiState> { error("") }
 val LocalUpdateUiState = compositionLocalOf<(UiState.Mode) -> Unit> { error("") }
+val LocalNavigator = compositionLocalOf<AppNavigator> { error("") }
 
 // events for notification and/or log
 val LocalEvents = compositionLocalOf<List<Event>> { error("") }

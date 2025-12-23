@@ -36,9 +36,6 @@ import com.wanontech.dimo.resources.label_prefs_map
 import com.wanontech.dimo.resources.label_prefs_security
 import com.wanontech.dimo.resources.label_prefs_ui
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.LocalUiState
-import com.wanontech.dimo.ui.LocalUpdateUiState
-import com.wanontech.dimo.ui.Modal
 import dev.tireless.meh.FocusableIconButton
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.Text
@@ -56,10 +53,12 @@ data class DrawerTab(
 )
 
 @Composable
-fun PrefsDrawer(modifier: Modifier = Modifier) {
+fun PrefsDrawer(
+  visible: Boolean,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val engineeringEnabled = LocalPrefs.current.engineering.engineeringEnabled
-  val modal = LocalUiState.current.modal
-  val updateUi = LocalUpdateUiState.current
   val drawerWidthDp = 400.dp
   val density = LocalDensity.current
 
@@ -84,7 +83,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
   var selectedTabIndex by remember(engineeringEnabled) { mutableStateOf(0) }
 
   AnimatedVisibility(
-    visible = modal == Modal.Prefs,
+    visible = visible,
     enter = slideInHorizontally(initialOffsetX = { with(density) { drawerWidthDp.roundToPx() } }),
     exit = slideOutHorizontally(targetOffsetX = { with(density) { drawerWidthDp.roundToPx() } }),
   ) {
@@ -97,7 +96,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
           ) {
-            updateUi(Modal.None)
+            onDismiss()
           },
       ) {}
       Row(
@@ -136,7 +135,7 @@ fun PrefsDrawer(modifier: Modifier = Modifier) {
               modifier = Modifier.weight(1.0f),
             )
             MonoIconButton(
-              onClick = { updateUi(Modal.None) },
+              onClick = onDismiss,
               icon = "close",
               size = ControlSize.Large,
             )

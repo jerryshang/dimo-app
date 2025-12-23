@@ -13,10 +13,8 @@ import androidx.compose.ui.unit.dp
 import com.wanontech.dimo.defaults
 import com.wanontech.dimo.domain.Device
 import com.wanontech.dimo.ui.LocalDevice
+import com.wanontech.dimo.ui.LocalNavigator
 import com.wanontech.dimo.ui.LocalPrefs
-import com.wanontech.dimo.ui.LocalUpdateUiState
-import com.wanontech.dimo.ui.Modal
-import com.wanontech.dimo.ui.Screen
 import dev.tireless.meh.GapSize
 import dev.tireless.meh.MonoIconButton
 import dev.tireless.meh.theme.IconSize
@@ -32,7 +30,7 @@ fun TopBar(modifier: Modifier = Modifier) {
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier.background(MehTheme.colors.background),
   ) {
-    val updateUi = LocalUpdateUiState.current
+    val navigator = LocalNavigator.current
 
     ClockBar(modifier = Modifier.padding(horizontal = Spacing.spacing04))
 
@@ -66,13 +64,13 @@ fun TopBar(modifier: Modifier = Modifier) {
       )
 
       MonoIconButton(
-        onClick = { updateUi(Screen.History(currentOnly = false, popup = true)) },
+        onClick = { navigator.openHistory(false, true) },
         icon = "data--base--alt",
         iconSize = IconSize.Expressive,
         gap = GapSize.Compact,
       )
       MonoIconButton(
-        onClick = { updateUi(Modal.Prefs) },
+        onClick = navigator.openPrefs,
         icon = "overflow-menu--horizontal",
         iconSize = IconSize.Expressive,
         gap = GapSize.Compact,

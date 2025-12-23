@@ -25,7 +25,6 @@ import com.wanontech.dimo.ui.LocalUpdatePolling
 import com.wanontech.dimo.ui.board.ConfigModal
 import com.wanontech.dimo.ui.events.EventsModal
 import com.wanontech.dimo.ui.map.MapViewModel
-import com.wanontech.dimo.ui.prefs.PrefsDrawer
 import com.wanontech.dimo.ui.topBarHeight
 import dev.tireless.meh.theme.Spacing
 
@@ -84,7 +83,5 @@ fun HomeScreen(
         )
       }
     }
-
-    PrefsDrawer()
   }
 }
