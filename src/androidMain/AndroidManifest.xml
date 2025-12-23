@@ -65,8 +65,12 @@
       android:exported="false"
       android:label="@string/app_name_dimo"
       android:stopWithTask="false"
-      android:foregroundServiceType="specialUse"
-      />
+      android:foregroundServiceType="specialUse">
+      <!-- Required for Android 14+ (API 34+) when using specialUse foreground service type -->
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Drone control and telemetry communication" />
+    </service>
 
     <activity
       android:name=".MainActivity"
@@ -87,7 +91,8 @@
     </activity>
 
     <activity android:name="com.amap.api.maps.offlinemap.OfflineMapActivity"
-      android:screenOrientation="fullSensor"  />
+      android:screenOrientation="fullSensor"
+      android:exported="true" />
 
     <provider
       android:name="androidx.core.content.FileProvider"
@@ -106,6 +111,7 @@
       </intent-filter>
     </receiver>
 
-    <service android:name="org.eclipse.paho.android.service.MqttService" />
+    <service android:name="org.eclipse.paho.android.service.MqttService"
+      android:exported="false" />
   </application>
 </manifest>

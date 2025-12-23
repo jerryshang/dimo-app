@@ -111,22 +111,23 @@ class UpdateCoordinator(
   }
 
   private fun installApk(apk: File) {
+    val apkUri: Uri =
+      FileProvider.getUriForFile(
+        application,
+        application.packageName + ".provider",
+        apk,
+      )
+
     val intent =
       Intent(Intent.ACTION_VIEW).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        setDataAndType(apkUri, "application/vnd.android.package-archive")
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+        // Make the intent explicit by targeting the system package installer
+        // This is required for Android 12+ (API 31+) implicit intent restrictions
+        val resolveInfo = application.packageManager.resolveActivity(this, 0)
+        resolveInfo?.activityInfo?.packageName?.let { setPackage(it) }
       }
 
-    val apkUri: Uri =
-      FileProvider
-        .getUriForFile(
-          application,
-          application.packageName + ".provider",
-          apk,
-        ).also {
-          intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-
-    intent.setDataAndType(apkUri, "application/vnd.android.package-archive")
     application.startActivity(intent)
   }
 

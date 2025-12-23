@@ -15,8 +15,11 @@ class UpdateReceiver : BroadcastReceiver() {
       // Restart the app after an update
       val packageManager = context.packageManager
       val launchIntent = packageManager.getLaunchIntentForPackage(context.packageName)
-      launchIntent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-      context.startActivity(launchIntent)
+      launchIntent?.apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        // Ensure the intent is explicit for Android 12+ (API 31+)
+        setPackage(context.packageName)
+      }?.let { context.startActivity(it) }
     }
   }
 }
